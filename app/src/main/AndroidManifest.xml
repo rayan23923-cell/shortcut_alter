@@ -100,10 +100,20 @@
         point of browsing every app's widgets. This is the standard "declare by intent
         signature" query the AppWidgetProvider contract itself uses (APPWIDGET_UPDATE), not
         a request to see arbitrary unrelated apps.
+
+        The second <intent> (ACTION_MAIN/CATEGORY_LAUNCHER) is the same kind of declaration
+        for apps.open_app (AppLaunchActions) — it needs to see every launchable app to match
+        a typed name against one, the standard alternative to the sensitive
+        QUERY_ALL_PACKAGES permission for exactly this "see what a user could tap to open"
+        use case.
     -->
     <queries>
         <intent>
             <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
         </intent>
     </queries>
 

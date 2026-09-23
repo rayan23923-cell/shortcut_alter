@@ -15,7 +15,9 @@ import kotlinx.coroutines.withContext
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.InetAddress
+import java.net.SocketTimeoutException
 import java.net.URL
+import java.net.UnknownHostException
 
 /** Intent-based actions (opening a URL, the share sheet) plus a real HTTP fetch. None
  * of these need a runtime-dialog permission — `web.get_contents` needs `INTERNET`,
@@ -95,6 +97,13 @@ class WebActions(private val context: Context) {
                     ?.bufferedReader()?.use { it.readText() }.orEmpty()
                 if (!ok) throw ShortcutException("Request failed (HTTP ${connection.responseCode}): ${text.take(200)}")
                 Value.Text(text)
+            } catch (e: UnknownHostException) {
+                // Same "no internet" signal as WeatherActions.fetchField — DNS
+                // resolution failing is HttpURLConnection's clearest way of saying
+                // the device has no working connection right now.
+                throw ShortcutException("No internet connection")
+            } catch (e: SocketTimeoutException) {
+                throw ShortcutException("\"$url\" didn't respond in time")
             } catch (e: IOException) {
                 throw ShortcutException("Couldn't reach \"$url\": ${e.message}")
             } finally {

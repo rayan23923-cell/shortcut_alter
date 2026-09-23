@@ -12,7 +12,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.IOException
 import java.net.HttpURLConnection
+import java.net.SocketTimeoutException
 import java.net.URL
+import java.net.UnknownHostException
 
 /**
  * Weather via Open-Meteo (open-meteo.com) — chosen specifically because it needs no
@@ -110,6 +112,15 @@ object WeatherActions {
                 ?: throw ShortcutException("Couldn't read the weather response")
             (parsed.entries[field] as? Value.Dictionary)?.entries
                 ?: throw ShortcutException("Couldn't read the weather response")
+        } catch (e: UnknownHostException) {
+            // DNS resolution failing is the clearest signal HttpURLConnection gives for
+            // "this device has no working internet connection" — surfaced as its own,
+            // plain-language message instead of the raw exception text, which is
+            // exactly the kind of interactive feedback ("no internet") a shortcut
+            // should be able to react to.
+            throw ShortcutException("No internet connection")
+        } catch (e: SocketTimeoutException) {
+            throw ShortcutException("The weather service didn't respond in time")
         } catch (e: IOException) {
             throw ShortcutException("Couldn't reach the weather service: ${e.message}")
         } finally {

@@ -2,6 +2,7 @@ package com.shortcutalter.app.platform
 
 import android.content.Context
 import com.shortcutalter.app.platform.actions.AlarmActions
+import com.shortcutalter.app.platform.actions.AppLaunchActions
 import com.shortcutalter.app.platform.actions.AudioActions
 import com.shortcutalter.app.platform.actions.BarcodeActions
 import com.shortcutalter.app.platform.actions.BrightnessActions
@@ -44,7 +45,8 @@ object PlatformActionRegistry {
         photoPicker: PhotoPicker,
     ): List<ActionHandler> {
         val appContext = context.applicationContext
-        return ClipboardActions(appContext).all +
+        return AppLaunchActions(appContext).all +
+            ClipboardActions(appContext).all +
             VibrationActions(appContext, permissions).all +
             TorchActions(appContext, permissions).all +
             NotificationActions(appContext, permissions).all +
