@@ -73,7 +73,7 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
         composable(Routes.EDITOR) { backStackEntry ->
             val id = backStackEntry.arguments?.getString("id").orEmpty()
             val editorViewModel: EditorViewModel = viewModel(
-                factory = EditorViewModel.Factory(container.repository, container.actionRegistry, id, libraryViewModel.createBlank().copy(id = id)),
+                factory = EditorViewModel.Factory(container.repository, container.actionRegistry, container.runner, id, libraryViewModel.createBlank().copy(id = id)),
             )
             EditorScreen(
                 viewModel = editorViewModel,
@@ -88,7 +88,7 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
             val parentEntry = remember(backStackEntry) { navController.getBackStackEntry(Routes.editor(id)) }
             val editorViewModel: EditorViewModel = viewModel(
                 parentEntry,
-                factory = EditorViewModel.Factory(container.repository, container.actionRegistry, id, libraryViewModel.createBlank().copy(id = id)),
+                factory = EditorViewModel.Factory(container.repository, container.actionRegistry, container.runner, id, libraryViewModel.createBlank().copy(id = id)),
             )
             val recentTypes by container.recentActionsStore.recentTypes.collectAsStateWithLifecycle(initialValue = emptyList())
             val scope = rememberCoroutineScope()

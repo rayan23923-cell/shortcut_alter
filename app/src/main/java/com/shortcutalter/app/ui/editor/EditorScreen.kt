@@ -17,7 +17,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import com.shortcutalter.app.ui.RunPromptHost
 import com.shortcutalter.app.ui.ShortcutGlyphBadge
+import com.shortcutalter.core.engine.RunResult
 import com.shortcutalter.core.model.ActionStep
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -71,8 +73,18 @@ fun EditorScreen(
                 },
             )
         },
-        floatingActionButton = {
-            FloatingActionButton(onClick = onOpenPicker) { Icon(Icons.Default.Add, "Add action") }
+        // Play button at the bottom, same position as iOS Shortcuts' own editor toolbar
+        // (undo/redo already live in the top bar above) — a test-run of the shortcut as
+        // it currently stands, unsaved edits included.
+        bottomBar = {
+            BottomAppBar(
+                actions = {
+                    IconButton(onClick = viewModel::run) { Icon(Icons.Default.PlayArrow, "Run") }
+                },
+                floatingActionButton = {
+                    FloatingActionButton(onClick = onOpenPicker) { Icon(Icons.Default.Add, "Add action") }
+                },
+            )
         },
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
@@ -139,6 +151,21 @@ fun EditorScreen(
                     }
                 }
             }
+        }
+    }
+
+    viewModel.runningInteraction?.let { RunPromptHost(it) }
+
+    viewModel.lastRunOutcome?.let { outcome ->
+        if (outcome !is RunResult.Failure) {
+            viewModel.dismissOutcome()
+        } else {
+            AlertDialog(
+                onDismissRequest = viewModel::dismissOutcome,
+                title = { Text("Shortcut failed") },
+                text = { Text(outcome.message) },
+                confirmButton = { TextButton(onClick = viewModel::dismissOutcome) { Text("OK") } },
+            )
         }
     }
 

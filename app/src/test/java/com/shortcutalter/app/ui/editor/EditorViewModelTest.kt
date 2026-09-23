@@ -2,6 +2,7 @@ package com.shortcutalter.app.ui.editor
 
 import com.shortcutalter.app.data.ShortcutRepository
 import com.shortcutalter.core.engine.ActionRegistry
+import com.shortcutalter.core.engine.ShortcutRunner
 import com.shortcutalter.core.model.Shortcut
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlin.test.Test
@@ -24,7 +25,7 @@ class EditorViewModelTest {
 
     private fun newViewModel(): EditorViewModel {
         val blank = Shortcut(id = "s1", name = "Test")
-        return EditorViewModel(FakeRepository(), ActionRegistry(emptyList()), "s1", blank)
+        return EditorViewModel(FakeRepository(), ActionRegistry(emptyList()), ShortcutRunner(ActionRegistry(emptyList())), "s1", blank)
     }
 
     @Test

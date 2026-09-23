@@ -7,10 +7,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.shortcutalter.app.data.ShortcutRepository
+import com.shortcutalter.app.ui.ComposeUserInteraction
 import com.shortcutalter.core.editing.StepReorder
 import com.shortcutalter.core.engine.ActionRegistry
 import com.shortcutalter.core.engine.BlockParser
 import com.shortcutalter.core.engine.ControlFlow
+import com.shortcutalter.core.engine.RunResult
+import com.shortcutalter.core.engine.ShortcutRunner
+import com.shortcutalter.core.engine.Value
 import com.shortcutalter.core.model.ActionStep
 import com.shortcutalter.core.model.Shortcut
 import kotlinx.coroutines.launch
@@ -33,10 +37,16 @@ import java.util.UUID
 class EditorViewModel(
     private val repository: ShortcutRepository,
     val registry: ActionRegistry,
+    private val runner: ShortcutRunner,
     shortcutId: String,
     blank: Shortcut,
 ) : ViewModel() {
     var shortcut by mutableStateOf(repository.get(shortcutId) ?: blank)
+        private set
+
+    var runningInteraction by mutableStateOf<ComposeUserInteraction?>(null)
+        private set
+    var lastRunOutcome by mutableStateOf<RunResult?>(null)
         private set
 
     private val undoStack = ArrayDeque<List<ActionStep>>()
@@ -103,14 +113,29 @@ class EditorViewModel(
         repository.save(shortcut.copy(updatedAt = System.currentTimeMillis()))
     }
 
+    /** Test-runs the shortcut as it currently stands in the editor (unsaved edits
+     * included) — same visible-run shape as LibraryViewModel.run, so params the user
+     * just typed can be tried without leaving the editor to save first. */
+    fun run() {
+        val interaction = ComposeUserInteraction()
+        runningInteraction = interaction
+        viewModelScope.launch {
+            lastRunOutcome = runner.run(shortcut, interaction, Value.Empty)
+            runningInteraction = null
+        }
+    }
+
+    fun dismissOutcome() { lastRunOutcome = null }
+
     class Factory(
         private val repository: ShortcutRepository,
         private val registry: ActionRegistry,
+        private val runner: ShortcutRunner,
         private val shortcutId: String,
         private val blank: Shortcut,
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T =
-            EditorViewModel(repository, registry, shortcutId, blank) as T
+            EditorViewModel(repository, registry, runner, shortcutId, blank) as T
     }
 }
