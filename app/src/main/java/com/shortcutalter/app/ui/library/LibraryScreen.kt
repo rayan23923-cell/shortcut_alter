@@ -102,6 +102,11 @@ fun LibraryScreen(
                                             onClick = { menuExpanded = false; viewModel.setChargerDisconnectedShortcut(shortcut.id) },
                                         )
                                         DropdownMenuItem(
+                                            text = { Text(if (viewModel.bootShortcutId == shortcut.id) "On Boot ✓" else "Run on Boot") },
+                                            leadingIcon = { Icon(Icons.Default.Bolt, null) },
+                                            onClick = { menuExpanded = false; viewModel.setBootShortcut(shortcut.id) },
+                                        )
+                                        DropdownMenuItem(
                                             text = { Text("Delete") },
                                             leadingIcon = { Icon(Icons.Default.Delete, null) },
                                             onClick = { menuExpanded = false; viewModel.delete(shortcut.id) },

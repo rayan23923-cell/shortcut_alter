@@ -196,13 +196,19 @@ restrictions (same exemption `BOOT_COMPLETED` gets), so this should fire
 even from a killed process — not verified on-device, same caveat as
 every other Phase 3 item so far.
 
-**Suggested order for what's left:** boot-as-a-user-facing-trigger
-(distinct from `BootReceiver`'s existing reschedule-only role — "run this
-shortcut when the phone starts up") is the next-cheapest, another plain
-`BroadcastReceiver`, no new permission, same one-slot shape as charger.
-Wi-Fi network and NFC need a config UI (which network/tag) before they're
-usable, and share-into needs its own intent-filtered activity — all
-bigger than what shipped so far.
+**Boot-as-user-facing-trigger shipped:** `BootReceiver` now does two
+unrelated things on the same `ACTION_BOOT_COMPLETED` broadcast —
+rescheduling `TimeTrigger`s (its original job) and running whichever
+shortcut `BootTriggerStore` has assigned (one slot, same shape as the
+charger/tile), via `LibraryScreen`'s new "Run on Boot" item. No new
+manifest entry needed — the receiver was already registered.
+
+**What's left needs real UI work, not just another BroadcastReceiver:**
+Wi-Fi network trigger needs a picker for *which* network (SSID); NFC
+needs a "scan a tag to register it" flow; share-into needs its own
+intent-filtered activity to receive `ACTION_SEND`. All bigger than
+anything shipped in Phase 3 so far — pick whichever real usage demands
+first rather than doing them in table order.
 
 ## Phase 4 — Sync & backup
 
@@ -231,10 +237,12 @@ bigger than what shipped so far.
 **Phase 1 is done** (bar the deferred Bluetooth item — see its Phase 1
 note). **Phase 2 is done** except two deliberately-deferred items: the
 drag *gesture* itself (needs visual QA no sandbox here can do) and
-folders/tags (no real need yet — see their notes above). **Phase 3 has its
-first two items shipped** (widget, time trigger — see its section above,
-including a verification caveat worth reading before relying on either).
+folders/tags (no real need yet — see their notes above). **Phase 3 has
+five items shipped** (widget, time trigger, Quick Settings tile, charger
+connected/disconnected, boot — see its section above, including a
+verification caveat worth reading before relying on any of them).
 
-Next: pick up the rest of Phase 3's trigger table (boot/charger/Wi-Fi/NFC/
-Quick Settings Tile/share-into) in whatever order matches real demand, or
-move to Phase 4 (sync/backup) if triggers aren't the priority right now.
+Next: the three remaining Phase 3 triggers (Wi-Fi network, NFC,
+share-into) all need real UI work, not just another `BroadcastReceiver`
+— pick whichever real usage demands first. Or move to Phase 4 (sync/
+backup) if triggers aren't the priority right now.

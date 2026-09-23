@@ -10,6 +10,7 @@ import com.shortcutalter.app.platform.DocumentImporter
 import com.shortcutalter.app.platform.PhotoCapture
 import com.shortcutalter.app.platform.PlatformActionRegistry
 import com.shortcutalter.app.platform.permissions.PermissionGate
+import com.shortcutalter.app.trigger.BootTriggerStore
 import com.shortcutalter.app.trigger.ChargerEventStore
 import com.shortcutalter.app.trigger.TimeTriggerRepository
 import com.shortcutalter.app.trigger.TimeTriggerScheduler
@@ -69,6 +70,8 @@ class AppContainer(context: Context) {
     val tileShortcutController = TileShortcutController(context)
 
     val chargerEventStore = ChargerEventStore(context)
+
+    val bootTriggerStore = BootTriggerStore(context)
 
     val actionRegistry: ActionRegistry = ActionRegistry(
         CoreActions.all + PlatformActionRegistry.build(context, permissionGate, photoCapture),
