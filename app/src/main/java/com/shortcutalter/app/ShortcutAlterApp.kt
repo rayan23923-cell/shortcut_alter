@@ -35,5 +35,13 @@ class ShortcutAlterApp : Application() {
             IntentFilter(Intent.ACTION_AIRPLANE_MODE_CHANGED),
             ContextCompat.RECEIVER_NOT_EXPORTED,
         )
+
+        // ShakeDetectorService is a foreground service, not a manifest-registered
+        // receiver, so it doesn't restart itself after this process is killed — if the
+        // user had a shortcut assigned to shake, re-launch it here so the trigger
+        // survives a process restart the same way the others effectively do.
+        if (container.shakeTriggerStore.get() != null) {
+            container.startShakeService()
+        }
     }
 }

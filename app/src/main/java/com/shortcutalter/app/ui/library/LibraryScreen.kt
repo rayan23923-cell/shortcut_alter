@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Nfc
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Vibration
 import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material3.*
@@ -158,6 +159,15 @@ fun LibraryScreen(
             title = { Text("Couldn't set up trigger") },
             text = { Text(message) },
             confirmButton = { TextButton(onClick = viewModel::dismissWifiPermissionError) { Text("OK") } },
+        )
+    }
+
+    viewModel.shakePermissionError?.let { message ->
+        AlertDialog(
+            onDismissRequest = viewModel::dismissShakePermissionError,
+            title = { Text("Couldn't set up trigger") },
+            text = { Text(message) },
+            confirmButton = { TextButton(onClick = viewModel::dismissShakePermissionError) { Text("OK") } },
         )
     }
 
@@ -353,6 +363,18 @@ private fun ShortcutRow(
                                     viewModel.clearAirplaneModeOffShortcut()
                                 } else {
                                     viewModel.setAirplaneModeOffShortcut(shortcut.id)
+                                }
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(if (viewModel.shakeTriggerShortcutId == shortcut.id) "On Shake ✓" else "Run on Shake") },
+                            leadingIcon = { Icon(Icons.Default.Vibration, null) },
+                            onClick = {
+                                menuExpanded = false
+                                if (viewModel.shakeTriggerShortcutId == shortcut.id) {
+                                    viewModel.clearShakeTriggerShortcut()
+                                } else {
+                                    viewModel.setShakeTriggerShortcut(shortcut.id)
                                 }
                             },
                         )

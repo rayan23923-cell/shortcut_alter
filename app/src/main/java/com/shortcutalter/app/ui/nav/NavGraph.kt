@@ -46,6 +46,9 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
             container.backupManager,
             container.bluetoothEventStore,
             container.airplaneModeTriggerStore,
+            container.shakeTriggerStore,
+            { container.startShakeService() },
+            { container.stopShakeService() },
         ),
     )
 

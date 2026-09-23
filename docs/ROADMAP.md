@@ -293,6 +293,31 @@ Bluetooth-enable panel, not a trigger) — though that item has since been
 shipped too, separately (see its own note above). Same verification
 caveat as every other trigger here.
 
+**A ninth trigger shipped: shake gesture.** Per a user request for
+gesture-based invocation (matching iOS's "shake to undo"-adjacent idea,
+here repurposed as a general trigger): unlike every trigger above, there
+is no system broadcast for "the device was shaken", so `ShakeDetectorService`
+is a foreground service that registers a `SensorEventListener` on
+`TYPE_ACCELEROMETER` and runs `ShakeTriggerStore`'s assigned shortcut when
+total acceleration crosses ~2.5g, with a 1.5s cooldown against one shake
+firing repeatedly. Requires `FOREGROUND_SERVICE`/
+`FOREGROUND_SERVICE_SPECIAL_USE` (both normal, install-time-granted — no
+PermissionGate involvement) plus `POST_NOTIFICATIONS` (already required
+for `interaction.notify`, reused here since a foreground service needs a
+visible notification) — requested the same way as the Wi-Fi trigger's
+location permission, via `LibraryViewModel.setShakeTriggerShortcut`. Only
+runs while a shortcut is actually assigned (`LibraryScreen`'s "Run on
+Shake" toggle); `ShortcutAlterApp.onCreate` restarts it on process start if
+one still is, since — unlike a manifest receiver — a service doesn't
+survive a process death on its own. **Investigated but not built: a lock-
+button double-press trigger** (the other half of the same request) —
+Android deliberately never delivers power-key events to any app,
+Accessibility Service included; only OEM-specific Settings (e.g. Samsung's
+side-key remap) can bind it, and only to a fixed OEM-provided action list,
+never a third-party app's own shortcut. Same verification caveat as every
+other trigger: the actual shake-detection feel/threshold could not be
+tested on a real device from this sandbox.
+
 ## Phase 4 — Sync & backup
 
 **Manual backup/restore shipped (the "simpler first cut" below):**

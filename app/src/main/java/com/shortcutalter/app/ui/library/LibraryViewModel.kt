@@ -15,6 +15,7 @@ import com.shortcutalter.app.trigger.AirplaneModeTriggerStore
 import com.shortcutalter.app.trigger.BluetoothEventStore
 import com.shortcutalter.app.trigger.BootTriggerStore
 import com.shortcutalter.app.trigger.ChargerEventStore
+import com.shortcutalter.app.trigger.ShakeTriggerStore
 import com.shortcutalter.app.trigger.TimeTriggerRepository
 import com.shortcutalter.app.trigger.TimeTriggerScheduler
 import com.shortcutalter.app.trigger.WifiTriggerStore
@@ -43,6 +44,9 @@ class LibraryViewModel(
     private val backupManager: BackupManager,
     private val bluetoothEventStore: BluetoothEventStore,
     private val airplaneModeTriggerStore: AirplaneModeTriggerStore,
+    private val shakeTriggerStore: ShakeTriggerStore,
+    private val onStartShakeService: () -> Unit,
+    private val onStopShakeService: () -> Unit,
 ) : ViewModel() {
     val shortcuts: StateFlow<List<Shortcut>> = repository.shortcuts
     val triggers: StateFlow<List<TimeTrigger>> = timeTriggerRepository.triggers
@@ -66,6 +70,10 @@ class LibraryViewModel(
     var airplaneModeOnShortcutId by mutableStateOf(airplaneModeTriggerStore.onShortcutId())
         private set
     var airplaneModeOffShortcutId by mutableStateOf(airplaneModeTriggerStore.offShortcutId())
+        private set
+    var shakeTriggerShortcutId by mutableStateOf(shakeTriggerStore.get())
+        private set
+    var shakePermissionError by mutableStateOf<String?>(null)
         private set
 
     var runningInteraction by mutableStateOf<ComposeUserInteraction?>(null)
@@ -259,6 +267,28 @@ class LibraryViewModel(
         airplaneModeOffShortcutId = null
     }
 
+    /** One shortcut runs on a physical shake — needs POST_NOTIFICATIONS (same
+     * PlatformCapability as interaction.notify) since ShakeDetectorService is a
+     * foreground service and those require a visible notification while running. */
+    fun setShakeTriggerShortcut(shortcutId: String) = viewModelScope.launch {
+        try {
+            permissionGate.ensure("interaction.notify")
+            shakeTriggerStore.set(shortcutId)
+            shakeTriggerShortcutId = shortcutId
+            onStartShakeService()
+        } catch (e: Exception) {
+            shakePermissionError = e.message ?: "Couldn't set up the shake trigger"
+        }
+    }
+
+    fun clearShakeTriggerShortcut() {
+        shakeTriggerStore.clear()
+        shakeTriggerShortcutId = null
+        onStopShakeService()
+    }
+
+    fun dismissShakePermissionError() { shakePermissionError = null }
+
     class Factory(
         private val repository: ShortcutRepository,
         private val runner: ShortcutRunner,
@@ -274,6 +304,9 @@ class LibraryViewModel(
         private val backupManager: BackupManager,
         private val bluetoothEventStore: BluetoothEventStore,
         private val airplaneModeTriggerStore: AirplaneModeTriggerStore,
+        private val shakeTriggerStore: ShakeTriggerStore,
+        private val onStartShakeService: () -> Unit,
+        private val onStopShakeService: () -> Unit,
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T =
@@ -282,6 +315,7 @@ class LibraryViewModel(
                 timeTriggerRepository, timeTriggerScheduler,
                 chargerEventStore, bootTriggerStore, wifiTriggerStore, permissionGate,
                 onStartNfcRegistration, backupManager, bluetoothEventStore, airplaneModeTriggerStore,
+                shakeTriggerStore, onStartShakeService, onStopShakeService,
             ) as T
     }
 }

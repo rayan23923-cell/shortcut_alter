@@ -2,7 +2,9 @@ package com.shortcutalter.app.di
 
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import android.net.Uri
+import androidx.core.content.ContextCompat
 import com.shortcutalter.app.data.BackupManager
 import com.shortcutalter.app.data.FileShortcutRepository
 import com.shortcutalter.app.data.RecentActionsStore
@@ -19,6 +21,8 @@ import com.shortcutalter.app.trigger.BluetoothEventStore
 import com.shortcutalter.app.trigger.BootTriggerStore
 import com.shortcutalter.app.trigger.ChargerEventStore
 import com.shortcutalter.app.trigger.NfcTagRepository
+import com.shortcutalter.app.trigger.ShakeDetectorService
+import com.shortcutalter.app.trigger.ShakeTriggerStore
 import com.shortcutalter.app.trigger.TimeTriggerRepository
 import com.shortcutalter.app.trigger.TimeTriggerScheduler
 import com.shortcutalter.app.trigger.WifiTriggerStore
@@ -85,6 +89,19 @@ class AppContainer(context: Context) {
     val bootTriggerStore = BootTriggerStore(context)
 
     val wifiTriggerStore = WifiTriggerStore(context)
+
+    val shakeTriggerStore = ShakeTriggerStore(context)
+
+    /** Starts/stops ShakeDetectorService — a foreground service, so this must use
+     * startForegroundService (plain startService would crash on O+ once the service
+     * calls Service.startForeground itself). */
+    fun startShakeService() {
+        ContextCompat.startForegroundService(context, Intent(context, ShakeDetectorService::class.java))
+    }
+
+    fun stopShakeService() {
+        context.stopService(Intent(context, ShakeDetectorService::class.java))
+    }
 
     val nfcTagRepository = NfcTagRepository(File(context.filesDir, "nfc_tags.json"))
 

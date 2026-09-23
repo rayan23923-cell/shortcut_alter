@@ -69,6 +69,17 @@
     -->
     <uses-permission android:name="android.permission.INTERNET" /> <!-- web.get_contents -->
 
+    <!--
+        Phase 12: the shake trigger. Both are normal (install-time-granted, no
+        PermissionGate involvement) permissions required to run any foreground service
+        on API 34+ — ShakeDetectorService is one because there's no system broadcast for
+        "the device was shaken" the way there is for boot/charger/airplane-mode, so
+        something has to keep listening on the accelerometer for as long as the user has
+        a shortcut assigned to it. See ShakeDetectorService's doc comment.
+    -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" /> <!-- trigger.shake -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" /> <!-- trigger.shake -->
+
     <uses-feature android:name="android.hardware.camera.flash" android:required="false" />
     <uses-feature android:name="android.hardware.nfc" android:required="false" />
 
@@ -237,5 +248,20 @@
                 <action android:name="android.bluetooth.device.action.ACL_DISCONNECTED" />
             </intent-filter>
         </receiver>
+
+        <!-- Phase 12: the shake trigger's always-on accelerometer listener (see
+             ShakeDetectorService's doc comment for why this has to be a foreground
+             service rather than a manifest-registered receiver). "specialUse" is the
+             API 34+ catch-all foreground-service type for cases (like gesture detection)
+             none of the named types (location, mediaPlayback, etc.) fit — the required
+             PROPERTY_SPECIAL_USE_FGS_SUBTYPE below is exactly this explanation. -->
+        <service
+            android:name=".trigger.ShakeDetectorService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Listens to the accelerometer to run a user-assigned shortcut on a shake gesture" />
+        </service>
     </application>
 </manifest>
