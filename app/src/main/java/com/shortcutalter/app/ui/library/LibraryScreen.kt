@@ -12,6 +12,7 @@ import androidx.compose.material.icons.filled.FileUpload
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -80,6 +81,11 @@ fun LibraryScreen(
                                             text = { Text("Schedule") },
                                             leadingIcon = { Icon(Icons.Default.Schedule, null) },
                                             onClick = { menuExpanded = false; schedulingShortcut = shortcut },
+                                        )
+                                        DropdownMenuItem(
+                                            text = { Text(if (viewModel.tileShortcutId == shortcut.id) "Quick Tile ✓" else "Set as Quick Tile") },
+                                            leadingIcon = { Icon(Icons.Default.Bolt, null) },
+                                            onClick = { menuExpanded = false; viewModel.setTileShortcut(shortcut.id) },
                                         )
                                         DropdownMenuItem(
                                             text = { Text("Delete") },

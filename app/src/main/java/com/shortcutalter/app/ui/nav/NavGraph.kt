@@ -36,6 +36,7 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
             container.documentImporter,
             container.timeTriggerRepository,
             container.timeTriggerScheduler,
+            container.tileShortcutController,
         ),
     )
 

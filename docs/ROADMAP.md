@@ -124,7 +124,7 @@ Service — invasive, avoid), but these map cleanly:
 | Connects to Wi-Fi network | `BroadcastReceiver` on `WifiManager.NETWORK_STATE_CHANGED_ACTION`, filter by SSID |
 | NFC tag scanned | `NfcAdapter` foreground dispatch, or a `TAG_DISCOVERED` intent filter |
 | ~~Home screen widget tap~~ | `AppWidgetProvider` — one shortcut per widget instance |
-| Quick Settings Tile tap | `TileService` |
+| ~~Quick Settings Tile tap~~ | `TileService` — one tile for the whole app (Android's model, not a limitation here), running whichever shortcut was last assigned via `LibraryScreen` |
 | Shared into from another app | `Intent.ACTION_SEND`/`ACTION_SEND_MULTIPLE` intent filter on a lightweight "run shortcut with this input" activity |
 
 **Architecture implication:** introduce a `Trigger` model (parallel to
@@ -180,8 +180,20 @@ race instead of just moving it. Same **verification caveat as the
 widget**: the actual on-device alarm/notification behavior could not be
 tested here — confirm on a real device.
 
-**Suggested order for what's left:** the rest of the trigger table above
-(boot, charger, Wi-Fi, NFC, Quick Settings Tile, share-into), then Phase 4.
+**Quick Settings Tile shipped:** `ShortcutTileService` — Android gives one
+tile per declared `TileService`, not one per placement like the widget, so
+there's exactly one, running whichever shortcut `LibraryScreen`'s
+"Set as Quick Tile" menu item last assigned (`TileShortcutController`/
+`TileShortcutStore`, plain SharedPreferences — one string, not worth
+anything heavier). Reuses `HeadlessUserInteraction` like every other
+trigger. Same verification caveat as the widget/time trigger.
+
+**Suggested order for what's left:** charger connected/disconnected and
+boot-as-a-user-facing-trigger (distinct from `BootReceiver`'s existing
+reschedule-only role) are the next-cheapest — both plain
+`BroadcastReceiver`s, no new permission. Wi-Fi network and NFC need a
+config UI (which network/tag) before they're usable, and share-into needs
+its own intent-filtered activity — all bigger than what shipped so far.
 
 ## Phase 4 — Sync & backup
 

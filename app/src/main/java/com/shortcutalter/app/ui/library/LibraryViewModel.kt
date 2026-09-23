@@ -12,6 +12,7 @@ import com.shortcutalter.app.platform.DocumentImporter
 import com.shortcutalter.app.trigger.TimeTriggerRepository
 import com.shortcutalter.app.trigger.TimeTriggerScheduler
 import com.shortcutalter.app.ui.ComposeUserInteraction
+import com.shortcutalter.app.widget.TileShortcutController
 import com.shortcutalter.core.engine.RunResult
 import com.shortcutalter.core.engine.ShortcutRunner
 import com.shortcutalter.core.engine.Value
@@ -28,9 +29,13 @@ class LibraryViewModel(
     private val importer: DocumentImporter,
     private val timeTriggerRepository: TimeTriggerRepository,
     private val timeTriggerScheduler: TimeTriggerScheduler,
+    private val tileShortcutController: TileShortcutController,
 ) : ViewModel() {
     val shortcuts: StateFlow<List<Shortcut>> = repository.shortcuts
     val triggers: StateFlow<List<TimeTrigger>> = timeTriggerRepository.triggers
+
+    var tileShortcutId by mutableStateOf(tileShortcutController.current())
+        private set
 
     var runningInteraction by mutableStateOf<ComposeUserInteraction?>(null)
         private set
@@ -92,6 +97,12 @@ class LibraryViewModel(
         timeTriggerRepository.delete(shortcutId)
     }
 
+    /** There is exactly one Quick Settings tile — assigning a new shortcut replaces the last one. */
+    fun setTileShortcut(shortcutId: String) {
+        tileShortcutController.assign(shortcutId)
+        tileShortcutId = shortcutId
+    }
+
     class Factory(
         private val repository: ShortcutRepository,
         private val runner: ShortcutRunner,
@@ -99,9 +110,13 @@ class LibraryViewModel(
         private val importer: DocumentImporter,
         private val timeTriggerRepository: TimeTriggerRepository,
         private val timeTriggerScheduler: TimeTriggerScheduler,
+        private val tileShortcutController: TileShortcutController,
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T =
-            LibraryViewModel(repository, runner, exporter, importer, timeTriggerRepository, timeTriggerScheduler) as T
+            LibraryViewModel(
+                repository, runner, exporter, importer,
+                timeTriggerRepository, timeTriggerScheduler, tileShortcutController,
+            ) as T
     }
 }

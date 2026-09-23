@@ -78,8 +78,8 @@
         </receiver>
 
         <!-- The system (not this app) launches this to let the user pick a shortcut when
-             placing the widget, so it must be exported — the one deliberate exception to
-             every other activity/receiver here being internal-only. -->
+             placing the widget, so it must be exported — like ShortcutTileService below,
+             one of the few deliberate exceptions to everything else here being internal-only. -->
         <activity
             android:name=".widget.WidgetConfigActivity"
             android:exported="true"
@@ -108,5 +108,21 @@
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
             </intent-filter>
         </receiver>
+
+        <!-- Phase 3: a single Quick Settings tile that runs one designated shortcut (see
+             ShortcutTileService's doc comment for why it's one tile, not one per shortcut
+             like the widget). exported="true" + the BIND_QUICK_SETTINGS_TILE permission
+             attribute is the standard, required TileService pattern — only the system can
+             bind to it, the same shape as WidgetConfigActivity's exception above. -->
+        <service
+            android:name=".widget.ShortcutTileService"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
     </application>
 </manifest>
