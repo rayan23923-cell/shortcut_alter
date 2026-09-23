@@ -13,7 +13,9 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.filled.Nfc
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -34,6 +36,7 @@ fun LibraryScreen(
     val shortcuts by viewModel.shortcuts.collectAsStateWithLifecycle()
     val triggers by viewModel.triggers.collectAsStateWithLifecycle()
     var schedulingShortcut by remember { mutableStateOf<Shortcut?>(null) }
+    var wifiTriggerShortcut by remember { mutableStateOf<Shortcut?>(null) }
 
     Scaffold(
         topBar = {
@@ -107,6 +110,18 @@ fun LibraryScreen(
                                             onClick = { menuExpanded = false; viewModel.setBootShortcut(shortcut.id) },
                                         )
                                         DropdownMenuItem(
+                                            text = {
+                                                Text(if (viewModel.wifiTriggerShortcutId == shortcut.id) "On Wi-Fi Connect ✓" else "Run on Wi-Fi Connect")
+                                            },
+                                            leadingIcon = { Icon(Icons.Default.Wifi, null) },
+                                            onClick = { menuExpanded = false; wifiTriggerShortcut = shortcut },
+                                        )
+                                        DropdownMenuItem(
+                                            text = { Text("Register NFC Tag") },
+                                            leadingIcon = { Icon(Icons.Default.Nfc, null) },
+                                            onClick = { menuExpanded = false; viewModel.startNfcRegistration(shortcut.id) },
+                                        )
+                                        DropdownMenuItem(
                                             text = { Text("Delete") },
                                             leadingIcon = { Icon(Icons.Default.Delete, null) },
                                             onClick = { menuExpanded = false; viewModel.delete(shortcut.id) },
@@ -155,6 +170,57 @@ fun LibraryScreen(
             onDismiss = { schedulingShortcut = null },
         )
     }
+
+    viewModel.wifiPermissionError?.let { message ->
+        AlertDialog(
+            onDismissRequest = viewModel::dismissWifiPermissionError,
+            title = { Text("Couldn't set up trigger") },
+            text = { Text(message) },
+            confirmButton = { TextButton(onClick = viewModel::dismissWifiPermissionError) { Text("OK") } },
+        )
+    }
+
+    wifiTriggerShortcut?.let { shortcut ->
+        WifiTriggerDialog(
+            shortcut = shortcut,
+            existingSsid = if (viewModel.wifiTriggerShortcutId == shortcut.id) viewModel.wifiTriggerSsid else null,
+            onSet = { ssid -> viewModel.setWifiTrigger(shortcut.id, ssid); wifiTriggerShortcut = null },
+            onDismiss = { wifiTriggerShortcut = null },
+        )
+    }
+}
+
+@Composable
+private fun WifiTriggerDialog(
+    shortcut: Shortcut,
+    existingSsid: String?,
+    onSet: (ssid: String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var ssid by remember { mutableStateOf(existingSsid.orEmpty()) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Run \"${shortcut.name}\" on Wi-Fi connect") },
+        text = {
+            Column {
+                Text("Runs automatically whenever this device connects to the given network (only while the app is running — see docs/ROADMAP.md).")
+                Spacer(Modifier.height(12.dp))
+                OutlinedTextField(
+                    value = ssid,
+                    onValueChange = { ssid = it },
+                    label = { Text("Network name (SSID)") },
+                    singleLine = true,
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onSet(ssid) }, enabled = ssid.isNotBlank()) { Text("Set") }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Cancel") }
+        },
+    )
 }
 
 @Composable

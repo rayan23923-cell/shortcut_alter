@@ -12,8 +12,10 @@ import com.shortcutalter.app.platform.PlatformActionRegistry
 import com.shortcutalter.app.platform.permissions.PermissionGate
 import com.shortcutalter.app.trigger.BootTriggerStore
 import com.shortcutalter.app.trigger.ChargerEventStore
+import com.shortcutalter.app.trigger.NfcTagRepository
 import com.shortcutalter.app.trigger.TimeTriggerRepository
 import com.shortcutalter.app.trigger.TimeTriggerScheduler
+import com.shortcutalter.app.trigger.WifiTriggerStore
 import com.shortcutalter.app.widget.TileShortcutController
 import com.shortcutalter.core.actions.CoreActions
 import com.shortcutalter.core.engine.ActionRegistry
@@ -72,6 +74,14 @@ class AppContainer(context: Context) {
     val chargerEventStore = ChargerEventStore(context)
 
     val bootTriggerStore = BootTriggerStore(context)
+
+    val wifiTriggerStore = WifiTriggerStore(context)
+
+    val nfcTagRepository = NfcTagRepository(File(context.filesDir, "nfc_tags.json"))
+
+    /** Set by LibraryScreen to a shortcut id while "Register NFC Tag" is awaiting a scan;
+     * MainActivity checks this first when a tag is discovered. Null the rest of the time. */
+    var pendingNfcRegistration: String? = null
 
     val actionRegistry: ActionRegistry = ActionRegistry(
         CoreActions.all + PlatformActionRegistry.build(context, permissionGate, photoCapture),

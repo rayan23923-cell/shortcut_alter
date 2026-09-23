@@ -32,7 +32,23 @@
     -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" /> <!-- trigger.reschedule_on_boot -->
 
+    <!--
+        NFC is a normal (install-time-granted, no runtime dialog, no PermissionGate
+        involvement) permission — needed so MainActivity can receive TAG_DISCOVERED and
+        run/register against a scanned tag (see trigger/NfcTagRepository).
+    -->
+    <uses-permission android:name="android.permission.NFC" /> <!-- trigger.nfc_tag -->
+
+    <!--
+        ACCESS_WIFI_STATE is a normal permission (install-time-granted) needed just to
+        query WifiManager at all; reading the actual connected SSID additionally needs
+        ACCESS_FINE_LOCATION, already declared above — see trigger.wifi_connect's
+        PlatformCapability entry and WifiTriggerReceiver's doc comment.
+    -->
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" /> <!-- trigger.wifi_connect -->
+
     <uses-feature android:name="android.hardware.camera.flash" android:required="false" />
+    <uses-feature android:name="android.hardware.nfc" android:required="false" />
 
     <application
         android:name=".ShortcutAlterApp"
@@ -49,6 +65,30 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <!-- Phase 3: the NFC tag trigger — TAG_DISCOVERED is the system's catch-all
+                 fallback for a tag no more specific installed app claims first, so this
+                 also brings MainActivity to the foreground (it can launch it from a
+                 killed process) whenever a registered or new tag is scanned. See
+                 MainActivity's handleNfcIntent() and trigger/NfcTagRepository. -->
+            <intent-filter>
+                <action android:name="android.nfc.action.TAG_DISCOVERED" />
+            </intent-filter>
+        </activity>
+
+        <!-- The system share sheet (not this app) launches this, so it must be exported —
+             same kind of deliberate exception as WidgetConfigActivity/ShortcutTileService
+             above. -->
+        <activity
+            android:name=".share.ShareReceiverActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:theme="@style/Theme.ShortcutAlter">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
             </intent-filter>
         </activity>
 

@@ -1,7 +1,11 @@
 package com.shortcutalter.app
 
 import android.app.Application
+import android.content.IntentFilter
+import android.net.wifi.WifiManager
+import androidx.core.content.ContextCompat
 import com.shortcutalter.app.di.AppContainer
+import com.shortcutalter.app.trigger.WifiTriggerReceiver
 
 class ShortcutAlterApp : Application() {
     lateinit var container: AppContainer
@@ -10,5 +14,15 @@ class ShortcutAlterApp : Application() {
     override fun onCreate() {
         super.onCreate()
         container = AppContainer(this)
+
+        // See WifiTriggerReceiver's doc comment: this broadcast can't be declared in the
+        // manifest on API 26+, so it's registered dynamically here instead — meaning the
+        // Wi-Fi trigger only fires while this process is alive.
+        ContextCompat.registerReceiver(
+            this,
+            WifiTriggerReceiver(),
+            IntentFilter(WifiManager.NETWORK_STATE_CHANGED_ACTION),
+            ContextCompat.RECEIVER_NOT_EXPORTED,
+        )
     }
 }

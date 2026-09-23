@@ -2,8 +2,11 @@ package com.shortcutalter.app
 
 import android.content.Intent
 import android.net.Uri
+import android.nfc.NfcAdapter
+import android.nfc.Tag
 import android.os.Bundle
 import android.provider.Settings
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
@@ -12,7 +15,12 @@ import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import com.shortcutalter.app.ui.nav.ShortcutAlterNavGraph
 import com.shortcutalter.app.ui.theme.ShortcutAlterTheme
+import com.shortcutalter.app.widget.HeadlessUserInteraction
+import com.shortcutalter.core.engine.Value
+import com.shortcutalter.core.model.NfcTagBinding
+import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.launch
 
 /**
  * Owns the (at most one of each) ActivityResultLaunchers a process may have and turns
@@ -78,6 +86,43 @@ class MainActivity : ComponentActivity() {
                     ShortcutAlterNavGraph(container)
                 }
             }
+        }
+
+        // Cold-launched by a tag scan (see the manifest's TAG_DISCOVERED intent-filter).
+        handleNfcIntent(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleNfcIntent(intent)
+    }
+
+    /**
+     * Either binds the scanned tag to the shortcut awaiting registration
+     * ([com.shortcutalter.app.di.AppContainer.pendingNfcRegistration]), or — the normal
+     * case — runs whichever shortcut is already bound to it. Silently does nothing for
+     * an unregistered tag with no pending registration.
+     */
+    private fun handleNfcIntent(intent: Intent) {
+        if (intent.action != NfcAdapter.ACTION_TAG_DISCOVERED) return
+        @Suppress("DEPRECATION")
+        val tag = intent.getParcelableExtra<Tag>(NfcAdapter.EXTRA_TAG) ?: return
+        val tagId = tag.id.joinToString("") { "%02x".format(it) }
+
+        val container = (application as ShortcutAlterApp).container
+        val pendingShortcutId = container.pendingNfcRegistration
+        if (pendingShortcutId != null) {
+            container.nfcTagRepository.save(NfcTagBinding(tagId = tagId, shortcutId = pendingShortcutId))
+            container.pendingNfcRegistration = null
+            Toast.makeText(this, "NFC tag registered", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        val binding = container.nfcTagRepository.forTag(tagId) ?: return
+        lifecycleScope.launch {
+            val shortcut = container.repository.get(binding.shortcutId) ?: return@launch
+            container.runner.run(shortcut, HeadlessUserInteraction(this@MainActivity), Value.Empty)
         }
     }
 }

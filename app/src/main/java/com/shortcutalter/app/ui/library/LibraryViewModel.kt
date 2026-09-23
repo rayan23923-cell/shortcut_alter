@@ -9,10 +9,12 @@ import androidx.lifecycle.viewModelScope
 import com.shortcutalter.app.data.ShortcutExporter
 import com.shortcutalter.app.data.ShortcutRepository
 import com.shortcutalter.app.platform.DocumentImporter
+import com.shortcutalter.app.platform.permissions.PermissionGate
 import com.shortcutalter.app.trigger.BootTriggerStore
 import com.shortcutalter.app.trigger.ChargerEventStore
 import com.shortcutalter.app.trigger.TimeTriggerRepository
 import com.shortcutalter.app.trigger.TimeTriggerScheduler
+import com.shortcutalter.app.trigger.WifiTriggerStore
 import com.shortcutalter.app.ui.ComposeUserInteraction
 import com.shortcutalter.app.widget.TileShortcutController
 import com.shortcutalter.core.engine.RunResult
@@ -34,6 +36,9 @@ class LibraryViewModel(
     private val tileShortcutController: TileShortcutController,
     private val chargerEventStore: ChargerEventStore,
     private val bootTriggerStore: BootTriggerStore,
+    private val wifiTriggerStore: WifiTriggerStore,
+    private val permissionGate: PermissionGate,
+    private val onStartNfcRegistration: (String) -> Unit,
 ) : ViewModel() {
     val shortcuts: StateFlow<List<Shortcut>> = repository.shortcuts
     val triggers: StateFlow<List<TimeTrigger>> = timeTriggerRepository.triggers
@@ -45,6 +50,12 @@ class LibraryViewModel(
     var chargerDisconnectedShortcutId by mutableStateOf(chargerEventStore.disconnectedShortcutId())
         private set
     var bootShortcutId by mutableStateOf(bootTriggerStore.get())
+        private set
+    var wifiTriggerShortcutId by mutableStateOf(wifiTriggerStore.shortcutId())
+        private set
+    var wifiTriggerSsid by mutableStateOf(wifiTriggerStore.ssid())
+        private set
+    var wifiPermissionError by mutableStateOf<String?>(null)
         private set
 
     var runningInteraction by mutableStateOf<ComposeUserInteraction?>(null)
@@ -130,6 +141,26 @@ class LibraryViewModel(
         bootShortcutId = shortcutId
     }
 
+    /** One Wi-Fi trigger — assigning a new SSID/shortcut replaces the last one. Needs
+     * ACCESS_FINE_LOCATION (see trigger.wifi_connect's PlatformCapability) to read the
+     * connected SSID later, so it's requested up front here while an Activity exists. */
+    fun setWifiTrigger(shortcutId: String, ssid: String) = viewModelScope.launch {
+        try {
+            permissionGate.ensure("trigger.wifi_connect")
+            wifiTriggerStore.set(ssid, shortcutId)
+            wifiTriggerShortcutId = shortcutId
+            wifiTriggerSsid = ssid
+        } catch (e: Exception) {
+            wifiPermissionError = e.message ?: "Couldn't set up the Wi-Fi trigger"
+        }
+    }
+
+    fun dismissWifiPermissionError() { wifiPermissionError = null }
+
+    /** Arms MainActivity to bind the next scanned NFC tag to this shortcut instead of
+     * running whatever tag it already knows about — see AppContainer.pendingNfcRegistration. */
+    fun startNfcRegistration(shortcutId: String) = onStartNfcRegistration(shortcutId)
+
     class Factory(
         private val repository: ShortcutRepository,
         private val runner: ShortcutRunner,
@@ -140,13 +171,17 @@ class LibraryViewModel(
         private val tileShortcutController: TileShortcutController,
         private val chargerEventStore: ChargerEventStore,
         private val bootTriggerStore: BootTriggerStore,
+        private val wifiTriggerStore: WifiTriggerStore,
+        private val permissionGate: PermissionGate,
+        private val onStartNfcRegistration: (String) -> Unit,
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T =
             LibraryViewModel(
                 repository, runner, exporter, importer,
                 timeTriggerRepository, timeTriggerScheduler, tileShortcutController,
-                chargerEventStore, bootTriggerStore,
+                chargerEventStore, bootTriggerStore, wifiTriggerStore, permissionGate,
+                onStartNfcRegistration,
             ) as T
     }
 }

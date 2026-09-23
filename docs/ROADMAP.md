@@ -121,11 +121,11 @@ Service — invasive, avoid), but these map cleanly:
 | ~~Time of day / repeating~~ | `AlarmManager.setAndAllowWhileIdle` (inexact — no `SCHEDULE_EXACT_ALARM` permission needed; see `TimeTriggerScheduler`) |
 | Device boots | `BroadcastReceiver` on `ACTION_BOOT_COMPLETED` (`RECEIVE_BOOT_COMPLETED`) |
 | ~~Charger connected/disconnected~~ | `BroadcastReceiver` on `ACTION_POWER_CONNECTED`/`_DISCONNECTED` — one shortcut per event, same "one slot" simplification as the Quick Settings tile |
-| Connects to Wi-Fi network | `BroadcastReceiver` on `WifiManager.NETWORK_STATE_CHANGED_ACTION`, filter by SSID |
-| NFC tag scanned | `NfcAdapter` foreground dispatch, or a `TAG_DISCOVERED` intent filter |
+| ~~Connects to Wi-Fi network~~ | `BroadcastReceiver` on `WifiManager.NETWORK_STATE_CHANGED_ACTION`, filter by SSID |
+| ~~NFC tag scanned~~ | `TAG_DISCOVERED` intent filter on `MainActivity` |
 | ~~Home screen widget tap~~ | `AppWidgetProvider` — one shortcut per widget instance |
 | ~~Quick Settings Tile tap~~ | `TileService` — one tile for the whole app (Android's model, not a limitation here), running whichever shortcut was last assigned via `LibraryScreen` |
-| Shared into from another app | `Intent.ACTION_SEND`/`ACTION_SEND_MULTIPLE` intent filter on a lightweight "run shortcut with this input" activity |
+| ~~Shared into from another app~~ | `Intent.ACTION_SEND` intent filter on a lightweight "run shortcut with this input" activity |
 
 **Architecture implication:** introduce a `Trigger` model (parallel to
 `ActionStep`) and a `TriggerRegistry`, each trigger type owning its own
@@ -203,12 +203,57 @@ shortcut `BootTriggerStore` has assigned (one slot, same shape as the
 charger/tile), via `LibraryScreen`'s new "Run on Boot" item. No new
 manifest entry needed — the receiver was already registered.
 
-**What's left needs real UI work, not just another BroadcastReceiver:**
-Wi-Fi network trigger needs a picker for *which* network (SSID); NFC
-needs a "scan a tag to register it" flow; share-into needs its own
-intent-filtered activity to receive `ACTION_SEND`. All bigger than
-anything shipped in Phase 3 so far — pick whichever real usage demands
-first rather than doing them in table order.
+**Wi-Fi network trigger shipped:** one slot (`WifiTriggerStore`, SSID +
+shortcut id), set via a new "Run on Wi-Fi Connect" `LibraryScreen`
+overflow-menu item (a dialog with a plain SSID text field — no network
+picker/scan, kept simple like the time trigger's hour/minute fields).
+Reading the *connected* SSID needs `ACCESS_FINE_LOCATION` on API 27+ (new
+`trigger.wifi_connect` `PlatformCapability`, requested up front in
+`LibraryViewModel.setWifiTrigger` while an Activity exists — reuses the
+same permission `device.get_location` already declares, no new manifest
+line for it). `WifiTriggerReceiver` is the one Phase 3 trigger that
+*cannot* be manifest-registered at all: `NETWORK_STATE_CHANGED_ACTION` is
+not on Android 8+'s implicit-broadcast exemption list (unlike
+`BOOT_COMPLETED`/`ACTION_POWER_CONNECTED`), so it's registered dynamically
+in `ShortcutAlterApp.onCreate` instead — meaning, unlike every other
+trigger here, it only fires while the app process is alive. Same
+verification caveat as every other Phase 3 item: not confirmed on a real
+device from this sandbox.
+
+**NFC tag trigger shipped:** many-slot (unlike every other Phase 3
+trigger) — `NfcTagRepository` (`:app/trigger`, JSON-file-backed, one
+`NfcTagBinding(tagId, shortcutId)` per registered tag) since scanning
+several distinct physical tags to run different shortcuts is the realistic
+use case. Registration has no dedicated scan screen: "Register NFC Tag" in
+`LibraryScreen`'s overflow menu just arms
+`AppContainer.pendingNfcRegistration` with the target shortcut id, and
+whichever tag is scanned next binds to it. `MainActivity` doubles as both
+the registration and run endpoint via the manifest's `TAG_DISCOVERED`
+intent-filter (`onCreate` for a cold launch by a scan, `onNewIntent` for a
+warm one, `launchMode="singleTop"` so a scan while already open reuses the
+same instance) — checks `pendingNfcRegistration` first, otherwise looks up
+the tag in `NfcTagRepository` and runs it headlessly. `NFC` and
+`android.hardware.nfc` (`required="false"`, since NFC-less devices should
+still install fine) are both normal, install-time permissions — no runtime
+dialog, no `PermissionGate` involvement, same category as
+`RECEIVE_BOOT_COMPLETED`. Same verification caveat: no NFC hardware in
+this sandbox to scan a real tag against.
+
+**Share-into shipped:** `ShareReceiverActivity` (`:app/share`), the one
+trigger that's a normal *visible* run (`ComposeUserInteraction`, not
+`HeadlessUserInteraction`) since the user is actively present for a share
+action — receives `ACTION_SEND` (`text/plain` only) from the system share
+sheet, lets the user pick which shortcut runs with the shared text as its
+input value, and finishes itself once the run completes (or shows the
+failure dialog first). `exported="true"` for the same reason as
+`WidgetConfigActivity`/`ShortcutTileService`: the system, not this app,
+launches it.
+
+**Phase 3 is now fully shipped — all eight triggers from the table above.**
+Every item still carries the same standing verification caveat: none of
+this could be confirmed against real on-device behavior (widget rendering,
+alarms firing, NFC scans, actual Wi-Fi roaming) from this sandbox — test on
+a real device before relying on any of it.
 
 ## Phase 4 — Sync & backup
 
@@ -237,12 +282,13 @@ first rather than doing them in table order.
 **Phase 1 is done** (bar the deferred Bluetooth item — see its Phase 1
 note). **Phase 2 is done** except two deliberately-deferred items: the
 drag *gesture* itself (needs visual QA no sandbox here can do) and
-folders/tags (no real need yet — see their notes above). **Phase 3 has
-five items shipped** (widget, time trigger, Quick Settings tile, charger
-connected/disconnected, boot — see its section above, including a
-verification caveat worth reading before relying on any of them).
+folders/tags (no real need yet — see their notes above). **Phase 3 is
+now fully done — all eight triggers shipped** (widget, time trigger,
+Quick Settings tile, charger connected/disconnected, boot, Wi-Fi network,
+NFC tag, share-into — see its section above, including a verification
+caveat worth reading before relying on any of them).
 
-Next: the three remaining Phase 3 triggers (Wi-Fi network, NFC,
-share-into) all need real UI work, not just another `BroadcastReceiver`
-— pick whichever real usage demands first. Or move to Phase 4 (sync/
-backup) if triggers aren't the priority right now.
+Next: **Phase 4 (sync & backup)** — pick between the Google Drive
+AppData approach and the simpler `ACTION_CREATE_DOCUMENT` manual-backup
+cut described above; the latter is the lower-risk first step since it
+needs no OAuth flow at all.

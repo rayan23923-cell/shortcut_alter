@@ -36,6 +36,11 @@ object PlatformCapabilities {
             android.Manifest.permission.ACCESS_FINE_LOCATION,
             "To read the device's last known location.",
         ),
+        PlatformCapability(
+            "trigger.wifi_connect",
+            android.Manifest.permission.ACCESS_FINE_LOCATION,
+            "To detect which Wi-Fi network you're connected to.",
+        ),
     )
 
     private val byAction = all.associateBy { it.actionType }
