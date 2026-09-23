@@ -123,7 +123,7 @@ Service — invasive, avoid), but these map cleanly:
 | Charger connected/disconnected | `BroadcastReceiver` on `ACTION_POWER_CONNECTED`/`_DISCONNECTED` |
 | Connects to Wi-Fi network | `BroadcastReceiver` on `WifiManager.NETWORK_STATE_CHANGED_ACTION`, filter by SSID |
 | NFC tag scanned | `NfcAdapter` foreground dispatch, or a `TAG_DISCOVERED` intent filter |
-| Home screen widget tap | `AppWidgetProvider` — one shortcut per widget instance |
+| ~~Home screen widget tap~~ | `AppWidgetProvider` — one shortcut per widget instance |
 | Quick Settings Tile tap | `TileService` |
 | Shared into from another app | `Intent.ACTION_SEND`/`ACTION_SEND_MULTIPLE` intent filter on a lightweight "run shortcut with this input" activity |
 
@@ -132,13 +132,40 @@ Service — invasive, avoid), but these map cleanly:
 registration (a `BroadcastReceiver`, a `TileService`, a `WorkManager` job).
 `ShortcutRunner` itself doesn't change — a trigger just calls
 `runner.run(shortcut, HeadlessUserInteraction, triggerPayload)`.
-`HeadlessUserInteraction` (new) auto-answers/skips `interaction.*` actions
-when there's no UI to show a dialog in (e.g. a boot-time run) — decide the
-policy (skip vs. fail) per action, document it, and surface a notification
-instead of a dialog when a headless run needs a `showResult`.
 
-**Suggested order:** widget (simplest, no background permission), then time
-trigger (most requested), then the rest.
+**Widget shipped — the pattern every later trigger reuses:**
+`HeadlessUserInteraction` (`:app/widget`) implements `UserInteraction` for
+a run with no UI to show a dialog in: `showResult` posts a notification
+(silently skipped if the user hasn't enabled them — a background run must
+never crash or block on this), `askForInput`/`chooseFromList` immediately
+return null (cancels the run — there's no one to ask). `ShortcutWidgetProvider`
+(`AppWidgetProvider` + `RemoteViews`, since a widget can't host Compose)
+renders one shortcut per placed widget instance (`WidgetShortcutStore`,
+plain SharedPreferences, maps widget id → shortcut id);
+`WidgetConfigActivity` — the one Activity in this app that's
+`exported="true"`, because the *system* launches it during widget
+placement — lets the user pick which shortcut a new widget runs; tapping
+the widget lands in `RunShortcutActivity`, a translucent trampoline that
+runs the shortcut via `HeadlessUserInteraction` and finishes with no
+visible screen.
+
+**Known gap, not yet worth solving:** a widget doesn't repaint when its
+shortcut is renamed/deleted until the system's next (rare —
+`updatePeriodMillis="0"`) `onUpdate` call. Fixing it means
+`LibraryViewModel.delete()`/`save()` calling into
+`ShortcutWidgetProvider.redraw()` for every placed widget pointing at that
+shortcut — cross-cutting from the library UI into the widget package.
+Do it once someone hits the stale-label case in practice, not
+speculatively.
+
+**Verification note:** unlike the engine/action code so far, a widget's
+actual on-home-screen behavior (layout rendering, tap → run → notification)
+could not be visually confirmed in this sandbox (no device/emulator) — only
+that it compiles and the logic reads correctly. Test on a real device
+before relying on it.
+
+**Suggested order for what's left:** time trigger (most requested) next,
+then the rest.
 
 ## Phase 4 — Sync & backup
 
@@ -164,11 +191,12 @@ trigger (most requested), then the rest.
 
 ## Immediate next step
 
-**Phase 1 is done** (bar the deferred Bluetooth item above). Move on to
-Phase 2 items 1 (reorder correctness) and 2 (search + recents) are shipped.
-Phase 2 items 1-3 are shipped (reorder correctness, search + recents,
-**Phase 2 is done**, bar two deliberately-deferred items: the drag
-*gesture* itself (step 1 — needs visual QA, see above) and folders/tags
-(step 4 — no real need yet). Move on to Phase 3 (automations/triggers) —
-see its section above for the suggested order (widget first, then time
-trigger).
+**Phase 1 is done** (bar the deferred Bluetooth item — see its Phase 1
+note). **Phase 2 is done** except two deliberately-deferred items: the
+drag *gesture* itself (needs visual QA no sandbox here can do) and
+folders/tags (no real need yet — see their notes above). **Phase 3 has its
+first item shipped** (the widget — see its section above, including a
+verification caveat worth reading before relying on it).
+
+Next: the **time trigger** (`AlarmManager`/`WorkManager`), Phase 3's
+"most requested" item per its own suggested order.

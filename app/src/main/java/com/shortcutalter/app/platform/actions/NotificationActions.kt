@@ -19,7 +19,7 @@ class NotificationActions(private val context: Context, private val permissions:
     init {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             manager.createNotificationChannel(
-                NotificationChannel(CHANNEL_ID, "Shortcuts", NotificationManager.IMPORTANCE_DEFAULT),
+                NotificationChannel(NotificationChannels.DEFAULT, "Shortcuts", NotificationManager.IMPORTANCE_DEFAULT),
             )
         }
     }
@@ -34,7 +34,7 @@ class NotificationActions(private val context: Context, private val permissions:
         ),
     ) { input, ctx ->
         permissions.ensure("interaction.notify")
-        val notification = androidx.core.app.NotificationCompat.Builder(context, CHANNEL_ID)
+        val notification = androidx.core.app.NotificationCompat.Builder(context, NotificationChannels.DEFAULT)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(input.text("title"))
             .setContentText(input.text("text"))
@@ -46,8 +46,4 @@ class NotificationActions(private val context: Context, private val permissions:
     }
 
     val all = listOf(notify)
-
-    companion object {
-        private const val CHANNEL_ID = "shortcut_alter.default"
-    }
 }

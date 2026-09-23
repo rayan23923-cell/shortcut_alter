@@ -56,5 +56,40 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths" />
         </provider>
+
+        <!-- Phase 3: a home-screen widget that runs one shortcut when tapped (see
+             docs/ROADMAP.md's Automations section and widget/ package docs). -->
+        <receiver
+            android:name=".widget.ShortcutWidgetProvider"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info" />
+        </receiver>
+
+        <!-- The system (not this app) launches this to let the user pick a shortcut when
+             placing the widget, so it must be exported — the one deliberate exception to
+             every other activity/receiver here being internal-only. -->
+        <activity
+            android:name=".widget.WidgetConfigActivity"
+            android:exported="true"
+            android:theme="@style/Theme.ShortcutAlter">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <!-- No UI of its own — a widget tap's PendingIntent lands here just long enough
+             to run the shortcut headlessly and finish; the translucent theme keeps it
+             invisible since there is nothing for the user to see or interact with. -->
+        <activity
+            android:name=".widget.RunShortcutActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
     </application>
 </manifest>
