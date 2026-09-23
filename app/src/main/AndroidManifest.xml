@@ -13,6 +13,7 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" /> <!-- interaction.notify -->
     <uses-permission android:name="android.permission.READ_CONTACTS" /> <!-- communication.get_contact -->
     <uses-permission android:name="android.permission.CALL_PHONE" /> <!-- communication.call -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" /> <!-- device.get_location -->
     <uses-feature android:name="android.hardware.camera.flash" android:required="false" />
 
     <application

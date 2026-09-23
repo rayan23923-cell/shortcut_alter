@@ -3,6 +3,7 @@ package com.shortcutalter.app.platform
 import android.content.Context
 import com.shortcutalter.app.platform.actions.AlarmActions
 import com.shortcutalter.app.platform.actions.ClipboardActions
+import com.shortcutalter.app.platform.actions.LocationActions
 import com.shortcutalter.app.platform.actions.ContactActions
 import com.shortcutalter.app.platform.actions.DeviceInfoActions
 import com.shortcutalter.app.platform.actions.MessagingActions
@@ -33,6 +34,7 @@ object PlatformActionRegistry {
             VolumeActions(appContext).all +
             PhoneActions(appContext, permissions).all +
             MessagingActions(appContext).all +
-            AlarmActions(appContext).all
+            AlarmActions(appContext).all +
+            LocationActions(appContext, permissions).all
     }
 }

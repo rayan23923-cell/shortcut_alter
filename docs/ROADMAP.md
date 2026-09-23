@@ -9,8 +9,17 @@ a phase before the previous one's actions have tests and docs (per
 Each is a new file in `platform/actions/` per `docs/ADDING_ACTIONS.md`.
 
 **Shipped:** Set/Get Volume (`VolumeActions`), Call (`PhoneActions`), Send
-Message/Email (`MessagingActions`), Set Alarm/Timer (`AlarmActions`) — see
-PR history for the commits.
+Message/Email (`MessagingActions`), Set Alarm/Timer (`AlarmActions`), Get
+Current Location (`LocationActions`) — see PR history for the commits.
+
+**Blocked on a model change:** Generate/Scan QR code, Take Photo, OCR all
+*produce or consume an image*, and `Value` (in `:core`) currently has no
+image variant (`Text`/`Number`/`Bool`/`ListValue`/`Empty` only). Don't bolt
+an image onto one of these as a base64 `Text` hack — add a real
+`Value.Image` (backed by a content URI, not raw bytes, so it survives
+`ShortcutCodec` serialization cheaply) as its own small PR first, together
+with how `Show Result`/the run UI displays one. Everything image-related
+in this roadmap waits on that PR.
 
 | Action | API used | Permission |
 |---|---|---|
@@ -22,12 +31,12 @@ PR history for the commits.
 | Toggle Wi-Fi / Bluetooth panel | `Settings.Panel.ACTION_*` intents | none (opens system panel, can't force-toggle post-Android 10) |
 | ~~Set alarm~~ | `AlarmClock.ACTION_SET_ALARM` | none (delegates to Clock app) |
 | ~~Set timer~~ | `AlarmClock.ACTION_SET_TIMER` | none |
-| Get current location | `FusedLocationProviderClient` | `ACCESS_FINE_LOCATION` |
-| Take photo | `MediaStore.ACTION_IMAGE_CAPTURE` | none (delegates to Camera app) |
-| Scan QR / barcode | ML Kit Barcode Scanning (on-device) | `CAMERA` |
-| Generate QR code | `zxing-core` (pure Kotlin, no permission) | none |
+| ~~Get current location~~ | `LocationManager.getLastKnownLocation` (last known, no fresh fix — chosen over `FusedLocationProviderClient` to avoid a Play Services dependency) | `ACCESS_FINE_LOCATION` |
+| Take photo *(needs `Value.Image` first)* | `MediaStore.ACTION_IMAGE_CAPTURE` | none (delegates to Camera app) |
+| Scan QR / barcode *(needs `Value.Image` first)* | ML Kit Barcode Scanning (on-device) | `CAMERA` |
+| Generate QR code *(needs `Value.Image` first)* | `zxing-core` (pure Kotlin, no permission) | none |
 | Speak text (TTS) | `TextToSpeech` | none |
-| Text recognition (OCR) | ML Kit Text Recognition | none (needs an image input action first) |
+| Text recognition (OCR) *(needs `Value.Image` first)* | ML Kit Text Recognition | none |
 
 Note on `WRITE_SETTINGS`: it's a "special" permission (no runtime dialog;
 user grants it in a Settings screen `ACTION_MANAGE_WRITE_SETTINGS`).
@@ -110,8 +119,9 @@ trigger (most requested), then the rest.
 
 ## Immediate next step
 
-Phase 1's first 4 rows (volume, phone call, SMS/email, alarm/timer) are
-shipped on PR #1. Next up: **Get current location** (`FusedLocationProviderClient`,
-needs `ACCESS_FINE_LOCATION` — the next permission-gated action after
-`communication.call`) or **Generate QR code** (`zxing-core`, pure Kotlin, no
-permission, could even live in `:core`) — either is a good next PR.
+Phase 1's location-independent, no-image rows (volume, phone call, SMS/
+email, alarm/timer, get location) are shipped on PR #1 — that's everything
+in the table above except the four now marked "needs `Value.Image` first"
+and Set Brightness/Wi-Fi-Bluetooth panel (special-permission plumbing, see
+the `WRITE_SETTINGS` note below). Next PR: **add `Value.Image`** — that one
+change unblocks four actions at once, so it earns doing before any of them.

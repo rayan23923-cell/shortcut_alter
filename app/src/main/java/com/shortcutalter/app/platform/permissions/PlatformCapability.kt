@@ -27,6 +27,11 @@ object PlatformCapabilities {
             "To read the chosen contact's details.",
         ),
         PlatformCapability("communication.call", android.Manifest.permission.CALL_PHONE, "To place a phone call."),
+        PlatformCapability(
+            "device.get_location",
+            android.Manifest.permission.ACCESS_FINE_LOCATION,
+            "To read the device's last known location.",
+        ),
     )
 
     private val byAction = all.associateBy { it.actionType }
