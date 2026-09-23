@@ -331,12 +331,21 @@ problem.
 
 **Phase 5's "Run Intent" action is now shipped too** (see its section
 above) — the single highest-leverage action in the whole roadmap, done.
-What's left everywhere is all deliberately deferred until real demand
-shows up: Phase 5's third-party action provider (v2+, needs actual other
-app developers), Phase 4's auto-sync half (needs an actual "I lost my
-shortcuts" report), Phase 2's drag gesture and folders/tags, and Phase
-1's Bluetooth item. There is no more "next roadmap item" to pick up
-without either new demand surfacing or a decision on one of those
-deferred items — the next move is real device verification of everything
-Phase 3 flagged as untested, or picking one of the deferred items above
-if there's a concrete reason to.
+A `web.get_contents` action (real HTTP fetch, not just opening a browser)
+was also added outside the phase numbering, since it was a plain gap in
+the Web category with no product decision needed.
+
+**A full iOS Shortcuts feature-parity audit now exists:**
+[docs/IOS_SHORTCUTS_PARITY.md](IOS_SHORTCUTS_PARITY.md) — every iOS
+Shortcuts category compared feature-by-feature against what's shipped
+here, with each gap marked as either a real Android platform limitation
+(explained why) or genuinely unbuilt, and a **Phase 6 onward** plan
+prioritized by leverage rather than by iOS's own category order. Highest
+priority there: a `Value.Dictionary`/JSON type (Phase 6 — unlocks real use
+of `web.get_contents`'s output), nested `Run Shortcut` calls (Phase 13 —
+a real gap in Scripting itself, not an app integration), file
+actions via SAF (Phase 9 — reuses the existing `BackupManager`/
+`DocumentImporter` pattern directly), and Bluetooth-connect/airplane-mode
+triggers (Phase 12 — same `BroadcastReceiver` shape as every Phase 3
+trigger). See that document for the full category-by-category breakdown
+and the complete phase list before picking one to start.

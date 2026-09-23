@@ -72,3 +72,7 @@ for.
   for a multi-person team.
 - [docs/ROADMAP.md](docs/ROADMAP.md) — phased plan for reaching iOS Shortcuts
   feature parity (more actions, editor UX, automations/triggers, sync).
+- [docs/IOS_SHORTCUTS_PARITY.md](docs/IOS_SHORTCUTS_PARITY.md) — a full
+  feature-by-feature comparison against iOS Shortcuts (every category), with
+  what's shipped, what's a real Android platform limitation vs. just unbuilt,
+  and the Phase 6+ plan to close the gap.

@@ -1,0 +1,306 @@
+# مقارنة شاملة: iOS Shortcuts مقابل Shortcut Alter + خطة إتمام الفجوة
+
+هذا المستند دراسة تفصيلية لكل فئات وإجراءات تطبيق **Shortcuts** في iOS، مقارنة
+بما هو موجود فعلياً في **Shortcut Alter** (بعد إتمام Phase 1 إلى Phase 5)، ثم
+خطة عمل مرحلية (Phase 6 وما بعدها) لسد الفجوات المتبقية — مرتبة حسب الأولوية
+الواقعية (الطلب المتوقع × الجدوى التقنية على أندرويد)، وليس حسب ترتيب قائمة
+iOS نفسها.
+
+**منهجية التقييم لكل بند:**
+- ✅ **موجود** — مُنفَّذ ومُختبر (راجع الحالة الفعلية للاختبار في `docs/ROADMAP.md`).
+- ⚠️ **جزئي** — موجود بشكل مبسّط لا يغطي كل حالات iOS.
+- ❌ **غير موجود** — لم يُبنَ بعد.
+- 🚫 **غير ممكن على أندرويد** — قيد تقني حقيقي في المنصة نفسها، وليس نقصاً في
+  الجهد (سيُشرح السبب في كل حالة).
+
+---
+
+## 1. فئة Scripting (المنطق والتحكم بالتدفق)
+
+| ميزة iOS Shortcuts | الحالة عندنا | ملاحظة |
+|---|---|---|
+| If / Otherwise / End If | ✅ | `control.if`/`control.otherwise`/`control.end_if` |
+| شروط متعددة بـ AND/OR داخل If واحد | ❌ | حالياً شرط واحد فقط (`left operator right`) |
+| Repeat (عدد مرات) | ✅ | `control.repeat`، حد أقصى `MAX_REPEAT=10,000` |
+| Repeat with Each (عبر عناصر قائمة) | ✅ | `control.repeat_each`، يوفر `{{repeat_item}}`/`{{repeat_index}}` |
+| Choose from Menu (تفرّع حسب اختيار المستخدم، وليس قائمة نصية) | ❌ | لدينا `interaction.choose` (يُرجع نص/فهرس) لكن ليس "قائمة أزرار تتفرع منها خطوات مختلفة" |
+| Wait / Wait to Return | ✅ | `scripting.wait` |
+| Comment | ✅ | `scripting.comment` |
+| Stop This Shortcut / Stop and Output | ✅ (جزئي) | `control.stop` ينهي التنفيذ، لا يوجد "Stop and Output" منفصل لكن يمكن محاكاته بـ Show Result قبل Stop |
+| Run Shortcut (استدعاء اختصار من داخل آخر) | ❌ | لا يوجد نظام استدعاء متداخل بين الاختصارات بعد |
+| Set/Get Variable | ✅ | `variable.set`/`variable.get`/`variable.add` |
+| Exit Shortcut with error | ⚠️ | `ShortcutException` تعمل داخلياً، لا يوجد إجراء صريح لرمي خطأ مخصص من المستخدم |
+| Repeat with a fixed name (Named Variable في Repeat) | ⚠️ | نستخدم أسماء ثابتة `{{repeat_item}}`/`{{repeat_index}}` بدل تسمية مخصصة لكل حلقة |
+| Number / Text / Dictionary / List كأنواع قيم أساسية | ⚠️ | لدينا `Value` (Text/Number/Bool/ListValue/Image/Empty) — **لا يوجد Dictionary (JSON object)** |
+| Get Dictionary Value / Set Dictionary Value | ❌ | مرتبط بغياب نوع Dictionary |
+| Get Variable Type / Type Check | ❌ | لا يوجد |
+
+**التقييم العام:** المحرك الأساسي (If/Repeat/Variables) قوي ومطابق تقريباً،
+لكن الفجوة الحقيقية هي **غياب نوع بيانات Dictionary/JSON** — وهذا يمنع أي
+تكامل جاد مع الويب (`web.get_contents` يُرجع نص JSON خام لا يمكن فكّه إلى
+حقول بسهولة داخل الاختصار نفسه).
+
+---
+
+## 2. فئة Web & الشبكة
+
+| ميزة iOS | الحالة | ملاحظة |
+|---|---|---|
+| Open URL | ✅ | `web.open_url` |
+| Get Contents of URL (طلب HTTP كامل) | ✅ | أُضيف للتو: `web.get_contents` (GET/POST/PUT/DELETE، Headers، Body) |
+| Get Dictionary from Input / Get Value for Key (تحليل JSON) | ❌ | يعتمد على نوع Dictionary المفقود أعلاه |
+| URL Encode / Decode | ❌ | غير موجود كإجراء نصّي منفصل |
+| Show Webpage (متصفح مدمج داخل الاختصار، بدون فتح تطبيق خارجي) | 🚫/⚠️ | ممكن تقنياً عبر `WebView` داخل نشاط، لكن يحتاج بناء شاشة كاملة — ليس قيداً في المنصة بل عمل إضافي |
+| Expand URL (تفكيك روابط مختصرة) | ❌ | يمكن تنفيذه بسهولة فوق `web.get_contents` (اتّباع Redirects وقراءة الرابط النهائي) |
+| Share (Share Sheet) | ✅ | `web.share` |
+
+---
+
+## 3. فئة Text (النصوص)
+
+| ميزة iOS | الحالة | ملاحظة |
+|---|---|---|
+| Text | ✅ | `text.text` |
+| Combine Text | ✅ | `text.combine` |
+| Split Text | ✅ | `text.split` |
+| Replace Text | ✅ | `text.replace` |
+| Change Case | ✅ | `text.case` |
+| Count (Characters/Words/Lines) | ⚠️ | لدينا `list.count` عام للقوائم، غير واضح إن كان يغطي عدّ الكلمات/الأحرف في نص تحديداً |
+| Match Text (Regex) | ❌ | لا يوجد إجراء regex صريح |
+| Get Text from Input (استخراج أرقام/روابط/عناوين بريد من نص حر) | ❌ | غير موجود |
+| Base64 Encode/Decode | ❌ | غير موجود |
+| Hash (MD5/SHA) | ❌ | غير موجود |
+| Format Number / Format Date | ❌ | `date.current` يعطي تاريخاً لكن لا يوجد تنسيق مخصص |
+
+---
+
+## 4. فئة Media & Camera
+
+| ميزة iOS | الحالة | ملاحظة |
+|---|---|---|
+| Take Photo | ✅ | `device.take_photo` |
+| Take Screenshot | 🚫 | أندرويد لا يسمح لتطبيق عادي (بدون صلاحيات نظام/جذر) بأخذ لقطة شاشة برمجياً لتطبيقات أخرى؛ ممكن فقط ضمن حدود التطبيق نفسه — قيد منصّة حقيقي |
+| Scan QR/Barcode | ✅ | `media.scan_barcode` |
+| Generate QR Code | ✅ | `media.generate_qr_code` |
+| Extract Text from Image (OCR) | ✅ | `media.recognize_text` |
+| Speak Text (TTS) | ✅ | `media.speak_text` |
+| Record Audio | ❌ | غير موجود، ممكن عبر `MediaRecorder` |
+| Get Last Photo / Select Photos (مكتبة الصور) | ❌ | غير موجود؛ ممكن عبر `Photo Picker API` الحديثة (Android 13+, `ACTION_PICK_IMAGES`) بدون صلاحية تخزين كاملة |
+| Save to Photo Album | ❌ | ممكن عبر `MediaStore` |
+| Resize/Crop/Rotate/Convert Image Format | ❌ | ممكن عبر `Bitmap`/`BitmapFactory`، لا حاجة لمكتبة خارجية |
+| Make GIF / Combine Images / Overlay Image | ❌ | يحتاج جهد أكبر (معالجة صور متعددة) |
+| Trim/Convert Video | ❌ | يحتاج `MediaCodec`/مكتبة خارجية — جهد كبير نسبياً |
+
+---
+
+## 5. فئة Device (الجهاز)
+
+| ميزة iOS | الحالة | ملاحظة |
+|---|---|---|
+| Vibrate | ✅ | `device.vibrate` |
+| Flashlight | ✅ | `device.torch` |
+| Set Volume / Get Volume | ✅ | `device.set_volume`/`device.get_volume` |
+| Set Brightness | ✅ | `device.set_brightness` |
+| Get Battery Level | ✅ | `device.battery_level` |
+| Set Alarm / Set Timer | ✅ | `device.set_alarm`/`device.set_timer` |
+| Get Clipboard / Copy to Clipboard | ✅ | `device.paste`/`device.copy` |
+| Wi-Fi Panel | ✅ | `device.wifi_panel` (يفتح لوحة النظام) |
+| Get Current Location | ✅ | `device.get_location` |
+| Run Intent (الاستدعاء العام لتطبيقات أخرى) | ✅ | **لا يوجد مكافئ مباشر في iOS** — أضفناه كبديل أقوى لأندرويد بديلاً عن تكاملات فردية |
+| Set Wallpaper | ❌ | ممكن عبر `WallpaperManager`، يحتاج صلاحية `SET_WALLPAPER` (عادية) |
+| Set Do Not Disturb / Focus Mode | ❌ | أندرويد له `Do Not Disturb` عبر `NotificationManager.setInterruptionFilter` — يحتاج صلاحية خاصة (Notification Policy Access) شبيهة بـ WRITE_SETTINGS |
+| Get Device Details (اسم، إصدار النظام، إلخ) | ⚠️ | `device.battery_level` فقط، لا يوجد إجراء عام "Get Device Details" |
+| Airplane Mode Toggle | 🚫 | أندرويد يمنع تطبيقات الطرف الثالث من تفعيل/تعطيل وضع الطيران برمجياً منذ Android 4.2 (قيد أمني في النظام نفسه) |
+| Bluetooth/Wi-Fi Toggle مباشر | 🚫 (جزئي) | منذ Android 10، لا يمكن تفعيل/تعطيل Wi-Fi برمجياً مباشرة (فقط فتح اللوحة كما نفعل الآن)؛ Bluetooth toggle ممكن لكن يحتاج صلاحية `BLUETOOTH_CONNECT` وموافقة صريحة |
+
+---
+
+## 6. فئة Communication (اتصالات)
+
+| ميزة iOS | الحالة | ملاحظة |
+|---|---|---|
+| Call | ✅ | `communication.call` |
+| Send Message (SMS) | ✅ | `communication.send_sms` |
+| Send Email | ✅ | `communication.send_email` |
+| Get Contact's Number | ✅ | `communication.get_contact` |
+| Get My Contact Card | ❌ | غير موجود |
+| Start Video Call (FaceTime) | 🚫 | لا يوجد API عام موحّد على أندرويد لبدء مكالمة فيديو عبر تطبيق طرف ثالث دون معرفة حزمة تطبيق محدد (WhatsApp/Meet/إلخ) — ممكن جزئياً عبر `Run Intent` الذي أضفناه بدلاً منه |
+| Send WhatsApp/Telegram Message | ❌ | ممكن عبر `Run Intent` بمعرفة الحزمة، أو إجراء مخصص لكل تطبيق |
+
+---
+
+## 7. فئة Calendar & Reminders (غائبة بالكامل)
+
+| ميزة iOS | الحالة | ملاحظة |
+|---|---|---|
+| Add New Event | ❌ | ممكن عبر `CalendarContract.Events` (نفس نمط `ContactActions`) |
+| Find/Show Events | ❌ | نفس الشيء |
+| Add New Reminder | ❌ | أندرويد ليس له "تطبيق تذكيرات" موحّد بديل عن Reminders في iOS؛ الخيار العملي هو تكامل مع Google Tasks API (يحتاج OAuth) أو محاكاة عبر إشعار + AlarmManager |
+| Find Reminders | ❌ | نفس القيد أعلاه |
+
+**هذه الفئة بأكملها غير مبنية حالياً وتستحق مرحلة مستقلة.**
+
+---
+
+## 8. فئة Location & Maps
+
+| ميزة iOS | الحالة | ملاحظة |
+|---|---|---|
+| Get Current Location | ✅ | موجود |
+| Get Distance Between / Get Directions | ❌ | ممكن عبر Intent إلى تطبيق خرائط (`geo:` URI) — يمكن تنفيذه بسرعة فوق `Run Intent` أو كإجراء مخصص |
+| Get Address from Input (Geocoding) | ❌ | ممكن عبر `Geocoder` القياسي في أندرويد، بدون مفتاح API خارجي |
+| Get Weather | ❌ | يحتاج API خارجي بمفتاح (لا يوجد API نظام موحّد مجاني في أندرويد) |
+| Get Maps Link | ❌ | نصّي بسيط، سهل التنفيذ |
+
+---
+
+## 9. فئة Automation (المشغّلات) — الوضع الحالي ممتاز
+
+Phase 3 لدينا يغطي 8 مشغّلات كاملة. مقارنة بـ iOS:
+
+| مشغّل iOS | الحالة | ملاحظة |
+|---|---|---|
+| Time of Day | ✅ | |
+| Alarm (عند رنين المنبه) | ❌ | لا يوجد ربط مع منبهات النظام (ليس منبهنا الخاص) |
+| Device is Charging/Connected/Disconnected | ✅ | |
+| Wi-Fi Connects | ✅ | |
+| Bluetooth Device Connects | ❌ | ممكن عبر `ACTION_ACL_CONNECTED`/`ACTION_ACL_DISCONNECTED` — بنفس نمط `WifiTriggerReceiver` تقريباً |
+| NFC | ✅ | |
+| Open App | 🚫 | يحتاج Accessibility Service (تدخّلي جداً، تم استبعاده صراحة سابقاً في `docs/ROADMAP.md`) |
+| Airplane Mode On/Off | ❌ | يمكن الاستماع لـ `ACTION_AIRPLANE_MODE_CHANGED` (broadcast قياسي)، سهل نسبياً |
+| CarPlay Connects | 🚫 | لا يوجد مكافئ مباشر؛ Android Auto له واجهة مختلفة تماماً وأكثر تقييداً |
+| Do Not Disturb / Focus Changes | ⚠️ | ممكن عبر `NotificationManager.ACTION_INTERRUPTION_FILTER_CHANGED`، يحتاج صلاحية خاصة |
+| Home App Trigger | 🚫 | لا يوجد "Home app" موحّد في أندرويد |
+| Setting Page Trigger | 🚫 | خاص بـ iOS Control Center، لا مكافئ |
+| Widget Tap | ✅ | (لا يوجد في iOS أصلاً بهذا الشكل — أندرويد أقوى هنا) |
+| Quick Settings Tile | ✅ | (لا مكافئ في iOS) |
+| Share Sheet Trigger | ✅ | |
+
+**الخلاصة:** مشغّلات أندرويد الممكنة تقنياً كلها إمّا مبنية، أو مؤجَّلة بوعي
+لسبب واضح. الفجوة العملية الوحيدة القابلة للتنفيذ: **Bluetooth connect**
+و **Airplane mode toggle trigger** — سهلان نسبياً وبنفس نمط الكود الموجود.
+
+---
+
+## 10. فئة Documents & Files (غائبة بالكامل تقريباً)
+
+| ميزة iOS | الحالة | ملاحظة |
+|---|---|---|
+| Get File / Save File | ❌ | ممكن عبر SAF (نفس نمط `DocumentImporter`/`BackupManager` الموجود بالفعل) |
+| Create Folder | ❌ | نفس الشيء |
+| Get Text from File / Get File from Folder | ❌ | نفس الشيء |
+| Make PDF / Combine PDFs | ❌ | يحتاج `PdfDocument` (مدمج في أندرويد، لا حاجة لمكتبة خارجية) |
+| Extract PDF Text | ❌ | يحتاج مكتبة خارجية (لا يوجد API نظام مباشر لاستخراج نص PDF) |
+| Compress/Decompress (Zip) | ❌ | ممكن عبر `java.util.zip` المدمجة |
+
+هذه الفئة تُبنى بسهولة نسبياً لأن نمط "اختر ملفاً عبر SAF" **موجود بالفعل**
+من عمل Phase 4 (BackupManager/DocumentImporter) — إعادة استخدام نفس الشكل.
+
+---
+
+## 11. فئات غير قابلة للتطبيق أو غير ذات أولوية على أندرويد
+
+- **Health App actions** 🚫 — لا يوجد "Health" موحّد إجباري على كل أجهزة
+  أندرويد مثل iOS؛ البديل الأقرب هو **Health Connect** (من Google)، متاح
+  لكنه يتطلب موافقة كل تطبيق مصدر بيانات على حدة، وتغطيته جزئية جداً مقارنة
+  بمصدر بيانات موحّد كما في iOS.
+- **HomeKit actions** 🚫 — لا مكافئ مباشر؛ الأقرب هو **Matter/Google Home
+  API** وهو حديث نسبياً ومحدود التوفر للمطورين خارج شركاء Google.
+- **Apple Music/Podcasts actions** ⚠️ — أندرويد ليس له مشغّل موسيقى موحّد
+  إجباري؛ يمكن فقط التحكم بمشغّل نشط عبر `MediaSessionManager` (يتطلب صلاحية
+  خاصة "Notification Listener")، وليس تشغيل أغنية محدد بالاسم كما في iOS.
+- **Siri/Voice Shortcuts integration** 🚫 — نظام مختلف تماماً على أندرويد
+  (App Actions / Google Assistant)، ويتطلب تسجيل شكل مختلف كلياً غير متوافق
+  مع بنيتنا الحالية.
+
+---
+
+## الخطة المرحلية (Phase 6 وما بعدها)
+
+مبنية على نفس منهج التوثيق المتّبع في `docs/ROADMAP.md`: كل مرحلة تُشحن
+وتُختبر (`:core` محلياً، `:app` عبر CI) وتُوثَّق قبل الانتقال للتالية.
+
+### Phase 6 — إغلاق فجوة البيانات المنظّمة (الأولوية القصوى)
+هذه أهم مرحلة تقنياً لأنها تفتح كل ما بعدها:
+1. **نوع `Value.Dictionary`** جديد في `:core/engine/Value.kt` (خريطة
+   Key→Value، JSON object أساساً).
+2. **`text.parse_json`** / **`dictionary.get_value`** — يحوّل نص JSON
+   (مثل نتيجة `web.get_contents`) إلى `Value.Dictionary`، ثم يستخرج حقلاً
+   منه بالمفتاح (يدعم مسارات متداخلة بسيطة `a.b.c`).
+3. **`dictionary.set_value`** — بناء JSON من عدة حقول (عكس العملية).
+4. شروط If متعددة (AND/OR) — تعديل `ControlFlow.ifDefinition` ليقبل أكثر
+   من شرط.
+
+### Phase 7 — أدوات نصية متقدمة
+1. `text.match_regex` (Regex متوافق مع `kotlin.text.Regex`، بدون مكتبة
+   خارجية).
+2. `text.base64_encode`/`decode`.
+3. `text.url_encode`/`decode`.
+4. `text.extract` (استخراج أرقام هواتف/روابط/عناوين بريد من نص حر عبر
+   Regex جاهزة).
+5. `date.format` (تنسيق مخصص لـ `date.current`).
+
+### Phase 8 — الوسائط والصور (Media الأعمق)
+1. `media.pick_photo` عبر `ACTION_PICK_IMAGES` (Photo Picker الحديث،
+   Android 13+، بدون صلاحية تخزين كاملة — أو fallback لـ
+   `ACTION_OPEN_DOCUMENT` على إصدارات أقدم).
+2. `media.save_to_gallery` عبر `MediaStore`.
+3. `media.resize_image`/`crop_image`/`rotate_image`/`convert_format`
+   (`Bitmap` قياسي، بدون مكتبة خارجية).
+4. `media.record_audio` عبر `MediaRecorder` (صلاحية `RECORD_AUDIO`).
+
+### Phase 9 — الملفات والمستندات (Documents)
+1. `file.pick`/`file.save` عبر SAF — إعادة استخدام مباشرة لنمط
+   `DocumentImporter`/`BackupManager` الموجود.
+2. `file.zip`/`file.unzip` عبر `java.util.zip`.
+3. `file.make_pdf` عبر `android.graphics.pdf.PdfDocument` (مدمج، بدون
+   مكتبة خارجية).
+
+### Phase 10 — التقويم (Calendar)
+1. `calendar.add_event` / `calendar.find_events` عبر `CalendarContract`
+   (نفس نمط `ContactActions` بالضبط — صلاحية `READ_CALENDAR`/
+   `WRITE_CALENDAR`).
+2. تأجيل Reminders إلى ما بعد قرار: محاكاة محلية (إشعار + AlarmManager)
+   أم تكامل Google Tasks API (OAuth، أثقل بكثير).
+
+### Phase 11 — الموقع والخرائط (أعمق)
+1. `location.get_directions_link`/`get_maps_link` (بناء `geo:`/
+   `google.navigation:` URI، بسيط جداً).
+2. `location.geocode` عبر `Geocoder` القياسي (بدون مفتاح API).
+3. الطقس: تأجيل حتى قرار بشأن مزوّد API مدفوع/مجاني محدد — ليس قراراً
+   هندسياً بحتاً.
+
+### Phase 12 — مشغّلات إضافية (Automation)
+1. **Bluetooth device connects/disconnects** — `BroadcastReceiver` على
+   `ACTION_ACL_CONNECTED`/`_DISCONNECTED`، نفس شكل `ChargerReceiver`
+   تماماً. هذا هو البند المؤجَّل من Phase 1 الأصلي — الوقت المناسب لإتمامه.
+2. **Airplane mode toggled** — `ACTION_AIRPLANE_MODE_CHANGED`، نفس النمط.
+
+### Phase 13 — Run Shortcut المتداخل (استدعاء اختصار من داخل آخر)
+1. `scripting.run_shortcut` — يأخذ معرّف اختصار آخر كمُعامل، ويُشغّله عبر
+   `ShortcutRunner` نفسه بشكل متداخل (recursive)، مع **حارس ضد الحلقات
+   اللانهائية** (اكتشاف استدعاء دائري عبر تتبّع سلسلة المعرّفات الجارية).
+   هذا أهم بند مفقود في فئة Scripting الأساسية.
+
+### Phase 14 — تكاملات تطبيقات محدَّدة (عند وجود طلب فعلي فقط)
+لا تُبنى استباقياً — تُفتح فقط عند طلب مستخدم حقيقي لتطبيق بعينه (واتساب،
+تيليجرام، إلخ)، وتُبنى غالباً فوق `device.run_intent` الموجود بالفعل بدل
+إجراء منفصل لكل تطبيق.
+
+---
+
+## ملخص الأولويات
+
+| الأولوية | لماذا |
+|---|---|
+| **Phase 6 (Dictionary/JSON)** | يفتح الاستفادة الحقيقية من `web.get_contents`، وأي API خارجي لاحق |
+| **Phase 13 (Run Shortcut متداخل)** | فجوة أساسية في فئة Scripting نفسها، ليست ميزة تطبيق خارجي |
+| **Phase 9 (الملفات)** | إعادة استخدام مباشرة لنمط SAF الموجود، تكلفة منخفضة/عائد عالٍ |
+| **Phase 12 (Bluetooth/Airplane triggers)** | نفس نمط الكود المتكرر تماماً من Phase 3، تكلفة منخفضة جداً |
+| Phase 7, 8, 10, 11 | قيمة حقيقية لكن أقل إلحاحاً من الأربعة أعلاه |
+| Phase 14 | عند الطلب فقط، ليست عملاً استباقياً |
+
+كل ما هو 🚫 في الجداول أعلاه (لقطة الشاشة، وضع الطيران/البلوتوث كتبديل
+مباشر بدون فتح لوحة، Open App trigger، CarPlay، Home app trigger، Siri) هو
+**قيد حقيقي في نظام أندرويد نفسه**، ولا يُحلّ بمزيد من العمل الهندسي —
+تم توثيق كل حالة بسببها التقني الدقيق أعلاه بدل تركها بلا تفسير.
