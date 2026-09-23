@@ -4,6 +4,7 @@ import android.content.Context
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import com.shortcutalter.core.engine.ShortcutException
+import com.shortcutalter.core.engine.Value
 import com.shortcutalter.core.engine.actionHandler
 import com.shortcutalter.core.model.ActionCategory
 import com.shortcutalter.core.model.ActionDefinition
@@ -36,13 +37,27 @@ class SpeechActions(private val context: Context) {
 
     val speak = actionHandler(
         ActionDefinition(
-            "media.speak_text", "Speak Text", ActionCategory.DEVICE, "Reads text aloud.",
-            listOf(ParamSpec("text", "Text", ParamKind.MULTILINE, "{{input}}")),
+            "media.speak_text", "Speak Text", ActionCategory.DEVICE,
+            "Reads text aloud, optionally in a specific installed voice (see media.list_voices for names) and rate/pitch.",
+            listOf(
+                ParamSpec("text", "Text", ParamKind.MULTILINE, "{{input}}"),
+                ParamSpec("voice", "Voice Name", default = ""),
+                ParamSpec("rate", "Rate", ParamKind.NUMBER, "1.0"),
+                ParamSpec("pitch", "Pitch", ParamKind.NUMBER, "1.0"),
+            ),
         ),
     ) { input, ctx ->
         val text = input.text("text")
         if (text.isBlank()) throw ShortcutException("No text to speak")
         val tts = ensureEngine()
+        val voiceName = input.text("voice")
+        if (voiceName.isNotBlank()) {
+            val voice = tts.voices?.find { it.name == voiceName }
+                ?: throw ShortcutException("No installed voice named \"$voiceName\" — see media.list_voices")
+            tts.voice = voice
+        }
+        tts.setSpeechRate(input.number("rate").toFloat())
+        tts.setPitch(input.number("pitch").toFloat())
         val utteranceId = UUID.randomUUID().toString()
         suspendCancellableCoroutine<Unit> { continuation ->
             tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
@@ -61,5 +76,16 @@ class SpeechActions(private val context: Context) {
         ctx.lastResult
     }
 
-    val all = listOf(speak)
+    val listVoices = actionHandler(
+        ActionDefinition(
+            "media.list_voices", "List Speaker Voices", ActionCategory.DEVICE,
+            "Lists the names of every voice installed for text-to-speech, for picking one in media.speak_text's Voice Name field.",
+            emptyList(),
+        ),
+    ) { _, _ ->
+        val tts = ensureEngine()
+        Value.ListValue(tts.voices.orEmpty().map { Value.Text(it.name) })
+    }
+
+    val all = listOf(speak, listVoices)
 }
