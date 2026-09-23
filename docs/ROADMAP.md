@@ -93,8 +93,14 @@ entry if needed → unit test (fake the platform call where possible) → update
    record — importing must never silently overwrite an existing shortcut
    that happens to share an id). This is also the escape hatch for backup
    until Phase 4's sync exists.
-4. **Duplicate shortcut** and **folders/tags** in `LibraryScreen` once the
-   list grows past a handful of items.
+4. ✅ **Duplicate shortcut** — an overflow menu (⋮) per row now holds
+   Duplicate/Share/Delete, replacing the flat icon row (which was starting
+   to crowd, and doesn't scale as more per-item actions get added).
+   **Folders/tags** deferred: it's a data-model change (however small —
+   even a single `folder: String?` on `Shortcut` needs a UI for creating/
+   renaming/filtering by folder), and "once the list grows past a handful
+   of items" hasn't happened yet in this app; do it when it's actually
+   needed, not speculatively.
 5. **Undo/redo** in the editor (a small command stack around
    `EditorViewModel`'s state) — do this after drag-to-reorder, not before,
    so it captures the richer interaction.
@@ -156,6 +162,7 @@ trigger (most requested), then the rest.
 **Phase 1 is done** (bar the deferred Bluetooth item above). Move on to
 Phase 2 items 1 (reorder correctness) and 2 (search + recents) are shipped.
 Phase 2 items 1-3 are shipped (reorder correctness, search + recents,
-import/export). Next: **Duplicate shortcut** and **folders/tags** in
-`LibraryScreen`, then **undo/redo** in the editor last, since it should
-capture the richer interaction drag-to-reorder eventually adds.
+import/export, duplicate). Folders/tags deferred (see above — no real
+need for them yet). Next, and last for Phase 2: **undo/redo** in the
+editor, after drag-to-reorder's gesture work (still pending — see step 1)
+so it captures that richer interaction too, not just the button-based moves.

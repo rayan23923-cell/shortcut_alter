@@ -5,9 +5,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.FileUpload
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.*
@@ -48,6 +50,7 @@ fun LibraryScreen(
         } else {
             LazyColumn(Modifier.fillMaxSize().padding(padding)) {
                 items(shortcuts, key = { it.id }) { shortcut ->
+                    var menuExpanded by remember { mutableStateOf(false) }
                     ListItem(
                         headlineContent = { Text(shortcut.name) },
                         supportingContent = { Text("${shortcut.actions.size} actions") },
@@ -56,8 +59,26 @@ fun LibraryScreen(
                             Row {
                                 IconButton(onClick = { viewModel.run(shortcut) }) { Icon(Icons.Default.PlayArrow, "Run") }
                                 IconButton(onClick = { onEdit(shortcut.id) }) { Icon(Icons.Default.Edit, "Edit") }
-                                IconButton(onClick = { viewModel.export(shortcut) }) { Icon(Icons.Default.Share, "Share") }
-                                IconButton(onClick = { viewModel.delete(shortcut.id) }) { Icon(Icons.Default.Delete, "Delete") }
+                                Box {
+                                    IconButton(onClick = { menuExpanded = true }) { Icon(Icons.Default.MoreVert, "More") }
+                                    DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
+                                        DropdownMenuItem(
+                                            text = { Text("Duplicate") },
+                                            leadingIcon = { Icon(Icons.Default.ContentCopy, null) },
+                                            onClick = { menuExpanded = false; viewModel.duplicate(shortcut) },
+                                        )
+                                        DropdownMenuItem(
+                                            text = { Text("Share") },
+                                            leadingIcon = { Icon(Icons.Default.Share, null) },
+                                            onClick = { menuExpanded = false; viewModel.export(shortcut) },
+                                        )
+                                        DropdownMenuItem(
+                                            text = { Text("Delete") },
+                                            leadingIcon = { Icon(Icons.Default.Delete, null) },
+                                            onClick = { menuExpanded = false; viewModel.delete(shortcut.id) },
+                                        )
+                                    }
+                                }
                             }
                         },
                     )

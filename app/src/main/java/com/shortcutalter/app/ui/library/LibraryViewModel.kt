@@ -40,6 +40,11 @@ class LibraryViewModel(
 
     fun delete(id: String) = viewModelScope.launch { repository.delete(id) }
 
+    fun duplicate(shortcut: Shortcut) = viewModelScope.launch {
+        val now = System.currentTimeMillis()
+        repository.save(shortcut.copy(id = UUID.randomUUID().toString(), name = "${shortcut.name} Copy", createdAt = now, updatedAt = now))
+    }
+
     fun run(shortcut: Shortcut) {
         val interaction = ComposeUserInteraction()
         runningInteraction = interaction
