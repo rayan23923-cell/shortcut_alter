@@ -5,12 +5,14 @@ import com.shortcutalter.app.platform.actions.AlarmActions
 import com.shortcutalter.app.platform.actions.AudioActions
 import com.shortcutalter.app.platform.actions.BarcodeActions
 import com.shortcutalter.app.platform.actions.BrightnessActions
+import com.shortcutalter.app.platform.actions.CalendarActions
 import com.shortcutalter.app.platform.actions.CameraActions
 import com.shortcutalter.app.platform.actions.ClipboardActions
 import com.shortcutalter.app.platform.actions.LocationActions
 import com.shortcutalter.app.platform.actions.ContactActions
 import com.shortcutalter.app.platform.actions.DeviceInfoActions
 import com.shortcutalter.app.platform.actions.FileActions
+import com.shortcutalter.app.platform.actions.GeocodeActions
 import com.shortcutalter.app.platform.actions.MessagingActions
 import com.shortcutalter.app.platform.actions.NotificationActions
 import com.shortcutalter.app.platform.actions.OcrActions
@@ -63,6 +65,8 @@ object PlatformActionRegistry {
             RunIntentActions(appContext).all +
             FileActions(filePicker).all +
             PhotoActions(appContext, photoPicker, permissions).all +
-            AudioActions(appContext, permissions, filePicker).all
+            AudioActions(appContext, permissions, filePicker).all +
+            CalendarActions(appContext, permissions).all +
+            GeocodeActions(appContext).all
     }
 }

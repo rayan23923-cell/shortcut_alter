@@ -222,5 +222,5 @@ object CoreActions {
         text, replace, changeCase, split, combine,
         calculate, randomNumber,
         showResult, askForInput, chooseFromList,
-    ) + DataActions.all + TextToolsActions.all
+    ) + DataActions.all + TextToolsActions.all + LocationLinkActions.all
 }

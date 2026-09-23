@@ -51,6 +51,16 @@ object PlatformCapabilities {
             android.Manifest.permission.RECORD_AUDIO,
             "To record audio from the microphone.",
         ),
+        PlatformCapability(
+            "calendar.add_event",
+            android.Manifest.permission.WRITE_CALENDAR,
+            "To add the event to your calendar.",
+        ),
+        PlatformCapability(
+            "calendar.find_events",
+            android.Manifest.permission.READ_CALENDAR,
+            "To read your calendar's events.",
+        ),
     )
 
     private val byAction = all.associateBy { it.actionType }

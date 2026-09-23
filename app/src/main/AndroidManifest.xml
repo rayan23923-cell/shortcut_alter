@@ -15,6 +15,8 @@
     <uses-permission android:name="android.permission.CALL_PHONE" /> <!-- communication.call -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" /> <!-- device.get_location -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" /> <!-- media.record_audio -->
+    <uses-permission android:name="android.permission.READ_CALENDAR" /> <!-- calendar.find_events -->
+    <uses-permission android:name="android.permission.WRITE_CALENDAR" /> <!-- calendar.add_event -->
 
     <!--
         WRITE_EXTERNAL_STORAGE only matters pre-Android 10: scoped storage (API 29+)
