@@ -15,6 +15,10 @@ data class Shortcut(
     val actions: List<ActionStep> = emptyList(),
     val createdAt: Long = 0,
     val updatedAt: Long = 0,
+    /** A flat grouping label, same shape as iOS Shortcuts' own folders (no nesting) —
+     * `null` means ungrouped. A `@Serializable` default keeps decoding old exports
+     * (with no `folder` key at all) working unchanged. */
+    val folder: String? = null,
 )
 
 /**

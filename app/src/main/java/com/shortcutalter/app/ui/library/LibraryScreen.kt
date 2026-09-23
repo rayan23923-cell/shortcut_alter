@@ -1,8 +1,11 @@
 package com.shortcutalter.app.ui.library
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ContentCopy
@@ -17,6 +20,8 @@ import androidx.compose.material.icons.filled.Bluetooth
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.CloudUpload
+import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Nfc
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Wifi
@@ -42,6 +47,8 @@ fun LibraryScreen(
     var schedulingShortcut by remember { mutableStateOf<Shortcut?>(null) }
     var wifiTriggerShortcut by remember { mutableStateOf<Shortcut?>(null) }
     var confirmingRestore by remember { mutableStateOf(false) }
+    var movingShortcut by remember { mutableStateOf<Shortcut?>(null) }
+    var collapsedFolders by remember { mutableStateOf(emptySet<String>()) }
 
     Scaffold(
         topBar = {
@@ -63,110 +70,45 @@ fun LibraryScreen(
                 Text("Tap + to build your first shortcut", style = MaterialTheme.typography.bodyLarge)
             }
         } else {
+            val grouped = remember(shortcuts) { shortcuts.groupBy { it.folder } }
+            val ungrouped = grouped[null].orEmpty()
+            val folders = remember(grouped) { grouped.keys.filterNotNull().sorted() }
+
             LazyColumn(Modifier.fillMaxSize().padding(padding)) {
-                items(shortcuts, key = { it.id }) { shortcut ->
-                    var menuExpanded by remember { mutableStateOf(false) }
-                    ListItem(
-                        headlineContent = { Text(shortcut.name) },
-                        supportingContent = { Text("${shortcut.actions.size} actions") },
-                        leadingContent = { Text(shortcut.glyph) },
-                        trailingContent = {
-                            Row {
-                                IconButton(onClick = { viewModel.run(shortcut) }) { Icon(Icons.Default.PlayArrow, "Run") }
-                                IconButton(onClick = { onEdit(shortcut.id) }) { Icon(Icons.Default.Edit, "Edit") }
-                                Box {
-                                    IconButton(onClick = { menuExpanded = true }) { Icon(Icons.Default.MoreVert, "More") }
-                                    DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
-                                        DropdownMenuItem(
-                                            text = { Text("Duplicate") },
-                                            leadingIcon = { Icon(Icons.Default.ContentCopy, null) },
-                                            onClick = { menuExpanded = false; viewModel.duplicate(shortcut) },
-                                        )
-                                        DropdownMenuItem(
-                                            text = { Text("Share") },
-                                            leadingIcon = { Icon(Icons.Default.Share, null) },
-                                            onClick = { menuExpanded = false; viewModel.export(shortcut) },
-                                        )
-                                        DropdownMenuItem(
-                                            text = { Text("Schedule") },
-                                            leadingIcon = { Icon(Icons.Default.Schedule, null) },
-                                            onClick = { menuExpanded = false; schedulingShortcut = shortcut },
-                                        )
-                                        DropdownMenuItem(
-                                            text = { Text(if (viewModel.tileShortcutId == shortcut.id) "Quick Tile ✓" else "Set as Quick Tile") },
-                                            leadingIcon = { Icon(Icons.Default.Bolt, null) },
-                                            onClick = { menuExpanded = false; viewModel.setTileShortcut(shortcut.id) },
-                                        )
-                                        DropdownMenuItem(
-                                            text = {
-                                                Text(if (viewModel.chargerConnectedShortcutId == shortcut.id) "On Charge Start ✓" else "Run on Charge Start")
-                                            },
-                                            leadingIcon = { Icon(Icons.Default.Bolt, null) },
-                                            onClick = { menuExpanded = false; viewModel.setChargerConnectedShortcut(shortcut.id) },
-                                        )
-                                        DropdownMenuItem(
-                                            text = {
-                                                Text(if (viewModel.chargerDisconnectedShortcutId == shortcut.id) "On Charge Stop ✓" else "Run on Charge Stop")
-                                            },
-                                            leadingIcon = { Icon(Icons.Default.Bolt, null) },
-                                            onClick = { menuExpanded = false; viewModel.setChargerDisconnectedShortcut(shortcut.id) },
-                                        )
-                                        DropdownMenuItem(
-                                            text = { Text(if (viewModel.bootShortcutId == shortcut.id) "On Boot ✓" else "Run on Boot") },
-                                            leadingIcon = { Icon(Icons.Default.Bolt, null) },
-                                            onClick = { menuExpanded = false; viewModel.setBootShortcut(shortcut.id) },
-                                        )
-                                        DropdownMenuItem(
-                                            text = {
-                                                Text(if (viewModel.wifiTriggerShortcutId == shortcut.id) "On Wi-Fi Connect ✓" else "Run on Wi-Fi Connect")
-                                            },
-                                            leadingIcon = { Icon(Icons.Default.Wifi, null) },
-                                            onClick = { menuExpanded = false; wifiTriggerShortcut = shortcut },
-                                        )
-                                        DropdownMenuItem(
-                                            text = { Text("Register NFC Tag") },
-                                            leadingIcon = { Icon(Icons.Default.Nfc, null) },
-                                            onClick = { menuExpanded = false; viewModel.startNfcRegistration(shortcut.id) },
-                                        )
-                                        DropdownMenuItem(
-                                            text = {
-                                                Text(if (viewModel.bluetoothConnectedShortcutId == shortcut.id) "On Bluetooth Connect ✓" else "Run on Bluetooth Connect")
-                                            },
-                                            leadingIcon = { Icon(Icons.Default.Bluetooth, null) },
-                                            onClick = { menuExpanded = false; viewModel.setBluetoothConnectedShortcut(shortcut.id) },
-                                        )
-                                        DropdownMenuItem(
-                                            text = {
-                                                Text(if (viewModel.bluetoothDisconnectedShortcutId == shortcut.id) "On Bluetooth Disconnect ✓" else "Run on Bluetooth Disconnect")
-                                            },
-                                            leadingIcon = { Icon(Icons.Default.Bluetooth, null) },
-                                            onClick = { menuExpanded = false; viewModel.setBluetoothDisconnectedShortcut(shortcut.id) },
-                                        )
-                                        DropdownMenuItem(
-                                            text = {
-                                                Text(if (viewModel.airplaneModeOnShortcutId == shortcut.id) "On Airplane Mode On ✓" else "Run on Airplane Mode On")
-                                            },
-                                            leadingIcon = { Icon(Icons.Default.AirplanemodeActive, null) },
-                                            onClick = { menuExpanded = false; viewModel.setAirplaneModeOnShortcut(shortcut.id) },
-                                        )
-                                        DropdownMenuItem(
-                                            text = {
-                                                Text(if (viewModel.airplaneModeOffShortcutId == shortcut.id) "On Airplane Mode Off ✓" else "Run on Airplane Mode Off")
-                                            },
-                                            leadingIcon = { Icon(Icons.Default.AirplanemodeActive, null) },
-                                            onClick = { menuExpanded = false; viewModel.setAirplaneModeOffShortcut(shortcut.id) },
-                                        )
-                                        DropdownMenuItem(
-                                            text = { Text("Delete") },
-                                            leadingIcon = { Icon(Icons.Default.Delete, null) },
-                                            onClick = { menuExpanded = false; viewModel.delete(shortcut.id) },
-                                        )
-                                    }
-                                }
-                            }
-                        },
+                items(ungrouped, key = { it.id }) { shortcut ->
+                    ShortcutRow(
+                        shortcut = shortcut,
+                        viewModel = viewModel,
+                        onEdit = onEdit,
+                        onSchedule = { schedulingShortcut = it },
+                        onWifiTrigger = { wifiTriggerShortcut = it },
+                        onMoveToFolder = { movingShortcut = it },
                     )
-                    HorizontalDivider()
+                }
+                folders.forEach { folder ->
+                    item(key = "folder:$folder") {
+                        val collapsed = folder in collapsedFolders
+                        ListItem(
+                            headlineContent = { Text(folder, style = MaterialTheme.typography.titleSmall) },
+                            leadingContent = { Icon(if (collapsed) Icons.Default.Folder else Icons.Default.FolderOpen, null) },
+                            modifier = Modifier.clickable {
+                                collapsedFolders = if (collapsed) collapsedFolders - folder else collapsedFolders + folder
+                            },
+                        )
+                    }
+                    if (folder !in collapsedFolders) {
+                        items(grouped[folder].orEmpty(), key = { it.id }) { shortcut ->
+                            ShortcutRow(
+                                shortcut = shortcut,
+                                viewModel = viewModel,
+                                onEdit = onEdit,
+                                onSchedule = { schedulingShortcut = it },
+                                onWifiTrigger = { wifiTriggerShortcut = it },
+                                onMoveToFolder = { movingShortcut = it },
+                                modifier = Modifier.padding(start = 16.dp),
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -246,6 +188,182 @@ fun LibraryScreen(
             },
         )
     }
+
+    movingShortcut?.let { shortcut ->
+        MoveToFolderDialog(
+            shortcut = shortcut,
+            existingFolders = shortcuts.mapNotNull { it.folder }.distinct().sorted(),
+            onSet = { folder -> viewModel.setFolder(shortcut, folder); movingShortcut = null },
+            onDismiss = { movingShortcut = null },
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ShortcutRow(
+    shortcut: Shortcut,
+    viewModel: LibraryViewModel,
+    onEdit: (String) -> Unit,
+    onSchedule: (Shortcut) -> Unit,
+    onWifiTrigger: (Shortcut) -> Unit,
+    onMoveToFolder: (Shortcut) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var menuExpanded by remember { mutableStateOf(false) }
+    ListItem(
+        modifier = modifier,
+        headlineContent = { Text(shortcut.name) },
+        supportingContent = { Text("${shortcut.actions.size} actions") },
+        leadingContent = { Text(shortcut.glyph) },
+        trailingContent = {
+            Row {
+                IconButton(onClick = { viewModel.run(shortcut) }) { Icon(Icons.Default.PlayArrow, "Run") }
+                IconButton(onClick = { onEdit(shortcut.id) }) { Icon(Icons.Default.Edit, "Edit") }
+                Box {
+                    IconButton(onClick = { menuExpanded = true }) { Icon(Icons.Default.MoreVert, "More") }
+                    DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
+                        DropdownMenuItem(
+                            text = { Text("Duplicate") },
+                            leadingIcon = { Icon(Icons.Default.ContentCopy, null) },
+                            onClick = { menuExpanded = false; viewModel.duplicate(shortcut) },
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Share") },
+                            leadingIcon = { Icon(Icons.Default.Share, null) },
+                            onClick = { menuExpanded = false; viewModel.export(shortcut) },
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Move to Folder") },
+                            leadingIcon = { Icon(Icons.Default.Folder, null) },
+                            onClick = { menuExpanded = false; onMoveToFolder(shortcut) },
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Schedule") },
+                            leadingIcon = { Icon(Icons.Default.Schedule, null) },
+                            onClick = { menuExpanded = false; onSchedule(shortcut) },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(if (viewModel.tileShortcutId == shortcut.id) "Quick Tile ✓" else "Set as Quick Tile") },
+                            leadingIcon = { Icon(Icons.Default.Bolt, null) },
+                            onClick = { menuExpanded = false; viewModel.setTileShortcut(shortcut.id) },
+                        )
+                        DropdownMenuItem(
+                            text = {
+                                Text(if (viewModel.chargerConnectedShortcutId == shortcut.id) "On Charge Start ✓" else "Run on Charge Start")
+                            },
+                            leadingIcon = { Icon(Icons.Default.Bolt, null) },
+                            onClick = { menuExpanded = false; viewModel.setChargerConnectedShortcut(shortcut.id) },
+                        )
+                        DropdownMenuItem(
+                            text = {
+                                Text(if (viewModel.chargerDisconnectedShortcutId == shortcut.id) "On Charge Stop ✓" else "Run on Charge Stop")
+                            },
+                            leadingIcon = { Icon(Icons.Default.Bolt, null) },
+                            onClick = { menuExpanded = false; viewModel.setChargerDisconnectedShortcut(shortcut.id) },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(if (viewModel.bootShortcutId == shortcut.id) "On Boot ✓" else "Run on Boot") },
+                            leadingIcon = { Icon(Icons.Default.Bolt, null) },
+                            onClick = { menuExpanded = false; viewModel.setBootShortcut(shortcut.id) },
+                        )
+                        DropdownMenuItem(
+                            text = {
+                                Text(if (viewModel.wifiTriggerShortcutId == shortcut.id) "On Wi-Fi Connect ✓" else "Run on Wi-Fi Connect")
+                            },
+                            leadingIcon = { Icon(Icons.Default.Wifi, null) },
+                            onClick = { menuExpanded = false; onWifiTrigger(shortcut) },
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Register NFC Tag") },
+                            leadingIcon = { Icon(Icons.Default.Nfc, null) },
+                            onClick = { menuExpanded = false; viewModel.startNfcRegistration(shortcut.id) },
+                        )
+                        DropdownMenuItem(
+                            text = {
+                                Text(if (viewModel.bluetoothConnectedShortcutId == shortcut.id) "On Bluetooth Connect ✓" else "Run on Bluetooth Connect")
+                            },
+                            leadingIcon = { Icon(Icons.Default.Bluetooth, null) },
+                            onClick = { menuExpanded = false; viewModel.setBluetoothConnectedShortcut(shortcut.id) },
+                        )
+                        DropdownMenuItem(
+                            text = {
+                                Text(if (viewModel.bluetoothDisconnectedShortcutId == shortcut.id) "On Bluetooth Disconnect ✓" else "Run on Bluetooth Disconnect")
+                            },
+                            leadingIcon = { Icon(Icons.Default.Bluetooth, null) },
+                            onClick = { menuExpanded = false; viewModel.setBluetoothDisconnectedShortcut(shortcut.id) },
+                        )
+                        DropdownMenuItem(
+                            text = {
+                                Text(if (viewModel.airplaneModeOnShortcutId == shortcut.id) "On Airplane Mode On ✓" else "Run on Airplane Mode On")
+                            },
+                            leadingIcon = { Icon(Icons.Default.AirplanemodeActive, null) },
+                            onClick = { menuExpanded = false; viewModel.setAirplaneModeOnShortcut(shortcut.id) },
+                        )
+                        DropdownMenuItem(
+                            text = {
+                                Text(if (viewModel.airplaneModeOffShortcutId == shortcut.id) "On Airplane Mode Off ✓" else "Run on Airplane Mode Off")
+                            },
+                            leadingIcon = { Icon(Icons.Default.AirplanemodeActive, null) },
+                            onClick = { menuExpanded = false; viewModel.setAirplaneModeOffShortcut(shortcut.id) },
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Delete") },
+                            leadingIcon = { Icon(Icons.Default.Delete, null) },
+                            onClick = { menuExpanded = false; viewModel.delete(shortcut.id) },
+                        )
+                    }
+                }
+            }
+        },
+    )
+    HorizontalDivider()
+}
+
+@Composable
+private fun MoveToFolderDialog(
+    shortcut: Shortcut,
+    existingFolders: List<String>,
+    onSet: (folder: String?) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var folderName by remember { mutableStateOf(shortcut.folder.orEmpty()) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Move \"${shortcut.name}\" to folder") },
+        text = {
+            Column {
+                OutlinedTextField(
+                    value = folderName,
+                    onValueChange = { folderName = it },
+                    label = { Text("Folder name (blank = no folder)") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                if (existingFolders.isNotEmpty()) {
+                    Spacer(Modifier.height(12.dp))
+                    Text("Existing folders", style = MaterialTheme.typography.labelMedium)
+                    Row(Modifier.horizontalScroll(rememberScrollState())) {
+                        existingFolders.forEach { name ->
+                            FilterChip(
+                                selected = folderName == name,
+                                onClick = { folderName = name },
+                                label = { Text(name) },
+                                modifier = Modifier.padding(end = 8.dp),
+                            )
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onSet(folderName); onDismiss() }) { Text("Move") }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Cancel") }
+        },
+    )
 }
 
 @Composable

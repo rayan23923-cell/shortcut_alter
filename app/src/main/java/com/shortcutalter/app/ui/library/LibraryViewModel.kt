@@ -86,6 +86,12 @@ class LibraryViewModel(
         return Shortcut(id = UUID.randomUUID().toString(), name = "New Shortcut", createdAt = now, updatedAt = now)
     }
 
+    /** A flat folder label (no nesting, same shape as iOS Shortcuts' own folders);
+     * `null`/blank moves the shortcut back to "no folder". */
+    fun setFolder(shortcut: Shortcut, folder: String?) = viewModelScope.launch {
+        repository.save(shortcut.copy(folder = folder?.trim()?.ifBlank { null }))
+    }
+
     fun delete(id: String) = viewModelScope.launch {
         repository.delete(id)
         timeTriggerRepository.forShortcut(id)?.let { timeTriggerScheduler.cancel(it) }

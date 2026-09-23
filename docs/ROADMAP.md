@@ -99,12 +99,22 @@ entry if needed → unit test (fake the platform call where possible) → update
 4. ✅ **Duplicate shortcut** — an overflow menu (⋮) per row now holds
    Duplicate/Share/Delete, replacing the flat icon row (which was starting
    to crowd, and doesn't scale as more per-item actions get added).
-   **Folders/tags** deferred: it's a data-model change (however small —
-   even a single `folder: String?` on `Shortcut` needs a UI for creating/
-   renaming/filtering by folder), and "once the list grows past a handful
-   of items" hasn't happened yet in this app; do it when it's actually
-   needed, not speculatively.
-5. ✅ **Undo/redo** — `EditorViewModel` snapshots `shortcut.actions` before
+5. ✅ **Folders shipped** (the deferred data-model change above): `Shortcut`
+   gained a flat `folder: String? = null` field (no nesting, same shape as
+   iOS Shortcuts' own folders — a `@Serializable` default keeps old
+   exports with no `folder` key decoding unchanged). `LibraryScreen`
+   groups shortcuts by folder — ungrouped ones shown first, folders below
+   as collapsible headers (tap to expand/collapse, state kept in Compose
+   `remember`, not persisted — resets to expanded on next app open, a
+   deliberate simplification) — and a new "Move to Folder" overflow-menu
+   item opens a dialog with a free-text field plus a row of existing-folder
+   chips to pick from. `LibraryViewModel.setFolder` just re-saves the
+   shortcut with the new folder value; blank/whitespace-only input clears
+   it back to ungrouped. **Tags were not built**: iOS Shortcuts itself only
+   has folders, not tags — there was never a real second feature here to
+   defer, just a documentation habit of writing "folders/tags" as one
+   bullet.
+6. ✅ **Undo/redo** — `EditorViewModel` snapshots `shortcut.actions` before
    every structural edit (add/update-params/remove/move); `rename` is
    deliberately excluded (it fires per keystroke — coalescing text edits
    into one undo entry is a real but separate feature, not worth the
@@ -331,10 +341,10 @@ contract.
 
 ## Immediate next step
 
-**Phase 1 is done** (bar the deferred Bluetooth item — see its Phase 1
-note). **Phase 2 is done** except two deliberately-deferred items: the
-drag *gesture* itself (needs visual QA no sandbox here can do) and
-folders/tags (no real need yet — see their notes above). **Phase 3 is
+**Phase 1 is fully done**, including the once-deferred Bluetooth
+panel/toggle action. **Phase 2 is done** except the drag *gesture* itself
+(the up/down buttons already work correctly; the gesture needs visual QA
+no sandbox here can do) — folders shipped, see its note above. **Phase 3 is
 now fully done — all eight triggers shipped** (widget, time trigger,
 Quick Settings tile, charger connected/disconnected, boot, Wi-Fi network,
 NFC tag, share-into — see its section above, including a verification
