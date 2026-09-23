@@ -4,6 +4,8 @@ import android.content.Context
 import android.net.Uri
 import com.shortcutalter.core.model.Shortcut
 import com.shortcutalter.core.model.ShortcutCodec
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.io.IOException
 
 /**
@@ -21,8 +23,10 @@ class DocumentImporter(
     /** Empty if the user cancelled the file picker — not an error. */
     suspend fun importShortcuts(): List<Shortcut> {
         val uri = pickDocument() ?: return emptyList()
-        val text = context.contentResolver.openInputStream(uri)?.use { it.readBytes().decodeToString() }
-            ?: throw IOException("Couldn't open that file")
+        val text = withContext(Dispatchers.IO) {
+            context.contentResolver.openInputStream(uri)?.use { it.readBytes().decodeToString() }
+                ?: throw IOException("Couldn't open that file")
+        }
         return try {
             ShortcutCodec.decode(text).map { it.copy(id = java.util.UUID.randomUUID().toString()) }
         } catch (e: Exception) {

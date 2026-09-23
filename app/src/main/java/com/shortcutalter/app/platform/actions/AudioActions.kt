@@ -12,7 +12,10 @@ import com.shortcutalter.core.model.ActionCategory
 import com.shortcutalter.core.model.ActionDefinition
 import com.shortcutalter.core.model.ParamKind
 import com.shortcutalter.core.model.ParamSpec
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import java.io.File
 
 /**
@@ -41,23 +44,34 @@ class AudioActions(
         val seconds = input.number("seconds")
         if (seconds <= 0 || seconds > 300) throw ShortcutException("Recording length must be between 0 and 300 seconds")
 
-        val tempFile = File.createTempFile("recording", ".m4a", context.cacheDir)
+        // MediaRecorder.prepare()/stop() are blocking calls Android's own docs warn
+        // against running on the main thread — and ShortcutRunner executes actions
+        // there (viewModelScope's main dispatcher) unless an action moves off it
+        // itself, same reasoning as every file/bitmap I/O call in this app.
+        val tempFile = withContext(Dispatchers.IO) { File.createTempFile("recording", ".m4a", context.cacheDir) }
         val recorder = newRecorder(tempFile)
         try {
-            recorder.prepare()
-            recorder.start()
+            withContext(Dispatchers.IO) {
+                recorder.prepare()
+                recorder.start()
+            }
             delay((seconds * 1000).toLong())
         } finally {
-            try {
-                recorder.stop()
-            } catch (e: Exception) {
-                // A recorder that never really started (no mic available, say) throws
-                // on stop(); its output file is unusable either way, handled below.
+            // NonCancellable: this releases a real OS resource (the microphone) — it
+            // must finish even if the run was cancelled mid-recording, the same reason
+            // any cleanup-in-finally that suspends needs it.
+            withContext(NonCancellable + Dispatchers.IO) {
+                try {
+                    recorder.stop()
+                } catch (e: Exception) {
+                    // A recorder that never really started (no mic available, say) throws
+                    // on stop(); its output file is unusable either way, handled below.
+                }
+                recorder.release()
             }
-            recorder.release()
         }
 
-        val bytes = tempFile.readBytes()
+        val bytes = withContext(Dispatchers.IO) { tempFile.readBytes() }
         tempFile.delete()
         if (bytes.isEmpty()) throw ShortcutException("The recording is empty — no microphone available?")
         if (!filePicker.saveBytes(input.text("filename"), bytes)) throw UserCancelledException()

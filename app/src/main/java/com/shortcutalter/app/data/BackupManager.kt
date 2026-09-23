@@ -3,6 +3,8 @@ package com.shortcutalter.app.data
 import android.content.Context
 import android.net.Uri
 import com.shortcutalter.core.model.ShortcutCodec
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.io.IOException
 
 /**
@@ -22,8 +24,10 @@ class BackupManager(
     suspend fun backup() {
         val uri = createBackupFile() ?: return
         val json = ShortcutCodec.encode(repository.shortcuts.value)
-        context.contentResolver.openOutputStream(uri)?.use { it.write(json.toByteArray()) }
-            ?: throw IOException("Couldn't write the backup file")
+        withContext(Dispatchers.IO) {
+            context.contentResolver.openOutputStream(uri)?.use { it.write(json.toByteArray()) }
+                ?: throw IOException("Couldn't write the backup file")
+        }
     }
 
     /**
@@ -35,8 +39,10 @@ class BackupManager(
      */
     suspend fun restore() {
         val uri = pickBackupFile() ?: return
-        val text = context.contentResolver.openInputStream(uri)?.use { it.readBytes().decodeToString() }
-            ?: throw IOException("Couldn't open that file")
+        val text = withContext(Dispatchers.IO) {
+            context.contentResolver.openInputStream(uri)?.use { it.readBytes().decodeToString() }
+                ?: throw IOException("Couldn't open that file")
+        }
         val shortcuts = try {
             ShortcutCodec.decode(text)
         } catch (e: Exception) {

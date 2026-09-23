@@ -18,6 +18,8 @@ import com.shortcutalter.core.model.ActionCategory
 import com.shortcutalter.core.model.ActionDefinition
 import com.shortcutalter.core.model.ParamKind
 import com.shortcutalter.core.model.ParamSpec
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
 
@@ -135,24 +137,30 @@ class PhotoActions(
         Value.Image(saveToCache(bitmap, extension, compressFormat).toString())
     }
 
-    private fun loadBitmap(uriString: String): Bitmap {
+    /** Decoding/compressing/writing a real photo can take a real amount of time —
+     * `ShortcutRunner` executes actions on `viewModelScope`'s main dispatcher unless
+     * an action explicitly moves off it, so every one of these (decode, compress,
+     * disk/MediaStore write) must run under `Dispatchers.IO` or a large-enough image
+     * freezes the UI (or triggers an ANR) for however long it takes. */
+    private suspend fun loadBitmap(uriString: String): Bitmap = withContext(Dispatchers.IO) {
         val uri = try {
             Uri.parse(uriString)
         } catch (e: Exception) {
             throw ShortcutException("\"$uriString\" isn't a valid image")
         }
-        return context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it) }
+        context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it) }
             ?: throw ShortcutException("Couldn't read that image")
     }
 
-    private fun saveToCache(bitmap: Bitmap, extension: String, format: Bitmap.CompressFormat): Uri {
-        val dir = File(context.cacheDir, "shortcut_images").apply { mkdirs() }
-        val file = File(dir, "img_${System.currentTimeMillis()}.$extension")
-        FileOutputStream(file).use { bitmap.compress(format, 90, it) }
-        return FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
-    }
+    private suspend fun saveToCache(bitmap: Bitmap, extension: String, format: Bitmap.CompressFormat): Uri =
+        withContext(Dispatchers.IO) {
+            val dir = File(context.cacheDir, "shortcut_images").apply { mkdirs() }
+            val file = File(dir, "img_${System.currentTimeMillis()}.$extension")
+            FileOutputStream(file).use { bitmap.compress(format, 90, it) }
+            FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
+        }
 
-    private fun saveToGallery(bitmap: Bitmap) {
+    private suspend fun saveToGallery(bitmap: Bitmap) = withContext(Dispatchers.IO) {
         val values = ContentValues().apply {
             put(MediaStore.Images.Media.DISPLAY_NAME, "shortcut_alter_${System.currentTimeMillis()}.png")
             put(MediaStore.Images.Media.MIME_TYPE, "image/png")

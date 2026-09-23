@@ -3,6 +3,8 @@ package com.shortcutalter.app.platform
 import android.content.Context
 import android.net.Uri
 import com.shortcutalter.core.engine.ShortcutException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * Generic (not backup/import-specific) SAF file pick & create — backs the
@@ -29,8 +31,10 @@ class FilePicker(
 
     suspend fun pickBytes(): ByteArray? {
         val uri = pickFile() ?: return null
-        return context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
-            ?: throw ShortcutException("Couldn't open that file")
+        return withContext(Dispatchers.IO) {
+            context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                ?: throw ShortcutException("Couldn't open that file")
+        }
     }
 
     /** Returns false if the user cancelled the save-location picker — not an error. */
@@ -38,17 +42,27 @@ class FilePicker(
 
     suspend fun saveBytes(suggestedName: String, bytes: ByteArray): Boolean {
         val uri = createFile(suggestedName) ?: return false
-        context.contentResolver.openOutputStream(uri)?.use { it.write(bytes) }
-            ?: throw ShortcutException("Couldn't write that file")
+        withContext(Dispatchers.IO) {
+            context.contentResolver.openOutputStream(uri)?.use { it.write(bytes) }
+                ?: throw ShortcutException("Couldn't write that file")
+        }
         return true
     }
 
-    private fun readText(uri: Uri): String = try {
-        context.contentResolver.openInputStream(uri)?.use { it.readBytes().decodeToString() }
-            ?: throw ShortcutException("Couldn't open that file")
-    } catch (e: ShortcutException) {
-        throw e
-    } catch (e: Exception) {
-        throw ShortcutException("Couldn't read that file as text: ${e.message}")
+    /** A SAF read/write can be genuinely slow (a cloud-backed document provider
+     * doing network I/O under the hood, not just local disk), so — like every other
+     * blocking call this file makes — this must never run on the caller's dispatcher
+     * directly: `ShortcutRunner` executes actions on `viewModelScope`'s main
+     * dispatcher unless an action explicitly switches off it, so skipping this would
+     * freeze the UI (or trigger an ANR) for however long the read takes. */
+    private suspend fun readText(uri: Uri): String = withContext(Dispatchers.IO) {
+        try {
+            context.contentResolver.openInputStream(uri)?.use { it.readBytes().decodeToString() }
+                ?: throw ShortcutException("Couldn't open that file")
+        } catch (e: ShortcutException) {
+            throw e
+        } catch (e: Exception) {
+            throw ShortcutException("Couldn't read that file as text: ${e.message}")
+        }
     }
 }
