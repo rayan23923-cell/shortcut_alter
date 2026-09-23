@@ -118,7 +118,7 @@ Service — invasive, avoid), but these map cleanly:
 
 | Trigger | Android mechanism |
 |---|---|
-| Time of day / repeating | `AlarmManager.setExactAndAllowWhileIdle` (exact) or `WorkManager` `PeriodicWorkRequest` (inexact, battery-friendly) |
+| ~~Time of day / repeating~~ | `AlarmManager.setAndAllowWhileIdle` (inexact — no `SCHEDULE_EXACT_ALARM` permission needed; see `TimeTriggerScheduler`) |
 | Device boots | `BroadcastReceiver` on `ACTION_BOOT_COMPLETED` (`RECEIVE_BOOT_COMPLETED`) |
 | Charger connected/disconnected | `BroadcastReceiver` on `ACTION_POWER_CONNECTED`/`_DISCONNECTED` |
 | Connects to Wi-Fi network | `BroadcastReceiver` on `WifiManager.NETWORK_STATE_CHANGED_ACTION`, filter by SSID |
@@ -164,8 +164,24 @@ could not be visually confirmed in this sandbox (no device/emulator) — only
 that it compiles and the logic reads correctly. Test on a real device
 before relying on it.
 
-**Suggested order for what's left:** time trigger (most requested) next,
-then the rest.
+**Time trigger shipped:** `TimeTrigger` (`:core/model`, JSON-versioned via
+`TimeTriggerCodec` — round-trip tested) is one-per-shortcut, set from a
+"Schedule" item in `LibraryScreen`'s overflow menu (hour/minute text
+fields, no `TimePicker` — kept simple to avoid an untested API surface).
+`TimeTriggerScheduler` arms an inexact daily `AlarmManager` alarm (see its
+doc comment for the exact-vs-inexact tradeoff); `TimeTriggerReceiver` runs
+the shortcut headlessly (reusing the widget's `HeadlessUserInteraction`)
+and reschedules itself for the next day; `BootReceiver` re-arms every
+enabled trigger after a reboot, since alarms don't survive one.
+`TimeTriggerRepository` reads its (always-tiny) trigger file synchronously
+at construction rather than async like `FileShortcutRepository` — a
+receiver has no Activity to await a load against, so this avoids a real
+race instead of just moving it. Same **verification caveat as the
+widget**: the actual on-device alarm/notification behavior could not be
+tested here — confirm on a real device.
+
+**Suggested order for what's left:** the rest of the trigger table above
+(boot, charger, Wi-Fi, NFC, Quick Settings Tile, share-into), then Phase 4.
 
 ## Phase 4 — Sync & backup
 
@@ -195,8 +211,9 @@ then the rest.
 note). **Phase 2 is done** except two deliberately-deferred items: the
 drag *gesture* itself (needs visual QA no sandbox here can do) and
 folders/tags (no real need yet — see their notes above). **Phase 3 has its
-first item shipped** (the widget — see its section above, including a
-verification caveat worth reading before relying on it).
+first two items shipped** (widget, time trigger — see its section above,
+including a verification caveat worth reading before relying on either).
 
-Next: the **time trigger** (`AlarmManager`/`WorkManager`), Phase 3's
-"most requested" item per its own suggested order.
+Next: pick up the rest of Phase 3's trigger table (boot/charger/Wi-Fi/NFC/
+Quick Settings Tile/share-into) in whatever order matches real demand, or
+move to Phase 4 (sync/backup) if triggers aren't the priority right now.

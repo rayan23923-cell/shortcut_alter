@@ -11,6 +11,7 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.FileUpload
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -20,6 +21,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shortcutalter.app.ui.RunPromptHost
 import com.shortcutalter.core.engine.RunResult
 import com.shortcutalter.core.model.Shortcut
+import com.shortcutalter.core.model.TimeTrigger
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -29,6 +31,8 @@ fun LibraryScreen(
     onEdit: (String) -> Unit,
 ) {
     val shortcuts by viewModel.shortcuts.collectAsStateWithLifecycle()
+    val triggers by viewModel.triggers.collectAsStateWithLifecycle()
+    var schedulingShortcut by remember { mutableStateOf<Shortcut?>(null) }
 
     Scaffold(
         topBar = {
@@ -73,6 +77,11 @@ fun LibraryScreen(
                                             onClick = { menuExpanded = false; viewModel.export(shortcut) },
                                         )
                                         DropdownMenuItem(
+                                            text = { Text("Schedule") },
+                                            leadingIcon = { Icon(Icons.Default.Schedule, null) },
+                                            onClick = { menuExpanded = false; schedulingShortcut = shortcut },
+                                        )
+                                        DropdownMenuItem(
                                             text = { Text("Delete") },
                                             leadingIcon = { Icon(Icons.Default.Delete, null) },
                                             onClick = { menuExpanded = false; viewModel.delete(shortcut.id) },
@@ -111,4 +120,66 @@ fun LibraryScreen(
             confirmButton = { TextButton(onClick = viewModel::dismissImportError) { Text("OK") } },
         )
     }
+
+    schedulingShortcut?.let { shortcut ->
+        ScheduleDialog(
+            shortcut = shortcut,
+            existing = triggers.find { it.shortcutId == shortcut.id },
+            onSet = { hour, minute -> viewModel.setSchedule(shortcut.id, hour, minute); schedulingShortcut = null },
+            onClear = { viewModel.clearSchedule(shortcut.id); schedulingShortcut = null },
+            onDismiss = { schedulingShortcut = null },
+        )
+    }
+}
+
+@Composable
+private fun ScheduleDialog(
+    shortcut: Shortcut,
+    existing: TimeTrigger?,
+    onSet: (hour: Int, minute: Int) -> Unit,
+    onClear: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var hourText by remember { mutableStateOf((existing?.hour ?: 8).toString()) }
+    var minuteText by remember { mutableStateOf((existing?.minute ?: 0).toString().padStart(2, '0')) }
+    val hour = hourText.toIntOrNull()
+    val minute = minuteText.toIntOrNull()
+    val valid = hour != null && hour in 0..23 && minute != null && minute in 0..59
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Run \"${shortcut.name}\" daily") },
+        text = {
+            Column {
+                Text("Runs automatically at this time every day (approximate — see docs/ROADMAP.md).")
+                Spacer(Modifier.height(12.dp))
+                Row {
+                    OutlinedTextField(
+                        value = hourText,
+                        onValueChange = { hourText = it.filter(Char::isDigit).take(2) },
+                        label = { Text("Hour (0-23)") },
+                        singleLine = true,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    OutlinedTextField(
+                        value = minuteText,
+                        onValueChange = { minuteText = it.filter(Char::isDigit).take(2) },
+                        label = { Text("Minute (0-59)") },
+                        singleLine = true,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onSet(hour!!, minute!!) }, enabled = valid) { Text("Set") }
+        },
+        dismissButton = {
+            Row {
+                if (existing != null) TextButton(onClick = onClear) { Text("Remove") }
+                TextButton(onClick = onDismiss) { Text("Cancel") }
+            }
+        },
+    )
 }

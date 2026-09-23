@@ -25,6 +25,13 @@
     -->
     <uses-permission android:name="android.permission.WRITE_SETTINGS" /> <!-- device.set_brightness -->
 
+    <!--
+        RECEIVE_BOOT_COMPLETED is a normal (install-time-granted, no runtime dialog and
+        no PermissionGate involvement) permission — needed so BootReceiver can re-arm
+        TimeTriggers after a reboot, since AlarmManager alarms don't survive one.
+    -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" /> <!-- trigger.reschedule_on_boot -->
+
     <uses-feature android:name="android.hardware.camera.flash" android:required="false" />
 
     <application
@@ -91,5 +98,15 @@
             android:excludeFromRecents="true"
             android:noHistory="true"
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
+        <!-- Phase 3: the time trigger (see docs/ROADMAP.md's Automations section and
+             trigger/TimeTriggerScheduler's doc comment for why the alarm is inexact). -->
+        <receiver android:name=".trigger.TimeTriggerReceiver" android:exported="false" />
+
+        <receiver android:name=".trigger.BootReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>

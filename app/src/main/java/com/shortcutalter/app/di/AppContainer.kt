@@ -10,6 +10,8 @@ import com.shortcutalter.app.platform.DocumentImporter
 import com.shortcutalter.app.platform.PhotoCapture
 import com.shortcutalter.app.platform.PlatformActionRegistry
 import com.shortcutalter.app.platform.permissions.PermissionGate
+import com.shortcutalter.app.trigger.TimeTriggerRepository
+import com.shortcutalter.app.trigger.TimeTriggerScheduler
 import com.shortcutalter.core.actions.CoreActions
 import com.shortcutalter.core.engine.ActionRegistry
 import com.shortcutalter.core.engine.ShortcutRunner
@@ -57,6 +59,10 @@ class AppContainer(context: Context) {
 
     /** Set by MainActivity once its ActivityResultLauncher exists; nullable so core tests need no Activity. */
     var documentImportRequester: (suspend () -> Uri?)? = null
+
+    val timeTriggerRepository = TimeTriggerRepository(File(context.filesDir, "time_triggers.json"))
+
+    val timeTriggerScheduler = TimeTriggerScheduler(context)
 
     val actionRegistry: ActionRegistry = ActionRegistry(
         CoreActions.all + PlatformActionRegistry.build(context, permissionGate, photoCapture),
