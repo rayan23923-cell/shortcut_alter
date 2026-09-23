@@ -13,8 +13,10 @@ Message/Email (`MessagingActions`), Set Alarm/Timer (`AlarmActions`), Get
 Current Location (`LocationActions`), **`Value.Image` + Generate QR Code**
 (`QrCodeActions`), Take Photo (`CameraActions`, via a `PhotoCapture` port —
 same MainActivity-owns-the-launcher pattern as `PermissionGate`), Scan QR/
-Barcode (`BarcodeActions`, first ML Kit dependency) — see PR history for
-the commits.
+Barcode (`BarcodeActions`, first ML Kit dependency), Text Recognition/OCR
+(`OcrActions`), Speak Text (`SpeechActions`) — see PR history for the
+commits. That closes out every action in this table that needed
+`Value.Image`, plus TTS.
 
 **`Value.Image` landed:** `:core`'s `Value` now has an `Image(uri: String)`
 variant (a URI, never raw bytes — see `docs/ARCHITECTURE.md`), and
@@ -40,8 +42,8 @@ work is done.
 | ~~Generate QR code~~ | `zxing-core` + `Value.Image` | none |
 | ~~Take photo~~ | `ActivityResultContracts.TakePicture()`, result as `Value.Image` | none (delegates to Camera app) |
 | ~~Scan QR / barcode~~ | ML Kit Barcode Scanning, decodes a `Value.Image` param — no live preview, so no `CAMERA` permission after all (the table's original guess assumed a CameraX preview UI; decoding an already-captured photo needs none) | none |
-| Speak text (TTS) | `TextToSpeech` | none |
-| Text recognition (OCR) | ML Kit Text Recognition, same `Value.Image`-param shape as Scan QR/Barcode | none |
+| ~~Speak text (TTS)~~ | `TextToSpeech` | none |
+| ~~Text recognition (OCR)~~ | ML Kit Text Recognition, same `Value.Image`-param shape as Scan QR/Barcode | none |
 
 Note on `WRITE_SETTINGS`: it's a "special" permission (no runtime dialog;
 user grants it in a Settings screen `ACTION_MANAGE_WRITE_SETTINGS`).
@@ -124,11 +126,12 @@ trigger (most requested), then the rest.
 
 ## Immediate next step
 
-Everything in the Phase 1 table is shipped on PR #1 except Set Brightness /
-Wi-Fi-Bluetooth panel (needs the `WRITE_SETTINGS`-as-special-permission
-plumbing described below — a `PermissionGate` extension, not just a new
-action file) and **Text recognition (OCR)**, which is next: it's the same
-shape as `BarcodeActions` (a `Value.Image` param, ML Kit, no permission) —
-add `com.google.mlkit:text-recognition`, mirror `BarcodeActions.decode`
-with `TextRecognition.getClient()`, and it's essentially free given this
-PR's plumbing. That closes out Phase 1's whole "needs an image" cluster.
+Only two rows of the Phase 1 table remain, both needing the same new
+plumbing: Set Brightness and the Wi-Fi/Bluetooth panel toggle both touch
+`Settings.System`/`Settings.Panel`, and Set Brightness specifically needs
+`WRITE_SETTINGS`, a *special* permission granted via
+`ACTION_MANAGE_WRITE_SETTINGS` rather than a runtime dialog —
+`PermissionGate` doesn't support that yet (see the note below). Do them
+together as one PR: extend `PermissionGate` with a special-permission path,
+then both actions are ordinary `platform/actions/` files. After that,
+Phase 1 is entirely shipped — move on to Phase 2 (editor UX).

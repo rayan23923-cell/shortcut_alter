@@ -10,8 +10,10 @@ import com.shortcutalter.app.platform.actions.ContactActions
 import com.shortcutalter.app.platform.actions.DeviceInfoActions
 import com.shortcutalter.app.platform.actions.MessagingActions
 import com.shortcutalter.app.platform.actions.NotificationActions
+import com.shortcutalter.app.platform.actions.OcrActions
 import com.shortcutalter.app.platform.actions.PhoneActions
 import com.shortcutalter.app.platform.actions.QrCodeActions
+import com.shortcutalter.app.platform.actions.SpeechActions
 import com.shortcutalter.app.platform.actions.TorchActions
 import com.shortcutalter.app.platform.actions.VibrationActions
 import com.shortcutalter.app.platform.actions.VolumeActions
@@ -41,6 +43,8 @@ object PlatformActionRegistry {
             LocationActions(appContext, permissions).all +
             QrCodeActions(appContext).all +
             CameraActions(photoCapture).all +
-            BarcodeActions(appContext).all
+            BarcodeActions(appContext).all +
+            OcrActions(appContext).all +
+            SpeechActions(appContext).all
     }
 }
