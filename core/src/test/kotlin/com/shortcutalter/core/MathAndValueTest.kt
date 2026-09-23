@@ -43,6 +43,15 @@ class MathAndValueTest {
     }
 
     @Test
+    fun `image values expose their uri as text and are never empty or numeric`() {
+        val image = Value.Image("content://com.shortcutalter.app.fileprovider/shortcut_images/qr_1.png")
+        assertEquals(image.uri, image.asText())
+        assertEquals(null, image.asNumber())
+        assertEquals(listOf(image), image.asList())
+        assertEquals(false, image.isEmpty())
+    }
+
+    @Test
     fun `codec round-trips shortcuts`() {
         val original = listOf(shortcut(step("text.text", "text" to "héllo ⚡")))
         assertEquals(original, ShortcutCodec.decode(ShortcutCodec.encode(original)))

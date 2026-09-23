@@ -28,8 +28,13 @@ Shortcut.actions (flat)  --BlockParser.parse()-->  List<Node>  --ShortcutRunner-
   indent steps and move/delete a whole block atomically.
 - **`engine/ShortcutRunner`** — walks the tree. Each step's output becomes
   `{{input}}` for the next (`ExecutionContext.lastResult`); `Value` is the
-  typed union (Text/Number/Bool/List/Empty) that flows between actions so a
-  list survives a round trip instead of being flattened to text early.
+  typed union (Text/Number/Bool/List/Image/Empty) that flows between actions
+  so a list survives a round trip instead of being flattened to text early.
+  `Value.Image` holds a URI string, never raw bytes — a platform action that
+  produces an image (`QrCodeActions`, e.g.) writes it to its app's cache dir
+  and exposes it via a `FileProvider` `content://` URI; :core stays free of
+  any image-decoding dependency and doesn't need to know images exist beyond
+  this one case class.
 - **`engine/Interpolator`** — resolves `{{name}}` in param strings. A
   parameter that is *exactly* one placeholder returns the variable's real
   `Value` (so `{{a_list}}` passed to Repeat-with-Each stays a list); mixed

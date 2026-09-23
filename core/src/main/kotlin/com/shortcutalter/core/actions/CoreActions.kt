@@ -173,7 +173,7 @@ object CoreActions {
             listOf(ParamSpec("text", "Text", ParamKind.MULTILINE, "{{input}}")),
         ),
     ) { input, ctx ->
-        ctx.interaction.showResult("Result", input.text("text"))
+        ctx.interaction.showResult("Result", input.value("text"))
         input.value("text")
     }
 

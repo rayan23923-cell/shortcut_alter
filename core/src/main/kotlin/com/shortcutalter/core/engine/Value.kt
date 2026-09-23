@@ -8,12 +8,22 @@ sealed interface Value {
     data class Bool(val value: Boolean) : Value
     data class ListValue(val items: List<Value>) : Value
 
+    /**
+     * An image, referenced by URI (typically a `content://` URI from a platform action's
+     * FileProvider) rather than raw bytes — keeps :core free of any image-decoding
+     * dependency and Value cheap to pass/copy. Not persisted: like every other Value,
+     * this lives only for the duration of one run (see ExecutionContext); a shortcut
+     * definition never stores one, only ActionStep.params strings do.
+     */
+    data class Image(val uri: String) : Value
+
     fun asText(): String = when (this) {
         Empty -> ""
         is Text -> text
         is Number -> formatNumber(number)
         is Bool -> value.toString()
         is ListValue -> items.joinToString("\n") { it.asText() }
+        is Image -> uri
     }
 
     fun asNumber(): Double? = when (this) {

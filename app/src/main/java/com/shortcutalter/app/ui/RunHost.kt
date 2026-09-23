@@ -1,5 +1,6 @@
 package com.shortcutalter.app.ui
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -7,12 +8,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import coil.compose.rememberAsyncImagePainter
 import com.shortcutalter.core.engine.UserInteraction
+import com.shortcutalter.core.engine.Value
 import kotlinx.coroutines.channels.Channel
 
 /** What [ComposeUserInteraction] is currently waiting on; null means no dialog is shown. */
 sealed interface PendingPrompt {
-    data class Result(val title: String, val text: String, val ack: Channel<Unit>) : PendingPrompt
+    data class Result(val title: String, val value: Value, val ack: Channel<Unit>) : PendingPrompt
     data class Ask(val prompt: String, val default: String, val reply: Channel<String?>) : PendingPrompt
     data class Choose(val prompt: String, val items: List<String>, val reply: Channel<Int?>) : PendingPrompt
 }
@@ -25,9 +28,9 @@ class ComposeUserInteraction : UserInteraction {
     var pending by mutableStateOf<PendingPrompt?>(null)
         private set
 
-    override suspend fun showResult(title: String, text: String) {
+    override suspend fun showResult(title: String, value: Value) {
         val ack = Channel<Unit>()
-        pending = PendingPrompt.Result(title, text, ack)
+        pending = PendingPrompt.Result(title, value, ack)
         ack.receive()
         pending = null
     }
@@ -55,7 +58,14 @@ fun RunPromptHost(interaction: ComposeUserInteraction) {
                 Column(Modifier.padding(24.dp)) {
                     Text(prompt.title, style = MaterialTheme.typography.titleMedium)
                     Spacer(Modifier.height(12.dp))
-                    Text(prompt.text)
+                    when (val value = prompt.value) {
+                        is Value.Image -> Image(
+                            painter = rememberAsyncImagePainter(value.uri),
+                            contentDescription = null,
+                            modifier = Modifier.fillMaxWidth().height(240.dp),
+                        )
+                        else -> Text(value.asText())
+                    }
                     Spacer(Modifier.height(20.dp))
                     Button(onClick = { prompt.ack.trySend(Unit) }, modifier = Modifier.align(Alignment.End)) { Text("OK") }
                 }

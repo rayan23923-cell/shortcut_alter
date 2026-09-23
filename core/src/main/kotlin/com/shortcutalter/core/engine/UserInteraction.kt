@@ -7,7 +7,8 @@ package com.shortcutalter.core.engine
  * Returning `null` means the user dismissed the prompt, which cancels the shortcut.
  */
 interface UserInteraction {
-    suspend fun showResult(title: String, text: String)
+    /** [value] is passed through untouched (not pre-flattened to text) so an image can render as one. */
+    suspend fun showResult(title: String, value: Value)
     suspend fun askForInput(prompt: String, defaultValue: String): String?
     suspend fun chooseFromList(prompt: String, items: List<String>): Int?
 }

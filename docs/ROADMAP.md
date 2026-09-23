@@ -10,16 +10,18 @@ Each is a new file in `platform/actions/` per `docs/ADDING_ACTIONS.md`.
 
 **Shipped:** Set/Get Volume (`VolumeActions`), Call (`PhoneActions`), Send
 Message/Email (`MessagingActions`), Set Alarm/Timer (`AlarmActions`), Get
-Current Location (`LocationActions`) — see PR history for the commits.
+Current Location (`LocationActions`), **`Value.Image` + Generate QR Code**
+(`QrCodeActions`) — see PR history for the commits.
 
-**Blocked on a model change:** Generate/Scan QR code, Take Photo, OCR all
-*produce or consume an image*, and `Value` (in `:core`) currently has no
-image variant (`Text`/`Number`/`Bool`/`ListValue`/`Empty` only). Don't bolt
-an image onto one of these as a base64 `Text` hack — add a real
-`Value.Image` (backed by a content URI, not raw bytes, so it survives
-`ShortcutCodec` serialization cheaply) as its own small PR first, together
-with how `Show Result`/the run UI displays one. Everything image-related
-in this roadmap waits on that PR.
+**`Value.Image` landed:** `:core`'s `Value` now has an `Image(uri: String)`
+variant (a URI, never raw bytes — see `docs/ARCHITECTURE.md`), and
+`UserInteraction.showResult` takes the whole `Value` so the run UI can
+render an image instead of flattening it to text first. `QrCodeActions` is
+the first producer, using `zxing-core` for the pixel matrix and a
+`FileProvider` (see `res/xml/file_paths.xml` + the manifest `<provider>`)
+to expose the PNG it writes to the app's cache dir. Take Photo, Scan QR and
+OCR now only need their own action file each — the model and rendering
+work is done.
 
 | Action | API used | Permission |
 |---|---|---|
@@ -32,11 +34,11 @@ in this roadmap waits on that PR.
 | ~~Set alarm~~ | `AlarmClock.ACTION_SET_ALARM` | none (delegates to Clock app) |
 | ~~Set timer~~ | `AlarmClock.ACTION_SET_TIMER` | none |
 | ~~Get current location~~ | `LocationManager.getLastKnownLocation` (last known, no fresh fix — chosen over `FusedLocationProviderClient` to avoid a Play Services dependency) | `ACCESS_FINE_LOCATION` |
-| Take photo *(needs `Value.Image` first)* | `MediaStore.ACTION_IMAGE_CAPTURE` | none (delegates to Camera app) |
-| Scan QR / barcode *(needs `Value.Image` first)* | ML Kit Barcode Scanning (on-device) | `CAMERA` |
-| Generate QR code *(needs `Value.Image` first)* | `zxing-core` (pure Kotlin, no permission) | none |
+| ~~Generate QR code~~ | `zxing-core` + `Value.Image` | none |
+| Take photo | `MediaStore.ACTION_IMAGE_CAPTURE`, result as `Value.Image` | none (delegates to Camera app) |
+| Scan QR / barcode | ML Kit Barcode Scanning, takes a `Value.Image` param | `CAMERA` |
 | Speak text (TTS) | `TextToSpeech` | none |
-| Text recognition (OCR) *(needs `Value.Image` first)* | ML Kit Text Recognition | none |
+| Text recognition (OCR) | ML Kit Text Recognition, takes a `Value.Image` param | none |
 
 Note on `WRITE_SETTINGS`: it's a "special" permission (no runtime dialog;
 user grants it in a Settings screen `ACTION_MANAGE_WRITE_SETTINGS`).
@@ -119,9 +121,10 @@ trigger (most requested), then the rest.
 
 ## Immediate next step
 
-Phase 1's location-independent, no-image rows (volume, phone call, SMS/
-email, alarm/timer, get location) are shipped on PR #1 — that's everything
-in the table above except the four now marked "needs `Value.Image` first"
-and Set Brightness/Wi-Fi-Bluetooth panel (special-permission plumbing, see
-the `WRITE_SETTINGS` note below). Next PR: **add `Value.Image`** — that one
-change unblocks four actions at once, so it earns doing before any of them.
+Everything in the Phase 1 table is shipped on PR #1 except Set Brightness /
+Wi-Fi-Bluetooth panel (needs the `WRITE_SETTINGS`-as-special-permission
+plumbing described below — a `PermissionGate` extension, not just a new
+action file) and Take Photo / Scan QR / OCR (each is now just a new action
+file per `docs/ADDING_ACTIONS.md`, no more model work needed). Next PR:
+pick one of those three — Take Photo is the simplest (delegates to the
+Camera app, no on-device ML dependency).
