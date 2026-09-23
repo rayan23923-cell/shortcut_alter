@@ -244,11 +244,6 @@ private fun ShortcutRow(
                             onClick = { menuExpanded = false; onSchedule(shortcut) },
                         )
                         DropdownMenuItem(
-                            text = { Text(if (viewModel.tileShortcutId == shortcut.id) "Quick Tile ✓" else "Set as Quick Tile") },
-                            leadingIcon = { Icon(Icons.Default.Bolt, null) },
-                            onClick = { menuExpanded = false; viewModel.setTileShortcut(shortcut.id) },
-                        )
-                        DropdownMenuItem(
                             text = {
                                 Text(if (viewModel.chargerConnectedShortcutId == shortcut.id) "On Charge Start ✓" else "Run on Charge Start")
                             },

@@ -142,11 +142,11 @@ Service — invasive, avoid), but these map cleanly:
 |---|---|
 | ~~Time of day / repeating~~ | `AlarmManager.setAndAllowWhileIdle` (inexact — no `SCHEDULE_EXACT_ALARM` permission needed; see `TimeTriggerScheduler`) |
 | Device boots | `BroadcastReceiver` on `ACTION_BOOT_COMPLETED` (`RECEIVE_BOOT_COMPLETED`) |
-| ~~Charger connected/disconnected~~ | `BroadcastReceiver` on `ACTION_POWER_CONNECTED`/`_DISCONNECTED` — one shortcut per event, same "one slot" simplification as the Quick Settings tile |
+| ~~Charger connected/disconnected~~ | `BroadcastReceiver` on `ACTION_POWER_CONNECTED`/`_DISCONNECTED` — one shortcut slot per event |
 | ~~Connects to Wi-Fi network~~ | `BroadcastReceiver` on `WifiManager.NETWORK_STATE_CHANGED_ACTION`, filter by SSID |
 | ~~NFC tag scanned~~ | `TAG_DISCOVERED` intent filter on `MainActivity` |
 | ~~Home screen widget tap~~ | `AppWidgetProvider` — one shortcut per widget instance |
-| ~~Quick Settings Tile tap~~ | `TileService` — one tile for the whole app (Android's model, not a limitation here), running whichever shortcut was last assigned via `LibraryScreen` |
+| ~~Quick Settings Tile tap~~ | `TileService` — one tile for the whole app (Android's model, not a limitation here), opening a picker over the whole library |
 | ~~Shared into from another app~~ | `Intent.ACTION_SEND` intent filter on a lightweight "run shortcut with this input" activity |
 
 **Architecture implication:** introduce a `Trigger` model (parallel to
@@ -204,15 +204,16 @@ tested here — confirm on a real device.
 
 **Quick Settings Tile shipped:** `ShortcutTileService` — Android gives one
 tile per declared `TileService`, not one per placement like the widget, so
-there's exactly one, running whichever shortcut `LibraryScreen`'s
-"Set as Quick Tile" menu item last assigned (`TileShortcutController`/
-`TileShortcutStore`, plain SharedPreferences — one string, not worth
-anything heavier). Reuses `HeadlessUserInteraction` like every other
-trigger. Same verification caveat as the widget/time trigger.
+there's exactly one. Tapping it opens `TilePickerActivity`, a picker over
+the whole library, run visibly via `ComposeUserInteraction` (same pattern
+as `ShareReceiverActivity`) — closer to iOS Control Center's general-
+purpose "Shortcuts" button than the earlier one-pre-assigned-shortcut
+design (`TileShortcutController`/`TileShortcutStore`, now removed). Same
+verification caveat as the widget/time trigger.
 
 **Charger connected/disconnected shipped:** `ChargerReceiver` +
-`ChargerEventStore` (one shortcut slot per event, same simplification as
-the tile), assigned via two more `LibraryScreen` overflow-menu items.
+`ChargerEventStore` (one shortcut slot per event), assigned via two more
+`LibraryScreen` overflow-menu items.
 Both actions are exempted from Android 8+'s implicit-broadcast manifest
 restrictions (same exemption `BOOT_COMPLETED` gets), so this should fire
 even from a killed process — not verified on-device, same caveat as

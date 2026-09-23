@@ -171,11 +171,12 @@
             </intent-filter>
         </receiver>
 
-        <!-- Phase 3: a single Quick Settings tile that runs one designated shortcut (see
-             ShortcutTileService's doc comment for why it's one tile, not one per shortcut
-             like the widget). exported="true" + the BIND_QUICK_SETTINGS_TILE permission
-             attribute is the standard, required TileService pattern — only the system can
-             bind to it, the same shape as WidgetConfigActivity's exception above. -->
+        <!-- Phase 3: a single Quick Settings tile that opens TilePickerActivity to run any
+             shortcut in the library (see ShortcutTileService's doc comment for why it's one
+             tile, not one per shortcut like the widget). exported="true" + the
+             BIND_QUICK_SETTINGS_TILE permission attribute is the standard, required
+             TileService pattern — only the system can bind to it, the same shape as
+             WidgetConfigActivity's exception above. -->
         <service
             android:name=".widget.ShortcutTileService"
             android:exported="true"
@@ -186,6 +187,15 @@
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
             </intent-filter>
         </service>
+
+        <!-- Opened by ShortcutTileService.onClick() via startActivityAndCollapse() — an
+             internal-only picker over the whole library, so unlike the tile service itself
+             this is not exported. -->
+        <activity
+            android:name=".widget.TilePickerActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:theme="@style/Theme.ShortcutAlter" />
 
         <!-- Phase 3: charger connected/disconnected (see ChargerEventStore/ChargerReceiver).
              Both actions are exempted from Android 8+'s implicit-broadcast manifest

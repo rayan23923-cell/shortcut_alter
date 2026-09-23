@@ -21,7 +21,6 @@ import com.shortcutalter.app.trigger.NfcTagRepository
 import com.shortcutalter.app.trigger.TimeTriggerRepository
 import com.shortcutalter.app.trigger.TimeTriggerScheduler
 import com.shortcutalter.app.trigger.WifiTriggerStore
-import com.shortcutalter.app.widget.TileShortcutController
 import com.shortcutalter.core.actions.CoreActions
 import com.shortcutalter.core.engine.ActionRegistry
 import com.shortcutalter.core.engine.ShortcutRunner
@@ -73,8 +72,6 @@ class AppContainer(context: Context) {
     val timeTriggerRepository = TimeTriggerRepository(File(context.filesDir, "time_triggers.json"))
 
     val timeTriggerScheduler = TimeTriggerScheduler(context)
-
-    val tileShortcutController = TileShortcutController(context)
 
     val chargerEventStore = ChargerEventStore(context)
 
