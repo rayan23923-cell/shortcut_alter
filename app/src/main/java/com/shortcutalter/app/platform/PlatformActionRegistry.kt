@@ -9,6 +9,7 @@ import com.shortcutalter.app.platform.actions.ClipboardActions
 import com.shortcutalter.app.platform.actions.LocationActions
 import com.shortcutalter.app.platform.actions.ContactActions
 import com.shortcutalter.app.platform.actions.DeviceInfoActions
+import com.shortcutalter.app.platform.actions.FileActions
 import com.shortcutalter.app.platform.actions.MessagingActions
 import com.shortcutalter.app.platform.actions.NotificationActions
 import com.shortcutalter.app.platform.actions.OcrActions
@@ -30,7 +31,7 @@ import com.shortcutalter.core.engine.ActionHandler
  * so adding a platform action never touches the engine module.
  */
 object PlatformActionRegistry {
-    fun build(context: Context, permissions: PermissionGate, photoCapture: PhotoCapture): List<ActionHandler> {
+    fun build(context: Context, permissions: PermissionGate, photoCapture: PhotoCapture, filePicker: FilePicker): List<ActionHandler> {
         val appContext = context.applicationContext
         return ClipboardActions(appContext).all +
             VibrationActions(appContext, permissions).all +
@@ -51,6 +52,7 @@ object PlatformActionRegistry {
             SpeechActions(appContext).all +
             BrightnessActions(appContext, permissions).all +
             SettingsPanelActions(appContext).all +
-            RunIntentActions(appContext).all
+            RunIntentActions(appContext).all +
+            FileActions(filePicker).all
     }
 }

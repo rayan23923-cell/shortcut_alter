@@ -269,12 +269,27 @@ Phase 3 لدينا يغطي 8 مشغّلات كاملة. مقارنة بـ iOS:
    (`Bitmap` قياسي، بدون مكتبة خارجية).
 4. `media.record_audio` عبر `MediaRecorder` (صلاحية `RECORD_AUDIO`).
 
-### Phase 9 — الملفات والمستندات (Documents)
-1. `file.pick`/`file.save` عبر SAF — إعادة استخدام مباشرة لنمط
-   `DocumentImporter`/`BackupManager` الموجود.
-2. `file.zip`/`file.unzip` عبر `java.util.zip`.
-3. `file.make_pdf` عبر `android.graphics.pdf.PdfDocument` (مدمج، بدون
-   مكتبة خارجية).
+### Phase 9 — الملفات والمستندات (Documents) ✅ تم شحنها
+1. **`FilePicker`** ✅ (`:app/platform/FilePicker.kt`) — منفذ SAF عام
+   (pick/create) مستقل عن `DocumentImporter`/`BackupManager` (كل منهما
+   يبقى مخصصاً لغرضه: استيراد JSON، نسخ احتياطي كامل)؛ launcher مخصص خاص
+   به في `MainActivity` (`pickFileDocument`/`createFileDocument`) لتفادي
+   أي تضارب لو تشغّلت طلبات متعددة.
+2. **`file.pick`** ("Get File") ✅ — يفتح منتقي ملفات (`*/*`) ويُرجع محتواه
+   كنص؛ يدعم النصوص فقط حالياً (لا يوجد نوع `Value` عام للملفات الثنائية
+   بعد).
+3. **`file.save`** ("Save File") ✅ — يكتب نصاً إلى موقع يختاره المستخدم.
+4. **`file.zip`** ("Make Archive") / **`file.unzip`** ("Extract Archive")
+   ✅ — عبر `java.util.zip` فقط (بدون مكتبة خارجية)؛ **أرشيف بعنصر واحد
+   فقط** حالياً (نفس قيد غياب نوع "ملف عام" في `Value`) — منطق نقي
+   (`ZipBuilder`) مختبَر بوحدات اختبار حقيقية دون الحاجة لأندرويد.
+5. **`file.make_pdf`** ("Make PDF") ✅ — عبر `android.graphics.pdf.PdfDocument`
+   المدمج (بدون مكتبة خارجية)؛ تحويل نص بسيط متعدد الصفحات. غير قابل
+   للاختبار الآلي في هذه البيئة (يحتاج رسوميات أندرويد حقيقية) — نفس فئة
+   قيد التحقق التي يحملها عرض الـ widget أصلاً؛ تم التحقق بقراءة الكود لا
+   باختبار تلقائي.
+6. لا حاجة لأي صلاحية جديدة أو تعديل في المانيفست — SAF لا يتطلب صلاحية
+   تخزين تقليدية.
 
 ### Phase 10 — التقويم (Calendar)
 1. `calendar.add_event` / `calendar.find_events` عبر `CalendarContract`
@@ -337,8 +352,8 @@ Phase 3 لدينا يغطي 8 مشغّلات كاملة. مقارنة بـ iOS:
 |---|---|
 | ~~**Phase 6 (Dictionary/JSON)**~~ ✅ تم | فتح الاستفادة الحقيقية من `web.get_contents`، وأي API خارجي لاحق |
 | ~~**Phase 13 (Run Shortcut متداخل)**~~ ✅ تم | فجوة أساسية في فئة Scripting نفسها، ليست ميزة تطبيق خارجي |
-| **Phase 9 (الملفات)** | إعادة استخدام مباشرة لنمط SAF الموجود، تكلفة منخفضة/عائد عالٍ — الأولوية التالية الآن |
-| **Phase 12 (Bluetooth/Airplane triggers)** | نفس نمط الكود المتكرر تماماً من Phase 3، تكلفة منخفضة جداً |
+| ~~**Phase 9 (الملفات)**~~ ✅ تم | إعادة استخدام مباشرة لنمط SAF الموجود، تكلفة منخفضة/عائد عالٍ |
+| **Phase 12 (Bluetooth/Airplane triggers)** | نفس نمط الكود المتكرر تماماً من Phase 3، تكلفة منخفضة جداً — الأولوية التالية الآن |
 | Phase 7, 8, 10, 11 | قيمة حقيقية لكن أقل إلحاحاً من الأربعة أعلاه |
 | Phase 14 | عند الطلب فقط، ليست عملاً استباقياً |
 

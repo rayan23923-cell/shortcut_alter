@@ -34,6 +34,8 @@ class MainActivity : ComponentActivity() {
     private var pendingImport: Channel<Uri?>? = null
     private var pendingBackupCreate: Channel<Uri?>? = null
     private var pendingRestorePick: Channel<Uri?>? = null
+    private var pendingFilePick: Channel<Uri?>? = null
+    private var pendingFileCreate: Channel<Uri?>? = null
 
     private val requestPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         pendingGrant?.trySend(granted)
@@ -59,6 +61,17 @@ class MainActivity : ComponentActivity() {
 
     private val restoreDocument = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         pendingRestorePick?.trySend(uri)
+    }
+
+    // Generic (not backup/import-specific) file pick & create, behind file.pick/
+    // file.save/file.zip/file.unzip/file.make_pdf — own dedicated launchers so they
+    // never collide with the JSON-import or backup ones above.
+    private val pickFileDocument = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        pendingFilePick?.trySend(uri)
+    }
+
+    private val createFileDocument = registerForActivityResult(ActivityResultContracts.CreateDocument("*/*")) { uri ->
+        pendingFileCreate?.trySend(uri)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -99,6 +112,18 @@ class MainActivity : ComponentActivity() {
             val channel = Channel<Uri?>()
             pendingRestorePick = channel
             restoreDocument.launch(arrayOf("application/json"))
+            channel.receive()
+        }
+        container.pickFileRequester = {
+            val channel = Channel<Uri?>()
+            pendingFilePick = channel
+            pickFileDocument.launch(arrayOf("*/*"))
+            channel.receive()
+        }
+        container.createFileRequester = { suggestedName ->
+            val channel = Channel<Uri?>()
+            pendingFileCreate = channel
+            createFileDocument.launch(suggestedName)
             channel.receive()
         }
 

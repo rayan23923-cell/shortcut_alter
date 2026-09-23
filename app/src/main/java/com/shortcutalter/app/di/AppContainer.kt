@@ -8,6 +8,7 @@ import com.shortcutalter.app.data.RecentActionsStore
 import com.shortcutalter.app.data.ShortcutExporter
 import com.shortcutalter.app.data.ShortcutRepository
 import com.shortcutalter.app.platform.DocumentImporter
+import com.shortcutalter.app.platform.FilePicker
 import com.shortcutalter.app.platform.PhotoCapture
 import com.shortcutalter.app.platform.PlatformActionRegistry
 import com.shortcutalter.app.platform.permissions.PermissionGate
@@ -97,8 +98,20 @@ class AppContainer(context: Context) {
     /** Set by MainActivity once its ActivityResultLauncher exists; nullable so core tests need no Activity. */
     var restoreBackupFileRequester: (suspend () -> Uri?)? = null
 
+    val filePicker = FilePicker(
+        context = context,
+        pickFile = { pickFileRequester?.invoke() },
+        createFile = { name -> createFileRequester?.invoke(name) },
+    )
+
+    /** Set by MainActivity once its ActivityResultLauncher exists; nullable so core tests need no Activity. */
+    var pickFileRequester: (suspend () -> Uri?)? = null
+
+    /** Set by MainActivity once its ActivityResultLauncher exists; nullable so core tests need no Activity. */
+    var createFileRequester: (suspend (String) -> Uri?)? = null
+
     val actionRegistry: ActionRegistry = ActionRegistry(
-        CoreActions.all + PlatformActionRegistry.build(context, permissionGate, photoCapture),
+        CoreActions.all + PlatformActionRegistry.build(context, permissionGate, photoCapture, filePicker),
     )
 
     val runner = ShortcutRunner(actionRegistry, lookup = { nameOrId ->
