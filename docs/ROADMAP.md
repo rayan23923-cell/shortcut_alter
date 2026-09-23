@@ -314,9 +314,21 @@ button double-press trigger** (the other half of the same request) —
 Android deliberately never delivers power-key events to any app,
 Accessibility Service included; only OEM-specific Settings (e.g. Samsung's
 side-key remap) can bind it, and only to a fixed OEM-provided action list,
-never a third-party app's own shortcut. Same verification caveat as every
-other trigger: the actual shake-detection feel/threshold could not be
-tested on a real device from this sandbox.
+never a third-party app's own shortcut. **Also investigated but not built:
+a double-tap-the-screen-while-locked trigger** (a follow-up to the same
+request) — same underlying security boundary as the lock button, not a
+separate gap: Android has deliberately blocked third-party apps from
+reading touch input while the keyguard is showing since Android 9, so
+nothing bypassing that exists to build against. The system's own "double
+tap to wake" gesture doesn't help either — it's a hardware/firmware-level
+wake signal with no public listenable API, and even the framework only
+ever uses it to turn the screen on (never to run arbitrary code), so there
+is no hook here even in principle. The only thing actually buildable along
+these lines — detecting a double-tap while the app is already open and
+unlocked — isn't a real "invoke from anywhere" trigger, since the app has
+to be in the foreground already, so it wasn't built as a trigger. Same
+verification caveat as every other trigger: the actual shake-detection
+feel/threshold could not be tested on a real device from this sandbox.
 
 ## Phase 4 — Sync & backup
 
