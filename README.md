@@ -70,3 +70,5 @@ for.
   and how it's enforced.
 - [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) — branch/PR/review conventions
   for a multi-person team.
+- [docs/ROADMAP.md](docs/ROADMAP.md) — phased plan for reaching iOS Shortcuts
+  feature parity (more actions, editor UX, automations/triggers, sync).
