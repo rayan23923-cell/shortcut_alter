@@ -23,7 +23,14 @@ class CapabilityAuditTest {
             .map { it.groupValues[1].substringAfterLast('.') to it.groupValues[2] }
             .filter { (_, tag) -> tag.isBlank() }
             .map { it.first }
+            .toList()
 
         assertTrue(untagged.isEmpty(), "Manifest permissions missing an action-type comment: $untagged")
+
+        val manifestPermissions = manifestPermissionLine.findAll(manifest)
+            .map { it.groupValues[1].substringAfterLast('.') }
+            .toSet()
+        val undeclared = declared - manifestPermissions
+        assertTrue(undeclared.isEmpty(), "PlatformCapabilities with no matching manifest entry: $undeclared")
     }
 }
