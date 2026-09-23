@@ -75,15 +75,24 @@ entry if needed → unit test (fake the platform call where possible) → update
      `core/editing/StepReorder`, which also added a *missing* "move down"
      button and made both work correctly at any nesting depth, not just
      top-level. See `docs/ARCHITECTURE.md`.
-   - ⬜ **Drag gesture**: the buttons work but a press-and-drag handle is the
-     better interaction. Deferred as its own follow-up rather than bundled
-     here, specifically because it needs visual QA (drag thresholds,
-     auto-scroll near list edges, item-height variance between a one-line
-     leaf and a multi-row block) that isn't possible to validate without a
-     device/emulator — do this PR with one on hand. `StepReorder.moveUp`/
-     `moveDown` are already the right building blocks: a drag handler only
-     needs to translate gesture position into calls to them, not
-     reimplement the move logic.
+   - ✅ **Drag gesture shipped, code-complete but unverified on-device**: a
+     `DragHandle` icon per reorderable row, `detectDragGesturesAfterLongPress`
+     translating vertical drag distance into the same `StepReorder.moveUp`/
+     `moveDown` calls the buttons already use — no new move logic, just a
+     gesture-to-call translation layer. Tracked by step id (not index):
+     the current index is re-derived from the live action list on every
+     threshold crossing, which is what keeps a whole dragged block (not
+     just a one-line leaf) landing correctly, since a block spans several
+     rows in the flat list. **Known, disclosed limitation**: the drag
+     threshold (`rowHeightPx`) is one fixed approximate value, not each
+     row's real measured height, so a multi-line block row can feel
+     slightly off compared to a plain leaf — exactly the "item-height
+     variance" this item was originally deferred over. This was shipped
+     without a device/emulator on hand (none available in this sandbox),
+     so unlike everything else in this codebase, **it has not been
+     confirmed to feel right in the hand** — try it on a real device
+     and tune `rowHeightPx` (or switch to a per-row measured height via
+     `onGloballyPositioned`) before relying on it.
 2. ✅ **Search + recents** in `ActionPickerScreen` — a search field filters
    `registry.catalog` by title/description; `RecentActionsStore` (DataStore
    Preferences, comma-joined — action types are dotted identifiers that
@@ -342,9 +351,10 @@ contract.
 ## Immediate next step
 
 **Phase 1 is fully done**, including the once-deferred Bluetooth
-panel/toggle action. **Phase 2 is done** except the drag *gesture* itself
-(the up/down buttons already work correctly; the gesture needs visual QA
-no sandbox here can do) — folders shipped, see its note above. **Phase 3 is
+panel/toggle action. **Phase 2 is now fully done**, including the drag
+gesture — shipped code-complete, but genuinely unverified on a real
+device (see its note above); confirm the feel and tune `rowHeightPx`
+before relying on it. **Phase 3 is
 now fully done — all eight triggers shipped** (widget, time trigger,
 Quick Settings tile, charger connected/disconnected, boot, Wi-Fi network,
 NFC tag, share-into — see its section above, including a verification

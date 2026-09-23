@@ -1,5 +1,6 @@
 package com.shortcutalter.app.ui.editor
 
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -11,7 +12,11 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import com.shortcutalter.core.model.ActionStep
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -23,6 +28,20 @@ fun EditorScreen(
 ) {
     var editingStep by remember { mutableStateOf<ActionStep?>(null) }
     val shortcut = viewModel.shortcut
+
+    // Drag-to-reorder, on top of StepReorder.moveUp/moveDown (the up/down buttons'
+    // own, already-correct move logic — dragging just translates gesture position
+    // into the same calls, per docs/ROADMAP.md's Phase 2 note). Tracked by step id,
+    // not index: re-deriving the current index from the live action list on every
+    // threshold crossing (rather than assuming +1/-1) is what keeps this correct when
+    // a whole nested block — not just a single leaf row — moves as one unit.
+    // Known simplification: rowHeightPx is a fixed approximation, not each row's real
+    // measured height, so a block row (title + params summary) taller than a plain
+    // leaf can feel slightly off — the same "item-height variance" caveat this
+    // roadmap item always carried; verify the feel on a real device.
+    var draggingStepId by remember { mutableStateOf<String?>(null) }
+    var dragOffsetY by remember { mutableStateOf(0f) }
+    val rowHeightPx = with(LocalDensity.current) { 72.dp.toPx() }
 
     Scaffold(
         topBar = {
@@ -58,12 +77,16 @@ fun EditorScreen(
             LazyColumn(Modifier.weight(1f)) {
                 itemsIndexed(shortcut.actions, key = { _, step -> step.id }) { index, step ->
                     val definition = viewModel.registry.definition(step.type)
+                    val isDragging = draggingStepId == step.id
                     Row(
                         Modifier.fillMaxWidth()
-                            .padding(start = (16 + viewModel.indentLevels[index] * 20).dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
+                            .padding(start = (16 + viewModel.indentLevels[index] * 20).dp, end = 8.dp, top = 4.dp, bottom = 4.dp)
+                            .graphicsLayer { translationY = if (isDragging) dragOffsetY else 0f }
+                            .zIndex(if (isDragging) 1f else 0f),
                     ) {
                         ElevatedCard(
                             onClick = { if (definition?.params?.isNotEmpty() == true) editingStep = step },
+                            elevation = CardDefaults.elevatedCardElevation(defaultElevation = if (isDragging) 8.dp else 1.dp),
                             modifier = Modifier.weight(1f),
                         ) {
                             Column(Modifier.padding(12.dp)) {
@@ -78,6 +101,32 @@ fun EditorScreen(
                             }
                         }
                         if (viewModel.canReorder(index)) {
+                            Icon(
+                                Icons.Default.DragHandle,
+                                contentDescription = "Drag to reorder",
+                                modifier = Modifier
+                                    .align(androidx.compose.ui.Alignment.CenterVertically)
+                                    .pointerInput(step.id) {
+                                        detectDragGesturesAfterLongPress(
+                                            onDragStart = { draggingStepId = step.id; dragOffsetY = 0f },
+                                            onDragEnd = { draggingStepId = null; dragOffsetY = 0f },
+                                            onDragCancel = { draggingStepId = null; dragOffsetY = 0f },
+                                            onDrag = onDrag@{ change, dragAmount ->
+                                                change.consume()
+                                                dragOffsetY += dragAmount.y
+                                                val currentIndex = shortcut.actions.indexOfFirst { it.id == step.id }
+                                                if (currentIndex < 0) return@onDrag
+                                                if (dragOffsetY > rowHeightPx && viewModel.canReorder(currentIndex)) {
+                                                    viewModel.moveDown(currentIndex)
+                                                    dragOffsetY -= rowHeightPx
+                                                } else if (dragOffsetY < -rowHeightPx && viewModel.canReorder(currentIndex)) {
+                                                    viewModel.moveUp(currentIndex)
+                                                    dragOffsetY += rowHeightPx
+                                                }
+                                            },
+                                        )
+                                    },
+                            )
                             IconButton(onClick = { viewModel.moveUp(index) }) { Icon(Icons.Default.KeyboardArrowUp, "Move up") }
                             IconButton(onClick = { viewModel.moveDown(index) }) { Icon(Icons.Default.KeyboardArrowDown, "Move down") }
                             IconButton(onClick = { viewModel.removeAt(index) }) { Icon(Icons.Default.Delete, "Remove") }
