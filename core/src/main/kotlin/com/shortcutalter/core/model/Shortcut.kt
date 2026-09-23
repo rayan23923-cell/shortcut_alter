@@ -1,0 +1,29 @@
+package com.shortcutalter.core.model
+
+import kotlinx.serialization.Serializable
+
+/**
+ * A user-defined shortcut: an ordered list of [ActionStep]s executed top to bottom,
+ * mirroring the flat, block-structured layout of iOS Shortcuts.
+ */
+@Serializable
+data class Shortcut(
+    val id: String,
+    val name: String,
+    val glyph: String = "⚡",
+    val color: Long = 0xFF5E5CE6,
+    val actions: List<ActionStep> = emptyList(),
+    val createdAt: Long = 0,
+    val updatedAt: Long = 0,
+)
+
+/**
+ * One step in a shortcut. [params] hold raw user text that may contain
+ * `{{variable}}` placeholders, resolved at run time.
+ */
+@Serializable
+data class ActionStep(
+    val id: String,
+    val type: String,
+    val params: Map<String, String> = emptyMap(),
+)

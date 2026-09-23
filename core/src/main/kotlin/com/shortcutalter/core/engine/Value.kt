@@ -1,0 +1,47 @@
+package com.shortcutalter.core.engine
+
+/** Typed data flowing between actions (the "magic variable" content in iOS Shortcuts). */
+sealed interface Value {
+    data object Empty : Value
+    data class Text(val text: String) : Value
+    data class Number(val number: Double) : Value
+    data class Bool(val value: Boolean) : Value
+    data class ListValue(val items: List<Value>) : Value
+
+    fun asText(): String = when (this) {
+        Empty -> ""
+        is Text -> text
+        is Number -> formatNumber(number)
+        is Bool -> value.toString()
+        is ListValue -> items.joinToString("\n") { it.asText() }
+    }
+
+    fun asNumber(): Double? = when (this) {
+        is Number -> number
+        is Bool -> if (value) 1.0 else 0.0
+        is Text -> text.trim().toDoubleOrNull()
+        else -> null
+    }
+
+    fun asList(): List<Value> = when (this) {
+        Empty -> emptyList()
+        is ListValue -> items
+        else -> listOf(this)
+    }
+
+    fun isEmpty(): Boolean = when (this) {
+        Empty -> true
+        is Text -> text.isEmpty()
+        is ListValue -> items.isEmpty()
+        else -> false
+    }
+
+    companion object {
+        fun of(text: String): Value = Text(text)
+        fun of(number: Double): Value = Number(number)
+
+        fun formatNumber(n: Double): String =
+            if (n.isFinite() && n == Math.rint(n) && kotlin.math.abs(n) < 1e15) n.toLong().toString()
+            else n.toString()
+    }
+}
