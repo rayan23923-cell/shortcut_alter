@@ -42,6 +42,7 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
             container.wifiTriggerStore,
             container.permissionGate,
             { shortcutId -> container.pendingNfcRegistration = shortcutId },
+            container.backupManager,
         ),
     )
 

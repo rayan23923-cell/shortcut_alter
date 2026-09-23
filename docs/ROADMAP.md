@@ -257,12 +257,28 @@ a real device before relying on any of it.
 
 ## Phase 4 — Sync & backup
 
-1. Google Drive AppData folder (invisible to user, auto-backup) using the
-   Drive REST API and the existing `ShortcutCodec` JSON — no new storage
-   format needed.
-2. Or, simpler first cut: `androidx.documentfile` + `ACTION_CREATE_DOCUMENT`
-   to let the user pick a backup file location manually (covers "I'm
-   switching phones" without needing an OAuth flow at all).
+**Manual backup/restore shipped (the "simpler first cut" below):**
+`BackupManager` (`:app/data`) writes the *whole* library to a
+user-picked location via `ActivityResultContracts.CreateDocument` and
+reads it back via `OpenDocument` — both wired up in `MainActivity`, same
+launcher-ownership shape as `DocumentImporter`/`PhotoCapture`. Reuses
+`ShortcutCodec`'s existing versioned JSON — no new format. Two new
+`LibraryScreen` top-bar actions: "Back up library" (silent on cancel) and
+"Restore library" (a confirmation dialog first, since — unlike
+`DocumentImporter`'s single-shortcut import, which mints fresh ids to
+merge safely — a restore calls the new `ShortcutRepository.replaceAll()`
+and **overwrites every shortcut currently in the app**, ids included, to
+reproduce the backup's state exactly). No OAuth, no network permission,
+no Drive API — just SAF, so this needed no new manifest entry or
+`PlatformCapability` at all.
+
+**Not done — the auto-sync half:** a Google Drive AppData folder (or
+similar) auto-backup using the Drive REST API is real OAuth/network work
+(new scopes, a sign-in flow, background sync scheduling) and a much
+bigger lift than the manual cut above; only worth doing once "I forgot to
+back up before switching phones" is an actual reported problem rather
+than a theoretical one — the manual flow already covers that case today,
+just not automatically.
 
 ## Phase 5 — Extensibility
 
@@ -288,7 +304,11 @@ Quick Settings tile, charger connected/disconnected, boot, Wi-Fi network,
 NFC tag, share-into — see its section above, including a verification
 caveat worth reading before relying on any of them).
 
-Next: **Phase 4 (sync & backup)** — pick between the Google Drive
-AppData approach and the simpler `ACTION_CREATE_DOCUMENT` manual-backup
-cut described above; the latter is the lower-risk first step since it
-needs no OAuth flow at all.
+**Phase 4's manual backup/restore is now shipped** (see its section
+above) — the low-risk half of sync & backup, no OAuth needed. What's
+left in Phase 4 is the auto-sync (Google Drive AppData) half, which is
+real OAuth/network scope and only worth it once manual backup's gap
+("I forgot to do it before switching phones") is an actual reported
+problem. Otherwise, move to Phase 5 (extensibility) — the "Run Intent"
+generic action is flagged there as the single highest-leverage item on
+the whole roadmap.

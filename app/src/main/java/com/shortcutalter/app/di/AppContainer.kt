@@ -2,6 +2,7 @@ package com.shortcutalter.app.di
 
 import android.content.Context
 import android.net.Uri
+import com.shortcutalter.app.data.BackupManager
 import com.shortcutalter.app.data.FileShortcutRepository
 import com.shortcutalter.app.data.RecentActionsStore
 import com.shortcutalter.app.data.ShortcutExporter
@@ -82,6 +83,19 @@ class AppContainer(context: Context) {
     /** Set by LibraryScreen to a shortcut id while "Register NFC Tag" is awaiting a scan;
      * MainActivity checks this first when a tag is discovered. Null the rest of the time. */
     var pendingNfcRegistration: String? = null
+
+    val backupManager = BackupManager(
+        context = context,
+        repository = repository,
+        createBackupFile = { createBackupFileRequester?.invoke() },
+        pickBackupFile = { restoreBackupFileRequester?.invoke() },
+    )
+
+    /** Set by MainActivity once its ActivityResultLauncher exists; nullable so core tests need no Activity. */
+    var createBackupFileRequester: (suspend () -> Uri?)? = null
+
+    /** Set by MainActivity once its ActivityResultLauncher exists; nullable so core tests need no Activity. */
+    var restoreBackupFileRequester: (suspend () -> Uri?)? = null
 
     val actionRegistry: ActionRegistry = ActionRegistry(
         CoreActions.all + PlatformActionRegistry.build(context, permissionGate, photoCapture),

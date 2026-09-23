@@ -39,6 +39,8 @@ class FileShortcutRepository(
 
     override suspend fun delete(id: String) = mutate { list -> list.filterNot { it.id == id } }
 
+    override suspend fun replaceAll(shortcuts: List<Shortcut>) = mutate { shortcuts }
+
     private suspend fun mutate(transform: (List<Shortcut>) -> List<Shortcut>) {
         mutex.withLock {
             val updated = transform(_shortcuts.value)

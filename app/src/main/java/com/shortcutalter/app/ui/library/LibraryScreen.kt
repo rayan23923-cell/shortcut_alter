@@ -13,6 +13,8 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.filled.CloudDownload
+import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.Nfc
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Wifi
@@ -37,6 +39,7 @@ fun LibraryScreen(
     val triggers by viewModel.triggers.collectAsStateWithLifecycle()
     var schedulingShortcut by remember { mutableStateOf<Shortcut?>(null) }
     var wifiTriggerShortcut by remember { mutableStateOf<Shortcut?>(null) }
+    var confirmingRestore by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
@@ -44,6 +47,8 @@ fun LibraryScreen(
                 title = { Text("Shortcuts") },
                 actions = {
                     IconButton(onClick = { viewModel.import() }) { Icon(Icons.Default.FileUpload, "Import shortcut") }
+                    IconButton(onClick = { viewModel.backup() }) { Icon(Icons.Default.CloudUpload, "Back up library") }
+                    IconButton(onClick = { confirmingRestore = true }) { Icon(Icons.Default.CloudDownload, "Restore library") }
                 },
             )
         },
@@ -186,6 +191,29 @@ fun LibraryScreen(
             existingSsid = if (viewModel.wifiTriggerShortcutId == shortcut.id) viewModel.wifiTriggerSsid else null,
             onSet = { ssid -> viewModel.setWifiTrigger(shortcut.id, ssid); wifiTriggerShortcut = null },
             onDismiss = { wifiTriggerShortcut = null },
+        )
+    }
+
+    viewModel.backupError?.let { message ->
+        AlertDialog(
+            onDismissRequest = viewModel::dismissBackupError,
+            title = { Text("Backup failed") },
+            text = { Text(message) },
+            confirmButton = { TextButton(onClick = viewModel::dismissBackupError) { Text("OK") } },
+        )
+    }
+
+    if (confirmingRestore) {
+        AlertDialog(
+            onDismissRequest = { confirmingRestore = false },
+            title = { Text("Restore library?") },
+            text = { Text("This replaces every shortcut currently in the app with the ones from the backup file you pick. This can't be undone.") },
+            confirmButton = {
+                TextButton(onClick = { confirmingRestore = false; viewModel.restore() }) { Text("Restore") }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmingRestore = false }) { Text("Cancel") }
+            },
         )
     }
 }

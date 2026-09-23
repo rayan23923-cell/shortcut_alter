@@ -32,6 +32,8 @@ class MainActivity : ComponentActivity() {
     private var pendingCapture: Channel<Boolean>? = null
     private var pendingWriteSettings: Channel<Boolean>? = null
     private var pendingImport: Channel<Uri?>? = null
+    private var pendingBackupCreate: Channel<Uri?>? = null
+    private var pendingRestorePick: Channel<Uri?>? = null
 
     private val requestPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         pendingGrant?.trySend(granted)
@@ -49,6 +51,14 @@ class MainActivity : ComponentActivity() {
 
     private val openDocument = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         pendingImport?.trySend(uri)
+    }
+
+    private val createBackupDocument = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        pendingBackupCreate?.trySend(uri)
+    }
+
+    private val restoreDocument = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        pendingRestorePick?.trySend(uri)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -77,6 +87,18 @@ class MainActivity : ComponentActivity() {
             val channel = Channel<Uri?>()
             pendingImport = channel
             openDocument.launch(arrayOf("application/json"))
+            channel.receive()
+        }
+        container.createBackupFileRequester = {
+            val channel = Channel<Uri?>()
+            pendingBackupCreate = channel
+            createBackupDocument.launch("shortcut_alter_backup.json")
+            channel.receive()
+        }
+        container.restoreBackupFileRequester = {
+            val channel = Channel<Uri?>()
+            pendingRestorePick = channel
+            restoreDocument.launch(arrayOf("application/json"))
             channel.receive()
         }
 

@@ -19,6 +19,7 @@ class EditorViewModelTest {
         override suspend fun save(shortcut: Shortcut) = Unit
         override suspend fun delete(id: String) = Unit
         override fun get(id: String): Shortcut? = null
+        override suspend fun replaceAll(shortcuts: List<Shortcut>) = Unit
     }
 
     private fun newViewModel(): EditorViewModel {

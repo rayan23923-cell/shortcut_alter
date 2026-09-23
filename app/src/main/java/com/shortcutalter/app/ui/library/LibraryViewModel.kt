@@ -6,6 +6,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.shortcutalter.app.data.BackupManager
 import com.shortcutalter.app.data.ShortcutExporter
 import com.shortcutalter.app.data.ShortcutRepository
 import com.shortcutalter.app.platform.DocumentImporter
@@ -39,6 +40,7 @@ class LibraryViewModel(
     private val wifiTriggerStore: WifiTriggerStore,
     private val permissionGate: PermissionGate,
     private val onStartNfcRegistration: (String) -> Unit,
+    private val backupManager: BackupManager,
 ) : ViewModel() {
     val shortcuts: StateFlow<List<Shortcut>> = repository.shortcuts
     val triggers: StateFlow<List<TimeTrigger>> = timeTriggerRepository.triggers
@@ -63,6 +65,8 @@ class LibraryViewModel(
     var lastRunOutcome by mutableStateOf<RunResult?>(null)
         private set
     var importError by mutableStateOf<String?>(null)
+        private set
+    var backupError by mutableStateOf<String?>(null)
         private set
 
     fun createBlank(): Shortcut {
@@ -161,6 +165,28 @@ class LibraryViewModel(
      * running whatever tag it already knows about — see AppContainer.pendingNfcRegistration. */
     fun startNfcRegistration(shortcutId: String) = onStartNfcRegistration(shortcutId)
 
+    /** Writes the whole library to a location the user picks. A no-op if they cancel. */
+    fun backup() = viewModelScope.launch {
+        try {
+            backupManager.backup()
+        } catch (e: Exception) {
+            backupError = e.message ?: "Couldn't create the backup"
+        }
+    }
+
+    /** Replaces the whole library from a backup file the user picks — the caller must
+     * confirm with the user first, since this overwrites everything. A no-op if they
+     * cancel the file picker. */
+    fun restore() = viewModelScope.launch {
+        try {
+            backupManager.restore()
+        } catch (e: Exception) {
+            backupError = e.message ?: "Couldn't restore that backup"
+        }
+    }
+
+    fun dismissBackupError() { backupError = null }
+
     class Factory(
         private val repository: ShortcutRepository,
         private val runner: ShortcutRunner,
@@ -174,6 +200,7 @@ class LibraryViewModel(
         private val wifiTriggerStore: WifiTriggerStore,
         private val permissionGate: PermissionGate,
         private val onStartNfcRegistration: (String) -> Unit,
+        private val backupManager: BackupManager,
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T =
@@ -181,7 +208,7 @@ class LibraryViewModel(
                 repository, runner, exporter, importer,
                 timeTriggerRepository, timeTriggerScheduler, tileShortcutController,
                 chargerEventStore, bootTriggerStore, wifiTriggerStore, permissionGate,
-                onStartNfcRegistration,
+                onStartNfcRegistration, backupManager,
             ) as T
     }
 }

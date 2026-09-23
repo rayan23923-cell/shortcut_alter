@@ -9,4 +9,7 @@ interface ShortcutRepository {
     suspend fun save(shortcut: Shortcut)
     suspend fun delete(id: String)
     fun get(id: String): Shortcut?
+
+    /** Replaces the entire library — a backup restore, not a merge (see [com.shortcutalter.app.data.BackupManager]). */
+    suspend fun replaceAll(shortcuts: List<Shortcut>)
 }
