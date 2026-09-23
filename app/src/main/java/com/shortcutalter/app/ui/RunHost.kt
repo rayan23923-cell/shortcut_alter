@@ -2,6 +2,8 @@ package com.shortcutalter.app.ui
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -119,4 +121,25 @@ fun RunResultDialog(value: Value, onDismiss: () -> Unit) {
         text = { ValueContent(value) },
         confirmButton = { TextButton(onClick = onDismiss) { Text("OK") } },
     )
+}
+
+/**
+ * The same "show the result" moment as [RunResultDialog], but as a card floating
+ * over the screen it's called from instead of a blocking modal dialog — for the
+ * editor specifically, where running a shortcut is a quick "try it" while still
+ * looking at its steps, the same way tapping play in iOS Shortcuts' own editor
+ * drops the result in as a banner over the step list rather than a full dialog.
+ */
+@Composable
+fun ResultBanner(value: Value, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
+    ElevatedCard(modifier = modifier) {
+        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.Top) {
+            Column(Modifier.weight(1f)) {
+                Text("Result", style = MaterialTheme.typography.labelLarge)
+                Spacer(Modifier.height(4.dp))
+                ValueContent(value)
+            }
+            IconButton(onClick = onDismiss) { Icon(Icons.Default.Close, "Dismiss") }
+        }
+    }
 }

@@ -17,8 +17,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import com.shortcutalter.app.ui.ResultBanner
 import com.shortcutalter.app.ui.RunPromptHost
-import com.shortcutalter.app.ui.RunResultDialog
 import com.shortcutalter.app.ui.ShortcutGlyphBadge
 import com.shortcutalter.core.engine.RunResult
 import com.shortcutalter.core.engine.Value
@@ -89,68 +89,82 @@ fun EditorScreen(
             )
         },
     ) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding)) {
-            viewModel.blockError?.let {
-                Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(12.dp))
-            }
-            LazyColumn(Modifier.weight(1f)) {
-                itemsIndexed(shortcut.actions, key = { _, step -> step.id }) { index, step ->
-                    val definition = viewModel.registry.definition(step.type)
-                    val isDragging = draggingStepId == step.id
-                    Row(
-                        Modifier.fillMaxWidth()
-                            .padding(start = (16 + viewModel.indentLevels[index] * 20).dp, end = 8.dp, top = 4.dp, bottom = 4.dp)
-                            .graphicsLayer { translationY = if (isDragging) dragOffsetY else 0f }
-                            .zIndex(if (isDragging) 1f else 0f),
-                    ) {
-                        ElevatedCard(
-                            onClick = { if (definition?.params?.isNotEmpty() == true) editingStep = step },
-                            elevation = CardDefaults.elevatedCardElevation(defaultElevation = if (isDragging) 8.dp else 1.dp),
-                            modifier = Modifier.weight(1f),
+        Box(Modifier.fillMaxSize().padding(padding)) {
+            Column(Modifier.fillMaxSize()) {
+                viewModel.blockError?.let {
+                    Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(12.dp))
+                }
+                LazyColumn(Modifier.weight(1f)) {
+                    itemsIndexed(shortcut.actions, key = { _, step -> step.id }) { index, step ->
+                        val definition = viewModel.registry.definition(step.type)
+                        val isDragging = draggingStepId == step.id
+                        Row(
+                            Modifier.fillMaxWidth()
+                                .padding(start = (16 + viewModel.indentLevels[index] * 20).dp, end = 8.dp, top = 4.dp, bottom = 4.dp)
+                                .graphicsLayer { translationY = if (isDragging) dragOffsetY else 0f }
+                                .zIndex(if (isDragging) 1f else 0f),
                         ) {
-                            Column(Modifier.padding(12.dp)) {
-                                Text(definition?.title ?: step.type, style = MaterialTheme.typography.titleSmall)
-                                if (step.params.isNotEmpty()) {
-                                    Text(
-                                        step.params.entries.joinToString { "${it.key}=${it.value}" },
-                                        style = MaterialTheme.typography.bodySmall,
-                                        maxLines = 1,
-                                    )
+                            ElevatedCard(
+                                onClick = { if (definition?.params?.isNotEmpty() == true) editingStep = step },
+                                elevation = CardDefaults.elevatedCardElevation(defaultElevation = if (isDragging) 8.dp else 1.dp),
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                Column(Modifier.padding(12.dp)) {
+                                    Text(definition?.title ?: step.type, style = MaterialTheme.typography.titleSmall)
+                                    if (step.params.isNotEmpty()) {
+                                        Text(
+                                            step.params.entries.joinToString { "${it.key}=${it.value}" },
+                                            style = MaterialTheme.typography.bodySmall,
+                                            maxLines = 1,
+                                        )
+                                    }
                                 }
                             }
-                        }
-                        if (viewModel.canReorder(index)) {
-                            Icon(
-                                Icons.Default.DragHandle,
-                                contentDescription = "Drag to reorder",
-                                modifier = Modifier
-                                    .align(androidx.compose.ui.Alignment.CenterVertically)
-                                    .pointerInput(step.id) {
-                                        detectDragGesturesAfterLongPress(
-                                            onDragStart = { draggingStepId = step.id; dragOffsetY = 0f },
-                                            onDragEnd = { draggingStepId = null; dragOffsetY = 0f },
-                                            onDragCancel = { draggingStepId = null; dragOffsetY = 0f },
-                                            onDrag = onDrag@{ change, dragAmount ->
-                                                change.consume()
-                                                dragOffsetY += dragAmount.y
-                                                val currentIndex = shortcut.actions.indexOfFirst { it.id == step.id }
-                                                if (currentIndex < 0) return@onDrag
-                                                if (dragOffsetY > rowHeightPx && viewModel.canReorder(currentIndex)) {
-                                                    viewModel.moveDown(currentIndex)
-                                                    dragOffsetY -= rowHeightPx
-                                                } else if (dragOffsetY < -rowHeightPx && viewModel.canReorder(currentIndex)) {
-                                                    viewModel.moveUp(currentIndex)
-                                                    dragOffsetY += rowHeightPx
-                                                }
-                                            },
-                                        )
-                                    },
-                            )
-                            IconButton(onClick = { viewModel.moveUp(index) }) { Icon(Icons.Default.KeyboardArrowUp, "Move up") }
-                            IconButton(onClick = { viewModel.moveDown(index) }) { Icon(Icons.Default.KeyboardArrowDown, "Move down") }
-                            IconButton(onClick = { viewModel.removeAt(index) }) { Icon(Icons.Default.Delete, "Remove") }
+                            if (viewModel.canReorder(index)) {
+                                Icon(
+                                    Icons.Default.DragHandle,
+                                    contentDescription = "Drag to reorder",
+                                    modifier = Modifier
+                                        .align(androidx.compose.ui.Alignment.CenterVertically)
+                                        .pointerInput(step.id) {
+                                            detectDragGesturesAfterLongPress(
+                                                onDragStart = { draggingStepId = step.id; dragOffsetY = 0f },
+                                                onDragEnd = { draggingStepId = null; dragOffsetY = 0f },
+                                                onDragCancel = { draggingStepId = null; dragOffsetY = 0f },
+                                                onDrag = onDrag@{ change, dragAmount ->
+                                                    change.consume()
+                                                    dragOffsetY += dragAmount.y
+                                                    val currentIndex = shortcut.actions.indexOfFirst { it.id == step.id }
+                                                    if (currentIndex < 0) return@onDrag
+                                                    if (dragOffsetY > rowHeightPx && viewModel.canReorder(currentIndex)) {
+                                                        viewModel.moveDown(currentIndex)
+                                                        dragOffsetY -= rowHeightPx
+                                                    } else if (dragOffsetY < -rowHeightPx && viewModel.canReorder(currentIndex)) {
+                                                        viewModel.moveUp(currentIndex)
+                                                        dragOffsetY += rowHeightPx
+                                                    }
+                                                },
+                                            )
+                                        },
+                                )
+                                IconButton(onClick = { viewModel.moveUp(index) }) { Icon(Icons.Default.KeyboardArrowUp, "Move up") }
+                                IconButton(onClick = { viewModel.moveDown(index) }) { Icon(Icons.Default.KeyboardArrowDown, "Move down") }
+                                IconButton(onClick = { viewModel.removeAt(index) }) { Icon(Icons.Default.Delete, "Remove") }
+                            }
                         }
                     }
+                }
+            }
+
+            viewModel.lastRunOutcome?.let { outcome ->
+                if (outcome is RunResult.Success && outcome.output != Value.Empty) {
+                    ResultBanner(
+                        value = outcome.output,
+                        onDismiss = viewModel::dismissOutcome,
+                        modifier = Modifier.align(androidx.compose.ui.Alignment.BottomCenter).padding(16.dp),
+                    )
+                } else if (outcome !is RunResult.Failure) {
+                    viewModel.dismissOutcome()
                 }
             }
         }
@@ -159,17 +173,13 @@ fun EditorScreen(
     viewModel.runningInteraction?.let { RunPromptHost(it) }
 
     viewModel.lastRunOutcome?.let { outcome ->
-        when {
-            outcome is RunResult.Success && outcome.output != Value.Empty ->
-                RunResultDialog(outcome.output, onDismiss = viewModel::dismissOutcome)
-            outcome is RunResult.Failure ->
-                AlertDialog(
-                    onDismissRequest = viewModel::dismissOutcome,
-                    title = { Text("Shortcut failed") },
-                    text = { Text(outcome.message) },
-                    confirmButton = { TextButton(onClick = viewModel::dismissOutcome) { Text("OK") } },
-                )
-            else -> viewModel.dismissOutcome()
+        if (outcome is RunResult.Failure) {
+            AlertDialog(
+                onDismissRequest = viewModel::dismissOutcome,
+                title = { Text("Shortcut failed") },
+                text = { Text(outcome.message) },
+                confirmButton = { TextButton(onClick = viewModel::dismissOutcome) { Text("OK") } },
+            )
         }
     }
 
