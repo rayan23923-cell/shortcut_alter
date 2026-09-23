@@ -20,11 +20,14 @@ dependency), Text Recognition/OCR (`OcrActions`), Speak Text
 special-permissions section), Wi-Fi Panel (`SettingsPanelActions`) — see PR
 history for the commits.
 
-**Deferred, not forgotten:** a Bluetooth-panel/toggle action needs
-`BLUETOOTH_CONNECT` on API 31+ (a normal capability-style permission, not a
-special one) — the original table entry assumed no permission at all,
-which was wrong once checked against the actual API, so it's split out as
-its own small future PR rather than bundled here on a wrong assumption.
+**Bluetooth panel/toggle shipped too, finally:** `SettingsPanelActions.openBluetoothPanel`
+(`device.bluetooth_panel`) prompts via `BluetoothAdapter.ACTION_REQUEST_ENABLE`.
+The permission guess above was wrong in one detail once actually verified against
+docs/real-world reports: it's not a blanket "BLUETOOTH_CONNECT on API 31+"
+requirement in the abstract — starting this *specific* intent throws a
+`SecurityException` without it on API 31+, confirmed rather than assumed,
+so `PermissionGate.ensure` is only called on `SDK_INT >= S`. No permission
+needed pre-31.
 
 **`Value.Image` landed:** `:core`'s `Value` now has an `Image(uri: String)`
 variant (a URI, never raw bytes — see `docs/ARCHITECTURE.md`), and
@@ -44,7 +47,7 @@ work is done.
 | ~~Send email~~ | `Intent.ACTION_SENDTO` (`mailto:`) | none |
 | ~~Set brightness~~ | `Settings.System` | `WRITE_SETTINGS` (special, not runtime-dialog — see `docs/PERMISSIONS.md`) |
 | ~~Wi-Fi panel~~ | `Settings.Panel.ACTION_WIFI` | none |
-| Bluetooth panel/toggle *(deferred — see above)* | `BluetoothAdapter.ACTION_REQUEST_ENABLE` | `BLUETOOTH_CONNECT` on API 31+ |
+| ~~Bluetooth panel/toggle~~ | `BluetoothAdapter.ACTION_REQUEST_ENABLE` | `BLUETOOTH_CONNECT` on API 31+ only (verified, not assumed) |
 | ~~Set alarm~~ | `AlarmClock.ACTION_SET_ALARM` | none (delegates to Clock app) |
 | ~~Set timer~~ | `AlarmClock.ACTION_SET_TIMER` | none |
 | ~~Get current location~~ | `LocationManager.getLastKnownLocation` (last known, no fresh fix — chosen over `FusedLocationProviderClient` to avoid a Play Services dependency) | `ACCESS_FINE_LOCATION` |
@@ -264,10 +267,11 @@ permission needed since the receiver never reads which device connected)
 and airplane mode on/off (`AirplaneModeReceiver`, registered dynamically
 in `ShortcutAlterApp.onCreate` like `WifiTriggerReceiver` since
 `ACTION_AIRPLANE_MODE_CHANGED` is *not* on that exemption list — verified,
-not assumed). Neither is the Phase 1 "Bluetooth panel/toggle" item still
-deferred just above — that's a different feature (an *action* to open the
-Bluetooth-enable panel, not a trigger), and remains unbuilt. Same
-verification caveat as every other trigger here.
+not assumed). Neither of these is the Phase 1 "Bluetooth panel/toggle"
+item just above — that's a different feature (an *action* to open the
+Bluetooth-enable panel, not a trigger) — though that item has since been
+shipped too, separately (see its own note above). Same verification
+caveat as every other trigger here.
 
 ## Phase 4 — Sync & backup
 

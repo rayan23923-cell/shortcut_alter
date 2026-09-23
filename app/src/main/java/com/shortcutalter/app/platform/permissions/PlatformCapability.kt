@@ -61,6 +61,11 @@ object PlatformCapabilities {
             android.Manifest.permission.READ_CALENDAR,
             "To read your calendar's events.",
         ),
+        PlatformCapability(
+            "device.bluetooth_panel",
+            android.Manifest.permission.BLUETOOTH_CONNECT,
+            "To turn Bluetooth on.",
+        ),
     )
 
     private val byAction = all.associateBy { it.actionType }

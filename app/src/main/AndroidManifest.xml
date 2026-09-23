@@ -17,6 +17,7 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO" /> <!-- media.record_audio -->
     <uses-permission android:name="android.permission.READ_CALENDAR" /> <!-- calendar.find_events -->
     <uses-permission android:name="android.permission.WRITE_CALENDAR" /> <!-- calendar.add_event -->
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" /> <!-- device.bluetooth_panel -->
 
     <!--
         WRITE_EXTERNAL_STORAGE only matters pre-Android 10: scoped storage (API 29+)

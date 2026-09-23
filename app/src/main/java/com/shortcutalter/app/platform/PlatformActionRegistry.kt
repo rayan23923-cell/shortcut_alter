@@ -61,7 +61,7 @@ object PlatformActionRegistry {
             OcrActions(appContext).all +
             SpeechActions(appContext).all +
             BrightnessActions(appContext, permissions).all +
-            SettingsPanelActions(appContext).all +
+            SettingsPanelActions(appContext, permissions).all +
             RunIntentActions(appContext).all +
             FileActions(filePicker).all +
             PhotoActions(appContext, photoPicker, permissions).all +
