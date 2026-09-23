@@ -92,14 +92,16 @@ class AppContainer(context: Context) {
 
     val shakeTriggerStore = ShakeTriggerStore(context)
 
-    /** Starts/stops ShakeDetectorService — a foreground service, so this must use
+    /** Starts/stops ShakeDetectorService — a foreground service, so starting must use
      * startForegroundService (plain startService would crash on O+ once the service
-     * calls Service.startForeground itself). */
-    fun startShakeService() {
+     * calls Service.startForeground itself). Function-typed vals, not member funs,
+     * because `context` is a plain constructor parameter — only in scope inside
+     * property initializers (these lambdas included), not inside a regular fun body. */
+    val startShakeService: () -> Unit = {
         ContextCompat.startForegroundService(context, Intent(context, ShakeDetectorService::class.java))
     }
 
-    fun stopShakeService() {
+    val stopShakeService: () -> Unit = {
         context.stopService(Intent(context, ShakeDetectorService::class.java))
     }
 
