@@ -8,7 +8,7 @@ package com.shortcutalter.core.engine
  * placeholders are substituted as text. Unknown variables resolve to empty.
  */
 object Interpolator {
-    private val TOKEN = Regex("""\{\{\s*([A-Za-z_][A-Za-z0-9_]*)\s*}}""")
+    private val TOKEN = Regex("""\{\{\s*([A-Za-z_][A-Za-z0-9_]*)\s*\}\}""")
 
     fun resolve(raw: String, lookup: (String) -> Value?): Value {
         val single = TOKEN.matchEntire(raw.trim())
