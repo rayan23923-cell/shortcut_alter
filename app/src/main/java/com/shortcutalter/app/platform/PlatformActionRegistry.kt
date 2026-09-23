@@ -1,6 +1,7 @@
 package com.shortcutalter.app.platform
 
 import android.content.Context
+import com.shortcutalter.app.platform.actions.AlarmActions
 import com.shortcutalter.app.platform.actions.ClipboardActions
 import com.shortcutalter.app.platform.actions.ContactActions
 import com.shortcutalter.app.platform.actions.DeviceInfoActions
@@ -31,6 +32,7 @@ object PlatformActionRegistry {
             ContactActions(appContext, permissions).all +
             VolumeActions(appContext).all +
             PhoneActions(appContext, permissions).all +
-            MessagingActions(appContext).all
+            MessagingActions(appContext).all +
+            AlarmActions(appContext).all
     }
 }

@@ -9,7 +9,8 @@ a phase before the previous one's actions have tests and docs (per
 Each is a new file in `platform/actions/` per `docs/ADDING_ACTIONS.md`.
 
 **Shipped:** Set/Get Volume (`VolumeActions`), Call (`PhoneActions`), Send
-Message/Email (`MessagingActions`) — see PR history for the commit.
+Message/Email (`MessagingActions`), Set Alarm/Timer (`AlarmActions`) — see
+PR history for the commits.
 
 | Action | API used | Permission |
 |---|---|---|
@@ -19,8 +20,8 @@ Message/Email (`MessagingActions`) — see PR history for the commit.
 | ~~Send email~~ | `Intent.ACTION_SENDTO` (`mailto:`) | none |
 | Set brightness | `Settings.System` | `WRITE_SETTINGS` (special, not runtime-dialog — see note below) |
 | Toggle Wi-Fi / Bluetooth panel | `Settings.Panel.ACTION_*` intents | none (opens system panel, can't force-toggle post-Android 10) |
-| Set alarm | `AlarmClock.ACTION_SET_ALARM` | none (delegates to Clock app) |
-| Set timer | `AlarmClock.ACTION_SET_TIMER` | none |
+| ~~Set alarm~~ | `AlarmClock.ACTION_SET_ALARM` | none (delegates to Clock app) |
+| ~~Set timer~~ | `AlarmClock.ACTION_SET_TIMER` | none |
 | Get current location | `FusedLocationProviderClient` | `ACCESS_FINE_LOCATION` |
 | Take photo | `MediaStore.ACTION_IMAGE_CAPTURE` | none (delegates to Camera app) |
 | Scan QR / barcode | ML Kit Barcode Scanning (on-device) | `CAMERA` |
@@ -109,7 +110,8 @@ trigger (most requested), then the rest.
 
 ## Immediate next step
 
-Phase 1's first 3 rows (volume, phone call, SMS/email) are shipped on
-PR #1. Next up: Set Alarm / Set Timer (`AlarmClock` intents, no permission,
-same delegate-to-system-app shape as `MessagingActions`) — pick those up in
-the next PR.
+Phase 1's first 4 rows (volume, phone call, SMS/email, alarm/timer) are
+shipped on PR #1. Next up: **Get current location** (`FusedLocationProviderClient`,
+needs `ACCESS_FINE_LOCATION` — the next permission-gated action after
+`communication.call`) or **Generate QR code** (`zxing-core`, pure Kotlin, no
+permission, could even live in `:core`) — either is a good next PR.
