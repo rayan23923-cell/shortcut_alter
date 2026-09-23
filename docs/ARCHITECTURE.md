@@ -25,7 +25,17 @@ Shortcut.actions (flat)  --BlockParser.parse()-->  List<Node>  --ShortcutRunner-
 - **`engine/BlockParser`** — turns the flat list into a `Node` tree
   (`Leaf`/`If`/`Repeat`), rejecting unbalanced markers *before* anything runs.
   Also gives the editor `indentLevels()` and `blockRange()` so the UI can
-  indent steps and move/delete a whole block atomically.
+  indent steps and delete a whole block atomically.
+- **`editing/StepReorder`** — the editor's move-up/move-down, built on the
+  same `Node` tree: it's used read-only to find which adjacent flat-list
+  slice is the correct sibling to swap with (so a marker never moves alone
+  and a nested block always moves as one unit, at any depth), but the
+  mutation always swaps contiguous ranges of the *original* flat list
+  directly rather than re-serializing the tree — that keeps every
+  `ActionStep`'s identity (including markers') stable across a move. Lives
+  in `:core` next to `BlockParser` since it depends on nothing else and is
+  exactly as JVM-testable; despite the name it's editor-support, not
+  interpreter, logic.
 - **`engine/ShortcutRunner`** — walks the tree. Each step's output becomes
   `{{input}}` for the next (`ExecutionContext.lastResult`); `Value` is the
   typed union (Text/Number/Bool/List/Image/Empty) that flows between actions

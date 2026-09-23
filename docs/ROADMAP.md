@@ -65,10 +65,22 @@ entry if needed → unit test (fake the platform call where possible) → update
 
 ## Phase 2 — Editor UX (the part users touch most)
 
-1. **Drag-to-reorder** steps (replace the up/down buttons) —
-   `androidx.compose.foundation` `LazyColumn` + `Modifier.pointerInput` drag,
-   or adopt `reorderable` (a small, well-known Compose library) so block
-   ranges (`BlockParser.blockRange`) still move as a unit.
+1. **Reorder steps — shipped, in two parts:**
+   - ✅ **Correctness**: the up/down buttons had a real bug — moving a step
+     adjacent to a marker (e.g. the last item in an `If`'s "then" branch,
+     next to `Otherwise`) could silently corrupt the block. Fixed by
+     `core/editing/StepReorder`, which also added a *missing* "move down"
+     button and made both work correctly at any nesting depth, not just
+     top-level. See `docs/ARCHITECTURE.md`.
+   - ⬜ **Drag gesture**: the buttons work but a press-and-drag handle is the
+     better interaction. Deferred as its own follow-up rather than bundled
+     here, specifically because it needs visual QA (drag thresholds,
+     auto-scroll near list edges, item-height variance between a one-line
+     leaf and a multi-row block) that isn't possible to validate without a
+     device/emulator — do this PR with one on hand. `StepReorder.moveUp`/
+     `moveDown` are already the right building blocks: a drag handler only
+     needs to translate gesture position into calls to them, not
+     reimplement the move logic.
 2. **Search + recents** in `ActionPickerScreen` (filter `registry.catalog`
    by title/description; store last-5-used types in DataStore).
 3. **Import/export**: share a shortcut as a `.json` file (`ShortcutCodec`
@@ -136,6 +148,6 @@ trigger (most requested), then the rest.
 ## Immediate next step
 
 **Phase 1 is done** (bar the deferred Bluetooth item above). Move on to
-Phase 2 (editor UX): start with drag-to-reorder, since it's the change
-users will notice first and every later Phase 2 item (search, import/
-export, undo/redo) builds on the editor as it exists after that one.
+Phase 2's reorder-correctness fix is shipped (see above). Next: **Search +
+recents** in `ActionPickerScreen` — the smallest remaining Phase 2 item and
+independent of everything else in it.

@@ -69,8 +69,11 @@ fun EditorScreen(
                                 }
                             }
                         }
-                        IconButton(onClick = { viewModel.moveUp(index) }) { Icon(Icons.Default.KeyboardArrowUp, "Move up") }
-                        IconButton(onClick = { viewModel.removeAt(index) }) { Icon(Icons.Default.Delete, "Remove") }
+                        if (viewModel.canReorder(index)) {
+                            IconButton(onClick = { viewModel.moveUp(index) }) { Icon(Icons.Default.KeyboardArrowUp, "Move up") }
+                            IconButton(onClick = { viewModel.moveDown(index) }) { Icon(Icons.Default.KeyboardArrowDown, "Move down") }
+                            IconButton(onClick = { viewModel.removeAt(index) }) { Icon(Icons.Default.Delete, "Remove") }
+                        }
                     }
                 }
             }
