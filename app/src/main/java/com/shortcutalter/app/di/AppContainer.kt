@@ -23,6 +23,8 @@ import com.shortcutalter.app.trigger.BootTriggerStore
 import com.shortcutalter.app.trigger.ChargerEventStore
 import com.shortcutalter.app.trigger.FloatingButtonStore
 import com.shortcutalter.app.trigger.NfcTagRepository
+import com.shortcutalter.app.trigger.NotificationTriggerService
+import com.shortcutalter.app.trigger.NotificationTriggerStore
 import com.shortcutalter.app.trigger.QuickRunStore
 import com.shortcutalter.app.trigger.ShakeDetectorService
 import com.shortcutalter.app.trigger.ShakeTriggerStore
@@ -137,6 +139,17 @@ class AppContainer(context: Context) {
 
     val stopShakeService: () -> Unit = {
         context.stopService(Intent(context, ShakeDetectorService::class.java))
+    }
+
+    val notificationTriggerStore = NotificationTriggerStore(context)
+
+    /** No request-and-result flow exists for "Notification access" either (same shape
+     * as WRITE_SETTINGS/overlay) — the user finds Settings' notification-access screen
+     * themselves and toggles it on, so this just re-checks the live state on demand. */
+    val isNotificationAccessEnabled: () -> Boolean = { NotificationTriggerService.isEnabled(context) }
+
+    val openNotificationAccessSettings: () -> Unit = {
+        context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 
     val nfcTagRepository = NfcTagRepository(File(context.filesDir, "nfc_tags.json"))

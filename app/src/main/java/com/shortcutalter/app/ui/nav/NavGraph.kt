@@ -55,6 +55,9 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
             container.quickRunStore,
             { container.postQuickRunNotification() },
             { container.cancelQuickRunNotification() },
+            container.notificationTriggerStore,
+            container.isNotificationAccessEnabled,
+            container.openNotificationAccessSettings,
         ),
     )
 

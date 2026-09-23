@@ -320,5 +320,22 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Shows a draggable floating bubble to run a shortcut by typing or saying its name" />
         </service>
+
+        <!-- The notification trigger (see NotificationTriggerService's doc comment) —
+             exported="true" + BIND_NOTIFICATION_LISTENER_SERVICE is the standard,
+             required pattern for this service type, same shape as
+             ShortcutTileService/BIND_QUICK_SETTINGS_TILE: only the system can bind to
+             it. The user must separately grant "Notification access" for this app in
+             Settings — a special permission with no runtime dialog and no
+             <uses-permission> entry, exactly like WRITE_SETTINGS. -->
+        <service
+            android:name=".trigger.NotificationTriggerService"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
     </application>
 </manifest>
