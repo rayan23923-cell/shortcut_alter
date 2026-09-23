@@ -23,6 +23,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.shortcutalter.app.ShortcutAlterApp
+import com.shortcutalter.app.ui.ShortcutGlyphBadge
 import com.shortcutalter.app.ui.theme.ShortcutAlterTheme
 import com.shortcutalter.core.model.Shortcut
 
@@ -73,7 +74,7 @@ private fun PickShortcutForWidget(shortcuts: List<Shortcut>, onPick: (Shortcut) 
             items(shortcuts, key = { it.id }) { shortcut ->
                 ListItem(
                     headlineContent = { Text(shortcut.name) },
-                    leadingContent = { Text(shortcut.glyph) },
+                    leadingContent = { ShortcutGlyphBadge(shortcut) },
                     modifier = Modifier.clickable { onPick(shortcut) },
                 )
             }

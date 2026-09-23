@@ -31,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shortcutalter.app.ui.RunPromptHost
+import com.shortcutalter.app.ui.ShortcutGlyphBadge
 import com.shortcutalter.core.engine.RunResult
 import com.shortcutalter.core.model.Shortcut
 import com.shortcutalter.core.model.TimeTrigger
@@ -215,7 +216,7 @@ private fun ShortcutRow(
         modifier = modifier,
         headlineContent = { Text(shortcut.name) },
         supportingContent = { Text("${shortcut.actions.size} actions") },
-        leadingContent = { Text(shortcut.glyph) },
+        leadingContent = { ShortcutGlyphBadge(shortcut) },
         trailingContent = {
             Row {
                 IconButton(onClick = { viewModel.run(shortcut) }) { Icon(Icons.Default.PlayArrow, "Run") }

@@ -16,6 +16,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.shortcutalter.core.engine.ActionRegistry
+import com.shortcutalter.core.model.ActionCategory
 import com.shortcutalter.core.model.ActionDefinition
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -27,10 +28,19 @@ fun ActionPickerScreen(
     onBack: () -> Unit,
 ) {
     var query by remember { mutableStateOf("") }
+    // Only categories with at least one registered action get a tab, same idea as iOS
+    // Shortcuts' app/category filter row in its own "Add Action" search sheet.
+    val categories = remember(registry) { registry.catalog.map { it.category }.distinct() }
+    var selectedCategory by remember { mutableStateOf<ActionCategory?>(null) }
     val recent = remember(recentTypes) { recentTypes.mapNotNull { registry.definition(it) } }
-    val results = remember(query) {
+
+    val searching = query.isNotBlank()
+    val byCategory = remember(selectedCategory, registry) {
+        selectedCategory?.let { cat -> registry.catalog.filter { it.category == cat } } ?: registry.catalog
+    }
+    val results = remember(query, byCategory) {
         val q = query.trim()
-        if (q.isEmpty()) null else registry.catalog.filter { it.title.contains(q, true) || it.description.contains(q, true) }
+        if (q.isEmpty()) null else byCategory.filter { it.title.contains(q, true) || it.description.contains(q, true) }
     }
 
     Scaffold(
@@ -51,7 +61,12 @@ fun ActionPickerScreen(
                 modifier = Modifier.fillMaxWidth().padding(16.dp, 8.dp),
             )
 
-            val searching = results != null
+            CategoryTabs(
+                categories = categories,
+                selected = selectedCategory,
+                onSelect = { selectedCategory = it },
+            )
+
             LazyColumn(Modifier.fillMaxSize()) {
                 if (searching) {
                     val matches = results.orEmpty()
@@ -60,6 +75,8 @@ fun ActionPickerScreen(
                     } else {
                         items(matches) { action -> ActionRow(action) { onPick(action) } }
                     }
+                } else if (selectedCategory != null) {
+                    items(byCategory) { action -> ActionRow(action) { onPick(action) } }
                 } else {
                     if (recent.isNotEmpty()) {
                         item {
@@ -83,6 +100,38 @@ fun ActionPickerScreen(
                     }
                 }
             }
+        }
+    }
+}
+
+/** A horizontally scrollable row of category filter chips, same shape as iOS Shortcuts'
+ * "Web / Documents / Share / …" pills above its action list — "All" clears the filter. */
+@Composable
+private fun CategoryTabs(
+    categories: List<ActionCategory>,
+    selected: ActionCategory?,
+    onSelect: (ActionCategory?) -> Unit,
+) {
+    LazyRowChips(
+        items = listOf(null) + categories,
+        selected = selected,
+        label = { it?.title ?: "All" },
+        onSelect = onSelect,
+    )
+}
+
+@Composable
+private fun <T> LazyRowChips(items: List<T>, selected: T, label: (T) -> String, onSelect: (T) -> Unit) {
+    androidx.compose.foundation.lazy.LazyRow(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        items(items) { item ->
+            FilterChip(
+                selected = item == selected,
+                onClick = { onSelect(item) },
+                label = { Text(label(item)) },
+            )
         }
     }
 }

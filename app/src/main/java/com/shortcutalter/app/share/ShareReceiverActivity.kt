@@ -30,6 +30,7 @@ import androidx.lifecycle.lifecycleScope
 import com.shortcutalter.app.ShortcutAlterApp
 import com.shortcutalter.app.ui.ComposeUserInteraction
 import com.shortcutalter.app.ui.RunPromptHost
+import com.shortcutalter.app.ui.ShortcutGlyphBadge
 import com.shortcutalter.app.ui.theme.ShortcutAlterTheme
 import com.shortcutalter.core.engine.RunResult
 import com.shortcutalter.core.engine.Value
@@ -97,7 +98,7 @@ private fun PickShortcutToShareInto(shortcuts: List<Shortcut>, onPick: (Shortcut
             items(shortcuts, key = { it.id }) { shortcut ->
                 ListItem(
                     headlineContent = { Text(shortcut.name) },
-                    leadingContent = { Text(shortcut.glyph) },
+                    leadingContent = { ShortcutGlyphBadge(shortcut) },
                     modifier = Modifier.clickable { onPick(shortcut) },
                 )
             }

@@ -17,6 +17,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import com.shortcutalter.app.ui.ShortcutGlyphBadge
 import com.shortcutalter.core.model.ActionStep
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -27,6 +28,7 @@ fun EditorScreen(
     onBack: () -> Unit,
 ) {
     var editingStep by remember { mutableStateOf<ActionStep?>(null) }
+    var pickingIcon by remember { mutableStateOf(false) }
     val shortcut = viewModel.shortcut
 
     // Drag-to-reorder, on top of StepReorder.moveUp/moveDown (the up/down buttons'
@@ -47,12 +49,15 @@ fun EditorScreen(
         topBar = {
             TopAppBar(
                 title = {
-                    OutlinedTextField(
-                        value = shortcut.name,
-                        onValueChange = viewModel::rename,
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
+                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                        ShortcutGlyphBadge(shortcut, size = 36.dp, onClick = { pickingIcon = true })
+                        OutlinedTextField(
+                            value = shortcut.name,
+                            onValueChange = viewModel::rename,
+                            singleLine = true,
+                            modifier = Modifier.weight(1f).padding(start = 8.dp),
+                        )
+                    }
                 },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
                 actions = {
@@ -135,6 +140,15 @@ fun EditorScreen(
                 }
             }
         }
+    }
+
+    if (pickingIcon) {
+        IconPickerDialog(
+            currentGlyph = shortcut.glyph,
+            currentColor = shortcut.color,
+            onPick = { glyph, color -> viewModel.setIcon(glyph, color) },
+            onDismiss = { pickingIcon = false },
+        )
     }
 
     editingStep?.let { step ->

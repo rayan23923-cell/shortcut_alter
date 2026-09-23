@@ -54,6 +54,10 @@ class EditorViewModel(
 
     fun rename(name: String) { shortcut = shortcut.copy(name = name) }
 
+    /** Same "not worth undo" reasoning as [rename] — a deliberate, infrequent pick, but
+     * still not part of the action-list undo/redo history. */
+    fun setIcon(glyph: String, color: Long) { shortcut = shortcut.copy(glyph = glyph, color = color) }
+
     fun addAction(type: String) {
         val newSteps = ControlFlow.expand(type, { UUID.randomUUID().toString() })
         mutateActions { it + newSteps }
