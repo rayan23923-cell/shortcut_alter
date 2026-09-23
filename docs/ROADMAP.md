@@ -81,8 +81,11 @@ entry if needed → unit test (fake the platform call where possible) → update
      `moveDown` are already the right building blocks: a drag handler only
      needs to translate gesture position into calls to them, not
      reimplement the move logic.
-2. **Search + recents** in `ActionPickerScreen` (filter `registry.catalog`
-   by title/description; store last-5-used types in DataStore).
+2. ✅ **Search + recents** in `ActionPickerScreen` — a search field filters
+   `registry.catalog` by title/description; `RecentActionsStore` (DataStore
+   Preferences, comma-joined — action types are dotted identifiers that
+   never contain a comma, so no JSON needed for five short strings) tracks
+   the last 5 used types, shown as a "Recent" section when not searching.
 3. **Import/export**: share a shortcut as a `.json` file (`ShortcutCodec`
    already versioned for this) via the system share sheet; import via
    `ACTION_OPEN_DOCUMENT`. This is also the escape hatch for backup until
@@ -148,6 +151,7 @@ trigger (most requested), then the rest.
 ## Immediate next step
 
 **Phase 1 is done** (bar the deferred Bluetooth item above). Move on to
-Phase 2's reorder-correctness fix is shipped (see above). Next: **Search +
-recents** in `ActionPickerScreen` — the smallest remaining Phase 2 item and
-independent of everything else in it.
+Phase 2 items 1 (reorder correctness) and 2 (search + recents) are shipped.
+Next: **Import/export** — a shortcut as a `.json` file via the share sheet,
+using `ShortcutCodec` as-is. It's also the practical backup story until
+Phase 4's sync exists, so it's worth doing before folders/tags or undo/redo.

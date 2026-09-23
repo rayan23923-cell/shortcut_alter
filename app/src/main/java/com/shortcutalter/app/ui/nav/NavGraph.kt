@@ -2,6 +2,8 @@ package com.shortcutalter.app.ui.nav
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -13,6 +15,7 @@ import com.shortcutalter.app.ui.editor.EditorViewModel
 import com.shortcutalter.app.ui.library.LibraryScreen
 import com.shortcutalter.app.ui.library.LibraryViewModel
 import com.shortcutalter.app.ui.picker.ActionPickerScreen
+import kotlinx.coroutines.launch
 
 private object Routes {
     const val LIBRARY = "library"
@@ -60,9 +63,16 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
                 parentEntry,
                 factory = EditorViewModel.Factory(container.repository, container.actionRegistry, id, libraryViewModel.createBlank().copy(id = id)),
             )
+            val recentTypes by container.recentActionsStore.recentTypes.collectAsStateWithLifecycle(initialValue = emptyList())
+            val scope = rememberCoroutineScope()
             ActionPickerScreen(
                 registry = container.actionRegistry,
-                onPick = { action -> editorViewModel.addAction(action.type); navController.popBackStack() },
+                recentTypes = recentTypes,
+                onPick = { action ->
+                    editorViewModel.addAction(action.type)
+                    scope.launch { container.recentActionsStore.recordUsed(action.type) }
+                    navController.popBackStack()
+                },
                 onBack = { navController.popBackStack() },
             )
         }

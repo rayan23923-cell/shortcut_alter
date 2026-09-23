@@ -3,6 +3,7 @@ package com.shortcutalter.app.di
 import android.content.Context
 import android.net.Uri
 import com.shortcutalter.app.data.FileShortcutRepository
+import com.shortcutalter.app.data.RecentActionsStore
 import com.shortcutalter.app.data.ShortcutRepository
 import com.shortcutalter.app.platform.PhotoCapture
 import com.shortcutalter.app.platform.PlatformActionRegistry
@@ -45,6 +46,8 @@ class AppContainer(context: Context) {
         file = File(context.filesDir, "shortcuts.json"),
         externalScope = appScope,
     )
+
+    val recentActionsStore = RecentActionsStore(context)
 
     val actionRegistry: ActionRegistry = ActionRegistry(
         CoreActions.all + PlatformActionRegistry.build(context, permissionGate, photoCapture),
