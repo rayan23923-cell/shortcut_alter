@@ -101,5 +101,7 @@ class AppContainer(context: Context) {
         CoreActions.all + PlatformActionRegistry.build(context, permissionGate, photoCapture),
     )
 
-    val runner = ShortcutRunner(actionRegistry)
+    val runner = ShortcutRunner(actionRegistry, lookup = { nameOrId ->
+        repository.shortcuts.value.find { it.id == nameOrId } ?: repository.shortcuts.value.find { it.name == nameOrId }
+    })
 }

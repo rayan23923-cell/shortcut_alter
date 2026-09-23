@@ -7,6 +7,13 @@ class ExecutionContext(
     val shortcutInput: Value,
     val interaction: UserInteraction,
     val random: Random = Random.Default,
+    /** Runs another shortcut by name/id and returns its output — backs the
+     * `scripting.run_shortcut` action. [ShortcutRunner] wires this to itself
+     * recursively, with cycle detection; a runner with no lookup configured leaves
+     * the default, which fails clearly rather than silently no-op-ing. */
+    internal val runNested: suspend (nameOrId: String, input: Value) -> Value = { _, _ ->
+        throw ShortcutException("Running another shortcut isn't supported here")
+    },
 ) {
     private val variables = mutableMapOf<String, Value>()
 

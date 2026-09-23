@@ -20,9 +20,17 @@ fun interface RunListener {
 /**
  * Interprets a [Shortcut]. Runs are cooperative: cancelling the calling coroutine
  * stops the shortcut at the next step boundary (or inside a suspending action).
+ *
+ * [lookup] backs `scripting.run_shortcut` — finding another shortcut by name or id
+ * is the caller's job (it needs repository access :core doesn't have), but *running*
+ * it recursively, with cycle detection, is the runner's own job, done via
+ * [ExecutionContext.runNested]. The default `{ null }` leaves nested runs unsupported
+ * (every lookup "fails"), which surfaces as a clear per-step error rather than a
+ * silent no-op — the same shape [ActionRegistry.handler] returning null already has.
  */
 class ShortcutRunner(
     private val registry: ActionRegistry,
+    private val lookup: suspend (nameOrId: String) -> Shortcut? = { null },
     private val maxSteps: Int = 100_000,
 ) {
     private object StopSignal : Throwable()
@@ -34,6 +42,14 @@ class ShortcutRunner(
         interaction: UserInteraction,
         input: Value = Value.Empty,
         listener: RunListener = RunListener { _, _ -> },
+    ): RunResult = run(shortcut, interaction, input, listener, callChain = emptyList())
+
+    private suspend fun run(
+        shortcut: Shortcut,
+        interaction: UserInteraction,
+        input: Value,
+        listener: RunListener,
+        callChain: List<String>,
     ): RunResult {
         val tree = try {
             BlockParser.parse(shortcut.actions)
@@ -41,7 +57,26 @@ class ShortcutRunner(
             return RunResult.Failure(e.message.orEmpty(), null)
         }
         val indexById = shortcut.actions.withIndex().associate { (i, step) -> step.id to i }
-        val run = Run(ExecutionContext(input, interaction), indexById, listener)
+        val chain = callChain + shortcut.id
+        val context = ExecutionContext(
+            shortcutInput = input,
+            interaction = interaction,
+            runNested = { nameOrId, nestedInput ->
+                val target = lookup(nameOrId)
+                    ?: throw ShortcutException("No shortcut named or with id \"$nameOrId\" was found")
+                if (target.id in chain) {
+                    throw ShortcutException(
+                        "\"${target.name}\" can't run itself, directly or through another shortcut — that would loop forever",
+                    )
+                }
+                when (val result = run(target, interaction, nestedInput, listener, chain)) {
+                    is RunResult.Success -> result.output
+                    is RunResult.Failure -> throw ShortcutException(result.message)
+                    RunResult.Cancelled -> throw UserCancelledException()
+                }
+            },
+        )
+        val run = Run(context, indexById, listener)
 
         return try {
             run.block(tree)

@@ -167,6 +167,20 @@ object CoreActions {
         ),
     ) { _, ctx -> ctx.lastResult }
 
+    /** Recursion and cycle detection both live in [com.shortcutalter.core.engine.ShortcutRunner]
+     * (via [com.shortcutalter.core.engine.ExecutionContext.runNested]) — this handler is just
+     * the thin action wrapper around that port. */
+    val runShortcut = actionHandler(
+        ActionDefinition(
+            "scripting.run_shortcut", "Run Shortcut", ActionCategory.SCRIPTING,
+            "Runs another shortcut by name (or id) and returns its output.",
+            listOf(
+                ParamSpec("shortcut", "Shortcut name or ID"),
+                ParamSpec("input", "Input (optional)", default = "{{input}}"),
+            ),
+        ),
+    ) { input, ctx -> ctx.runNested(input.text("shortcut"), input.value("input")) }
+
     val showResult = actionHandler(
         ActionDefinition(
             "interaction.show_result", "Show Result", ActionCategory.INTERACTION, "Shows a value in a dialog.",
@@ -203,7 +217,7 @@ object CoreActions {
     }
 
     val all: List<ActionHandler> = listOf(
-        currentDate, wait, comment,
+        currentDate, wait, comment, runShortcut,
         setVariable, addToVariable, getVariable, count,
         text, replace, changeCase, split, combine,
         calculate, randomNumber,
