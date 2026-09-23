@@ -14,6 +14,7 @@ import com.shortcutalter.app.platform.actions.NotificationActions
 import com.shortcutalter.app.platform.actions.OcrActions
 import com.shortcutalter.app.platform.actions.PhoneActions
 import com.shortcutalter.app.platform.actions.QrCodeActions
+import com.shortcutalter.app.platform.actions.RunIntentActions
 import com.shortcutalter.app.platform.actions.SettingsPanelActions
 import com.shortcutalter.app.platform.actions.SpeechActions
 import com.shortcutalter.app.platform.actions.TorchActions
@@ -49,6 +50,7 @@ object PlatformActionRegistry {
             OcrActions(appContext).all +
             SpeechActions(appContext).all +
             BrightnessActions(appContext, permissions).all +
-            SettingsPanelActions(appContext).all
+            SettingsPanelActions(appContext).all +
+            RunIntentActions(appContext).all
     }
 }

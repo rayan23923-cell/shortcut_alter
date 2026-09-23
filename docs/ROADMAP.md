@@ -282,13 +282,31 @@ just not automatically.
 
 ## Phase 5 — Extensibility
 
-1. **Generic "Run Intent" action**: user supplies action string, package/
-   component, and extras (as key/value pairs, reusing `ActionStep.params`);
-   this alone unlocks calling into most other apps without writing a
-   dedicated action for each one. Ship this *before* chasing long tails of
-   individual app integrations — it's the highest leverage single action in
-   the whole roadmap.
-2. **Third-party action provider**: define an `AIDL`/`ContentProvider`
+**"Run Intent" shipped:** `RunIntentActions` (`device.run_intent`,
+`:app/platform/actions`) — every field optional except that at least an
+action, package, or component must be given: `action` (e.g.
+`android.intent.action.VIEW`), `package_name`, `component` (accepts either
+a bare class name, paired with `package_name`, or a full
+`pkg/pkg.Class` flattened string via `ComponentName.unflattenFromString`),
+`data_uri`/`mime_type` (`setDataAndType`/`data`/`type` as appropriate), and
+`extras` — the one field that can't be a fixed `ParamSpec` per key since
+they're unknown ahead of time, so it's a single multiline "one `key=value`
+per line" text field instead, parsed by the pure, unit-tested
+`IntentExtras.parse` (only the first `=` on a line splits it, so a value
+may itself contain one). Every extra is put as a `String` — an intent
+expecting a different extra type from the target app is a known
+limitation of a generic text-based action, not a bug. No new permission:
+`startActivity` needs none, same as `WebActions.openUrl`; a target with no
+app able to handle the intent throws a `ShortcutException` instead of
+crashing, same `ActivityNotFoundException`-catching pattern `WebActions`
+already uses.
+
+This unlocks calling into most other apps without writing a dedicated
+action for each one — chase long tails of individual app integrations only
+once someone hits a real gap this can't cover with a well-known Intent
+contract.
+
+**Not done — the plugin half:** define an `AIDL`/`ContentProvider`
    contract other apps can implement to publish their own actions into the
    catalog (Android's answer to iOS App Intents) — only worth it once there's
    real demand from other app developers, this is a v2+ idea.
@@ -309,6 +327,16 @@ above) — the low-risk half of sync & backup, no OAuth needed. What's
 left in Phase 4 is the auto-sync (Google Drive AppData) half, which is
 real OAuth/network scope and only worth it once manual backup's gap
 ("I forgot to do it before switching phones") is an actual reported
-problem. Otherwise, move to Phase 5 (extensibility) — the "Run Intent"
-generic action is flagged there as the single highest-leverage item on
-the whole roadmap.
+problem.
+
+**Phase 5's "Run Intent" action is now shipped too** (see its section
+above) — the single highest-leverage action in the whole roadmap, done.
+What's left everywhere is all deliberately deferred until real demand
+shows up: Phase 5's third-party action provider (v2+, needs actual other
+app developers), Phase 4's auto-sync half (needs an actual "I lost my
+shortcuts" report), Phase 2's drag gesture and folders/tags, and Phase
+1's Bluetooth item. There is no more "next roadmap item" to pick up
+without either new demand surfacing or a decision on one of those
+deferred items — the next move is real device verification of everything
+Phase 3 flagged as untested, or picking one of the deferred items above
+if there's a concrete reason to.
