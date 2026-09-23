@@ -5,12 +5,20 @@ import android.content.Intent
 import android.net.Uri
 import com.shortcutalter.core.engine.ShortcutException
 import com.shortcutalter.core.engine.actionHandler
+import com.shortcutalter.core.engine.Value
 import com.shortcutalter.core.model.ActionCategory
 import com.shortcutalter.core.model.ActionDefinition
 import com.shortcutalter.core.model.ParamKind
 import com.shortcutalter.core.model.ParamSpec
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.IOException
+import java.net.HttpURLConnection
+import java.net.URL
 
-/** Intent-based actions: opening a URL and the system share sheet. Neither needs a permission. */
+/** Intent-based actions (opening a URL, the share sheet) plus a real HTTP fetch. None
+ * of these need a runtime-dialog permission — `web.get_contents` needs `INTERNET`,
+ * but that's a normal, install-time permission like `RECEIVE_BOOT_COMPLETED`/`NFC`. */
 class WebActions(private val context: Context) {
 
     val openUrl = actionHandler(
@@ -19,8 +27,7 @@ class WebActions(private val context: Context) {
             listOf(ParamSpec("url", "URL", default = "{{input}}")),
         ),
     ) { input, ctx ->
-        val url = input.text("url").let { if ("://" in it) it else "https://$it" }
-        launch(Intent(Intent.ACTION_VIEW, Uri.parse(url)), "open that link")
+        launch(Intent(Intent.ACTION_VIEW, Uri.parse(UrlNormalizer.withScheme(input.text("url")))), "open that link")
         ctx.lastResult
     }
 
@@ -38,6 +45,57 @@ class WebActions(private val context: Context) {
         ctx.lastResult
     }
 
+    /** Fetches a URL and returns the response body as text — unlike [openUrl], nothing
+     * opens on screen; the result becomes `{{input}}` for the next step, same as any
+     * other action. Headers are "one per line, key=value" for the same reason
+     * `RunIntentActions`' extras field is: an arbitrary, unbounded set of keys doesn't
+     * fit a fixed `ParamSpec` list. */
+    val getContents = actionHandler(
+        ActionDefinition(
+            "web.get_contents", "Get Contents of URL", ActionCategory.WEB,
+            "Fetches a URL and returns the response body as text.",
+            listOf(
+                ParamSpec("url", "URL", default = "{{input}}"),
+                ParamSpec("method", "Method", ParamKind.CHOICE, "GET", listOf("GET", "POST", "PUT", "DELETE")),
+                ParamSpec("headers", "Headers — one per line, key=value", ParamKind.MULTILINE),
+                ParamSpec("body", "Request body (optional)", ParamKind.MULTILINE),
+            ),
+        ),
+    ) { input, _ ->
+        val url = UrlNormalizer.withScheme(input.text("url"))
+        val method = input.text("method").ifBlank { "GET" }.uppercase()
+        val headers = IntentExtras.parse(input.text("headers"))
+        val body = input.text("body")
+
+        withContext(Dispatchers.IO) {
+            val connection = try {
+                URL(url).openConnection() as HttpURLConnection
+            } catch (e: Exception) {
+                throw ShortcutException("\"$url\" isn't a valid URL")
+            }
+            try {
+                connection.requestMethod = method
+                connection.connectTimeout = 15_000
+                connection.readTimeout = 15_000
+                headers.forEach { (key, value) -> connection.setRequestProperty(key, value) }
+                if (body.isNotBlank() && method != "GET") {
+                    connection.doOutput = true
+                    connection.outputStream.use { it.write(body.toByteArray()) }
+                }
+
+                val ok = connection.responseCode in 200..299
+                val text = (if (ok) connection.inputStream else connection.errorStream)
+                    ?.bufferedReader()?.use { it.readText() }.orEmpty()
+                if (!ok) throw ShortcutException("Request failed (HTTP ${connection.responseCode}): ${text.take(200)}")
+                Value.Text(text)
+            } catch (e: IOException) {
+                throw ShortcutException("Couldn't reach \"$url\": ${e.message}")
+            } finally {
+                connection.disconnect()
+            }
+        }
+    }
+
     private fun launch(intent: Intent, verb: String) {
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         if (intent.resolveActivity(context.packageManager) == null) {
@@ -46,5 +104,10 @@ class WebActions(private val context: Context) {
         context.startActivity(intent)
     }
 
-    val all = listOf(openUrl, share)
+    val all = listOf(openUrl, share, getContents)
+}
+
+/** Pure logic split out so it's unit-testable without a Context, same as [PhoneNumbers.sanitize]. */
+object UrlNormalizer {
+    fun withScheme(url: String): String = if ("://" in url) url else "https://$url"
 }

@@ -47,6 +47,13 @@
     -->
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" /> <!-- trigger.wifi_connect -->
 
+    <!--
+        INTERNET is a normal permission (install-time-granted) needed for
+        web.get_contents' real HTTP fetch — no runtime dialog, no PermissionGate
+        involvement, same category as NFC/ACCESS_WIFI_STATE above.
+    -->
+    <uses-permission android:name="android.permission.INTERNET" /> <!-- web.get_contents -->
+
     <uses-feature android:name="android.hardware.camera.flash" android:required="false" />
     <uses-feature android:name="android.hardware.nfc" android:required="false" />
 
