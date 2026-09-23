@@ -1,5 +1,8 @@
 package com.shortcutalter.app.ui.library
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -19,9 +22,9 @@ class LibraryViewModel(
 ) : ViewModel() {
     val shortcuts: StateFlow<List<Shortcut>> = repository.shortcuts
 
-    var runningInteraction by androidx.compose.runtime.mutableStateOf<ComposeUserInteraction?>(null)
+    var runningInteraction by mutableStateOf<ComposeUserInteraction?>(null)
         private set
-    var lastRunOutcome by androidx.compose.runtime.mutableStateOf<RunResult?>(null)
+    var lastRunOutcome by mutableStateOf<RunResult?>(null)
         private set
 
     fun createBlank(): Shortcut {

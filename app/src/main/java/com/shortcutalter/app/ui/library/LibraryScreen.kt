@@ -17,6 +17,7 @@ import com.shortcutalter.app.ui.RunPromptHost
 import com.shortcutalter.core.engine.RunResult
 import com.shortcutalter.core.model.Shortcut
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LibraryScreen(
     viewModel: LibraryViewModel,
