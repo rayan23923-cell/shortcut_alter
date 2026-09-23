@@ -41,6 +41,7 @@ class MainActivity : ComponentActivity() {
     private var pendingPhotoPick: Channel<Uri?>? = null
     private var pendingWidgetBind: Channel<Boolean>? = null
     private var pendingWidgetConfigure: Channel<Boolean>? = null
+    private var pendingOverlayPermission: Channel<Boolean>? = null
 
     private val requestPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         pendingGrant?.trySend(granted)
@@ -94,6 +95,12 @@ class MainActivity : ComponentActivity() {
 
     private val configureAppWidget = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         pendingWidgetConfigure?.trySend(result.resultCode == RESULT_OK)
+    }
+
+    // Same shape as manageWriteSettings above: ACTION_MANAGE_OVERLAY_PERMISSION never
+    // reports a definite result code either, so this just re-checks canDrawOverlays().
+    private val manageOverlayPermission = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        pendingOverlayPermission?.trySend(Settings.canDrawOverlays(this))
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -162,6 +169,13 @@ class MainActivity : ComponentActivity() {
                 putExtra(AppWidgetManager.EXTRA_APPWIDGET_PROVIDER, provider)
             }
             bindAppWidget.launch(intent)
+            channel.receive()
+        }
+        container.overlayPermissionRequester = {
+            val channel = Channel<Boolean>()
+            pendingOverlayPermission = channel
+            val intent = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))
+            manageOverlayPermission.launch(intent)
             channel.receive()
         }
         container.configureWidgetRequester = { appWidgetId ->

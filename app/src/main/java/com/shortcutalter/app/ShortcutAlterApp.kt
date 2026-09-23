@@ -7,7 +7,9 @@ import android.net.wifi.WifiManager
 import androidx.core.content.ContextCompat
 import com.shortcutalter.app.di.AppContainer
 import com.shortcutalter.app.trigger.AirplaneModeReceiver
+import com.shortcutalter.app.trigger.UnlockPendingRunReceiver
 import com.shortcutalter.app.trigger.WifiTriggerReceiver
+import com.shortcutalter.app.widget.QuickRunNotification
 
 class ShortcutAlterApp : Application() {
     lateinit var container: AppContainer
@@ -42,6 +44,32 @@ class ShortcutAlterApp : Application() {
         // survives a process restart the same way the others effectively do.
         if (container.shakeTriggerStore.get() != null) {
             container.startShakeService()
+        }
+
+        // Same API 26+ implicit-broadcast restriction as Wi-Fi/airplane-mode above —
+        // ACTION_USER_PRESENT isn't on the exemption list either, so this is what lets a
+        // shortcut queued while locked (see QuickRunReceiver) actually run on unlock.
+        ContextCompat.registerReceiver(
+            this,
+            UnlockPendingRunReceiver(),
+            IntentFilter(Intent.ACTION_USER_PRESENT),
+            ContextCompat.RECEIVER_NOT_EXPORTED,
+        )
+
+        // The quick-run notification is not a manifest-registered receiver's UI, so like
+        // the shake service above it doesn't survive a process restart on its own —
+        // re-post it here if the user had turned it on.
+        if (container.quickRunStore.enabled) {
+            QuickRunNotification.post(this)
+        }
+
+        // Same reasoning as the shake service above: FloatingButtonService is a plain
+        // foreground service, not a manifest-registered receiver, so it doesn't come
+        // back on its own after this process is killed. The canDrawOverlays() re-check
+        // guards against the user revoking "Display over other apps" from Settings
+        // directly (bypassing setFloatingButtonEnabled) between one launch and the next.
+        if (container.floatingButtonStore.enabled && android.provider.Settings.canDrawOverlays(this)) {
+            container.startFloatingButton()
         }
     }
 }

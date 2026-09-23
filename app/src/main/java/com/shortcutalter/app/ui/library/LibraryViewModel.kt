@@ -15,6 +15,7 @@ import com.shortcutalter.app.trigger.AirplaneModeTriggerStore
 import com.shortcutalter.app.trigger.BluetoothEventStore
 import com.shortcutalter.app.trigger.BootTriggerStore
 import com.shortcutalter.app.trigger.ChargerEventStore
+import com.shortcutalter.app.trigger.QuickRunStore
 import com.shortcutalter.app.trigger.ShakeTriggerStore
 import com.shortcutalter.app.trigger.TimeTriggerRepository
 import com.shortcutalter.app.trigger.TimeTriggerScheduler
@@ -47,6 +48,9 @@ class LibraryViewModel(
     private val shakeTriggerStore: ShakeTriggerStore,
     private val onStartShakeService: () -> Unit,
     private val onStopShakeService: () -> Unit,
+    private val quickRunStore: QuickRunStore,
+    private val onPostQuickRunNotification: () -> Unit,
+    private val onCancelQuickRunNotification: () -> Unit,
 ) : ViewModel() {
     val shortcuts: StateFlow<List<Shortcut>> = repository.shortcuts
     val triggers: StateFlow<List<TimeTrigger>> = timeTriggerRepository.triggers
@@ -74,6 +78,10 @@ class LibraryViewModel(
     var shakeTriggerShortcutId by mutableStateOf(shakeTriggerStore.get())
         private set
     var shakePermissionError by mutableStateOf<String?>(null)
+        private set
+    var quickRunEnabled by mutableStateOf(quickRunStore.enabled)
+        private set
+    var quickRunPermissionError by mutableStateOf<String?>(null)
         private set
 
     var runningInteraction by mutableStateOf<ComposeUserInteraction?>(null)
@@ -289,6 +297,29 @@ class LibraryViewModel(
 
     fun dismissShakePermissionError() { shakePermissionError = null }
 
+    /** The library-wide "type or say a shortcut's name" notification — off by default,
+     * same "never start anything silently" rule as shake above. Needs POST_NOTIFICATIONS
+     * (same PlatformCapability as interaction.notify) since without it there would be
+     * nothing to show the outcome of a match in at all. */
+    fun setQuickRunEnabled(enabled: Boolean) = viewModelScope.launch {
+        if (!enabled) {
+            quickRunStore.enabled = false
+            quickRunEnabled = false
+            onCancelQuickRunNotification()
+            return@launch
+        }
+        try {
+            permissionGate.ensure("interaction.notify")
+            quickRunStore.enabled = true
+            quickRunEnabled = true
+            onPostQuickRunNotification()
+        } catch (e: Exception) {
+            quickRunPermissionError = e.message ?: "Couldn't turn on Quick Run"
+        }
+    }
+
+    fun dismissQuickRunPermissionError() { quickRunPermissionError = null }
+
     class Factory(
         private val repository: ShortcutRepository,
         private val runner: ShortcutRunner,
@@ -307,6 +338,9 @@ class LibraryViewModel(
         private val shakeTriggerStore: ShakeTriggerStore,
         private val onStartShakeService: () -> Unit,
         private val onStopShakeService: () -> Unit,
+        private val quickRunStore: QuickRunStore,
+        private val onPostQuickRunNotification: () -> Unit,
+        private val onCancelQuickRunNotification: () -> Unit,
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T =
@@ -316,6 +350,7 @@ class LibraryViewModel(
                 chargerEventStore, bootTriggerStore, wifiTriggerStore, permissionGate,
                 onStartNfcRegistration, backupManager, bluetoothEventStore, airplaneModeTriggerStore,
                 shakeTriggerStore, onStartShakeService, onStopShakeService,
+                quickRunStore, onPostQuickRunNotification, onCancelQuickRunNotification,
             ) as T
     }
 }

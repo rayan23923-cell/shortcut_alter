@@ -16,6 +16,8 @@ import com.shortcutalter.app.ui.editor.EditorViewModel
 import com.shortcutalter.app.ui.library.LibraryScreen
 import com.shortcutalter.app.ui.library.LibraryViewModel
 import com.shortcutalter.app.ui.picker.ActionPickerScreen
+import com.shortcutalter.app.ui.settings.SettingsScreen
+import com.shortcutalter.app.ui.settings.SettingsViewModel
 import com.shortcutalter.app.ui.widgets.WidgetsScreen
 import kotlinx.coroutines.launch
 
@@ -24,6 +26,7 @@ private object Routes {
     const val EDITOR = "editor/{id}"
     const val PICKER = "editor/{id}/picker"
     const val WIDGETS = "widgets"
+    const val SETTINGS = "settings"
     fun editor(id: String) = "editor/$id"
     fun picker(id: String) = "editor/$id/picker"
 }
@@ -49,6 +52,9 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
             container.shakeTriggerStore,
             { container.startShakeService() },
             { container.stopShakeService() },
+            container.quickRunStore,
+            { container.postQuickRunNotification() },
+            { container.cancelQuickRunNotification() },
         ),
     )
 
@@ -62,6 +68,7 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
                 },
                 onEdit = { id -> navController.navigate(Routes.editor(id)) },
                 onOpenWidgets = { navController.navigate(Routes.WIDGETS) },
+                onOpenSettings = { navController.navigate(Routes.SETTINGS) },
             )
         }
 
@@ -71,6 +78,18 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
                 store = container.hostedWidgetStore,
                 onBack = { navController.popBackStack() },
             )
+        }
+
+        composable(Routes.SETTINGS) {
+            val settingsViewModel: SettingsViewModel = viewModel(
+                factory = SettingsViewModel.Factory(
+                    container.floatingButtonStore,
+                    container.ensureOverlayPermission,
+                    { container.startFloatingButton() },
+                    { container.stopFloatingButton() },
+                ),
+            )
+            SettingsScreen(viewModel = settingsViewModel, onBack = { navController.popBackStack() })
         }
 
         composable(Routes.EDITOR) { backStackEntry ->

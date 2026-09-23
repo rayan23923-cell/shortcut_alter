@@ -12,6 +12,8 @@ import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.FileUpload
+import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.MicOff
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Schedule
@@ -23,6 +25,7 @@ import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Nfc
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Vibration
 import androidx.compose.material.icons.filled.Widgets
@@ -47,6 +50,7 @@ fun LibraryScreen(
     onCreate: (Shortcut) -> Unit,
     onEdit: (String) -> Unit,
     onOpenWidgets: () -> Unit,
+    onOpenSettings: () -> Unit,
 ) {
     val shortcuts by viewModel.shortcuts.collectAsStateWithLifecycle()
     val triggers by viewModel.triggers.collectAsStateWithLifecycle()
@@ -61,10 +65,17 @@ fun LibraryScreen(
             TopAppBar(
                 title = { Text("Shortcuts") },
                 actions = {
+                    IconButton(onClick = { viewModel.setQuickRunEnabled(!viewModel.quickRunEnabled) }) {
+                        Icon(
+                            if (viewModel.quickRunEnabled) Icons.Default.Mic else Icons.Default.MicOff,
+                            "Run a shortcut by typing or saying its name from the notification shade",
+                        )
+                    }
                     IconButton(onClick = onOpenWidgets) { Icon(Icons.Default.Widgets, "Widgets") }
                     IconButton(onClick = { viewModel.import() }) { Icon(Icons.Default.FileUpload, "Import shortcut") }
                     IconButton(onClick = { viewModel.backup() }) { Icon(Icons.Default.CloudUpload, "Back up library") }
                     IconButton(onClick = { confirmingRestore = true }) { Icon(Icons.Default.CloudDownload, "Restore library") }
+                    IconButton(onClick = onOpenSettings) { Icon(Icons.Default.Settings, "Settings") }
                 },
             )
         },
@@ -172,6 +183,15 @@ fun LibraryScreen(
             title = { Text("Couldn't set up trigger") },
             text = { Text(message) },
             confirmButton = { TextButton(onClick = viewModel::dismissShakePermissionError) { Text("OK") } },
+        )
+    }
+
+    viewModel.quickRunPermissionError?.let { message ->
+        AlertDialog(
+            onDismissRequest = viewModel::dismissQuickRunPermissionError,
+            title = { Text("Couldn't turn on Quick Run") },
+            text = { Text(message) },
+            confirmButton = { TextButton(onClick = viewModel::dismissQuickRunPermissionError) { Text("OK") } },
         )
     }
 

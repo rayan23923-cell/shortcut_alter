@@ -80,6 +80,15 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" /> <!-- trigger.shake -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" /> <!-- trigger.shake -->
 
+    <!--
+        Phase 13: the floating shortcut button (Settings screen, off by default). A
+        *special* permission (same shape as WRITE_SETTINGS above) — Android grants it
+        only through Settings.ACTION_MANAGE_OVERLAY_PERMISSION, never a runtime dialog —
+        so it too is deliberately not in PlatformCapabilities (see
+        SettingsViewModel.setFloatingButtonEnabled / AppContainer.ensureOverlayPermission).
+    -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" /> <!-- trigger.floating_button -->
+
     <uses-feature android:name="android.hardware.camera.flash" android:required="false" />
     <uses-feature android:name="android.hardware.nfc" android:required="false" />
 
@@ -104,6 +113,7 @@
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"
+        android:usesCleartextTraffic="true"
         android:theme="@style/Theme.ShortcutAlter">
 
         <activity
@@ -262,6 +272,43 @@
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Listens to the accelerometer to run a user-assigned shortcut on a shake gesture" />
+        </service>
+
+        <!-- Quick Run: the "type or say a shortcut's name" notification (see
+             QuickRunNotification). Only ever reached via an explicit PendingIntent
+             (a RemoteInput reply or VoiceRunActivity's handoff), never a system
+             broadcast, so unlike the receivers above this needs no intent-filter. -->
+        <receiver android:name=".trigger.QuickRunReceiver" android:exported="false" />
+
+        <!-- No UI of its own (translucent theme, same trick as RunShortcutActivity) —
+             just launches the system speech recognizer and hands the result to
+             QuickRunReceiver. Android requires an unlock before showing over a locked
+             screen, which is exactly the point (see VoiceRunActivity's doc comment). -->
+        <activity
+            android:name=".widget.VoiceRunActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
+        <!-- The "Type" half of the floating button's bubble (see VoiceRunActivity above
+             for "Say") — a small dialog over whatever app was on screen, not a full page,
+             hence the same translucent window theme. -->
+        <activity
+            android:name=".widget.TypeRunActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
+        <!-- Phase 13: the draggable floating bubble itself (see FloatingButtonService's
+             doc comment). specialUse because, like ShakeDetectorService, none of the named
+             foreground-service types fit "shows a persistent overlay view". -->
+        <service
+            android:name=".widget.FloatingButtonService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Shows a draggable floating bubble to run a shortcut by typing or saying its name" />
         </service>
     </application>
 </manifest>

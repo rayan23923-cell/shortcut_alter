@@ -4,6 +4,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.provider.Settings
 import androidx.core.content.ContextCompat
 import com.shortcutalter.app.data.BackupManager
 import com.shortcutalter.app.data.FileShortcutRepository
@@ -20,12 +21,16 @@ import com.shortcutalter.app.trigger.AirplaneModeTriggerStore
 import com.shortcutalter.app.trigger.BluetoothEventStore
 import com.shortcutalter.app.trigger.BootTriggerStore
 import com.shortcutalter.app.trigger.ChargerEventStore
+import com.shortcutalter.app.trigger.FloatingButtonStore
 import com.shortcutalter.app.trigger.NfcTagRepository
+import com.shortcutalter.app.trigger.QuickRunStore
 import com.shortcutalter.app.trigger.ShakeDetectorService
 import com.shortcutalter.app.trigger.ShakeTriggerStore
 import com.shortcutalter.app.trigger.TimeTriggerRepository
 import com.shortcutalter.app.trigger.TimeTriggerScheduler
 import com.shortcutalter.app.trigger.WifiTriggerStore
+import com.shortcutalter.app.widget.FloatingButtonService
+import com.shortcutalter.app.widget.QuickRunNotification
 import com.shortcutalter.app.widget.host.HostedWidgetStore
 import com.shortcutalter.app.widget.host.WidgetHostController
 import com.shortcutalter.core.actions.CoreActions
@@ -91,6 +96,35 @@ class AppContainer(context: Context) {
     val wifiTriggerStore = WifiTriggerStore(context)
 
     val shakeTriggerStore = ShakeTriggerStore(context)
+
+    val quickRunStore = QuickRunStore(context)
+
+    /** Function-typed vals for the same reason [startShakeService]/[stopShakeService]
+     * are: `context` is only in scope inside property initializers here, not a regular
+     * external caller like `NavGraph`. */
+    val postQuickRunNotification: () -> Unit = { QuickRunNotification.post(context) }
+
+    val cancelQuickRunNotification: () -> Unit = { QuickRunNotification.cancel(context) }
+
+    val floatingButtonStore = FloatingButtonStore(context)
+
+    /** Set by MainActivity once its ActivityResultLauncher exists; nullable so core tests need no Activity. */
+    var overlayPermissionRequester: (suspend () -> Boolean)? = null
+
+    /** "Display over other apps" is a special permission (same shape as
+     * `PermissionGate.ensureWriteSettings`) — already-granted short-circuits before ever
+     * touching [overlayPermissionRequester], same as `Settings.System.canWrite` does there. */
+    val ensureOverlayPermission: suspend () -> Boolean = {
+        Settings.canDrawOverlays(context) || (overlayPermissionRequester?.invoke() ?: false)
+    }
+
+    val startFloatingButton: () -> Unit = {
+        ContextCompat.startForegroundService(context, Intent(context, FloatingButtonService::class.java))
+    }
+
+    val stopFloatingButton: () -> Unit = {
+        context.stopService(Intent(context, FloatingButtonService::class.java))
+    }
 
     /** Starts/stops ShakeDetectorService — a foreground service, so starting must use
      * startForegroundService (plain startService would crash on O+ once the service
