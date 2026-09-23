@@ -166,6 +166,7 @@ fun LibraryScreen(
             shortcut = shortcut,
             existingSsid = if (viewModel.wifiTriggerShortcutId == shortcut.id) viewModel.wifiTriggerSsid else null,
             onSet = { ssid -> viewModel.setWifiTrigger(shortcut.id, ssid); wifiTriggerShortcut = null },
+            onClear = { viewModel.clearWifiTrigger(); wifiTriggerShortcut = null },
             onDismiss = { wifiTriggerShortcut = null },
         )
     }
@@ -252,19 +253,40 @@ private fun ShortcutRow(
                                 Text(if (viewModel.chargerConnectedShortcutId == shortcut.id) "On Charge Start ✓" else "Run on Charge Start")
                             },
                             leadingIcon = { Icon(Icons.Default.Bolt, null) },
-                            onClick = { menuExpanded = false; viewModel.setChargerConnectedShortcut(shortcut.id) },
+                            onClick = {
+                                menuExpanded = false
+                                if (viewModel.chargerConnectedShortcutId == shortcut.id) {
+                                    viewModel.clearChargerConnectedShortcut()
+                                } else {
+                                    viewModel.setChargerConnectedShortcut(shortcut.id)
+                                }
+                            },
                         )
                         DropdownMenuItem(
                             text = {
                                 Text(if (viewModel.chargerDisconnectedShortcutId == shortcut.id) "On Charge Stop ✓" else "Run on Charge Stop")
                             },
                             leadingIcon = { Icon(Icons.Default.Bolt, null) },
-                            onClick = { menuExpanded = false; viewModel.setChargerDisconnectedShortcut(shortcut.id) },
+                            onClick = {
+                                menuExpanded = false
+                                if (viewModel.chargerDisconnectedShortcutId == shortcut.id) {
+                                    viewModel.clearChargerDisconnectedShortcut()
+                                } else {
+                                    viewModel.setChargerDisconnectedShortcut(shortcut.id)
+                                }
+                            },
                         )
                         DropdownMenuItem(
                             text = { Text(if (viewModel.bootShortcutId == shortcut.id) "On Boot ✓" else "Run on Boot") },
                             leadingIcon = { Icon(Icons.Default.Bolt, null) },
-                            onClick = { menuExpanded = false; viewModel.setBootShortcut(shortcut.id) },
+                            onClick = {
+                                menuExpanded = false
+                                if (viewModel.bootShortcutId == shortcut.id) {
+                                    viewModel.clearBootShortcut()
+                                } else {
+                                    viewModel.setBootShortcut(shortcut.id)
+                                }
+                            },
                         )
                         DropdownMenuItem(
                             text = {
@@ -283,28 +305,56 @@ private fun ShortcutRow(
                                 Text(if (viewModel.bluetoothConnectedShortcutId == shortcut.id) "On Bluetooth Connect ✓" else "Run on Bluetooth Connect")
                             },
                             leadingIcon = { Icon(Icons.Default.Bluetooth, null) },
-                            onClick = { menuExpanded = false; viewModel.setBluetoothConnectedShortcut(shortcut.id) },
+                            onClick = {
+                                menuExpanded = false
+                                if (viewModel.bluetoothConnectedShortcutId == shortcut.id) {
+                                    viewModel.clearBluetoothConnectedShortcut()
+                                } else {
+                                    viewModel.setBluetoothConnectedShortcut(shortcut.id)
+                                }
+                            },
                         )
                         DropdownMenuItem(
                             text = {
                                 Text(if (viewModel.bluetoothDisconnectedShortcutId == shortcut.id) "On Bluetooth Disconnect ✓" else "Run on Bluetooth Disconnect")
                             },
                             leadingIcon = { Icon(Icons.Default.Bluetooth, null) },
-                            onClick = { menuExpanded = false; viewModel.setBluetoothDisconnectedShortcut(shortcut.id) },
+                            onClick = {
+                                menuExpanded = false
+                                if (viewModel.bluetoothDisconnectedShortcutId == shortcut.id) {
+                                    viewModel.clearBluetoothDisconnectedShortcut()
+                                } else {
+                                    viewModel.setBluetoothDisconnectedShortcut(shortcut.id)
+                                }
+                            },
                         )
                         DropdownMenuItem(
                             text = {
                                 Text(if (viewModel.airplaneModeOnShortcutId == shortcut.id) "On Airplane Mode On ✓" else "Run on Airplane Mode On")
                             },
                             leadingIcon = { Icon(Icons.Default.AirplanemodeActive, null) },
-                            onClick = { menuExpanded = false; viewModel.setAirplaneModeOnShortcut(shortcut.id) },
+                            onClick = {
+                                menuExpanded = false
+                                if (viewModel.airplaneModeOnShortcutId == shortcut.id) {
+                                    viewModel.clearAirplaneModeOnShortcut()
+                                } else {
+                                    viewModel.setAirplaneModeOnShortcut(shortcut.id)
+                                }
+                            },
                         )
                         DropdownMenuItem(
                             text = {
                                 Text(if (viewModel.airplaneModeOffShortcutId == shortcut.id) "On Airplane Mode Off ✓" else "Run on Airplane Mode Off")
                             },
                             leadingIcon = { Icon(Icons.Default.AirplanemodeActive, null) },
-                            onClick = { menuExpanded = false; viewModel.setAirplaneModeOffShortcut(shortcut.id) },
+                            onClick = {
+                                menuExpanded = false
+                                if (viewModel.airplaneModeOffShortcutId == shortcut.id) {
+                                    viewModel.clearAirplaneModeOffShortcut()
+                                } else {
+                                    viewModel.setAirplaneModeOffShortcut(shortcut.id)
+                                }
+                            },
                         )
                         DropdownMenuItem(
                             text = { Text("Delete") },
@@ -370,6 +420,7 @@ private fun WifiTriggerDialog(
     shortcut: Shortcut,
     existingSsid: String?,
     onSet: (ssid: String) -> Unit,
+    onClear: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     var ssid by remember { mutableStateOf(existingSsid.orEmpty()) }
@@ -393,7 +444,10 @@ private fun WifiTriggerDialog(
             TextButton(onClick = { onSet(ssid) }, enabled = ssid.isNotBlank()) { Text("Set") }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            Row {
+                if (existingSsid != null) TextButton(onClick = onClear) { Text("Remove") }
+                TextButton(onClick = onDismiss) { Text("Cancel") }
+            }
         },
     )
 }

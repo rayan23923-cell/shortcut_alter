@@ -24,6 +24,14 @@ class BluetoothEventStore(context: Context) {
         prefs.edit().putString(KEY_DISCONNECTED, shortcutId).apply()
     }
 
+    fun clearConnected() {
+        prefs.edit().remove(KEY_CONNECTED).apply()
+    }
+
+    fun clearDisconnected() {
+        prefs.edit().remove(KEY_DISCONNECTED).apply()
+    }
+
     private companion object {
         const val KEY_CONNECTED = "connected_shortcut_id"
         const val KEY_DISCONNECTED = "disconnected_shortcut_id"

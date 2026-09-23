@@ -14,6 +14,10 @@ class WifiTriggerStore(context: Context) {
         prefs.edit().putString(KEY_SSID, ssid).putString(KEY_SHORTCUT, shortcutId).apply()
     }
 
+    fun clear() {
+        prefs.edit().remove(KEY_SSID).remove(KEY_SHORTCUT).apply()
+    }
+
     private companion object {
         const val KEY_SSID = "ssid"
         const val KEY_SHORTCUT = "shortcut_id"

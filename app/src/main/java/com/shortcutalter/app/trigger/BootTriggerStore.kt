@@ -13,6 +13,10 @@ class BootTriggerStore(context: Context) {
         prefs.edit().putString(KEY, shortcutId).apply()
     }
 
+    fun clear() {
+        prefs.edit().remove(KEY).apply()
+    }
+
     private companion object {
         const val KEY = "shortcut_id"
     }

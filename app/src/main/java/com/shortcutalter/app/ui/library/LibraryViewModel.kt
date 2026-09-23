@@ -147,10 +147,25 @@ class LibraryViewModel(
         chargerDisconnectedShortcutId = shortcutId
     }
 
+    fun clearChargerConnectedShortcut() {
+        chargerEventStore.clearConnected()
+        chargerConnectedShortcutId = null
+    }
+
+    fun clearChargerDisconnectedShortcut() {
+        chargerEventStore.clearDisconnected()
+        chargerDisconnectedShortcutId = null
+    }
+
     /** One shortcut runs on boot — assigning a new one replaces the last one. */
     fun setBootShortcut(shortcutId: String) {
         bootTriggerStore.set(shortcutId)
         bootShortcutId = shortcutId
+    }
+
+    fun clearBootShortcut() {
+        bootTriggerStore.clear()
+        bootShortcutId = null
     }
 
     /** One Wi-Fi trigger — assigning a new SSID/shortcut replaces the last one. Needs
@@ -168,6 +183,12 @@ class LibraryViewModel(
     }
 
     fun dismissWifiPermissionError() { wifiPermissionError = null }
+
+    fun clearWifiTrigger() {
+        wifiTriggerStore.clear()
+        wifiTriggerShortcutId = null
+        wifiTriggerSsid = null
+    }
 
     /** Arms MainActivity to bind the next scanned NFC tag to this shortcut instead of
      * running whatever tag it already knows about — see AppContainer.pendingNfcRegistration. */
@@ -207,6 +228,16 @@ class LibraryViewModel(
         bluetoothDisconnectedShortcutId = shortcutId
     }
 
+    fun clearBluetoothConnectedShortcut() {
+        bluetoothEventStore.clearConnected()
+        bluetoothConnectedShortcutId = null
+    }
+
+    fun clearBluetoothDisconnectedShortcut() {
+        bluetoothEventStore.clearDisconnected()
+        bluetoothDisconnectedShortcutId = null
+    }
+
     /** One shortcut per airplane-mode event — assigning a new one replaces the last one. */
     fun setAirplaneModeOnShortcut(shortcutId: String) {
         airplaneModeTriggerStore.setOn(shortcutId)
@@ -216,6 +247,16 @@ class LibraryViewModel(
     fun setAirplaneModeOffShortcut(shortcutId: String) {
         airplaneModeTriggerStore.setOff(shortcutId)
         airplaneModeOffShortcutId = shortcutId
+    }
+
+    fun clearAirplaneModeOnShortcut() {
+        airplaneModeTriggerStore.clearOn()
+        airplaneModeOnShortcutId = null
+    }
+
+    fun clearAirplaneModeOffShortcut() {
+        airplaneModeTriggerStore.clearOff()
+        airplaneModeOffShortcutId = null
     }
 
     class Factory(

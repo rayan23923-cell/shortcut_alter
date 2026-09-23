@@ -21,6 +21,14 @@ class AirplaneModeTriggerStore(context: Context) {
         prefs.edit().putString(KEY_OFF, shortcutId).apply()
     }
 
+    fun clearOn() {
+        prefs.edit().remove(KEY_ON).apply()
+    }
+
+    fun clearOff() {
+        prefs.edit().remove(KEY_OFF).apply()
+    }
+
     private companion object {
         const val KEY_ON = "on_shortcut_id"
         const val KEY_OFF = "off_shortcut_id"
