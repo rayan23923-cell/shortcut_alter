@@ -11,6 +11,7 @@ import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.os.Build
 import android.os.IBinder
+import android.util.Log
 import androidx.core.app.NotificationCompat
 import com.shortcutalter.app.R
 import com.shortcutalter.app.ShortcutAlterApp
@@ -56,10 +57,12 @@ class ShakeDetectorService : Service(), SensorEventListener {
     override fun onSensorChanged(event: SensorEvent) {
         val (x, y, z) = event.values
         val gForce = sqrt((x * x + y * y + z * z).toDouble()) / SensorManager.GRAVITY_EARTH
+        if (gForce > 1.2) Log.d("ShakeDetector", "gForce=$gForce (threshold=$SHAKE_THRESHOLD_G)")
         if (gForce < SHAKE_THRESHOLD_G) return
         val now = System.currentTimeMillis()
         if (now - lastShakeAt < COOLDOWN_MS) return
         lastShakeAt = now
+        Log.d("ShakeDetector", "shake detected, gForce=$gForce")
         runAssignedShortcut()
     }
 
@@ -67,10 +70,15 @@ class ShakeDetectorService : Service(), SensorEventListener {
 
     private fun runAssignedShortcut() {
         val container = (application as ShortcutAlterApp).container
-        val shortcutId = ShakeTriggerStore(this).get() ?: return
-        val shortcut = container.repository.get(shortcutId) ?: return
+        val shortcutId = ShakeTriggerStore(this).get() ?: return.also { Log.d("ShakeDetector", "no shortcut assigned") }
+        val shortcut = container.repository.get(shortcutId) ?: return.also { Log.d("ShakeDetector", "shortcut $shortcutId not found") }
         CoroutineScope(Dispatchers.Default).launch {
-            container.runner.run(shortcut, HeadlessUserInteraction(this@ShakeDetectorService), Value.Empty)
+            try {
+                container.runner.run(shortcut, HeadlessUserInteraction(this@ShakeDetectorService), Value.Empty)
+                Log.d("ShakeDetector", "run() completed")
+            } catch (e: Exception) {
+                Log.e("ShakeDetector", "run() threw", e)
+            }
         }
     }
 
@@ -90,7 +98,11 @@ class ShakeDetectorService : Service(), SensorEventListener {
     private companion object {
         const val CHANNEL_ID = "shake_trigger"
         const val NOTIFICATION_ID = 4821
-        const val SHAKE_THRESHOLD_G = 2.5
+        // Tablets are much heavier than phones and can't reach the ~2.5G a phone-shake
+        // threshold assumes — a real attempt on a tablet topped out around 1.3G (measured
+        // via a debug log on the actual accelerometer output), so 1.5G is the lowest
+        // threshold that still comfortably clears ordinary handling/repositioning.
+        const val SHAKE_THRESHOLD_G = 1.5
         const val COOLDOWN_MS = 1500L
     }
 }

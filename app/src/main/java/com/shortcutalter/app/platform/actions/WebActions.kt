@@ -14,6 +14,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.IOException
 import java.net.HttpURLConnection
+import java.net.InetAddress
 import java.net.URL
 
 /** Intent-based actions (opening a URL, the share sheet) plus a real HTTP fetch. None
@@ -68,11 +69,17 @@ class WebActions(private val context: Context) {
         val body = input.text("body")
 
         withContext(Dispatchers.IO) {
-            val connection = try {
-                URL(url).openConnection() as HttpURLConnection
+            val parsed = try {
+                URL(url)
             } catch (e: Exception) {
                 throw ShortcutException("\"$url\" isn't a valid URL")
             }
+            if (parsed.protocol == "http" && !ClearTextPolicy.isAllowed(parsed.host)) {
+                throw ShortcutException(
+                    "\"$url\" uses plain http, which is only allowed for local-network addresses. Use https:// for public URLs.",
+                )
+            }
+            val connection = parsed.openConnection() as HttpURLConnection
             try {
                 connection.requestMethod = method
                 connection.connectTimeout = 15_000
@@ -110,4 +117,18 @@ class WebActions(private val context: Context) {
 /** Pure logic split out so it's unit-testable without a Context, same as [PhoneNumbers.sanitize]. */
 object UrlNormalizer {
     fun withScheme(url: String): String = if ("://" in url) url else "https://$url"
+}
+
+/** Gate for `http://` (not `https://`) requests: `usesCleartextTraffic="true"` in the manifest is
+ * an all-or-nothing switch at the OS level (Android's network security config can't express "only
+ * for private IPs" — it only matches literal hostnames/IPs, not CIDR ranges), so the same
+ * restriction is enforced here instead, before [WebActions.getContents] ever opens a connection.
+ * Public plaintext HTTP stays blocked; local devices (a router, a printer, a home-lab server) work. */
+object ClearTextPolicy {
+    fun isAllowed(host: String): Boolean = try {
+        val addr = InetAddress.getByName(host)
+        addr.isSiteLocalAddress || addr.isLoopbackAddress || addr.isLinkLocalAddress
+    } catch (e: Exception) {
+        false // unresolvable host: fail closed, same as any other bad address
+    }
 }
