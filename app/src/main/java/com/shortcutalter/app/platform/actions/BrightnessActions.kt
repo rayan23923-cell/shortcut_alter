@@ -28,13 +28,15 @@ class BrightnessActions(private val context: Context, private val permissions: P
         permissions.ensureWriteSettings()
         val percent = input.number("percent")
         if (percent < 0 || percent > 100) throw ShortcutException("Brightness must be between 0 and 100")
-        Settings.System.putInt(
-            context.contentResolver,
-            Settings.System.SCREEN_BRIGHTNESS,
-            (percent / 100.0 * 255).roundToInt().coerceIn(0, 255),
-        )
+        Settings.System.putInt(context.contentResolver, Settings.System.SCREEN_BRIGHTNESS, BrightnessLevel.fromPercent(percent))
         ctx.lastResult
     }
 
     val all = listOf(setBrightness)
+}
+
+/** Pure conversion split out so it's unit-testable without a Context, same as PhoneNumbers.sanitize. */
+object BrightnessLevel {
+    /** Maps 0-100% to Android's SCREEN_BRIGHTNESS range, 0-255. */
+    fun fromPercent(percent: Double): Int = (percent / 100.0 * 255).roundToInt().coerceIn(0, 255)
 }

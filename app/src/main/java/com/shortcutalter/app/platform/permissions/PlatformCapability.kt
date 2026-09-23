@@ -1,10 +1,14 @@
 package com.shortcutalter.app.platform.permissions
 
 /**
- * One runtime permission a platform action needs, plus why — shown to the user
- * before the system dialog. Every android.permission in AndroidManifest.xml must
- * be claimed by exactly one capability here (enforced by CapabilityAuditTest),
- * so the manifest never grows permissions no action actually uses.
+ * One *runtime-dialog* permission a platform action needs, plus why — shown to the
+ * user before the system dialog. `CapabilityAuditTest` enforces this list's
+ * completeness in one direction only: every capability here must have a matching
+ * manifest entry. It does NOT require the reverse (every manifest permission must
+ * be in this list) — `WRITE_SETTINGS` is the deliberate exception, a *special*
+ * permission with no runtime dialog at all, gated instead by
+ * `PermissionGate.ensureWriteSettings()`. See `docs/PERMISSIONS.md`'s special-
+ * permissions section before assuming this list is exhaustive.
  */
 data class PlatformCapability(
     val actionType: String,
