@@ -183,5 +183,19 @@
                 <action android:name="android.intent.action.ACTION_POWER_DISCONNECTED" />
             </intent-filter>
         </receiver>
+
+        <!-- Phase 12: Bluetooth device connected/disconnected (see BluetoothEventStore/
+             BluetoothReceiver). Both actions are exempted from Android 8+'s implicit-
+             broadcast manifest restrictions (same exemption BOOT_COMPLETED/charger get
+             above), so this fires even from a killed process — not verified on-device
+             from this sandbox; see docs/ROADMAP.md's verification caveat. No permission
+             needed: the receiver never reads the connected device's name/address, only
+             that a connect/disconnect happened. -->
+        <receiver android:name=".trigger.BluetoothReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.bluetooth.device.action.ACL_CONNECTED" />
+                <action android:name="android.bluetooth.device.action.ACL_DISCONNECTED" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>

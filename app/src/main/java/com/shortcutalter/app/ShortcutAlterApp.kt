@@ -1,10 +1,12 @@
 package com.shortcutalter.app
 
 import android.app.Application
+import android.content.Intent
 import android.content.IntentFilter
 import android.net.wifi.WifiManager
 import androidx.core.content.ContextCompat
 import com.shortcutalter.app.di.AppContainer
+import com.shortcutalter.app.trigger.AirplaneModeReceiver
 import com.shortcutalter.app.trigger.WifiTriggerReceiver
 
 class ShortcutAlterApp : Application() {
@@ -22,6 +24,15 @@ class ShortcutAlterApp : Application() {
             this,
             WifiTriggerReceiver(),
             IntentFilter(WifiManager.NETWORK_STATE_CHANGED_ACTION),
+            ContextCompat.RECEIVER_NOT_EXPORTED,
+        )
+
+        // See AirplaneModeReceiver's doc comment: same API 26+ implicit-broadcast
+        // restriction as Wi-Fi above — this one isn't on the exemption list either.
+        ContextCompat.registerReceiver(
+            this,
+            AirplaneModeReceiver(),
+            IntentFilter(Intent.ACTION_AIRPLANE_MODE_CHANGED),
             ContextCompat.RECEIVER_NOT_EXPORTED,
         )
     }

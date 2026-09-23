@@ -12,6 +12,8 @@ import com.shortcutalter.app.platform.FilePicker
 import com.shortcutalter.app.platform.PhotoCapture
 import com.shortcutalter.app.platform.PlatformActionRegistry
 import com.shortcutalter.app.platform.permissions.PermissionGate
+import com.shortcutalter.app.trigger.AirplaneModeTriggerStore
+import com.shortcutalter.app.trigger.BluetoothEventStore
 import com.shortcutalter.app.trigger.BootTriggerStore
 import com.shortcutalter.app.trigger.ChargerEventStore
 import com.shortcutalter.app.trigger.NfcTagRepository
@@ -74,6 +76,10 @@ class AppContainer(context: Context) {
     val tileShortcutController = TileShortcutController(context)
 
     val chargerEventStore = ChargerEventStore(context)
+
+    val bluetoothEventStore = BluetoothEventStore(context)
+
+    val airplaneModeTriggerStore = AirplaneModeTriggerStore(context)
 
     val bootTriggerStore = BootTriggerStore(context)
 

@@ -305,11 +305,31 @@ Phase 3 لدينا يغطي 8 مشغّلات كاملة. مقارنة بـ iOS:
 3. الطقس: تأجيل حتى قرار بشأن مزوّد API مدفوع/مجاني محدد — ليس قراراً
    هندسياً بحتاً.
 
-### Phase 12 — مشغّلات إضافية (Automation)
-1. **Bluetooth device connects/disconnects** — `BroadcastReceiver` على
-   `ACTION_ACL_CONNECTED`/`_DISCONNECTED`، نفس شكل `ChargerReceiver`
-   تماماً. هذا هو البند المؤجَّل من Phase 1 الأصلي — الوقت المناسب لإتمامه.
-2. **Airplane mode toggled** — `ACTION_AIRPLANE_MODE_CHANGED`، نفس النمط.
+### Phase 12 — مشغّلات إضافية (Automation) ✅ تم شحنها
+1. **Bluetooth device connects/disconnects** ✅ — `BluetoothReceiver` على
+   `ACTION_ACL_CONNECTED`/`_DISCONNECTED` (نفس شكل `ChargerReceiver`
+   تماماً)، مسجَّل في المانيفست مباشرة. تحقّقتُ فعلياً (وليس افتراضاً) أن
+   كلا الحدثين معفيان من قيود Android 8+ على البث الضمني — نفس الإعفاء
+   الذي يحصل عليه `BOOT_COMPLETED`/شحن البطارية، بخلاف Wi-Fi. **بدون أي
+   صلاحية جديدة**: `BluetoothReceiver` لا يقرأ اسم/عنوان الجهاز المتصل
+   إطلاقاً (فقط "حدث اتصال/انفصال")، فلا حاجة لصلاحية `BLUETOOTH_CONNECT`
+   (المطلوبة في Android 12+ فقط عند الاستعلام عن تفاصيل جهاز). **ملاحظة
+   دقة:** هذا مشغّل (trigger) مختلف تماماً عن بند "Bluetooth panel/toggle"
+   المؤجَّل في `docs/ROADMAP.md`'s Phase 1 (وهو *إجراء* لفتح لوحة تفعيل
+   البلوتوث، شبيه بـ `device.wifi_panel`) — ذلك البند يبقى مؤجَّلاً كما هو،
+   لم يُنفَّذ هنا.
+2. **Airplane mode toggled** ✅ — `AirplaneModeReceiver`، لكن بخلاف
+   Bluetooth أعلاه: تحقّقتُ أن `ACTION_AIRPLANE_MODE_CHANGED` **غير
+   معفى** من قيود البث الضمني، فمسجَّل ديناميكياً في
+   `ShortcutAlterApp.onCreate` (نفس نمط `WifiTriggerReceiver` بالضبط) —
+   يعمل فقط أثناء بقاء العملية حيّة. يقرأ الحقل `"state"` من الـ Intent، مع
+   fallback لـ `Settings.Global.AIRPLANE_MODE_ON` إن غاب (بعض توزيعات
+   الأجهزة تُسقطه)، بدون أي صلاحية.
+3. كلا المشغّلين بشكل "تشغيل/إيقاف" منفصلين (slot لكل اتجاه)، نفس شكل
+   Charger بالضبط — أربعة عناصر جديدة في قائمة `LibraryScreen`.
+
+**تحقّق:** لا يوجد اختبار آلي ممكن هنا (يحتاج جهازاً حقيقياً/بلوتوث فعلي)
+— نفس قيد التحقق القائم على كل مشغّلات Phase 3. `:core` لم يتأثر إطلاقاً.
 
 ### Phase 13 — Run Shortcut المتداخل (استدعاء اختصار من داخل آخر) ✅ تم شحنها
 1. **`scripting.run_shortcut`** ✅ — يأخذ اسم أو معرّف اختصار آخر ومُدخلاً
@@ -353,8 +373,8 @@ Phase 3 لدينا يغطي 8 مشغّلات كاملة. مقارنة بـ iOS:
 | ~~**Phase 6 (Dictionary/JSON)**~~ ✅ تم | فتح الاستفادة الحقيقية من `web.get_contents`، وأي API خارجي لاحق |
 | ~~**Phase 13 (Run Shortcut متداخل)**~~ ✅ تم | فجوة أساسية في فئة Scripting نفسها، ليست ميزة تطبيق خارجي |
 | ~~**Phase 9 (الملفات)**~~ ✅ تم | إعادة استخدام مباشرة لنمط SAF الموجود، تكلفة منخفضة/عائد عالٍ |
-| **Phase 12 (Bluetooth/Airplane triggers)** | نفس نمط الكود المتكرر تماماً من Phase 3، تكلفة منخفضة جداً — الأولوية التالية الآن |
-| Phase 7, 8, 10, 11 | قيمة حقيقية لكن أقل إلحاحاً من الأربعة أعلاه |
+| ~~**Phase 12 (Bluetooth/Airplane triggers)**~~ ✅ تم | نفس نمط الكود المتكرر تماماً من Phase 3، تكلفة منخفضة جداً |
+| Phase 7, 8, 10, 11 | قيمة حقيقية لكن أقل إلحاحاً — الأولوية التالية الآن حسب الطلب الفعلي |
 | Phase 14 | عند الطلب فقط، ليست عملاً استباقياً |
 
 كل ما هو 🚫 في الجداول أعلاه (لقطة الشاشة، وضع الطيران/البلوتوث كتبديل

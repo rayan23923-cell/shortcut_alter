@@ -12,6 +12,8 @@ import androidx.compose.material.icons.filled.FileUpload
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.AirplanemodeActive
+import androidx.compose.material.icons.filled.Bluetooth
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.CloudUpload
@@ -125,6 +127,34 @@ fun LibraryScreen(
                                             text = { Text("Register NFC Tag") },
                                             leadingIcon = { Icon(Icons.Default.Nfc, null) },
                                             onClick = { menuExpanded = false; viewModel.startNfcRegistration(shortcut.id) },
+                                        )
+                                        DropdownMenuItem(
+                                            text = {
+                                                Text(if (viewModel.bluetoothConnectedShortcutId == shortcut.id) "On Bluetooth Connect ✓" else "Run on Bluetooth Connect")
+                                            },
+                                            leadingIcon = { Icon(Icons.Default.Bluetooth, null) },
+                                            onClick = { menuExpanded = false; viewModel.setBluetoothConnectedShortcut(shortcut.id) },
+                                        )
+                                        DropdownMenuItem(
+                                            text = {
+                                                Text(if (viewModel.bluetoothDisconnectedShortcutId == shortcut.id) "On Bluetooth Disconnect ✓" else "Run on Bluetooth Disconnect")
+                                            },
+                                            leadingIcon = { Icon(Icons.Default.Bluetooth, null) },
+                                            onClick = { menuExpanded = false; viewModel.setBluetoothDisconnectedShortcut(shortcut.id) },
+                                        )
+                                        DropdownMenuItem(
+                                            text = {
+                                                Text(if (viewModel.airplaneModeOnShortcutId == shortcut.id) "On Airplane Mode On ✓" else "Run on Airplane Mode On")
+                                            },
+                                            leadingIcon = { Icon(Icons.Default.AirplanemodeActive, null) },
+                                            onClick = { menuExpanded = false; viewModel.setAirplaneModeOnShortcut(shortcut.id) },
+                                        )
+                                        DropdownMenuItem(
+                                            text = {
+                                                Text(if (viewModel.airplaneModeOffShortcutId == shortcut.id) "On Airplane Mode Off ✓" else "Run on Airplane Mode Off")
+                                            },
+                                            leadingIcon = { Icon(Icons.Default.AirplanemodeActive, null) },
+                                            onClick = { menuExpanded = false; viewModel.setAirplaneModeOffShortcut(shortcut.id) },
                                         )
                                         DropdownMenuItem(
                                             text = { Text("Delete") },

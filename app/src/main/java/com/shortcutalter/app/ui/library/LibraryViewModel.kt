@@ -11,6 +11,8 @@ import com.shortcutalter.app.data.ShortcutExporter
 import com.shortcutalter.app.data.ShortcutRepository
 import com.shortcutalter.app.platform.DocumentImporter
 import com.shortcutalter.app.platform.permissions.PermissionGate
+import com.shortcutalter.app.trigger.AirplaneModeTriggerStore
+import com.shortcutalter.app.trigger.BluetoothEventStore
 import com.shortcutalter.app.trigger.BootTriggerStore
 import com.shortcutalter.app.trigger.ChargerEventStore
 import com.shortcutalter.app.trigger.TimeTriggerRepository
@@ -41,6 +43,8 @@ class LibraryViewModel(
     private val permissionGate: PermissionGate,
     private val onStartNfcRegistration: (String) -> Unit,
     private val backupManager: BackupManager,
+    private val bluetoothEventStore: BluetoothEventStore,
+    private val airplaneModeTriggerStore: AirplaneModeTriggerStore,
 ) : ViewModel() {
     val shortcuts: StateFlow<List<Shortcut>> = repository.shortcuts
     val triggers: StateFlow<List<TimeTrigger>> = timeTriggerRepository.triggers
@@ -58,6 +62,14 @@ class LibraryViewModel(
     var wifiTriggerSsid by mutableStateOf(wifiTriggerStore.ssid())
         private set
     var wifiPermissionError by mutableStateOf<String?>(null)
+        private set
+    var bluetoothConnectedShortcutId by mutableStateOf(bluetoothEventStore.connectedShortcutId())
+        private set
+    var bluetoothDisconnectedShortcutId by mutableStateOf(bluetoothEventStore.disconnectedShortcutId())
+        private set
+    var airplaneModeOnShortcutId by mutableStateOf(airplaneModeTriggerStore.onShortcutId())
+        private set
+    var airplaneModeOffShortcutId by mutableStateOf(airplaneModeTriggerStore.offShortcutId())
         private set
 
     var runningInteraction by mutableStateOf<ComposeUserInteraction?>(null)
@@ -187,6 +199,29 @@ class LibraryViewModel(
 
     fun dismissBackupError() { backupError = null }
 
+    /** One shortcut per Bluetooth event — assigning a new one replaces the last one.
+     * No permission needed: the trigger never reads which device connected. */
+    fun setBluetoothConnectedShortcut(shortcutId: String) {
+        bluetoothEventStore.setConnected(shortcutId)
+        bluetoothConnectedShortcutId = shortcutId
+    }
+
+    fun setBluetoothDisconnectedShortcut(shortcutId: String) {
+        bluetoothEventStore.setDisconnected(shortcutId)
+        bluetoothDisconnectedShortcutId = shortcutId
+    }
+
+    /** One shortcut per airplane-mode event — assigning a new one replaces the last one. */
+    fun setAirplaneModeOnShortcut(shortcutId: String) {
+        airplaneModeTriggerStore.setOn(shortcutId)
+        airplaneModeOnShortcutId = shortcutId
+    }
+
+    fun setAirplaneModeOffShortcut(shortcutId: String) {
+        airplaneModeTriggerStore.setOff(shortcutId)
+        airplaneModeOffShortcutId = shortcutId
+    }
+
     class Factory(
         private val repository: ShortcutRepository,
         private val runner: ShortcutRunner,
@@ -201,6 +236,8 @@ class LibraryViewModel(
         private val permissionGate: PermissionGate,
         private val onStartNfcRegistration: (String) -> Unit,
         private val backupManager: BackupManager,
+        private val bluetoothEventStore: BluetoothEventStore,
+        private val airplaneModeTriggerStore: AirplaneModeTriggerStore,
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T =
@@ -208,7 +245,7 @@ class LibraryViewModel(
                 repository, runner, exporter, importer,
                 timeTriggerRepository, timeTriggerScheduler, tileShortcutController,
                 chargerEventStore, bootTriggerStore, wifiTriggerStore, permissionGate,
-                onStartNfcRegistration, backupManager,
+                onStartNfcRegistration, backupManager, bluetoothEventStore, airplaneModeTriggerStore,
             ) as T
     }
 }

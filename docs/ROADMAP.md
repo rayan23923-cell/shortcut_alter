@@ -255,6 +255,20 @@ this could be confirmed against real on-device behavior (widget rendering,
 alarms firing, NFC scans, actual Wi-Fi roaming) from this sandbox — test on
 a real device before relying on any of it.
 
+**Two more triggers shipped later (see `docs/IOS_SHORTCUTS_PARITY.md`'s
+Phase 12, though structurally these are Phase 3 triggers):** Bluetooth
+device connect/disconnect (`BluetoothReceiver`, manifest-registered —
+both `ACTION_ACL_CONNECTED`/`_DISCONNECTED` are on Android 8+'s implicit-
+broadcast exemption list, verified directly rather than assumed; no
+permission needed since the receiver never reads which device connected)
+and airplane mode on/off (`AirplaneModeReceiver`, registered dynamically
+in `ShortcutAlterApp.onCreate` like `WifiTriggerReceiver` since
+`ACTION_AIRPLANE_MODE_CHANGED` is *not* on that exemption list — verified,
+not assumed). Neither is the Phase 1 "Bluetooth panel/toggle" item still
+deferred just above — that's a different feature (an *action* to open the
+Bluetooth-enable panel, not a trigger), and remains unbuilt. Same
+verification caveat as every other trigger here.
+
 ## Phase 4 — Sync & backup
 
 **Manual backup/restore shipped (the "simpler first cut" below):**

@@ -43,6 +43,8 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
             container.permissionGate,
             { shortcutId -> container.pendingNfcRegistration = shortcutId },
             container.backupManager,
+            container.bluetoothEventStore,
+            container.airplaneModeTriggerStore,
         ),
     )
 
