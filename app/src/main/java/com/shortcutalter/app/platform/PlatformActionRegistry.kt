@@ -2,6 +2,7 @@ package com.shortcutalter.app.platform
 
 import android.content.Context
 import com.shortcutalter.app.platform.actions.AlarmActions
+import com.shortcutalter.app.platform.actions.BarcodeActions
 import com.shortcutalter.app.platform.actions.CameraActions
 import com.shortcutalter.app.platform.actions.ClipboardActions
 import com.shortcutalter.app.platform.actions.LocationActions
@@ -39,6 +40,7 @@ object PlatformActionRegistry {
             AlarmActions(appContext).all +
             LocationActions(appContext, permissions).all +
             QrCodeActions(appContext).all +
-            CameraActions(photoCapture).all
+            CameraActions(photoCapture).all +
+            BarcodeActions(appContext).all
     }
 }

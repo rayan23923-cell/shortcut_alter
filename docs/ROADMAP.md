@@ -12,8 +12,9 @@ Each is a new file in `platform/actions/` per `docs/ADDING_ACTIONS.md`.
 Message/Email (`MessagingActions`), Set Alarm/Timer (`AlarmActions`), Get
 Current Location (`LocationActions`), **`Value.Image` + Generate QR Code**
 (`QrCodeActions`), Take Photo (`CameraActions`, via a `PhotoCapture` port —
-same MainActivity-owns-the-launcher pattern as `PermissionGate`) — see PR
-history for the commits.
+same MainActivity-owns-the-launcher pattern as `PermissionGate`), Scan QR/
+Barcode (`BarcodeActions`, first ML Kit dependency) — see PR history for
+the commits.
 
 **`Value.Image` landed:** `:core`'s `Value` now has an `Image(uri: String)`
 variant (a URI, never raw bytes — see `docs/ARCHITECTURE.md`), and
@@ -38,9 +39,9 @@ work is done.
 | ~~Get current location~~ | `LocationManager.getLastKnownLocation` (last known, no fresh fix — chosen over `FusedLocationProviderClient` to avoid a Play Services dependency) | `ACCESS_FINE_LOCATION` |
 | ~~Generate QR code~~ | `zxing-core` + `Value.Image` | none |
 | ~~Take photo~~ | `ActivityResultContracts.TakePicture()`, result as `Value.Image` | none (delegates to Camera app) |
-| Scan QR / barcode | ML Kit Barcode Scanning, takes a `Value.Image` param | `CAMERA` |
+| ~~Scan QR / barcode~~ | ML Kit Barcode Scanning, decodes a `Value.Image` param — no live preview, so no `CAMERA` permission after all (the table's original guess assumed a CameraX preview UI; decoding an already-captured photo needs none) | none |
 | Speak text (TTS) | `TextToSpeech` | none |
-| Text recognition (OCR) | ML Kit Text Recognition, takes a `Value.Image` param | none |
+| Text recognition (OCR) | ML Kit Text Recognition, same `Value.Image`-param shape as Scan QR/Barcode | none |
 
 Note on `WRITE_SETTINGS`: it's a "special" permission (no runtime dialog;
 user grants it in a Settings screen `ACTION_MANAGE_WRITE_SETTINGS`).
@@ -126,9 +127,8 @@ trigger (most requested), then the rest.
 Everything in the Phase 1 table is shipped on PR #1 except Set Brightness /
 Wi-Fi-Bluetooth panel (needs the `WRITE_SETTINGS`-as-special-permission
 plumbing described below — a `PermissionGate` extension, not just a new
-action file) and Scan QR / OCR, which both need an on-device ML dependency
-(ML Kit) that hasn't been added yet. Next PR: **Scan QR / barcode** —
-add ML Kit Barcode Scanning, one action taking a `Value.Image` param
-(reuse `CameraActions`' `PhotoCapture` to get one, or accept `{{input}}`
-directly if it's already an image from a prior step) and returning the
-decoded text.
+action file) and **Text recognition (OCR)**, which is next: it's the same
+shape as `BarcodeActions` (a `Value.Image` param, ML Kit, no permission) —
+add `com.google.mlkit:text-recognition`, mirror `BarcodeActions.decode`
+with `TextRecognition.getClient()`, and it's essentially free given this
+PR's plumbing. That closes out Phase 1's whole "needs an image" cluster.

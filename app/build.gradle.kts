@@ -65,6 +65,7 @@ dependencies {
 
     implementation(libs.coil.compose)
     implementation(libs.zxing.core)
+    implementation(libs.mlkit.barcode.scanning)
 
     testImplementation(kotlin("test"))
     testImplementation(libs.kotlinx.coroutines.test)
