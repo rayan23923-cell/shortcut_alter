@@ -41,6 +41,16 @@ object PlatformCapabilities {
             android.Manifest.permission.ACCESS_FINE_LOCATION,
             "To detect which Wi-Fi network you're connected to.",
         ),
+        PlatformCapability(
+            "media.save_to_gallery",
+            android.Manifest.permission.WRITE_EXTERNAL_STORAGE,
+            "To save the image to your Photos gallery.",
+        ),
+        PlatformCapability(
+            "media.record_audio",
+            android.Manifest.permission.RECORD_AUDIO,
+            "To record audio from the microphone.",
+        ),
     )
 
     private val byAction = all.associateBy { it.actionType }

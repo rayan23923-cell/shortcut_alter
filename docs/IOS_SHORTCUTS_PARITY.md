@@ -277,14 +277,35 @@ Phase 3 لدينا يغطي 8 مشغّلات كاملة. مقارنة بـ iOS:
 جميعها تعمل محلياً عبر مشروع `:core` التجريبي. لا تغييرات في `:app`
 إطلاقاً — كل هذه الإجراءات نقية في `:core`.
 
-### Phase 8 — الوسائط والصور (Media الأعمق)
-1. `media.pick_photo` عبر `ACTION_PICK_IMAGES` (Photo Picker الحديث،
-   Android 13+، بدون صلاحية تخزين كاملة — أو fallback لـ
-   `ACTION_OPEN_DOCUMENT` على إصدارات أقدم).
-2. `media.save_to_gallery` عبر `MediaStore`.
-3. `media.resize_image`/`crop_image`/`rotate_image`/`convert_format`
-   (`Bitmap` قياسي، بدون مكتبة خارجية).
-4. `media.record_audio` عبر `MediaRecorder` (صلاحية `RECORD_AUDIO`).
+### Phase 8 — الوسائط والصور (Media الأعمق) ✅ تم شحنها
+1. **`media.pick_photo`** ("Choose Photo") ✅ — عبر
+   `ActivityResultContracts.PickVisualMedia` (Photo Picker الحديث المدعوم
+   من `androidx.activity` مباشرة، وليس `ACTION_PICK_IMAGES` الخام —
+   يعمل من `minSdk 26` فصاعداً عبر backport من Google، **بدون أي صلاحية
+   تخزين إطلاقاً** لأن المُنتقي عملية نظام منفصلة لا تمنح التطبيق وصولاً
+   واسعاً للمعرض، فقط الصورة المُختارة نفسها).
+2. **`media.save_to_gallery`** ("Save to Photos") ✅ — عبر `MediaStore`؛
+   صلاحية `WRITE_EXTERNAL_STORAGE` مطلوبة فقط قبل Android 10
+   (`maxSdkVersion="28"` في المانيفست) — من API 29+ يسمح Scoped Storage
+   بإدراج وسائط التطبيق نفسه في `MediaStore` بدون أي صلاحية.
+3. **`media.resize_image`/`crop_image`/`rotate_image`/`convert_image_format`**
+   ✅ — عبر `Bitmap`/`Matrix` القياسية، بدون مكتبة خارجية. `crop_image`
+   يأخذ صندوق قص كنِسَب (0-1) من الأبعاد بدل إحداثيات بكسل مطلقة (أبسط
+   للاستخدام النصي بدون معرفة أبعاد الصورة مسبقاً). `convert_image_format`
+   يدعم PNG/JPEG/WEBP (مع حارس `SDK_INT` لاستخدام `WEBP_LOSSY` الأحدث
+   فقط عند توفره).
+4. **`media.record_audio`** ("Record Audio") ✅ — عبر `MediaRecorder`
+   (صلاحية `RECORD_AUDIO` جديدة في `PlatformCapabilities`)، بمدة زمنية
+   ثابتة (وليس زوج "ابدأ/أوقف" منفصل) ليبقى خطوة واحدة ذاتية الاكتفاء
+   كبقية إجراءات المحرك. **إعادة استخدام معمارية مباشرة**: بما أنه لا
+   يوجد نوع `Value` عام للملفات الصوتية بعد (نفس قيد `file.zip`/`unzip`
+   في Phase 9)، يُطلب من المستخدم اختيار مكان الحفظ عبر `FilePicker`
+   الموجود بالفعل من Phase 9 بدل اختراع نوع بيانات جديد.
+
+**تحقّق:** لا يوجد اختبار آلي ممكن لأي من هذه الإجراءات في هذه البيئة
+(تحتاج كاميرا/معرض/ميكروفون حقيقيين أو رسوميات أندرويد فعلية) — نفس فئة
+قيد التحقق التي يحملها إنشاء PDF في Phase 9 وعرض الـ widget في Phase 3؛
+تم التحقق بقراءة الكود لا باختبار تلقائي. `:core` لم يتأثر إطلاقاً.
 
 ### Phase 9 — الملفات والمستندات (Documents) ✅ تم شحنها
 1. **`FilePicker`** ✅ (`:app/platform/FilePicker.kt`) — منفذ SAF عام
@@ -392,7 +413,8 @@ Phase 3 لدينا يغطي 8 مشغّلات كاملة. مقارنة بـ iOS:
 | ~~**Phase 9 (الملفات)**~~ ✅ تم | إعادة استخدام مباشرة لنمط SAF الموجود، تكلفة منخفضة/عائد عالٍ |
 | ~~**Phase 12 (Bluetooth/Airplane triggers)**~~ ✅ تم | نفس نمط الكود المتكرر تماماً من Phase 3، تكلفة منخفضة جداً |
 | ~~Phase 7 (أدوات نصية)~~ ✅ تم | قيمة حقيقية، كلفة منخفضة (منطق نقي في `:core`) |
-| Phase 8, 10, 11 | قيمة حقيقية لكن أقل إلحاحاً — الأولوية التالية الآن |
+| ~~Phase 8 (وسائط/صور)~~ ✅ تم | قيمة حقيقية، اكتمل عبر APIs مدمجة بدون مكتبات خارجية |
+| Phase 10, 11 | قيمة حقيقية لكن أقل إلحاحاً — الأولوية التالية الآن |
 | Phase 14 | عند الطلب فقط، ليست عملاً استباقياً |
 
 كل ما هو 🚫 في الجداول أعلاه (لقطة الشاشة، وضع الطيران/البلوتوث كتبديل

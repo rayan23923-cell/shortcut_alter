@@ -9,6 +9,7 @@ import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
@@ -36,6 +37,7 @@ class MainActivity : ComponentActivity() {
     private var pendingRestorePick: Channel<Uri?>? = null
     private var pendingFilePick: Channel<Uri?>? = null
     private var pendingFileCreate: Channel<Uri?>? = null
+    private var pendingPhotoPick: Channel<Uri?>? = null
 
     private val requestPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         pendingGrant?.trySend(granted)
@@ -72,6 +74,12 @@ class MainActivity : ComponentActivity() {
 
     private val createFileDocument = registerForActivityResult(ActivityResultContracts.CreateDocument("*/*")) { uri ->
         pendingFileCreate?.trySend(uri)
+    }
+
+    // Android's Photo Picker — a separate system UI process, so no runtime permission
+    // is needed to pick a single photo (unlike broad gallery access).
+    private val pickVisualMedia = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        pendingPhotoPick?.trySend(uri)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -124,6 +132,12 @@ class MainActivity : ComponentActivity() {
             val channel = Channel<Uri?>()
             pendingFileCreate = channel
             createFileDocument.launch(suggestedName)
+            channel.receive()
+        }
+        container.pickPhotoRequester = {
+            val channel = Channel<Uri?>()
+            pendingPhotoPick = channel
+            pickVisualMedia.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
             channel.receive()
         }
 

@@ -14,6 +14,18 @@
     <uses-permission android:name="android.permission.READ_CONTACTS" /> <!-- communication.get_contact -->
     <uses-permission android:name="android.permission.CALL_PHONE" /> <!-- communication.call -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" /> <!-- device.get_location -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" /> <!-- media.record_audio -->
+
+    <!--
+        WRITE_EXTERNAL_STORAGE only matters pre-Android 10: scoped storage (API 29+)
+        lets an app insert its own media into MediaStore with no permission at all
+        (see PhotoActions.saveToGallery's SDK_INT guard), so this is capped at 28 —
+        requesting it on newer OSes would be exactly the unnecessary permission
+        docs/PERMISSIONS.md's model exists to prevent.
+    -->
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28" /> <!-- media.save_to_gallery -->
 
     <!--
         WRITE_SETTINGS is a *special* permission: Android grants it only through

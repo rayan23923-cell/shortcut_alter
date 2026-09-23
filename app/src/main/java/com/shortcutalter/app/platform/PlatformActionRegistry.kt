@@ -2,6 +2,7 @@ package com.shortcutalter.app.platform
 
 import android.content.Context
 import com.shortcutalter.app.platform.actions.AlarmActions
+import com.shortcutalter.app.platform.actions.AudioActions
 import com.shortcutalter.app.platform.actions.BarcodeActions
 import com.shortcutalter.app.platform.actions.BrightnessActions
 import com.shortcutalter.app.platform.actions.CameraActions
@@ -14,6 +15,7 @@ import com.shortcutalter.app.platform.actions.MessagingActions
 import com.shortcutalter.app.platform.actions.NotificationActions
 import com.shortcutalter.app.platform.actions.OcrActions
 import com.shortcutalter.app.platform.actions.PhoneActions
+import com.shortcutalter.app.platform.actions.PhotoActions
 import com.shortcutalter.app.platform.actions.QrCodeActions
 import com.shortcutalter.app.platform.actions.RunIntentActions
 import com.shortcutalter.app.platform.actions.SettingsPanelActions
@@ -31,7 +33,13 @@ import com.shortcutalter.core.engine.ActionHandler
  * so adding a platform action never touches the engine module.
  */
 object PlatformActionRegistry {
-    fun build(context: Context, permissions: PermissionGate, photoCapture: PhotoCapture, filePicker: FilePicker): List<ActionHandler> {
+    fun build(
+        context: Context,
+        permissions: PermissionGate,
+        photoCapture: PhotoCapture,
+        filePicker: FilePicker,
+        photoPicker: PhotoPicker,
+    ): List<ActionHandler> {
         val appContext = context.applicationContext
         return ClipboardActions(appContext).all +
             VibrationActions(appContext, permissions).all +
@@ -53,6 +61,8 @@ object PlatformActionRegistry {
             BrightnessActions(appContext, permissions).all +
             SettingsPanelActions(appContext).all +
             RunIntentActions(appContext).all +
-            FileActions(filePicker).all
+            FileActions(filePicker).all +
+            PhotoActions(appContext, photoPicker, permissions).all +
+            AudioActions(appContext, permissions, filePicker).all
     }
 }
