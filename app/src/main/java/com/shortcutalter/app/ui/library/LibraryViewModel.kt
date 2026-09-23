@@ -9,6 +9,7 @@ import androidx.lifecycle.viewModelScope
 import com.shortcutalter.app.data.ShortcutExporter
 import com.shortcutalter.app.data.ShortcutRepository
 import com.shortcutalter.app.platform.DocumentImporter
+import com.shortcutalter.app.trigger.ChargerEventStore
 import com.shortcutalter.app.trigger.TimeTriggerRepository
 import com.shortcutalter.app.trigger.TimeTriggerScheduler
 import com.shortcutalter.app.ui.ComposeUserInteraction
@@ -30,11 +31,16 @@ class LibraryViewModel(
     private val timeTriggerRepository: TimeTriggerRepository,
     private val timeTriggerScheduler: TimeTriggerScheduler,
     private val tileShortcutController: TileShortcutController,
+    private val chargerEventStore: ChargerEventStore,
 ) : ViewModel() {
     val shortcuts: StateFlow<List<Shortcut>> = repository.shortcuts
     val triggers: StateFlow<List<TimeTrigger>> = timeTriggerRepository.triggers
 
     var tileShortcutId by mutableStateOf(tileShortcutController.current())
+        private set
+    var chargerConnectedShortcutId by mutableStateOf(chargerEventStore.connectedShortcutId())
+        private set
+    var chargerDisconnectedShortcutId by mutableStateOf(chargerEventStore.disconnectedShortcutId())
         private set
 
     var runningInteraction by mutableStateOf<ComposeUserInteraction?>(null)
@@ -103,6 +109,17 @@ class LibraryViewModel(
         tileShortcutId = shortcutId
     }
 
+    /** One shortcut per charger event — assigning a new one replaces the last one. */
+    fun setChargerConnectedShortcut(shortcutId: String) {
+        chargerEventStore.setConnected(shortcutId)
+        chargerConnectedShortcutId = shortcutId
+    }
+
+    fun setChargerDisconnectedShortcut(shortcutId: String) {
+        chargerEventStore.setDisconnected(shortcutId)
+        chargerDisconnectedShortcutId = shortcutId
+    }
+
     class Factory(
         private val repository: ShortcutRepository,
         private val runner: ShortcutRunner,
@@ -111,12 +128,13 @@ class LibraryViewModel(
         private val timeTriggerRepository: TimeTriggerRepository,
         private val timeTriggerScheduler: TimeTriggerScheduler,
         private val tileShortcutController: TileShortcutController,
+        private val chargerEventStore: ChargerEventStore,
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T =
             LibraryViewModel(
                 repository, runner, exporter, importer,
-                timeTriggerRepository, timeTriggerScheduler, tileShortcutController,
+                timeTriggerRepository, timeTriggerScheduler, tileShortcutController, chargerEventStore,
             ) as T
     }
 }

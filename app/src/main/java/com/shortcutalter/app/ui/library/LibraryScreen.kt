@@ -88,6 +88,20 @@ fun LibraryScreen(
                                             onClick = { menuExpanded = false; viewModel.setTileShortcut(shortcut.id) },
                                         )
                                         DropdownMenuItem(
+                                            text = {
+                                                Text(if (viewModel.chargerConnectedShortcutId == shortcut.id) "On Charge Start ✓" else "Run on Charge Start")
+                                            },
+                                            leadingIcon = { Icon(Icons.Default.Bolt, null) },
+                                            onClick = { menuExpanded = false; viewModel.setChargerConnectedShortcut(shortcut.id) },
+                                        )
+                                        DropdownMenuItem(
+                                            text = {
+                                                Text(if (viewModel.chargerDisconnectedShortcutId == shortcut.id) "On Charge Stop ✓" else "Run on Charge Stop")
+                                            },
+                                            leadingIcon = { Icon(Icons.Default.Bolt, null) },
+                                            onClick = { menuExpanded = false; viewModel.setChargerDisconnectedShortcut(shortcut.id) },
+                                        )
+                                        DropdownMenuItem(
                                             text = { Text("Delete") },
                                             leadingIcon = { Icon(Icons.Default.Delete, null) },
                                             onClick = { menuExpanded = false; viewModel.delete(shortcut.id) },

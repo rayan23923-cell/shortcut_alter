@@ -120,7 +120,7 @@ Service — invasive, avoid), but these map cleanly:
 |---|---|
 | ~~Time of day / repeating~~ | `AlarmManager.setAndAllowWhileIdle` (inexact — no `SCHEDULE_EXACT_ALARM` permission needed; see `TimeTriggerScheduler`) |
 | Device boots | `BroadcastReceiver` on `ACTION_BOOT_COMPLETED` (`RECEIVE_BOOT_COMPLETED`) |
-| Charger connected/disconnected | `BroadcastReceiver` on `ACTION_POWER_CONNECTED`/`_DISCONNECTED` |
+| ~~Charger connected/disconnected~~ | `BroadcastReceiver` on `ACTION_POWER_CONNECTED`/`_DISCONNECTED` — one shortcut per event, same "one slot" simplification as the Quick Settings tile |
 | Connects to Wi-Fi network | `BroadcastReceiver` on `WifiManager.NETWORK_STATE_CHANGED_ACTION`, filter by SSID |
 | NFC tag scanned | `NfcAdapter` foreground dispatch, or a `TAG_DISCOVERED` intent filter |
 | ~~Home screen widget tap~~ | `AppWidgetProvider` — one shortcut per widget instance |
@@ -188,12 +188,21 @@ there's exactly one, running whichever shortcut `LibraryScreen`'s
 anything heavier). Reuses `HeadlessUserInteraction` like every other
 trigger. Same verification caveat as the widget/time trigger.
 
-**Suggested order for what's left:** charger connected/disconnected and
-boot-as-a-user-facing-trigger (distinct from `BootReceiver`'s existing
-reschedule-only role) are the next-cheapest — both plain
-`BroadcastReceiver`s, no new permission. Wi-Fi network and NFC need a
-config UI (which network/tag) before they're usable, and share-into needs
-its own intent-filtered activity — all bigger than what shipped so far.
+**Charger connected/disconnected shipped:** `ChargerReceiver` +
+`ChargerEventStore` (one shortcut slot per event, same simplification as
+the tile), assigned via two more `LibraryScreen` overflow-menu items.
+Both actions are exempted from Android 8+'s implicit-broadcast manifest
+restrictions (same exemption `BOOT_COMPLETED` gets), so this should fire
+even from a killed process — not verified on-device, same caveat as
+every other Phase 3 item so far.
+
+**Suggested order for what's left:** boot-as-a-user-facing-trigger
+(distinct from `BootReceiver`'s existing reschedule-only role — "run this
+shortcut when the phone starts up") is the next-cheapest, another plain
+`BroadcastReceiver`, no new permission, same one-slot shape as charger.
+Wi-Fi network and NFC need a config UI (which network/tag) before they're
+usable, and share-into needs its own intent-filtered activity — all
+bigger than what shipped so far.
 
 ## Phase 4 — Sync & backup
 

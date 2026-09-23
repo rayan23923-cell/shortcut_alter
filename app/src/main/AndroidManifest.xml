@@ -124,5 +124,17 @@
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
             </intent-filter>
         </service>
+
+        <!-- Phase 3: charger connected/disconnected (see ChargerEventStore/ChargerReceiver).
+             Both actions are exempted from Android 8+'s implicit-broadcast manifest
+             restrictions (same exemption BOOT_COMPLETED gets above), so this fires even
+             from a killed process — not verified on-device from this sandbox, though;
+             see docs/ROADMAP.md's verification caveat. -->
+        <receiver android:name=".trigger.ChargerReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.ACTION_POWER_CONNECTED" />
+                <action android:name="android.intent.action.ACTION_POWER_DISCONNECTED" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>
