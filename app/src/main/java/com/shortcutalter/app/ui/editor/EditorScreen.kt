@@ -5,6 +5,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.Redo
+import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -35,6 +37,12 @@ fun EditorScreen(
                 },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
                 actions = {
+                    IconButton(onClick = viewModel::undo, enabled = viewModel.canUndo) {
+                        Icon(Icons.AutoMirrored.Filled.Undo, "Undo")
+                    }
+                    IconButton(onClick = viewModel::redo, enabled = viewModel.canRedo) {
+                        Icon(Icons.AutoMirrored.Filled.Redo, "Redo")
+                    }
                     IconButton(onClick = { viewModel.save(); onBack() }) { Icon(Icons.Default.Check, "Save") }
                 },
             )

@@ -101,9 +101,14 @@ entry if needed → unit test (fake the platform call where possible) → update
    renaming/filtering by folder), and "once the list grows past a handful
    of items" hasn't happened yet in this app; do it when it's actually
    needed, not speculatively.
-5. **Undo/redo** in the editor (a small command stack around
-   `EditorViewModel`'s state) — do this after drag-to-reorder, not before,
-   so it captures the richer interaction.
+5. ✅ **Undo/redo** — `EditorViewModel` snapshots `shortcut.actions` before
+   every structural edit (add/update-params/remove/move); `rename` is
+   deliberately excluded (it fires per keystroke — coalescing text edits
+   into one undo entry is a real but separate feature, not worth the
+   complexity until someone asks for it). Since it's the action *list*
+   being snapshotted, not the interaction that changed it, it already
+   covers the eventual drag gesture (step 1's still-pending half) for
+   free — no rework needed when that lands.
 
 ## Phase 3 — Automations (the biggest gap vs. iOS)
 
@@ -162,7 +167,8 @@ trigger (most requested), then the rest.
 **Phase 1 is done** (bar the deferred Bluetooth item above). Move on to
 Phase 2 items 1 (reorder correctness) and 2 (search + recents) are shipped.
 Phase 2 items 1-3 are shipped (reorder correctness, search + recents,
-import/export, duplicate). Folders/tags deferred (see above — no real
-need for them yet). Next, and last for Phase 2: **undo/redo** in the
-editor, after drag-to-reorder's gesture work (still pending — see step 1)
-so it captures that richer interaction too, not just the button-based moves.
+**Phase 2 is done**, bar two deliberately-deferred items: the drag
+*gesture* itself (step 1 — needs visual QA, see above) and folders/tags
+(step 4 — no real need yet). Move on to Phase 3 (automations/triggers) —
+see its section above for the suggested order (widget first, then time
+trigger).

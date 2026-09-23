@@ -11,6 +11,7 @@ import com.shortcutalter.core.editing.StepReorder
 import com.shortcutalter.core.engine.ActionRegistry
 import com.shortcutalter.core.engine.BlockParser
 import com.shortcutalter.core.engine.ControlFlow
+import com.shortcutalter.core.model.ActionStep
 import com.shortcutalter.core.model.Shortcut
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -21,6 +22,13 @@ import java.util.UUID
  * become unbalanced from the UI side; reordering goes through [StepReorder] for the
  * same reason — see its doc comment for why a naive "swap with index-1" isn't safe
  * once markers and nested blocks are in the picture.
+ *
+ * Undo/redo covers the *action list* only — every mutation to `shortcut.actions` goes
+ * through [mutateActions], which snapshots the previous list first. [rename] is
+ * deliberately excluded: it fires on every keystroke of the name field, so treating
+ * it the same way would make undo useless (one step per character typed). Coalescing
+ * text-field edits into a single undo entry is a real feature but a separate one —
+ * not worth the complexity until someone actually asks for "undo my rename."
  */
 class EditorViewModel(
     private val repository: ShortcutRepository,
@@ -30,6 +38,12 @@ class EditorViewModel(
 ) : ViewModel() {
     var shortcut by mutableStateOf(repository.get(shortcutId) ?: blank)
         private set
+
+    private val undoStack = ArrayDeque<List<ActionStep>>()
+    private val redoStack = ArrayDeque<List<ActionStep>>()
+
+    val canUndo: Boolean get() = undoStack.isNotEmpty()
+    val canRedo: Boolean get() = redoStack.isNotEmpty()
 
     val indentLevels: List<Int> get() = BlockParser.indentLevels(shortcut.actions)
     val blockError: String?
@@ -42,25 +56,43 @@ class EditorViewModel(
 
     fun addAction(type: String) {
         val newSteps = ControlFlow.expand(type, { UUID.randomUUID().toString() })
-        shortcut = shortcut.copy(actions = shortcut.actions + newSteps)
+        mutateActions { it + newSteps }
     }
 
     fun updateParams(stepId: String, params: Map<String, String>) {
-        shortcut = shortcut.copy(actions = shortcut.actions.map { if (it.id == stepId) it.copy(params = params) else it })
+        mutateActions { actions -> actions.map { if (it.id == stepId) it.copy(params = params) else it } }
     }
 
     fun removeAt(index: Int) {
         if (!canReorder(index)) return
         val range = BlockParser.blockRange(shortcut.actions, index)
-        shortcut = shortcut.copy(actions = shortcut.actions.filterIndexed { i, _ -> i !in range })
+        mutateActions { actions -> actions.filterIndexed { i, _ -> i !in range } }
     }
 
     fun moveUp(index: Int) {
-        shortcut = shortcut.copy(actions = StepReorder.moveUp(shortcut.actions, index))
+        mutateActions { actions -> StepReorder.moveUp(actions, index) }
     }
 
     fun moveDown(index: Int) {
-        shortcut = shortcut.copy(actions = StepReorder.moveDown(shortcut.actions, index))
+        mutateActions { actions -> StepReorder.moveDown(actions, index) }
+    }
+
+    fun undo() {
+        val previous = undoStack.removeLastOrNull() ?: return
+        redoStack.addLast(shortcut.actions)
+        shortcut = shortcut.copy(actions = previous)
+    }
+
+    fun redo() {
+        val next = redoStack.removeLastOrNull() ?: return
+        undoStack.addLast(shortcut.actions)
+        shortcut = shortcut.copy(actions = next)
+    }
+
+    private fun mutateActions(transform: (List<ActionStep>) -> List<ActionStep>) {
+        undoStack.addLast(shortcut.actions)
+        redoStack.clear()
+        shortcut = shortcut.copy(actions = transform(shortcut.actions))
     }
 
     fun save() = viewModelScope.launch {
