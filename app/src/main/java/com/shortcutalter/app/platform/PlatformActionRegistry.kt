@@ -4,9 +4,12 @@ import android.content.Context
 import com.shortcutalter.app.platform.actions.ClipboardActions
 import com.shortcutalter.app.platform.actions.ContactActions
 import com.shortcutalter.app.platform.actions.DeviceInfoActions
+import com.shortcutalter.app.platform.actions.MessagingActions
 import com.shortcutalter.app.platform.actions.NotificationActions
+import com.shortcutalter.app.platform.actions.PhoneActions
 import com.shortcutalter.app.platform.actions.TorchActions
 import com.shortcutalter.app.platform.actions.VibrationActions
+import com.shortcutalter.app.platform.actions.VolumeActions
 import com.shortcutalter.app.platform.actions.WebActions
 import com.shortcutalter.app.platform.permissions.PermissionGate
 import com.shortcutalter.core.engine.ActionHandler
@@ -25,6 +28,9 @@ object PlatformActionRegistry {
             NotificationActions(appContext, permissions).all +
             WebActions(appContext).all +
             DeviceInfoActions(appContext).all +
-            ContactActions(appContext, permissions).all
+            ContactActions(appContext, permissions).all +
+            VolumeActions(appContext).all +
+            PhoneActions(appContext, permissions).all +
+            MessagingActions(appContext).all
     }
 }

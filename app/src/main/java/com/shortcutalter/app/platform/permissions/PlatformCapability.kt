@@ -26,6 +26,7 @@ object PlatformCapabilities {
             android.Manifest.permission.READ_CONTACTS,
             "To read the chosen contact's details.",
         ),
+        PlatformCapability("communication.call", android.Manifest.permission.CALL_PHONE, "To place a phone call."),
     )
 
     private val byAction = all.associateBy { it.actionType }

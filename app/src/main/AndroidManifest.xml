@@ -12,6 +12,7 @@
     <uses-permission android:name="android.permission.CAMERA" /> <!-- device.torch -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" /> <!-- interaction.notify -->
     <uses-permission android:name="android.permission.READ_CONTACTS" /> <!-- communication.get_contact -->
+    <uses-permission android:name="android.permission.CALL_PHONE" /> <!-- communication.call -->
     <uses-feature android:name="android.hardware.camera.flash" android:required="false" />
 
     <application

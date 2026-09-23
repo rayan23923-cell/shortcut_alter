@@ -8,14 +8,17 @@ a phase before the previous one's actions have tests and docs (per
 
 Each is a new file in `platform/actions/` per `docs/ADDING_ACTIONS.md`.
 
+**Shipped:** Set/Get Volume (`VolumeActions`), Call (`PhoneActions`), Send
+Message/Email (`MessagingActions`) — see PR history for the commit.
+
 | Action | API used | Permission |
 |---|---|---|
-| Set volume | `AudioManager` | none |
+| ~~Set volume~~ | `AudioManager` | none |
+| ~~Make phone call~~ | `Intent.ACTION_CALL` | `CALL_PHONE` |
+| ~~Send SMS~~ | `Intent.ACTION_SENDTO` (`smsto:`) | none |
+| ~~Send email~~ | `Intent.ACTION_SENDTO` (`mailto:`) | none |
 | Set brightness | `Settings.System` | `WRITE_SETTINGS` (special, not runtime-dialog — see note below) |
 | Toggle Wi-Fi / Bluetooth panel | `Settings.Panel.ACTION_*` intents | none (opens system panel, can't force-toggle post-Android 10) |
-| Make phone call | `Intent.ACTION_CALL` | `CALL_PHONE` |
-| Send SMS | `Intent.ACTION_SENDTO` (`smsto:`) | none (delegates to Messages app) |
-| Send email | `Intent.ACTION_SENDTO` (`mailto:`) | none |
 | Set alarm | `AlarmClock.ACTION_SET_ALARM` | none (delegates to Clock app) |
 | Set timer | `AlarmClock.ACTION_SET_TIMER` | none |
 | Get current location | `FusedLocationProviderClient` | `ACCESS_FINE_LOCATION` |
@@ -106,7 +109,7 @@ trigger (most requested), then the rest.
 
 ## Immediate next step
 
-Given current state (Phase 0 shipped, PR #1 open), do **Phase 1's first
-3 rows** (volume, phone call, SMS/email — all no-permission-dialog or
-one-line permission, all high daily-use value) as the next PR, each as its
-own commit so review stays easy per `docs/CONTRIBUTING.md`.
+Phase 1's first 3 rows (volume, phone call, SMS/email) are shipped on
+PR #1. Next up: Set Alarm / Set Timer (`AlarmClock` intents, no permission,
+same delegate-to-system-app shape as `MessagingActions`) — pick those up in
+the next PR.
