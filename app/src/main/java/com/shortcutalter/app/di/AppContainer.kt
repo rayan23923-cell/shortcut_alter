@@ -1,5 +1,6 @@
 package com.shortcutalter.app.di
 
+import android.content.ComponentName
 import android.content.Context
 import android.net.Uri
 import com.shortcutalter.app.data.BackupManager
@@ -21,6 +22,8 @@ import com.shortcutalter.app.trigger.NfcTagRepository
 import com.shortcutalter.app.trigger.TimeTriggerRepository
 import com.shortcutalter.app.trigger.TimeTriggerScheduler
 import com.shortcutalter.app.trigger.WifiTriggerStore
+import com.shortcutalter.app.widget.host.HostedWidgetStore
+import com.shortcutalter.app.widget.host.WidgetHostController
 import com.shortcutalter.core.actions.CoreActions
 import com.shortcutalter.core.engine.ActionRegistry
 import com.shortcutalter.core.engine.ShortcutRunner
@@ -84,6 +87,20 @@ class AppContainer(context: Context) {
     val wifiTriggerStore = WifiTriggerStore(context)
 
     val nfcTagRepository = NfcTagRepository(File(context.filesDir, "nfc_tags.json"))
+
+    val hostedWidgetStore = HostedWidgetStore(File(context.filesDir, "hosted_widgets.json"))
+
+    val widgetHostController = WidgetHostController(
+        context = context,
+        bindIfNeeded = { appWidgetId, provider -> bindWidgetRequester?.invoke(appWidgetId, provider) ?: false },
+        configureIfNeeded = { appWidgetId -> configureWidgetRequester?.invoke(appWidgetId) ?: false },
+    )
+
+    /** Set by MainActivity once its ActivityResultLauncher exists; nullable so core tests need no Activity. */
+    var bindWidgetRequester: (suspend (appWidgetId: Int, provider: ComponentName) -> Boolean)? = null
+
+    /** Set by MainActivity once its ActivityResultLauncher exists; nullable so core tests need no Activity. */
+    var configureWidgetRequester: (suspend (appWidgetId: Int) -> Boolean)? = null
 
     /** Set by LibraryScreen to a shortcut id while "Register NFC Tag" is awaiting a scan;
      * MainActivity checks this first when a tag is discovered. Null the rest of the time. */

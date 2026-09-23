@@ -1,5 +1,6 @@
 package com.shortcutalter.app
 
+import android.appwidget.AppWidgetManager
 import android.content.Intent
 import android.net.Uri
 import android.nfc.NfcAdapter
@@ -38,6 +39,8 @@ class MainActivity : ComponentActivity() {
     private var pendingFilePick: Channel<Uri?>? = null
     private var pendingFileCreate: Channel<Uri?>? = null
     private var pendingPhotoPick: Channel<Uri?>? = null
+    private var pendingWidgetBind: Channel<Boolean>? = null
+    private var pendingWidgetConfigure: Channel<Boolean>? = null
 
     private val requestPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         pendingGrant?.trySend(granted)
@@ -80,6 +83,17 @@ class MainActivity : ComponentActivity() {
     // is needed to pick a single photo (unlike broad gallery access).
     private val pickVisualMedia = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         pendingPhotoPick?.trySend(uri)
+    }
+
+    // The one user-confirmation dialog a non-launcher app needs per widget it hosts —
+    // see WidgetHostController's doc comment for why this replaces the launcher-only
+    // LauncherApps.getShortcuts() approach.
+    private val bindAppWidget = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        pendingWidgetBind?.trySend(result.resultCode == RESULT_OK)
+    }
+
+    private val configureAppWidget = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        pendingWidgetConfigure?.trySend(result.resultCode == RESULT_OK)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -140,6 +154,31 @@ class MainActivity : ComponentActivity() {
             pickVisualMedia.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
             channel.receive()
         }
+        container.bindWidgetRequester = { appWidgetId, provider ->
+            val channel = Channel<Boolean>()
+            pendingWidgetBind = channel
+            val intent = Intent(AppWidgetManager.ACTION_APPWIDGET_BIND).apply {
+                putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
+                putExtra(AppWidgetManager.EXTRA_APPWIDGET_PROVIDER, provider)
+            }
+            bindAppWidget.launch(intent)
+            channel.receive()
+        }
+        container.configureWidgetRequester = { appWidgetId ->
+            val configureComponent = container.widgetHostController.providerInfo(appWidgetId)?.configure
+            if (configureComponent == null) {
+                true
+            } else {
+                val channel = Channel<Boolean>()
+                pendingWidgetConfigure = channel
+                val intent = Intent(AppWidgetManager.ACTION_APPWIDGET_CONFIGURE).apply {
+                    component = configureComponent
+                    putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
+                }
+                configureAppWidget.launch(intent)
+                channel.receive()
+            }
+        }
 
         setContent {
             ShortcutAlterTheme {
@@ -151,6 +190,18 @@ class MainActivity : ComponentActivity() {
 
         // Cold-launched by a tag scan (see the manifest's TAG_DISCOVERED intent-filter).
         handleNfcIntent(intent)
+    }
+
+    // AppWidgetHost's own contract, unrelated to this being a non-launcher host: it must
+    // be listening only while something is actually around to receive widget updates.
+    override fun onStart() {
+        super.onStart()
+        (application as ShortcutAlterApp).container.widgetHostController.host.startListening()
+    }
+
+    override fun onStop() {
+        (application as ShortcutAlterApp).container.widgetHostController.host.stopListening()
+        super.onStop()
     }
 
     override fun onNewIntent(intent: Intent) {

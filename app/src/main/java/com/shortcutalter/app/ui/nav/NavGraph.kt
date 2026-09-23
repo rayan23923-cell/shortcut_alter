@@ -16,12 +16,14 @@ import com.shortcutalter.app.ui.editor.EditorViewModel
 import com.shortcutalter.app.ui.library.LibraryScreen
 import com.shortcutalter.app.ui.library.LibraryViewModel
 import com.shortcutalter.app.ui.picker.ActionPickerScreen
+import com.shortcutalter.app.ui.widgets.WidgetsScreen
 import kotlinx.coroutines.launch
 
 private object Routes {
     const val LIBRARY = "library"
     const val EDITOR = "editor/{id}"
     const val PICKER = "editor/{id}/picker"
+    const val WIDGETS = "widgets"
     fun editor(id: String) = "editor/$id"
     fun picker(id: String) = "editor/$id/picker"
 }
@@ -56,6 +58,15 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
                     navController.navigate(Routes.editor(blank.id))
                 },
                 onEdit = { id -> navController.navigate(Routes.editor(id)) },
+                onOpenWidgets = { navController.navigate(Routes.WIDGETS) },
+            )
+        }
+
+        composable(Routes.WIDGETS) {
+            WidgetsScreen(
+                controller = container.widgetHostController,
+                store = container.hostedWidgetStore,
+                onBack = { navController.popBackStack() },
             )
         }
 

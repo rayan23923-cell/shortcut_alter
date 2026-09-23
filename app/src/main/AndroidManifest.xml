@@ -72,6 +72,21 @@
     <uses-feature android:name="android.hardware.camera.flash" android:required="false" />
     <uses-feature android:name="android.hardware.nfc" android:required="false" />
 
+    <!--
+        Android 11+ package-visibility filtering (see docs/PERMISSIONS.md's uses-permission
+        model, though this is a separate mechanism — no <uses-permission> involved): without
+        this, AppWidgetManager.getInstalledProviders() (widget.host.WidgetHostController)
+        would only see providers from apps already visible for other reasons, defeating the
+        point of browsing every app's widgets. This is the standard "declare by intent
+        signature" query the AppWidgetProvider contract itself uses (APPWIDGET_UPDATE), not
+        a request to see arbitrary unrelated apps.
+    -->
+    <queries>
+        <intent>
+            <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+        </intent>
+    </queries>
+
     <application
         android:name=".ShortcutAlterApp"
         android:allowBackup="true"

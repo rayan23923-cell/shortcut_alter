@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Nfc
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -42,6 +43,7 @@ fun LibraryScreen(
     viewModel: LibraryViewModel,
     onCreate: (Shortcut) -> Unit,
     onEdit: (String) -> Unit,
+    onOpenWidgets: () -> Unit,
 ) {
     val shortcuts by viewModel.shortcuts.collectAsStateWithLifecycle()
     val triggers by viewModel.triggers.collectAsStateWithLifecycle()
@@ -56,6 +58,7 @@ fun LibraryScreen(
             TopAppBar(
                 title = { Text("Shortcuts") },
                 actions = {
+                    IconButton(onClick = onOpenWidgets) { Icon(Icons.Default.Widgets, "Widgets") }
                     IconButton(onClick = { viewModel.import() }) { Icon(Icons.Default.FileUpload, "Import shortcut") }
                     IconButton(onClick = { viewModel.backup() }) { Icon(Icons.Default.CloudUpload, "Back up library") }
                     IconButton(onClick = { confirmingRestore = true }) { Icon(Icons.Default.CloudDownload, "Restore library") }

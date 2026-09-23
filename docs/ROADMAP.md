@@ -349,6 +349,27 @@ contract.
    catalog (Android's answer to iOS App Intents) — only worth it once there's
    real demand from other app developers, this is a v2+ idea.
 
+**Third-party widget hosting shipped (a different, legitimate answer to the
+same "surface other apps' stuff" question as the plugin idea above):**
+`widget.host.WidgetHostController` wraps `AppWidgetHost`/`AppWidgetManager`
+— unlike `LauncherApps.getShortcuts()` (restricted to the default-launcher
+role, see GitHub Issue #5's blocker writeup), *hosting* another app's home-
+screen widget needs no special role, just one `ACTION_APPWIDGET_BIND` user
+confirmation per widget (`MainActivity.bindWidgetRequester`), plus its own
+configure Activity if it declares one (`configureWidgetRequester`). New
+`ui.widgets.WidgetsScreen` (reachable from Library's top bar) browses every
+installed app's published widgets grouped by app — the same "apps as the
+outer list" shape as iOS Shortcuts' own action gallery, just for widgets
+instead of actions — and renders added ones live via `AndroidView`-wrapped
+`AppWidgetHostView`. Needs a `<queries>` manifest entry (matched by the
+`APPWIDGET_UPDATE` intent signature, Android 11+ package-visibility rule)
+so `getInstalledProviders()` sees every widget-publishing app, not just
+already-visible ones. **Unverified**, same standing caveat as every other
+system-integration item in this roadmap: binding/rendering a real
+third-party widget needs a real device with real widget-providing apps
+installed, which this sandbox has neither of — confirmed only by reading
+the code against Android's documented `AppWidgetHost` contract.
+
 ## Immediate next step
 
 **Phase 1 is fully done**, including the once-deferred Bluetooth
