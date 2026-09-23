@@ -1,5 +1,6 @@
 package com.shortcutalter.app
 
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -12,15 +13,20 @@ import com.shortcutalter.app.ui.theme.ShortcutAlterTheme
 import kotlinx.coroutines.channels.Channel
 
 /**
- * Owns the one ActivityResultLauncher a process may have and turns it into the
- * suspending permission callback [com.shortcutalter.app.di.AppContainer] needs —
+ * Owns the (at most one of each) ActivityResultLaunchers a process may have and turns
+ * them into the suspending callbacks [com.shortcutalter.app.di.AppContainer] needs —
  * the engine and its actions never import an Activity type.
  */
 class MainActivity : ComponentActivity() {
     private var pendingGrant: Channel<Boolean>? = null
+    private var pendingCapture: Channel<Boolean>? = null
 
     private val requestPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         pendingGrant?.trySend(granted)
+    }
+
+    private val takePicture = registerForActivityResult(ActivityResultContracts.TakePicture()) { saved ->
+        pendingCapture?.trySend(saved)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -30,6 +36,12 @@ class MainActivity : ComponentActivity() {
             val channel = Channel<Boolean>()
             pendingGrant = channel
             requestPermission.launch(permission)
+            channel.receive()
+        }
+        container.photoCaptureRequester = { outputUri: Uri ->
+            val channel = Channel<Boolean>()
+            pendingCapture = channel
+            takePicture.launch(outputUri)
             channel.receive()
         }
 

@@ -1,8 +1,10 @@
 package com.shortcutalter.app.di
 
 import android.content.Context
+import android.net.Uri
 import com.shortcutalter.app.data.FileShortcutRepository
 import com.shortcutalter.app.data.ShortcutRepository
+import com.shortcutalter.app.platform.PhotoCapture
 import com.shortcutalter.app.platform.PlatformActionRegistry
 import com.shortcutalter.app.platform.permissions.PermissionGate
 import com.shortcutalter.core.actions.CoreActions
@@ -29,13 +31,18 @@ class AppContainer(context: Context) {
     /** Set by MainActivity once its ActivityResultLauncher exists; nullable so core tests need no Activity. */
     var permissionRequester: (suspend (String) -> Boolean)? = null
 
+    val photoCapture = PhotoCapture(context) { uri -> photoCaptureRequester?.invoke(uri) ?: false }
+
+    /** Set by MainActivity once its ActivityResultLauncher exists; nullable so core tests need no Activity. */
+    var photoCaptureRequester: (suspend (Uri) -> Boolean)? = null
+
     val repository: ShortcutRepository = FileShortcutRepository(
         file = File(context.filesDir, "shortcuts.json"),
         externalScope = appScope,
     )
 
     val actionRegistry: ActionRegistry = ActionRegistry(
-        CoreActions.all + PlatformActionRegistry.build(context, permissionGate),
+        CoreActions.all + PlatformActionRegistry.build(context, permissionGate, photoCapture),
     )
 
     val runner = ShortcutRunner(actionRegistry)

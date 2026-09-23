@@ -2,6 +2,7 @@ package com.shortcutalter.app.platform
 
 import android.content.Context
 import com.shortcutalter.app.platform.actions.AlarmActions
+import com.shortcutalter.app.platform.actions.CameraActions
 import com.shortcutalter.app.platform.actions.ClipboardActions
 import com.shortcutalter.app.platform.actions.LocationActions
 import com.shortcutalter.app.platform.actions.ContactActions
@@ -23,7 +24,7 @@ import com.shortcutalter.core.engine.ActionHandler
  * so adding a platform action never touches the engine module.
  */
 object PlatformActionRegistry {
-    fun build(context: Context, permissions: PermissionGate): List<ActionHandler> {
+    fun build(context: Context, permissions: PermissionGate, photoCapture: PhotoCapture): List<ActionHandler> {
         val appContext = context.applicationContext
         return ClipboardActions(appContext).all +
             VibrationActions(appContext, permissions).all +
@@ -37,6 +38,7 @@ object PlatformActionRegistry {
             MessagingActions(appContext).all +
             AlarmActions(appContext).all +
             LocationActions(appContext, permissions).all +
-            QrCodeActions(appContext).all
+            QrCodeActions(appContext).all +
+            CameraActions(photoCapture).all
     }
 }

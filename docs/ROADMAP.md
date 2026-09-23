@@ -11,7 +11,9 @@ Each is a new file in `platform/actions/` per `docs/ADDING_ACTIONS.md`.
 **Shipped:** Set/Get Volume (`VolumeActions`), Call (`PhoneActions`), Send
 Message/Email (`MessagingActions`), Set Alarm/Timer (`AlarmActions`), Get
 Current Location (`LocationActions`), **`Value.Image` + Generate QR Code**
-(`QrCodeActions`) — see PR history for the commits.
+(`QrCodeActions`), Take Photo (`CameraActions`, via a `PhotoCapture` port —
+same MainActivity-owns-the-launcher pattern as `PermissionGate`) — see PR
+history for the commits.
 
 **`Value.Image` landed:** `:core`'s `Value` now has an `Image(uri: String)`
 variant (a URI, never raw bytes — see `docs/ARCHITECTURE.md`), and
@@ -35,7 +37,7 @@ work is done.
 | ~~Set timer~~ | `AlarmClock.ACTION_SET_TIMER` | none |
 | ~~Get current location~~ | `LocationManager.getLastKnownLocation` (last known, no fresh fix — chosen over `FusedLocationProviderClient` to avoid a Play Services dependency) | `ACCESS_FINE_LOCATION` |
 | ~~Generate QR code~~ | `zxing-core` + `Value.Image` | none |
-| Take photo | `MediaStore.ACTION_IMAGE_CAPTURE`, result as `Value.Image` | none (delegates to Camera app) |
+| ~~Take photo~~ | `ActivityResultContracts.TakePicture()`, result as `Value.Image` | none (delegates to Camera app) |
 | Scan QR / barcode | ML Kit Barcode Scanning, takes a `Value.Image` param | `CAMERA` |
 | Speak text (TTS) | `TextToSpeech` | none |
 | Text recognition (OCR) | ML Kit Text Recognition, takes a `Value.Image` param | none |
@@ -124,7 +126,9 @@ trigger (most requested), then the rest.
 Everything in the Phase 1 table is shipped on PR #1 except Set Brightness /
 Wi-Fi-Bluetooth panel (needs the `WRITE_SETTINGS`-as-special-permission
 plumbing described below — a `PermissionGate` extension, not just a new
-action file) and Take Photo / Scan QR / OCR (each is now just a new action
-file per `docs/ADDING_ACTIONS.md`, no more model work needed). Next PR:
-pick one of those three — Take Photo is the simplest (delegates to the
-Camera app, no on-device ML dependency).
+action file) and Scan QR / OCR, which both need an on-device ML dependency
+(ML Kit) that hasn't been added yet. Next PR: **Scan QR / barcode** —
+add ML Kit Barcode Scanning, one action taking a `Value.Image` param
+(reuse `CameraActions`' `PhotoCapture` to get one, or accept `{{input}}`
+directly if it's already an image from a prior step) and returning the
+decoded text.
