@@ -1,7 +1,9 @@
 package com.shortcutalter.app
 
+import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
@@ -20,6 +22,7 @@ import kotlinx.coroutines.channels.Channel
 class MainActivity : ComponentActivity() {
     private var pendingGrant: Channel<Boolean>? = null
     private var pendingCapture: Channel<Boolean>? = null
+    private var pendingWriteSettings: Channel<Boolean>? = null
 
     private val requestPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         pendingGrant?.trySend(granted)
@@ -27,6 +30,12 @@ class MainActivity : ComponentActivity() {
 
     private val takePicture = registerForActivityResult(ActivityResultContracts.TakePicture()) { saved ->
         pendingCapture?.trySend(saved)
+    }
+
+    // ACTION_MANAGE_WRITE_SETTINGS never reports a definite result code — it's a Settings
+    // screen the user backs out of manually — so we just re-check canWrite() on return.
+    private val manageWriteSettings = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        pendingWriteSettings?.trySend(Settings.System.canWrite(this))
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -42,6 +51,13 @@ class MainActivity : ComponentActivity() {
             val channel = Channel<Boolean>()
             pendingCapture = channel
             takePicture.launch(outputUri)
+            channel.receive()
+        }
+        container.writeSettingsRequester = {
+            val channel = Channel<Boolean>()
+            pendingWriteSettings = channel
+            val intent = Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.parse("package:$packageName"))
+            manageWriteSettings.launch(intent)
             channel.receive()
         }
 

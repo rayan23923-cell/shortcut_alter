@@ -14,6 +14,17 @@
     <uses-permission android:name="android.permission.READ_CONTACTS" /> <!-- communication.get_contact -->
     <uses-permission android:name="android.permission.CALL_PHONE" /> <!-- communication.call -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" /> <!-- device.get_location -->
+
+    <!--
+        WRITE_SETTINGS is a *special* permission: Android grants it only through
+        Settings.ACTION_MANAGE_WRITE_SETTINGS, never a runtime dialog, so it is
+        deliberately NOT in PlatformCapabilities — see PermissionGate.ensureWriteSettings
+        and docs/PERMISSIONS.md. Still declared here (required even for special
+        permissions) and still tagged with the action that needs it, for the same
+        "every permission is traceable" reason as the ones above.
+    -->
+    <uses-permission android:name="android.permission.WRITE_SETTINGS" /> <!-- device.set_brightness -->
+
     <uses-feature android:name="android.hardware.camera.flash" android:required="false" />
 
     <application

@@ -3,6 +3,7 @@ package com.shortcutalter.app.platform
 import android.content.Context
 import com.shortcutalter.app.platform.actions.AlarmActions
 import com.shortcutalter.app.platform.actions.BarcodeActions
+import com.shortcutalter.app.platform.actions.BrightnessActions
 import com.shortcutalter.app.platform.actions.CameraActions
 import com.shortcutalter.app.platform.actions.ClipboardActions
 import com.shortcutalter.app.platform.actions.LocationActions
@@ -13,6 +14,7 @@ import com.shortcutalter.app.platform.actions.NotificationActions
 import com.shortcutalter.app.platform.actions.OcrActions
 import com.shortcutalter.app.platform.actions.PhoneActions
 import com.shortcutalter.app.platform.actions.QrCodeActions
+import com.shortcutalter.app.platform.actions.SettingsPanelActions
 import com.shortcutalter.app.platform.actions.SpeechActions
 import com.shortcutalter.app.platform.actions.TorchActions
 import com.shortcutalter.app.platform.actions.VibrationActions
@@ -45,6 +47,8 @@ object PlatformActionRegistry {
             CameraActions(photoCapture).all +
             BarcodeActions(appContext).all +
             OcrActions(appContext).all +
-            SpeechActions(appContext).all
+            SpeechActions(appContext).all +
+            BrightnessActions(appContext, permissions).all +
+            SettingsPanelActions(appContext).all
     }
 }

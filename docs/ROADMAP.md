@@ -8,15 +8,23 @@ a phase before the previous one's actions have tests and docs (per
 
 Each is a new file in `platform/actions/` per `docs/ADDING_ACTIONS.md`.
 
-**Shipped:** Set/Get Volume (`VolumeActions`), Call (`PhoneActions`), Send
-Message/Email (`MessagingActions`), Set Alarm/Timer (`AlarmActions`), Get
-Current Location (`LocationActions`), **`Value.Image` + Generate QR Code**
-(`QrCodeActions`), Take Photo (`CameraActions`, via a `PhotoCapture` port —
-same MainActivity-owns-the-launcher pattern as `PermissionGate`), Scan QR/
-Barcode (`BarcodeActions`, first ML Kit dependency), Text Recognition/OCR
-(`OcrActions`), Speak Text (`SpeechActions`) — see PR history for the
-commits. That closes out every action in this table that needed
-`Value.Image`, plus TTS.
+**Shipped — Phase 1 is done:** Set/Get Volume (`VolumeActions`), Call
+(`PhoneActions`), Send Message/Email (`MessagingActions`), Set Alarm/Timer
+(`AlarmActions`), Get Current Location (`LocationActions`), **`Value.Image`
++ Generate QR Code** (`QrCodeActions`), Take Photo (`CameraActions`, via a
+`PhotoCapture` port — same MainActivity-owns-the-launcher pattern as
+`PermissionGate`), Scan QR/Barcode (`BarcodeActions`, first ML Kit
+dependency), Text Recognition/OCR (`OcrActions`), Speak Text
+(`SpeechActions`), Set Brightness (`BrightnessActions`, via
+`PermissionGate.ensureWriteSettings()` — see `docs/PERMISSIONS.md`'s
+special-permissions section), Wi-Fi Panel (`SettingsPanelActions`) — see PR
+history for the commits.
+
+**Deferred, not forgotten:** a Bluetooth-panel/toggle action needs
+`BLUETOOTH_CONNECT` on API 31+ (a normal capability-style permission, not a
+special one) — the original table entry assumed no permission at all,
+which was wrong once checked against the actual API, so it's split out as
+its own small future PR rather than bundled here on a wrong assumption.
 
 **`Value.Image` landed:** `:core`'s `Value` now has an `Image(uri: String)`
 variant (a URI, never raw bytes — see `docs/ARCHITECTURE.md`), and
@@ -34,8 +42,9 @@ work is done.
 | ~~Make phone call~~ | `Intent.ACTION_CALL` | `CALL_PHONE` |
 | ~~Send SMS~~ | `Intent.ACTION_SENDTO` (`smsto:`) | none |
 | ~~Send email~~ | `Intent.ACTION_SENDTO` (`mailto:`) | none |
-| Set brightness | `Settings.System` | `WRITE_SETTINGS` (special, not runtime-dialog — see note below) |
-| Toggle Wi-Fi / Bluetooth panel | `Settings.Panel.ACTION_*` intents | none (opens system panel, can't force-toggle post-Android 10) |
+| ~~Set brightness~~ | `Settings.System` | `WRITE_SETTINGS` (special, not runtime-dialog — see `docs/PERMISSIONS.md`) |
+| ~~Wi-Fi panel~~ | `Settings.Panel.ACTION_WIFI` | none |
+| Bluetooth panel/toggle *(deferred — see above)* | `BluetoothAdapter.ACTION_REQUEST_ENABLE` | `BLUETOOTH_CONNECT` on API 31+ |
 | ~~Set alarm~~ | `AlarmClock.ACTION_SET_ALARM` | none (delegates to Clock app) |
 | ~~Set timer~~ | `AlarmClock.ACTION_SET_TIMER` | none |
 | ~~Get current location~~ | `LocationManager.getLastKnownLocation` (last known, no fresh fix — chosen over `FusedLocationProviderClient` to avoid a Play Services dependency) | `ACCESS_FINE_LOCATION` |
@@ -126,12 +135,7 @@ trigger (most requested), then the rest.
 
 ## Immediate next step
 
-Only two rows of the Phase 1 table remain, both needing the same new
-plumbing: Set Brightness and the Wi-Fi/Bluetooth panel toggle both touch
-`Settings.System`/`Settings.Panel`, and Set Brightness specifically needs
-`WRITE_SETTINGS`, a *special* permission granted via
-`ACTION_MANAGE_WRITE_SETTINGS` rather than a runtime dialog —
-`PermissionGate` doesn't support that yet (see the note below). Do them
-together as one PR: extend `PermissionGate` with a special-permission path,
-then both actions are ordinary `platform/actions/` files. After that,
-Phase 1 is entirely shipped — move on to Phase 2 (editor UX).
+**Phase 1 is done** (bar the deferred Bluetooth item above). Move on to
+Phase 2 (editor UX): start with drag-to-reorder, since it's the change
+users will notice first and every later Phase 2 item (search, import/
+export, undo/redo) builds on the editor as it exists after that one.

@@ -52,3 +52,25 @@ caught in review or CI, not in production.
 URL) need no entry here — they use no dangerous permission. Don't add a
 capability for a normal permission Android grants at install time; this
 registry is for the runtime-requested (`dangerous`) ones only.
+
+## Special permissions (`WRITE_SETTINGS` and friends)
+
+A handful of Android permissions — `WRITE_SETTINGS` is the one this project
+uses — are neither install-time nor runtime-dialog: Android only grants them
+through a dedicated Settings screen (`ACTION_MANAGE_WRITE_SETTINGS`), and the
+calling app finds out whether it was granted by checking back
+(`Settings.System.canWrite()`) after the user returns, not from a result
+code. That doesn't fit `PlatformCapability`/`ensure()` — there's no
+"the user tapped Deny" dialog to plumb — so it gets its own method,
+`PermissionGate.ensureWriteSettings()`, backed by its own `MainActivity`
+launcher (`ActivityResultContracts.StartActivityForResult()`, not
+`RequestPermission()`) in `AppContainer.writeSettingsRequester`.
+
+It's still declared in the manifest (special permissions need this too,
+same as a dangerous one) and still tagged with a trailing
+`<!-- action.type -->` comment so `CapabilityAuditTest`'s "no untagged
+permission" check still holds — it's just not required to also appear in
+`PlatformCapabilities.all`, since that list is specifically the ones
+`ensure()` can handle. A future special permission follows the same shape:
+a new `PermissionGate.ensure<Whatever>()` method, its own `MainActivity`
+launcher, a manifest entry with a comment, and a note here.

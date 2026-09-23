@@ -24,12 +24,17 @@ import java.io.File
 class AppContainer(context: Context) {
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
-    val permissionGate = PermissionGate(context) { permission ->
-        permissionRequester?.invoke(permission) ?: false
-    }
+    val permissionGate = PermissionGate(
+        appContext = context,
+        request = { permission -> permissionRequester?.invoke(permission) ?: false },
+        requestWriteSettings = { writeSettingsRequester?.invoke() ?: false },
+    )
 
     /** Set by MainActivity once its ActivityResultLauncher exists; nullable so core tests need no Activity. */
     var permissionRequester: (suspend (String) -> Boolean)? = null
+
+    /** Set by MainActivity once its ActivityResultLauncher exists; nullable so core tests need no Activity. */
+    var writeSettingsRequester: (suspend () -> Boolean)? = null
 
     val photoCapture = PhotoCapture(context) { uri -> photoCaptureRequester?.invoke(uri) ?: false }
 

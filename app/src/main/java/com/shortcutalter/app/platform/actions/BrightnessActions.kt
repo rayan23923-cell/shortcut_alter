@@ -1,0 +1,40 @@
+package com.shortcutalter.app.platform.actions
+
+import android.content.Context
+import android.provider.Settings
+import com.shortcutalter.app.platform.permissions.PermissionGate
+import com.shortcutalter.core.engine.ShortcutException
+import com.shortcutalter.core.engine.actionHandler
+import com.shortcutalter.core.model.ActionCategory
+import com.shortcutalter.core.model.ActionDefinition
+import com.shortcutalter.core.model.ParamKind
+import com.shortcutalter.core.model.ParamSpec
+import kotlin.math.roundToInt
+
+/**
+ * Needs `WRITE_SETTINGS` — a *special* permission (see `docs/PERMISSIONS.md`'s note on
+ * it) granted through a Settings screen rather than a runtime dialog, so this goes
+ * through [PermissionGate.ensureWriteSettings] rather than the usual capability/
+ * manifest pairing the rest of `platform/actions/` uses.
+ */
+class BrightnessActions(private val context: Context, private val permissions: PermissionGate) {
+
+    val setBrightness = actionHandler(
+        ActionDefinition(
+            "device.set_brightness", "Set Brightness", ActionCategory.DEVICE, "Sets the screen brightness, 0-100%.",
+            listOf(ParamSpec("percent", "Brightness %", ParamKind.NUMBER, "50")),
+        ),
+    ) { input, ctx ->
+        permissions.ensureWriteSettings()
+        val percent = input.number("percent")
+        if (percent < 0 || percent > 100) throw ShortcutException("Brightness must be between 0 and 100")
+        Settings.System.putInt(
+            context.contentResolver,
+            Settings.System.SCREEN_BRIGHTNESS,
+            (percent / 100.0 * 255).roundToInt().coerceIn(0, 255),
+        )
+        ctx.lastResult
+    }
+
+    val all = listOf(setBrightness)
+}
