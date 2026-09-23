@@ -23,6 +23,7 @@ class MainActivity : ComponentActivity() {
     private var pendingGrant: Channel<Boolean>? = null
     private var pendingCapture: Channel<Boolean>? = null
     private var pendingWriteSettings: Channel<Boolean>? = null
+    private var pendingImport: Channel<Uri?>? = null
 
     private val requestPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         pendingGrant?.trySend(granted)
@@ -36,6 +37,10 @@ class MainActivity : ComponentActivity() {
     // screen the user backs out of manually — so we just re-check canWrite() on return.
     private val manageWriteSettings = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         pendingWriteSettings?.trySend(Settings.System.canWrite(this))
+    }
+
+    private val openDocument = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        pendingImport?.trySend(uri)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -58,6 +63,12 @@ class MainActivity : ComponentActivity() {
             pendingWriteSettings = channel
             val intent = Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.parse("package:$packageName"))
             manageWriteSettings.launch(intent)
+            channel.receive()
+        }
+        container.documentImportRequester = {
+            val channel = Channel<Uri?>()
+            pendingImport = channel
+            openDocument.launch(arrayOf("application/json"))
             channel.receive()
         }
 

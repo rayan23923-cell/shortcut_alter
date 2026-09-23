@@ -4,7 +4,9 @@ import android.content.Context
 import android.net.Uri
 import com.shortcutalter.app.data.FileShortcutRepository
 import com.shortcutalter.app.data.RecentActionsStore
+import com.shortcutalter.app.data.ShortcutExporter
 import com.shortcutalter.app.data.ShortcutRepository
+import com.shortcutalter.app.platform.DocumentImporter
 import com.shortcutalter.app.platform.PhotoCapture
 import com.shortcutalter.app.platform.PlatformActionRegistry
 import com.shortcutalter.app.platform.permissions.PermissionGate
@@ -48,6 +50,13 @@ class AppContainer(context: Context) {
     )
 
     val recentActionsStore = RecentActionsStore(context)
+
+    val shortcutExporter = ShortcutExporter(context)
+
+    val documentImporter = DocumentImporter(context) { documentImportRequester?.invoke() }
+
+    /** Set by MainActivity once its ActivityResultLauncher exists; nullable so core tests need no Activity. */
+    var documentImportRequester: (suspend () -> Uri?)? = null
 
     val actionRegistry: ActionRegistry = ActionRegistry(
         CoreActions.all + PlatformActionRegistry.build(context, permissionGate, photoCapture),

@@ -2,4 +2,6 @@
 <paths>
     <!-- Matches QrCodeActions' File(context.cacheDir, "shortcut_images") exactly. -->
     <cache-path name="shortcut_images" path="shortcut_images/" />
+    <!-- Matches ShortcutExporter's File(context.cacheDir, "exports") exactly. -->
+    <cache-path name="exports" path="exports/" />
 </paths>

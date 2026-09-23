@@ -28,7 +28,7 @@ private object Routes {
 @Composable
 fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostController = rememberNavController()) {
     val libraryViewModel: LibraryViewModel = viewModel(
-        factory = LibraryViewModel.Factory(container.repository, container.runner),
+        factory = LibraryViewModel.Factory(container.repository, container.runner, container.shortcutExporter, container.documentImporter),
     )
 
     NavHost(navController, startDestination = Routes.LIBRARY) {

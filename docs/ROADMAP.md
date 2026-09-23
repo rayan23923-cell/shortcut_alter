@@ -86,10 +86,13 @@ entry if needed → unit test (fake the platform call where possible) → update
    Preferences, comma-joined — action types are dotted identifiers that
    never contain a comma, so no JSON needed for five short strings) tracks
    the last 5 used types, shown as a "Recent" section when not searching.
-3. **Import/export**: share a shortcut as a `.json` file (`ShortcutCodec`
-   already versioned for this) via the system share sheet; import via
-   `ACTION_OPEN_DOCUMENT`. This is also the escape hatch for backup until
-   Phase 4's sync exists.
+3. ✅ **Import/export**: `ShortcutExporter` shares a shortcut as a `.json`
+   file (`ShortcutCodec`, unchanged format) via the share sheet;
+   `DocumentImporter` reads one back via `ACTION_OPEN_DOCUMENT`, always
+   assigning a fresh id (it's an interchange format, not a database
+   record — importing must never silently overwrite an existing shortcut
+   that happens to share an id). This is also the escape hatch for backup
+   until Phase 4's sync exists.
 4. **Duplicate shortcut** and **folders/tags** in `LibraryScreen` once the
    list grows past a handful of items.
 5. **Undo/redo** in the editor (a small command stack around
@@ -152,6 +155,7 @@ trigger (most requested), then the rest.
 
 **Phase 1 is done** (bar the deferred Bluetooth item above). Move on to
 Phase 2 items 1 (reorder correctness) and 2 (search + recents) are shipped.
-Next: **Import/export** — a shortcut as a `.json` file via the share sheet,
-using `ShortcutCodec` as-is. It's also the practical backup story until
-Phase 4's sync exists, so it's worth doing before folders/tags or undo/redo.
+Phase 2 items 1-3 are shipped (reorder correctness, search + recents,
+import/export). Next: **Duplicate shortcut** and **folders/tags** in
+`LibraryScreen`, then **undo/redo** in the editor last, since it should
+capture the richer interaction drag-to-reorder eventually adds.

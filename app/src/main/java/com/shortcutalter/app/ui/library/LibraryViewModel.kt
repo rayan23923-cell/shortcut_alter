@@ -6,7 +6,9 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.shortcutalter.app.data.ShortcutExporter
 import com.shortcutalter.app.data.ShortcutRepository
+import com.shortcutalter.app.platform.DocumentImporter
 import com.shortcutalter.app.ui.ComposeUserInteraction
 import com.shortcutalter.core.engine.RunResult
 import com.shortcutalter.core.engine.ShortcutRunner
@@ -19,12 +21,16 @@ import java.util.UUID
 class LibraryViewModel(
     private val repository: ShortcutRepository,
     private val runner: ShortcutRunner,
+    private val exporter: ShortcutExporter,
+    private val importer: DocumentImporter,
 ) : ViewModel() {
     val shortcuts: StateFlow<List<Shortcut>> = repository.shortcuts
 
     var runningInteraction by mutableStateOf<ComposeUserInteraction?>(null)
         private set
     var lastRunOutcome by mutableStateOf<RunResult?>(null)
+        private set
+    var importError by mutableStateOf<String?>(null)
         private set
 
     fun createBlank(): Shortcut {
@@ -45,8 +51,28 @@ class LibraryViewModel(
 
     fun dismissOutcome() { lastRunOutcome = null }
 
-    class Factory(private val repository: ShortcutRepository, private val runner: ShortcutRunner) : ViewModelProvider.Factory {
+    /** Fire-and-forget: hands off to the share sheet, no result to wait on. */
+    fun export(shortcut: Shortcut) = exporter.share(shortcut)
+
+    /** Opens the file picker; empty result (including a user cancel) is silently a no-op. */
+    fun import() = viewModelScope.launch {
+        try {
+            importer.importShortcuts().forEach { repository.save(it) }
+        } catch (e: Exception) {
+            importError = e.message ?: "Couldn't import that file"
+        }
+    }
+
+    fun dismissImportError() { importError = null }
+
+    class Factory(
+        private val repository: ShortcutRepository,
+        private val runner: ShortcutRunner,
+        private val exporter: ShortcutExporter,
+        private val importer: DocumentImporter,
+    ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
-        override fun <T : ViewModel> create(modelClass: Class<T>): T = LibraryViewModel(repository, runner) as T
+        override fun <T : ViewModel> create(modelClass: Class<T>): T =
+            LibraryViewModel(repository, runner, exporter, importer) as T
     }
 }

@@ -7,7 +7,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.FileUpload
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -27,7 +29,14 @@ fun LibraryScreen(
     val shortcuts by viewModel.shortcuts.collectAsStateWithLifecycle()
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Shortcuts") }) },
+        topBar = {
+            TopAppBar(
+                title = { Text("Shortcuts") },
+                actions = {
+                    IconButton(onClick = { viewModel.import() }) { Icon(Icons.Default.FileUpload, "Import shortcut") }
+                },
+            )
+        },
         floatingActionButton = {
             FloatingActionButton(onClick = { onCreate(viewModel.createBlank()) }) { Icon(Icons.Default.Add, "New shortcut") }
         },
@@ -47,6 +56,7 @@ fun LibraryScreen(
                             Row {
                                 IconButton(onClick = { viewModel.run(shortcut) }) { Icon(Icons.Default.PlayArrow, "Run") }
                                 IconButton(onClick = { onEdit(shortcut.id) }) { Icon(Icons.Default.Edit, "Edit") }
+                                IconButton(onClick = { viewModel.export(shortcut) }) { Icon(Icons.Default.Share, "Share") }
                                 IconButton(onClick = { viewModel.delete(shortcut.id) }) { Icon(Icons.Default.Delete, "Delete") }
                             }
                         },
@@ -70,5 +80,14 @@ fun LibraryScreen(
                 confirmButton = { TextButton(onClick = viewModel::dismissOutcome) { Text("OK") } },
             )
         }
+    }
+
+    viewModel.importError?.let { message ->
+        AlertDialog(
+            onDismissRequest = viewModel::dismissImportError,
+            title = { Text("Import failed") },
+            text = { Text(message) },
+            confirmButton = { TextButton(onClick = viewModel::dismissImportError) { Text("OK") } },
+        )
     }
 }
