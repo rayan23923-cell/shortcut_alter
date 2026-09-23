@@ -22,6 +22,7 @@ enum class ParamKind { TEXT, MULTILINE, NUMBER, CHOICE }
 enum class ActionCategory(val title: String) {
     SCRIPTING("Scripting"),
     VARIABLES("Variables"),
+    DATA("Data"),
     TEXT("Text"),
     MATH("Math"),
     INTERACTION("Interaction"),

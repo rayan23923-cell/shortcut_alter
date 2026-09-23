@@ -220,16 +220,36 @@ Phase 3 لدينا يغطي 8 مشغّلات كاملة. مقارنة بـ iOS:
 مبنية على نفس منهج التوثيق المتّبع في `docs/ROADMAP.md`: كل مرحلة تُشحن
 وتُختبر (`:core` محلياً، `:app` عبر CI) وتُوثَّق قبل الانتقال للتالية.
 
-### Phase 6 — إغلاق فجوة البيانات المنظّمة (الأولوية القصوى)
-هذه أهم مرحلة تقنياً لأنها تفتح كل ما بعدها:
-1. **نوع `Value.Dictionary`** جديد في `:core/engine/Value.kt` (خريطة
-   Key→Value، JSON object أساساً).
-2. **`text.parse_json`** / **`dictionary.get_value`** — يحوّل نص JSON
-   (مثل نتيجة `web.get_contents`) إلى `Value.Dictionary`، ثم يستخرج حقلاً
-   منه بالمفتاح (يدعم مسارات متداخلة بسيطة `a.b.c`).
-3. **`dictionary.set_value`** — بناء JSON من عدة حقول (عكس العملية).
-4. شروط If متعددة (AND/OR) — تعديل `ControlFlow.ifDefinition` ليقبل أكثر
-   من شرط.
+### Phase 6 — إغلاق فجوة البيانات المنظّمة (الأولوية القصوى) ✅ تم شحنها
+1. **`Value.Dictionary`** ✅ — نوع جديد في `:core/engine/Value.kt` (خريطة
+   `Map<String, Value>`، JSON object أساساً). `asText()` يُسلسله مجدداً إلى
+   JSON عبر `JsonValue.toJson`، و`isEmpty()` يفحص عدد الحقول.
+2. **`JsonValue`** ✅ (`:core/engine/JsonValue.kt`) — يحوّل بين نص JSON
+   وشجرة `Value` بدون أي schema ثابت (object→Dictionary، array→ListValue،
+   scalar→Text/Number/Bool، null→Empty) عبر `kotlinx.serialization.json`
+   الموجودة أصلاً كـ dependency. خطأ تحليل JSON يتحوّل إلى
+   `ShortcutException` واضح للمستخدم بدل استثناء parser خام.
+3. **`data.parse_json`** ("Get Dictionary from JSON") ✅ — يأخذ نص JSON
+   (افتراضياً `{{input}}`) ويُرجعه كـ `Dictionary`/`ListValue`؛ إن كانت
+   القيمة الممرَّرة عبر رمز واحد `{{token}}` من خطوة سابقة بالفعل من نوع
+   `Dictionary`/`ListValue` (يمر النوع كما هو حسب سلوك `Interpolator`
+   الموجود)، يستخدمها مباشرة بدل إعادة تحليلها.
+4. **`data.get_value`** ("Get Dictionary Value") ✅ — يقرأ حقلاً بمسار
+   منقّط (`user.address.city`)، ويدعم الفهرسة الرقمية داخل القوائم
+   (`items.0`). مفتاح مفقود أو فهرس خارج النطاق يُرجع `Value.Empty` بدل
+   رمي خطأ — نفس سلوك "تسامح" `Interpolator` مع متغيّر غير معروف.
+5. **`data.set_value`** ("Set Dictionary Value") ✅ — يبني `Dictionary` من
+   أسطر `key=value` (نفس نمط `IntentExtras`/headers `web.get_contents`،
+   لكن نسخة مستقلة في `:core` لأن الوحدة لا تعتمد على `:app`).
+6. فئة جديدة `ActionCategory.DATA` ("Data") في منتقي الإجراءات، تجمع
+   الثلاثة أعلاه.
+7. شروط If متعددة (AND/OR) — **مؤجَّلة**؛ لم تُنفَّذ في هذه الدفعة، تبقى
+   بنداً منفصلاً قابلاً لإضافته لاحقاً دون الحاجة لأي مما سبق.
+
+**تحقّق:** `JsonValueTest`/`DataActionsTest` (اختبارات `:core` نقيّة، لا
+تحتاج أندرويد) — تم تشغيلها محلياً بنجاح. `:app` لم يتأثر (لا تغييرات
+منصّة/صلاحيات، الإجراءات الثلاثة نقية في `:core` فقط) — بانتظار تأكيد CI
+كالمعتاد.
 
 ### Phase 7 — أدوات نصية متقدمة
 1. `text.match_regex` (Regex متوافق مع `kotlin.text.Regex`، بدون مكتبة
@@ -293,8 +313,8 @@ Phase 3 لدينا يغطي 8 مشغّلات كاملة. مقارنة بـ iOS:
 
 | الأولوية | لماذا |
 |---|---|
-| **Phase 6 (Dictionary/JSON)** | يفتح الاستفادة الحقيقية من `web.get_contents`، وأي API خارجي لاحق |
-| **Phase 13 (Run Shortcut متداخل)** | فجوة أساسية في فئة Scripting نفسها، ليست ميزة تطبيق خارجي |
+| ~~**Phase 6 (Dictionary/JSON)**~~ ✅ تم | فتح الاستفادة الحقيقية من `web.get_contents`، وأي API خارجي لاحق |
+| **Phase 13 (Run Shortcut متداخل)** | فجوة أساسية في فئة Scripting نفسها، ليست ميزة تطبيق خارجي — الأولوية التالية الآن |
 | **Phase 9 (الملفات)** | إعادة استخدام مباشرة لنمط SAF الموجود، تكلفة منخفضة/عائد عالٍ |
 | **Phase 12 (Bluetooth/Airplane triggers)** | نفس نمط الكود المتكرر تماماً من Phase 3، تكلفة منخفضة جداً |
 | Phase 7, 8, 10, 11 | قيمة حقيقية لكن أقل إلحاحاً من الأربعة أعلاه |

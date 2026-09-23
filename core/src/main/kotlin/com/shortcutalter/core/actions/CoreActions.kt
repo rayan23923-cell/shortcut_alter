@@ -208,5 +208,5 @@ object CoreActions {
         text, replace, changeCase, split, combine,
         calculate, randomNumber,
         showResult, askForInput, chooseFromList,
-    )
+    ) + DataActions.all
 }

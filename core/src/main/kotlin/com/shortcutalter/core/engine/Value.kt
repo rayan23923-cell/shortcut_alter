@@ -17,6 +17,14 @@ sealed interface Value {
      */
     data class Image(val uri: String) : Value
 
+    /**
+     * A JSON object — the piece that was missing to make `data.parse_json`-style
+     * actions (parsing `web.get_contents`' response, say) actually useful inside a
+     * shortcut, rather than leaving JSON as an opaque blob of [Text]. Built and read
+     * by [JsonValue], not constructed by hand elsewhere.
+     */
+    data class Dictionary(val entries: Map<String, Value>) : Value
+
     fun asText(): String = when (this) {
         Empty -> ""
         is Text -> text
@@ -24,6 +32,7 @@ sealed interface Value {
         is Bool -> value.toString()
         is ListValue -> items.joinToString("\n") { it.asText() }
         is Image -> uri
+        is Dictionary -> JsonValue.toJson(this)
     }
 
     fun asNumber(): Double? = when (this) {
@@ -43,6 +52,7 @@ sealed interface Value {
         Empty -> true
         is Text -> text.isEmpty()
         is ListValue -> items.isEmpty()
+        is Dictionary -> entries.isEmpty()
         else -> false
     }
 
