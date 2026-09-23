@@ -25,6 +25,7 @@ import com.shortcutalter.app.platform.actions.SpeechActions
 import com.shortcutalter.app.platform.actions.TorchActions
 import com.shortcutalter.app.platform.actions.VibrationActions
 import com.shortcutalter.app.platform.actions.VolumeActions
+import com.shortcutalter.app.platform.actions.WeatherActions
 import com.shortcutalter.app.platform.actions.WebActions
 import com.shortcutalter.app.platform.permissions.PermissionGate
 import com.shortcutalter.core.engine.ActionHandler
@@ -67,6 +68,7 @@ object PlatformActionRegistry {
             PhotoActions(appContext, photoPicker, permissions).all +
             AudioActions(appContext, permissions, filePicker).all +
             CalendarActions(appContext, permissions).all +
-            GeocodeActions(appContext).all
+            GeocodeActions(appContext).all +
+            WeatherActions.all
     }
 }
