@@ -18,8 +18,10 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.shortcutalter.app.ui.RunPromptHost
+import com.shortcutalter.app.ui.RunResultDialog
 import com.shortcutalter.app.ui.ShortcutGlyphBadge
 import com.shortcutalter.core.engine.RunResult
+import com.shortcutalter.core.engine.Value
 import com.shortcutalter.core.model.ActionStep
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -157,15 +159,17 @@ fun EditorScreen(
     viewModel.runningInteraction?.let { RunPromptHost(it) }
 
     viewModel.lastRunOutcome?.let { outcome ->
-        if (outcome !is RunResult.Failure) {
-            viewModel.dismissOutcome()
-        } else {
-            AlertDialog(
-                onDismissRequest = viewModel::dismissOutcome,
-                title = { Text("Shortcut failed") },
-                text = { Text(outcome.message) },
-                confirmButton = { TextButton(onClick = viewModel::dismissOutcome) { Text("OK") } },
-            )
+        when {
+            outcome is RunResult.Success && outcome.output != Value.Empty ->
+                RunResultDialog(outcome.output, onDismiss = viewModel::dismissOutcome)
+            outcome is RunResult.Failure ->
+                AlertDialog(
+                    onDismissRequest = viewModel::dismissOutcome,
+                    title = { Text("Shortcut failed") },
+                    text = { Text(outcome.message) },
+                    confirmButton = { TextButton(onClick = viewModel::dismissOutcome) { Text("OK") } },
+                )
+            else -> viewModel.dismissOutcome()
         }
     }
 

@@ -58,14 +58,7 @@ fun RunPromptHost(interaction: ComposeUserInteraction) {
                 Column(Modifier.padding(24.dp)) {
                     Text(prompt.title, style = MaterialTheme.typography.titleMedium)
                     Spacer(Modifier.height(12.dp))
-                    when (val value = prompt.value) {
-                        is Value.Image -> Image(
-                            painter = rememberAsyncImagePainter(value.uri),
-                            contentDescription = null,
-                            modifier = Modifier.fillMaxWidth().height(240.dp),
-                        )
-                        else -> Text(value.asText())
-                    }
+                    ValueContent(prompt.value)
                     Spacer(Modifier.height(20.dp))
                     Button(onClick = { prompt.ack.trySend(Unit) }, modifier = Modifier.align(Alignment.End)) { Text("OK") }
                 }
@@ -97,4 +90,33 @@ fun RunPromptHost(interaction: ComposeUserInteraction) {
             dismissButton = { TextButton(onClick = { prompt.reply.trySend(null) }) { Text("Cancel") } },
         )
     }
+}
+
+@Composable
+private fun ValueContent(value: Value) {
+    when (value) {
+        is Value.Image -> Image(
+            painter = rememberAsyncImagePainter(value.uri),
+            contentDescription = null,
+            modifier = Modifier.fillMaxWidth().height(240.dp),
+        )
+        else -> Text(value.asText())
+    }
+}
+
+/**
+ * Shown automatically after a shortcut finishes running with a non-empty output —
+ * iOS Shortcuts always surfaces the last action's result this way when you run a
+ * shortcut from its list, not only when the shortcut itself has an explicit "Show
+ * Result" step; without this, a successful run of (say) just "Get Current Weather"
+ * looked indistinguishable from nothing having happened at all.
+ */
+@Composable
+fun RunResultDialog(value: Value, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Result") },
+        text = { ValueContent(value) },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("OK") } },
+    )
 }

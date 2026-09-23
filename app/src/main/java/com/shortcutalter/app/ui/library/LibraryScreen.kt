@@ -33,8 +33,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shortcutalter.app.ui.RunPromptHost
+import com.shortcutalter.app.ui.RunResultDialog
 import com.shortcutalter.app.ui.ShortcutGlyphBadge
 import com.shortcutalter.core.engine.RunResult
+import com.shortcutalter.core.engine.Value
 import com.shortcutalter.core.model.Shortcut
 import com.shortcutalter.core.model.TimeTrigger
 
@@ -122,15 +124,17 @@ fun LibraryScreen(
     viewModel.runningInteraction?.let { RunPromptHost(it) }
 
     viewModel.lastRunOutcome?.let { outcome ->
-        if (outcome !is RunResult.Failure) {
-            viewModel.dismissOutcome()
-        } else {
-            AlertDialog(
-                onDismissRequest = viewModel::dismissOutcome,
-                title = { Text("Shortcut failed") },
-                text = { Text(outcome.message) },
-                confirmButton = { TextButton(onClick = viewModel::dismissOutcome) { Text("OK") } },
-            )
+        when {
+            outcome is RunResult.Success && outcome.output != Value.Empty ->
+                RunResultDialog(outcome.output, onDismiss = viewModel::dismissOutcome)
+            outcome is RunResult.Failure ->
+                AlertDialog(
+                    onDismissRequest = viewModel::dismissOutcome,
+                    title = { Text("Shortcut failed") },
+                    text = { Text(outcome.message) },
+                    confirmButton = { TextButton(onClick = viewModel::dismissOutcome) { Text("OK") } },
+                )
+            else -> viewModel.dismissOutcome()
         }
     }
 

@@ -28,6 +28,7 @@ import androidx.lifecycle.lifecycleScope
 import com.shortcutalter.app.ShortcutAlterApp
 import com.shortcutalter.app.ui.ComposeUserInteraction
 import com.shortcutalter.app.ui.RunPromptHost
+import com.shortcutalter.app.ui.RunResultDialog
 import com.shortcutalter.app.ui.ShortcutGlyphBadge
 import com.shortcutalter.app.ui.theme.ShortcutAlterTheme
 import com.shortcutalter.core.engine.RunResult
@@ -66,15 +67,17 @@ class TilePickerActivity : ComponentActivity() {
                     running?.let { RunPromptHost(it) }
 
                     outcome?.let { result ->
-                        if (result !is RunResult.Failure) {
-                            LaunchedEffect(result) { finish() }
-                        } else {
-                            AlertDialog(
-                                onDismissRequest = { finish() },
-                                title = { Text("Shortcut failed") },
-                                text = { Text(result.message) },
-                                confirmButton = { TextButton(onClick = { finish() }) { Text("OK") } },
-                            )
+                        when {
+                            result is RunResult.Success && result.output != Value.Empty ->
+                                RunResultDialog(result.output, onDismiss = { finish() })
+                            result is RunResult.Failure ->
+                                AlertDialog(
+                                    onDismissRequest = { finish() },
+                                    title = { Text("Shortcut failed") },
+                                    text = { Text(result.message) },
+                                    confirmButton = { TextButton(onClick = { finish() }) { Text("OK") } },
+                                )
+                            else -> LaunchedEffect(result) { finish() }
                         }
                     }
                 }
