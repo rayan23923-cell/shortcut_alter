@@ -1,0 +1,42 @@
+package com.shortcutalter.app.di
+
+import android.content.Context
+import com.shortcutalter.app.data.FileShortcutRepository
+import com.shortcutalter.app.data.ShortcutRepository
+import com.shortcutalter.app.platform.PlatformActionRegistry
+import com.shortcutalter.app.platform.permissions.PermissionGate
+import com.shortcutalter.core.actions.CoreActions
+import com.shortcutalter.core.engine.ActionRegistry
+import com.shortcutalter.core.engine.ShortcutRunner
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.Dispatchers
+import java.io.File
+
+/**
+ * Manual DI root — no Hilt/Dagger. The dependency graph here is shallow and static
+ * (one repository, one registry, one runner), so a reflection-based framework would
+ * add build time and indirection without earning its keep. Grows into Hilt the day
+ * a second build variant or a scoped (per-screen) dependency shows up.
+ */
+class AppContainer(context: Context) {
+    val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    val permissionGate = PermissionGate(context) { permission ->
+        permissionRequester?.invoke(permission) ?: false
+    }
+
+    /** Set by MainActivity once its ActivityResultLauncher exists; nullable so core tests need no Activity. */
+    var permissionRequester: (suspend (String) -> Boolean)? = null
+
+    val repository: ShortcutRepository = FileShortcutRepository(
+        file = File(context.filesDir, "shortcuts.json"),
+        externalScope = appScope,
+    )
+
+    val actionRegistry: ActionRegistry = ActionRegistry(
+        CoreActions.all + PlatformActionRegistry.build(context, permissionGate),
+    )
+
+    val runner = ShortcutRunner(actionRegistry)
+}

@@ -1,0 +1,10 @@
+# Engine (pure Kotlin, no Android) — logic-heavy, review for correctness of
+# control flow, interpolation, and math.
+/core/  @TODO-engine-team
+
+# Permission surface — any change here must satisfy docs/PERMISSIONS.md.
+/app/src/main/AndroidManifest.xml  @TODO-security-review
+/app/src/main/java/com/shortcutalter/app/platform/  @TODO-security-review
+
+# UI
+/app/src/main/java/com/shortcutalter/app/ui/  @TODO-ui-team

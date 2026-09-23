@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+        Every permission below is claimed by exactly one platform action in
+        `platform/actions/*Actions.kt` (see docs/PERMISSIONS.md, generated from
+        PlatformCapability). Do not add a permission here without registering
+        the capability that needs it — CapabilityAudit (in :app tests) fails
+        the build otherwise, and code review should reject the diff.
+    -->
+    <uses-permission android:name="android.permission.VIBRATE" /> <!-- device.vibrate -->
+    <uses-permission android:name="android.permission.CAMERA" /> <!-- device.torch -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" /> <!-- interaction.notify -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" /> <!-- communication.pick_contact -->
+    <uses-feature android:name="android.hardware.camera.flash" android:required="false" />
+
+    <application
+        android:name=".ShortcutAlterApp"
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.ShortcutAlter">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
