@@ -1,5 +1,6 @@
 package com.shortcutalter.app.trigger
 
+import com.shortcutalter.app.voice.VoiceLanguageRegistry
 import com.shortcutalter.core.model.Shortcut
 import kotlin.math.min
 
@@ -11,9 +12,9 @@ import kotlin.math.min
  * counts as nothing rather than a guess):
  * 1. An exact (case-insensitive) name or [Shortcut.voicePhrase].
  * 2. A single unambiguous substring match.
- * 3. A single unambiguous *fuzzy* match — [normalizeArabic] first, so spelling variants a
- *    speech recognizer routinely produces (ة/ه, أ/إ/آ/ا, ى/ي, and tashkeel it may or may
- *    not transcribe) count as identical, then a small edit-distance budget
+ * 3. A single unambiguous *fuzzy* match — [VoiceLanguageRegistry.normalizeForFuzzyMatch]
+ *    first, so spelling variants a speech recognizer routinely produces (ة/ه, أ/إ/آ/ا, ى/ي,
+ *    and tashkeel it may or may not transcribe) count as identical, then a small edit-distance budget
  *    ([fuzzyBudget]) absorbs the rest (a dropped/added letter, one substitution) — e.g.
  *    "ساع" and "سعة" both land on "ساعة" at distance 1. Never guesses between two
  *    candidates that are equally close.
@@ -61,20 +62,15 @@ object QuickRunMatcher {
      * "افتح الباب" keeps "الباب" — only the standalone "افتح" token is dropped). */
     private fun stripCommandWords(text: String): String =
         text.split(Regex("\\s+"))
-            .filter { token -> COMMAND_WORDS.none { it.equals(token, ignoreCase = true) } }
+            .filter { token -> VoiceLanguageRegistry.commandWords.none { it.equals(token, ignoreCase = true) } }
             .joinToString(" ")
             .trim()
 
-    private val COMMAND_WORDS = listOf(
-        "شغل", "شغّل", "افتح", "نفذ", "نفّذ", "ابدأ", "ابدء", "اختصار",
-        "run", "start", "open", "execute", "launch", "shortcut", "the",
-    )
-
     private fun fuzzyMatch(query: String, aliases: List<Pair<String, Shortcut>>, fuzzySensitivity: Int): Shortcut? {
-        val normalizedQuery = normalizeArabic(query)
+        val normalizedQuery = VoiceLanguageRegistry.normalizeForFuzzyMatch(query)
         val budget = fuzzyBudget(normalizedQuery.length) + fuzzySensitivity
         val scored = aliases
-            .map { (alias, shortcut) -> shortcut to levenshtein(normalizedQuery, normalizeArabic(alias)) }
+            .map { (alias, shortcut) -> shortcut to levenshtein(normalizedQuery, VoiceLanguageRegistry.normalizeForFuzzyMatch(alias)) }
             .filter { (_, distance) -> distance <= budget }
             // A shortcut with two aliases (name + phrase) is one candidate, scored by
             // whichever alias came closest — not two separate, possibly-tying candidates.
@@ -93,26 +89,6 @@ object QuickRunMatcher {
         length <= 3 -> 1
         length <= 8 -> 2
         else -> 3
-    }
-
-    /** Case-folds and strips the Arabic spelling variation a speech recognizer (or a
-     * fast typist) routinely introduces, so it never has to survive on edit-distance
-     * budget alone: tashkeel/tatweel removed, hamza-carrying alef forms and ألف مقصورة
-     * folded to their bare letter, and ة folded to ه (the two are pronounced identically
-     * in pause form and are the single most common Arabic spelling slip). */
-    private fun normalizeArabic(text: String): String {
-        val sb = StringBuilder(text.length)
-        for (c in text.lowercase()) {
-            when (c) {
-                'ً', 'ٌ', 'ٍ', 'َ', 'ُ', 'ِ', 'ّ', 'ْ', 'ـ' -> {} // tashkeel/tatweel: drop
-                'أ', 'إ', 'آ', 'ٱ' -> sb.append('ا') // أ إ آ ٱ -> ا
-                'ى' -> sb.append('ي') // ى -> ي
-                'ة' -> sb.append('ه') // ة -> ه
-                ' ', '\t', '\n' -> {} // ignore whitespace differences entirely
-                else -> sb.append(c)
-            }
-        }
-        return sb.toString()
     }
 
     private fun levenshtein(a: String, b: String): Int {
