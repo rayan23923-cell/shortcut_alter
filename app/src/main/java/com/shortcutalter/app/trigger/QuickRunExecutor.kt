@@ -39,6 +39,7 @@ object QuickRunExecutor {
             return QuickRunOutcome.QueuedForUnlock(shortcut)
         }
 
+        container.recentRunsStore.recordRun(shortcut.id)
         container.runner.run(shortcut, HeadlessUserInteraction(context), Value.Empty)
         return QuickRunOutcome.Ran(shortcut)
     }

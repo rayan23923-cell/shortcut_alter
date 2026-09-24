@@ -9,6 +9,7 @@ import androidx.lifecycle.viewModelScope
 import com.shortcutalter.app.ai.AiGenerateResult
 import com.shortcutalter.app.ai.AiShortcutGenerator
 import com.shortcutalter.app.data.BackupManager
+import com.shortcutalter.app.data.RecentRunsStore
 import com.shortcutalter.app.data.ShortcutExporter
 import com.shortcutalter.app.data.ShortcutRepository
 import com.shortcutalter.app.platform.DocumentImporter
@@ -54,9 +55,11 @@ class LibraryViewModel(
     private val onPostQuickRunNotification: () -> Unit,
     private val onCancelQuickRunNotification: () -> Unit,
     private val aiShortcutGenerator: AiShortcutGenerator,
+    private val recentRunsStore: RecentRunsStore,
 ) : ViewModel() {
     val shortcuts: StateFlow<List<Shortcut>> = repository.shortcuts
     val triggers: StateFlow<List<TimeTrigger>> = timeTriggerRepository.triggers
+    val recentRuns = recentRunsStore.recentRuns
 
     var chargerConnectedShortcutId by mutableStateOf(chargerEventStore.connectedShortcutId())
         private set
@@ -132,6 +135,7 @@ class LibraryViewModel(
         val interaction = ComposeUserInteraction()
         runningInteraction = interaction
         viewModelScope.launch {
+            recentRunsStore.recordRun(shortcut.id)
             lastRunOutcome = runner.run(shortcut, interaction, Value.Empty)
             runningInteraction = null
         }
@@ -375,6 +379,7 @@ class LibraryViewModel(
         private val onPostQuickRunNotification: () -> Unit,
         private val onCancelQuickRunNotification: () -> Unit,
         private val aiShortcutGenerator: AiShortcutGenerator,
+        private val recentRunsStore: RecentRunsStore,
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T =
@@ -385,7 +390,7 @@ class LibraryViewModel(
                 onStartNfcRegistration, backupManager, bluetoothEventStore, airplaneModeTriggerStore,
                 shakeTriggerStore, onStartShakeService, onStopShakeService,
                 quickRunStore, onPostQuickRunNotification, onCancelQuickRunNotification,
-                aiShortcutGenerator,
+                aiShortcutGenerator, recentRunsStore,
             ) as T
     }
 }

@@ -12,6 +12,7 @@ import com.shortcutalter.app.data.BackupManager
 import com.shortcutalter.app.data.FileShortcutRepository
 import com.shortcutalter.app.data.NoteRepository
 import com.shortcutalter.app.data.RecentActionsStore
+import com.shortcutalter.app.data.RecentRunsStore
 import com.shortcutalter.app.data.ShortcutExporter
 import com.shortcutalter.app.data.ShortcutRepository
 import com.shortcutalter.app.data.TaskRepository
@@ -88,6 +89,8 @@ class AppContainer(context: Context) {
     )
 
     val recentActionsStore = RecentActionsStore(context)
+
+    val recentRunsStore = RecentRunsStore(context)
 
     val shortcutExporter = ShortcutExporter(context)
 
