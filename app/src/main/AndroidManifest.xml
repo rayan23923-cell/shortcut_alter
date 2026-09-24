@@ -19,6 +19,11 @@
     <uses-permission android:name="android.permission.READ_CALENDAR" /> <!-- calendar.find_events -->
     <uses-permission android:name="android.permission.WRITE_CALENDAR" /> <!-- calendar.add_event -->
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" /> <!-- device.bluetooth_panel -->
+    <!-- Normal permission, granted at install with no runtime prompt — but some OEM clock
+         apps (Honor/HarmonyOS's included) gate ACTION_SET_ALARM's own intent-filter behind
+         it, rejecting the intent with a "Permission Denial" before it ever reaches their
+         UI if the caller doesn't hold it. AOSP's stock Clock never required this. -->
+    <uses-permission android:name="com.android.alarm.permission.SET_ALARM" /> <!-- device.set_alarm -->
 
     <!--
         WRITE_EXTERNAL_STORAGE only matters pre-Android 10: scoped storage (API 29+)

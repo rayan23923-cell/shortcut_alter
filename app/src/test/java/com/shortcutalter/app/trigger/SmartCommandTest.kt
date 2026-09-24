@@ -44,4 +44,29 @@ class SmartCommandTest {
     fun `text with no numbers at all is not a math command`() {
         assertNull(SmartCommand.extractMathExpression("Weather"))
     }
+
+    @Test
+    fun `an alarm time is recognized in Arabic word form`() {
+        assertEquals(9 to 0, SmartCommand.parseAlarmCommand("سوّي لي منبه الساعة التاسعة"))
+        assertEquals(9 to 30, SmartCommand.parseAlarmCommand("منبه الساعة التاسعة والنصف"))
+        assertEquals(9 to 15, SmartCommand.parseAlarmCommand("نبهني الساعة التاسعة والربع"))
+        assertEquals(10 to 45, SmartCommand.parseAlarmCommand("نبهني الساعة الحادية عشرة الا ربع"))
+        assertEquals(12 to 45, SmartCommand.parseAlarmCommand("منبه الساعة الواحدة الا ربع"))
+        assertEquals(21, SmartCommand.parseAlarmCommand("منبه الساعة التاسعة مساء")?.first)
+        assertEquals(0, SmartCommand.parseAlarmCommand("منبه الساعة الثانية عشرة صباحا")?.first)
+    }
+
+    @Test
+    fun `an alarm time is recognized in digital or English form`() {
+        assertEquals(9 to 0, SmartCommand.parseAlarmCommand("set an alarm for 9"))
+        assertEquals(9 to 30, SmartCommand.parseAlarmCommand("set alarm at 9:30"))
+        assertEquals(19 to 0, SmartCommand.parseAlarmCommand("wake me up at 7 pm"))
+        assertEquals(7 to 0, SmartCommand.parseAlarmCommand("alarm at 7 am"))
+    }
+
+    @Test
+    fun `no alarm keyword means no alarm command, even with a number present`() {
+        assertNull(SmartCommand.parseAlarmCommand("شغل اختصار الطقس"))
+        assertNull(SmartCommand.parseAlarmCommand("اتصل بأحمد الساعة 9"))
+    }
 }
