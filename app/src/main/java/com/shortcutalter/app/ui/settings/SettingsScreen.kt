@@ -16,6 +16,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
@@ -164,6 +165,25 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
                 },
                 trailingContent = {
                     Switch(checked = viewModel.headsetButtonEnabled, onCheckedChange = viewModel::toggleHeadsetButtonEnabled)
+                },
+            )
+
+            ListItem(
+                headlineContent = { Text("Screenshot access") },
+                supportingContent = {
+                    Column {
+                        Text("Lets the \"Take Screenshot\" action capture the screen.")
+                        if (!viewModel.screenshotAccessEnabled()) {
+                            Text(
+                                "Not turned on yet.",
+                                color = MaterialTheme.colorScheme.error,
+                                style = MaterialTheme.typography.bodySmall,
+                            )
+                        }
+                    }
+                },
+                trailingContent = {
+                    TextButton(onClick = viewModel::openAccessibilitySettings) { Text("Open Settings") }
                 },
             )
         }

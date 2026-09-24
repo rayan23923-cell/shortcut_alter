@@ -12,9 +12,9 @@ import kotlinx.coroutines.launch
 /**
  * Handles a shortcut name typed into [QuickRunNotification]'s [RemoteInput] (or spoken via
  * [com.shortcutalter.app.widget.VoiceRunActivity], which forwards the recognized text here
- * via [EXTRA_QUERY] the same way) — delegates the actual matching and running to
- * [QuickRunExecutor] (shared with the voice UI) and posts the outcome to the notification,
- * since a RemoteInput reply has no other visible result.
+ * via [EXTRA_QUERY] the same way) — delegates the actual matching, [SmartCommand] fallback,
+ * and running to [QuickRunExecutor] (shared with the voice UI) and posts the outcome to the
+ * notification, since a RemoteInput reply has no other visible result.
  */
 class QuickRunReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -29,6 +29,9 @@ class QuickRunReceiver : BroadcastReceiver() {
                     is QuickRunOutcome.Ran -> QuickRunNotification.post(context, "Ran \"${outcome.shortcut.name}\"")
                     is QuickRunOutcome.QueuedForUnlock ->
                         QuickRunNotification.post(context, "Will run \"${outcome.shortcut.name}\" once you unlock")
+                    // SmartCommand already gave its own feedback (the ephemeral shortcut's
+                    // "Show Result" step, or its own "unlock first" notice) — nothing more to post.
+                    QuickRunOutcome.SmartHandled -> {}
                     QuickRunOutcome.NoMatch -> QuickRunNotification.post(context, "No single shortcut matches \"$query\"")
                 }
             } finally {

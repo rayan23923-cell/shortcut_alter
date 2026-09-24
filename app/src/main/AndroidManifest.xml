@@ -350,5 +350,22 @@
                 <action android:name="android.service.notification.NotificationListenerService" />
             </intent-filter>
         </service>
+
+        <!-- "Take Screenshot" (see ScreenshotAccessibilityService's doc comment) — the
+             standard, required pattern for an accessibility service: only the system can
+             bind to it, and "Screenshot access" for this app must be turned on separately
+             in Settings > Accessibility, a special permission with no runtime dialog. -->
+        <service
+            android:name=".trigger.ScreenshotAccessibilityService"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/screenshot_accessibility_service" />
+        </service>
     </application>
 </manifest>

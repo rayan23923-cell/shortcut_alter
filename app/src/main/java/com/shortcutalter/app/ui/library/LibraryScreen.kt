@@ -16,6 +16,7 @@ import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.MicOff
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.RecordVoiceOver
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.AirplanemodeActive
 import androidx.compose.material.icons.filled.Bluetooth
@@ -51,15 +52,16 @@ fun LibraryScreen(
     onCreate: (Shortcut) -> Unit,
     onEdit: (String) -> Unit,
     onOpenWidgets: () -> Unit,
+    onOpenMessages: () -> Unit,
     onOpenSettings: () -> Unit,
 ) {
     val shortcuts by viewModel.shortcuts.collectAsStateWithLifecycle()
     val triggers by viewModel.triggers.collectAsStateWithLifecycle()
     var schedulingShortcut by remember { mutableStateOf<Shortcut?>(null) }
     var wifiTriggerShortcut by remember { mutableStateOf<Shortcut?>(null) }
-    var notificationTriggerShortcut by remember { mutableStateOf<Shortcut?>(null) }
     var confirmingRestore by remember { mutableStateOf(false) }
     var movingShortcut by remember { mutableStateOf<Shortcut?>(null) }
+    var voicePhraseShortcut by remember { mutableStateOf<Shortcut?>(null) }
     var collapsedFolders by remember { mutableStateOf(emptySet<String>()) }
 
     Scaffold(
@@ -74,6 +76,7 @@ fun LibraryScreen(
                         )
                     }
                     IconButton(onClick = onOpenWidgets) { Icon(Icons.Default.Widgets, "Widgets") }
+                    IconButton(onClick = onOpenMessages) { Icon(Icons.Default.Notifications, "Messages") }
                     IconButton(onClick = { viewModel.import() }) { Icon(Icons.Default.FileUpload, "Import shortcut") }
                     IconButton(onClick = { viewModel.backup() }) { Icon(Icons.Default.CloudUpload, "Back up library") }
                     IconButton(onClick = { confirmingRestore = true }) { Icon(Icons.Default.CloudDownload, "Restore library") }
@@ -102,8 +105,8 @@ fun LibraryScreen(
                         onEdit = onEdit,
                         onSchedule = { schedulingShortcut = it },
                         onWifiTrigger = { wifiTriggerShortcut = it },
-                        onNotificationTrigger = { notificationTriggerShortcut = it },
                         onMoveToFolder = { movingShortcut = it },
+                        onVoicePhrase = { voicePhraseShortcut = it },
                     )
                 }
                 folders.forEach { folder ->
@@ -125,8 +128,8 @@ fun LibraryScreen(
                                 onEdit = onEdit,
                                 onSchedule = { schedulingShortcut = it },
                                 onWifiTrigger = { wifiTriggerShortcut = it },
-                                onNotificationTrigger = { notificationTriggerShortcut = it },
                                 onMoveToFolder = { movingShortcut = it },
+                                onVoicePhrase = { voicePhraseShortcut = it },
                                 modifier = Modifier.padding(start = 16.dp),
                             )
                         }
@@ -209,23 +212,6 @@ fun LibraryScreen(
         )
     }
 
-    notificationTriggerShortcut?.let { shortcut ->
-        val isCurrent = viewModel.notificationTriggerShortcutId == shortcut.id
-        NotificationTriggerDialog(
-            shortcut = shortcut,
-            accessEnabled = viewModel.notificationAccessEnabled(),
-            existingAppPackage = if (isCurrent) viewModel.notificationTriggerAppPackage else null,
-            existingKeyword = if (isCurrent) viewModel.notificationTriggerKeyword else null,
-            onOpenSettings = viewModel::openNotificationAccessSettings,
-            onSet = { appPackage, keyword ->
-                viewModel.setNotificationTrigger(shortcut.id, appPackage, keyword)
-                notificationTriggerShortcut = null
-            },
-            onClear = { viewModel.clearNotificationTrigger(); notificationTriggerShortcut = null },
-            onDismiss = { notificationTriggerShortcut = null },
-        )
-    }
-
     viewModel.backupError?.let { message ->
         AlertDialog(
             onDismissRequest = viewModel::dismissBackupError,
@@ -257,6 +243,15 @@ fun LibraryScreen(
             onDismiss = { movingShortcut = null },
         )
     }
+
+    voicePhraseShortcut?.let { shortcut ->
+        VoicePhraseDialog(
+            shortcut = shortcut,
+            onSet = { phrase -> viewModel.setVoicePhrase(shortcut, phrase); voicePhraseShortcut = null },
+            onClear = { viewModel.setVoicePhrase(shortcut, null); voicePhraseShortcut = null },
+            onDismiss = { voicePhraseShortcut = null },
+        )
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -267,8 +262,8 @@ private fun ShortcutRow(
     onEdit: (String) -> Unit,
     onSchedule: (Shortcut) -> Unit,
     onWifiTrigger: (Shortcut) -> Unit,
-    onNotificationTrigger: (Shortcut) -> Unit,
     onMoveToFolder: (Shortcut) -> Unit,
+    onVoicePhrase: (Shortcut) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
@@ -298,6 +293,11 @@ private fun ShortcutRow(
                             text = { Text("Move to Folder") },
                             leadingIcon = { Icon(Icons.Default.Folder, null) },
                             onClick = { menuExpanded = false; onMoveToFolder(shortcut) },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(if (shortcut.voicePhrase != null) "Voice Phrase ✓" else "Voice Phrase") },
+                            leadingIcon = { Icon(Icons.Default.RecordVoiceOver, null) },
+                            onClick = { menuExpanded = false; onVoicePhrase(shortcut) },
                         )
                         DropdownMenuItem(
                             text = { Text("Schedule") },
@@ -350,13 +350,6 @@ private fun ShortcutRow(
                             },
                             leadingIcon = { Icon(Icons.Default.Wifi, null) },
                             onClick = { menuExpanded = false; onWifiTrigger(shortcut) },
-                        )
-                        DropdownMenuItem(
-                            text = {
-                                Text(if (viewModel.notificationTriggerShortcutId == shortcut.id) "On Notification ✓" else "Run on Notification")
-                            },
-                            leadingIcon = { Icon(Icons.Default.Notifications, null) },
-                            onClick = { menuExpanded = false; onNotificationTrigger(shortcut) },
                         )
                         DropdownMenuItem(
                             text = { Text("Register NFC Tag") },
@@ -491,6 +484,47 @@ private fun MoveToFolderDialog(
 }
 
 @Composable
+private fun VoicePhraseDialog(
+    shortcut: Shortcut,
+    onSet: (phrase: String) -> Unit,
+    onClear: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var phrase by remember { mutableStateOf(shortcut.voicePhrase.orEmpty()) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Voice phrase for \"${shortcut.name}\"") },
+        text = {
+            Column {
+                Text(
+                    "Say this instead of the shortcut's name to run it — the name still " +
+                        "works too, this is just an extra alias (e.g. \"يلا نطلع\" for a " +
+                        "shortcut actually named \"Leave for Work\").",
+                )
+                Spacer(Modifier.height(12.dp))
+                OutlinedTextField(
+                    value = phrase,
+                    onValueChange = { phrase = it },
+                    label = { Text("Voice phrase") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onSet(phrase) }, enabled = phrase.isNotBlank()) { Text("Set") }
+        },
+        dismissButton = {
+            Row {
+                if (shortcut.voicePhrase != null) TextButton(onClick = onClear) { Text("Remove") }
+                TextButton(onClick = onDismiss) { Text("Cancel") }
+            }
+        },
+    )
+}
+
+@Composable
 private fun WifiTriggerDialog(
     shortcut: Shortcut,
     existingSsid: String?,
@@ -521,77 +555,6 @@ private fun WifiTriggerDialog(
         dismissButton = {
             Row {
                 if (existingSsid != null) TextButton(onClick = onClear) { Text("Remove") }
-                TextButton(onClick = onDismiss) { Text("Cancel") }
-            }
-        },
-    )
-}
-
-@Composable
-private fun NotificationTriggerDialog(
-    shortcut: Shortcut,
-    accessEnabled: Boolean,
-    existingAppPackage: String?,
-    existingKeyword: String?,
-    onOpenSettings: () -> Unit,
-    onSet: (appPackage: String?, keyword: String?) -> Unit,
-    onClear: () -> Unit,
-    onDismiss: () -> Unit,
-) {
-    var appPackage by remember { mutableStateOf(existingAppPackage.orEmpty()) }
-    var keyword by remember { mutableStateOf(existingKeyword.orEmpty()) }
-    val hasExisting = existingAppPackage != null || existingKeyword != null
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("Run \"${shortcut.name}\" on notification") },
-        text = {
-            Column {
-                Text(
-                    "Runs automatically when a matching notification arrives — even while " +
-                        "the screen is locked. Needs \"Notification access\", a special " +
-                        "permission granted from Settings, not a runtime dialog.",
-                )
-                if (!accessEnabled) {
-                    Spacer(Modifier.height(12.dp))
-                    Text(
-                        "Notification access isn't granted yet.",
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                    TextButton(onClick = onOpenSettings) { Text("Open Settings") }
-                }
-                Spacer(Modifier.height(12.dp))
-                OutlinedTextField(
-                    value = appPackage,
-                    onValueChange = { appPackage = it },
-                    label = { Text("App package (optional, e.g. com.whatsapp)") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                Spacer(Modifier.height(8.dp))
-                OutlinedTextField(
-                    value = keyword,
-                    onValueChange = { keyword = it },
-                    label = { Text("Contains text (optional)") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                if (appPackage.isBlank() && keyword.isBlank()) {
-                    Spacer(Modifier.height(8.dp))
-                    Text(
-                        "With no filter, this fires on every notification on the device.",
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = { onSet(appPackage.ifBlank { null }, keyword.ifBlank { null }) }) { Text("Set") }
-        },
-        dismissButton = {
-            Row {
-                if (hasExisting) TextButton(onClick = onClear) { Text("Remove") }
                 TextButton(onClick = onDismiss) { Text("Cancel") }
             }
         },

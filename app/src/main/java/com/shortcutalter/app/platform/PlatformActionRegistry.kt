@@ -24,6 +24,7 @@ import com.shortcutalter.app.platform.actions.RunIntentActions
 import com.shortcutalter.app.platform.actions.SettingsPanelActions
 import com.shortcutalter.app.platform.actions.SpeechActions
 import com.shortcutalter.app.platform.actions.TorchActions
+import com.shortcutalter.app.platform.actions.TranslateActions
 import com.shortcutalter.app.platform.actions.VibrationActions
 import com.shortcutalter.app.platform.actions.VolumeActions
 import com.shortcutalter.app.platform.actions.WeatherActions
@@ -71,6 +72,7 @@ object PlatformActionRegistry {
             AudioActions(appContext, permissions, filePicker).all +
             CalendarActions(appContext, permissions).all +
             GeocodeActions(appContext).all +
-            WeatherActions.all
+            WeatherActions.all +
+            TranslateActions().all
     }
 }

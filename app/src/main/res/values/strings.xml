@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">Shortcut Alter</string>
+    <string name="screenshot_service_description">Lets Shortcut Alter\'s \"Take Screenshot\" action capture the screen. Doesn\'t read screen content otherwise.</string>
 </resources>

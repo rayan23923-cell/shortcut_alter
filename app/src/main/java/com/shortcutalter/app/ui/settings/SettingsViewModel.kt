@@ -28,6 +28,8 @@ class SettingsViewModel(
     private val onStopFloatingButton: () -> Unit,
     private val onStartHeadsetButtonService: () -> Unit,
     private val onStopHeadsetButtonService: () -> Unit,
+    private val isScreenshotAccessEnabled: () -> Boolean,
+    private val onOpenAccessibilitySettings: () -> Unit,
 ) : ViewModel() {
     var floatingButtonEnabled by mutableStateOf(floatingButtonStore.enabled)
         private set
@@ -54,6 +56,12 @@ class SettingsViewModel(
 
     var headsetButtonEnabled by mutableStateOf(headsetButtonStore.enabled)
         private set
+
+    /** No request-and-result flow exists for this either (special, Settings-only
+     * permission) — just re-checks the live state on demand, e.g. right before rendering. */
+    fun screenshotAccessEnabled(): Boolean = isScreenshotAccessEnabled()
+
+    fun openAccessibilitySettings() = onOpenAccessibilitySettings()
 
     /** "Display over other apps" is a *special* permission (same shape as
      * `PermissionGate.ensureWriteSettings`) — Android grants it only through a Settings
@@ -141,6 +149,8 @@ class SettingsViewModel(
         private val onStopFloatingButton: () -> Unit,
         private val onStartHeadsetButtonService: () -> Unit,
         private val onStopHeadsetButtonService: () -> Unit,
+        private val isScreenshotAccessEnabled: () -> Boolean,
+        private val onOpenAccessibilitySettings: () -> Unit,
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T =
@@ -156,6 +166,8 @@ class SettingsViewModel(
                 onStopFloatingButton,
                 onStartHeadsetButtonService,
                 onStopHeadsetButtonService,
+                isScreenshotAccessEnabled,
+                onOpenAccessibilitySettings,
             ) as T
     }
 }

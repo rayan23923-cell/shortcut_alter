@@ -25,9 +25,10 @@ import com.shortcutalter.app.trigger.FloatingButtonStore
 import com.shortcutalter.app.trigger.HeadsetButtonService
 import com.shortcutalter.app.trigger.HeadsetButtonStore
 import com.shortcutalter.app.trigger.NfcTagRepository
+import com.shortcutalter.app.trigger.NotificationRuleRepository
 import com.shortcutalter.app.trigger.NotificationTriggerService
-import com.shortcutalter.app.trigger.NotificationTriggerStore
 import com.shortcutalter.app.trigger.QuickRunStore
+import com.shortcutalter.app.trigger.ScreenshotAccessibilityService
 import com.shortcutalter.app.trigger.ShakeDetectorService
 import com.shortcutalter.app.trigger.ShakeTriggerStore
 import com.shortcutalter.app.trigger.TimeTriggerRepository
@@ -159,7 +160,7 @@ class AppContainer(context: Context) {
         context.stopService(Intent(context, HeadsetButtonService::class.java))
     }
 
-    val notificationTriggerStore = NotificationTriggerStore(context)
+    val notificationRuleRepository = NotificationRuleRepository(File(context.filesDir, "notification_rules.json"))
 
     /** No request-and-result flow exists for "Notification access" either (same shape
      * as WRITE_SETTINGS/overlay) — the user finds Settings' notification-access screen
@@ -168,6 +169,14 @@ class AppContainer(context: Context) {
 
     val openNotificationAccessSettings: () -> Unit = {
         context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
+
+    /** Same special-permission shape as [isNotificationAccessEnabled]/[openNotificationAccessSettings]
+     * above, for "Take Screenshot"'s accessibility service instead of the notification listener. */
+    val isScreenshotAccessEnabled: () -> Boolean = { ScreenshotAccessibilityService.isEnabled() }
+
+    val openAccessibilitySettings: () -> Unit = {
+        context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 
     val nfcTagRepository = NfcTagRepository(File(context.filesDir, "nfc_tags.json"))

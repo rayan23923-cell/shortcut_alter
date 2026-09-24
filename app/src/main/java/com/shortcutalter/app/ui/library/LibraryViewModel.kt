@@ -15,7 +15,6 @@ import com.shortcutalter.app.trigger.AirplaneModeTriggerStore
 import com.shortcutalter.app.trigger.BluetoothEventStore
 import com.shortcutalter.app.trigger.BootTriggerStore
 import com.shortcutalter.app.trigger.ChargerEventStore
-import com.shortcutalter.app.trigger.NotificationTriggerStore
 import com.shortcutalter.app.trigger.QuickRunStore
 import com.shortcutalter.app.trigger.ShakeTriggerStore
 import com.shortcutalter.app.trigger.TimeTriggerRepository
@@ -52,9 +51,6 @@ class LibraryViewModel(
     private val quickRunStore: QuickRunStore,
     private val onPostQuickRunNotification: () -> Unit,
     private val onCancelQuickRunNotification: () -> Unit,
-    private val notificationTriggerStore: NotificationTriggerStore,
-    private val isNotificationAccessEnabled: () -> Boolean,
-    private val onOpenNotificationAccessSettings: () -> Unit,
 ) : ViewModel() {
     val shortcuts: StateFlow<List<Shortcut>> = repository.shortcuts
     val triggers: StateFlow<List<TimeTrigger>> = timeTriggerRepository.triggers
@@ -87,13 +83,6 @@ class LibraryViewModel(
         private set
     var quickRunPermissionError by mutableStateOf<String?>(null)
         private set
-    var notificationTriggerShortcutId by mutableStateOf(notificationTriggerStore.shortcutId())
-        private set
-    var notificationTriggerAppPackage by mutableStateOf(notificationTriggerStore.appPackage())
-        private set
-    var notificationTriggerKeyword by mutableStateOf(notificationTriggerStore.keyword())
-        private set
-
     var runningInteraction by mutableStateOf<ComposeUserInteraction?>(null)
         private set
     var lastRunOutcome by mutableStateOf<RunResult?>(null)
@@ -112,6 +101,13 @@ class LibraryViewModel(
      * `null`/blank moves the shortcut back to "no folder". */
     fun setFolder(shortcut: Shortcut, folder: String?) = viewModelScope.launch {
         repository.save(shortcut.copy(folder = folder?.trim()?.ifBlank { null }))
+    }
+
+    /** A custom voice-command alias, unrelated to the shortcut's real name if the user
+     * wants — [QuickRunMatcher] matches either one. `null`/blank clears it (the real
+     * name keeps working either way). */
+    fun setVoicePhrase(shortcut: Shortcut, phrase: String?) = viewModelScope.launch {
+        repository.save(shortcut.copy(voicePhrase = phrase?.trim()?.ifBlank { null }))
     }
 
     fun delete(id: String) = viewModelScope.launch {
@@ -330,31 +326,6 @@ class LibraryViewModel(
 
     fun dismissQuickRunPermissionError() { quickRunPermissionError = null }
 
-    /** "Notification access" has no request-and-result flow at all (see
-     * AppContainer.isNotificationAccessEnabled's doc comment) — this just re-checks
-     * the live Settings state on demand, e.g. right before showing the trigger dialog. */
-    fun notificationAccessEnabled(): Boolean = isNotificationAccessEnabled()
-
-    fun openNotificationAccessSettings() = onOpenNotificationAccessSettings()
-
-    /** One shortcut runs on a matching notification — [appPackage]/[keyword] are both
-     * optional filters (blank/null means "don't filter on this"), same one-slot shape
-     * as every other trigger. No permission to request here (see above); the dialog
-     * just needs to tell the user to go grant it themselves if it isn't on yet. */
-    fun setNotificationTrigger(shortcutId: String, appPackage: String?, keyword: String?) {
-        notificationTriggerStore.set(shortcutId, appPackage, keyword)
-        notificationTriggerShortcutId = shortcutId
-        notificationTriggerAppPackage = appPackage?.trim()?.ifBlank { null }
-        notificationTriggerKeyword = keyword?.trim()?.ifBlank { null }
-    }
-
-    fun clearNotificationTrigger() {
-        notificationTriggerStore.clear()
-        notificationTriggerShortcutId = null
-        notificationTriggerAppPackage = null
-        notificationTriggerKeyword = null
-    }
-
     class Factory(
         private val repository: ShortcutRepository,
         private val runner: ShortcutRunner,
@@ -376,9 +347,6 @@ class LibraryViewModel(
         private val quickRunStore: QuickRunStore,
         private val onPostQuickRunNotification: () -> Unit,
         private val onCancelQuickRunNotification: () -> Unit,
-        private val notificationTriggerStore: NotificationTriggerStore,
-        private val isNotificationAccessEnabled: () -> Boolean,
-        private val onOpenNotificationAccessSettings: () -> Unit,
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T =
@@ -389,7 +357,6 @@ class LibraryViewModel(
                 onStartNfcRegistration, backupManager, bluetoothEventStore, airplaneModeTriggerStore,
                 shakeTriggerStore, onStartShakeService, onStopShakeService,
                 quickRunStore, onPostQuickRunNotification, onCancelQuickRunNotification,
-                notificationTriggerStore, isNotificationAccessEnabled, onOpenNotificationAccessSettings,
             ) as T
     }
 }
