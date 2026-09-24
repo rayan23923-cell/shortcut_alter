@@ -11,6 +11,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -37,6 +38,7 @@ import com.shortcutalter.core.model.Shortcut
  * shortcut: this shows real shortcuts doing real work, just not yet the "smart" subset the
  * mockup implies).
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     viewModel: LibraryViewModel,
@@ -177,6 +179,7 @@ private fun QuickShortcutTile(shortcut: Shortcut, onClick: () -> Unit) {
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun RecentCommandRow(shortcut: Shortcut, ranAt: Long, onClick: () -> Unit) {
     ListItem(

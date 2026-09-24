@@ -1,6 +1,7 @@
 package com.shortcutalter.app.ui.nav
 
 import android.content.Intent
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Home
