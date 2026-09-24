@@ -56,18 +56,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
         },
     ) { padding ->
         Column(modifier = Modifier.padding(padding).verticalScroll(rememberScrollState())) {
-            ListItem(
-                headlineContent = { Text("Floating shortcut button") },
-                supportingContent = {
-                    Text(
-                        "A draggable bubble you can put anywhere on screen, in any app — like " +
-                            "iPhone's AssistiveTouch — to type or say a shortcut's name.",
-                    )
-                },
-                trailingContent = {
-                    Switch(checked = viewModel.floatingButtonEnabled, onCheckedChange = viewModel::setFloatingButtonEnabled)
-                },
-            )
+            SectionHeader("Voice & Language")
 
             ListItem(
                 headlineContent = { Text("Listening border style") },
@@ -178,6 +167,38 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
             )
 
             ListItem(
+                headlineContent = { Text("Voice command language packs") },
+                supportingContent = {
+                    Text("Which languages/dialects a typed or spoken shortcut name is matched against.")
+                },
+            )
+            LazyRow(modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 8.dp)) {
+                items(VoiceLanguageRegistry.packs) { pack ->
+                    FilterChip(
+                        modifier = Modifier.padding(end = 8.dp),
+                        selected = pack.code in viewModel.enabledVoicePacks,
+                        onClick = { viewModel.toggleVoicePack(pack.code, pack.code !in viewModel.enabledVoicePacks) },
+                        label = { Text(pack.displayName) },
+                    )
+                }
+            }
+
+            SectionHeader("General")
+
+            ListItem(
+                headlineContent = { Text("Floating shortcut button") },
+                supportingContent = {
+                    Text(
+                        "A draggable bubble you can put anywhere on screen, in any app — like " +
+                            "iPhone's AssistiveTouch — to type or say a shortcut's name.",
+                    )
+                },
+                trailingContent = {
+                    Switch(checked = viewModel.floatingButtonEnabled, onCheckedChange = viewModel::setFloatingButtonEnabled)
+                },
+            )
+
+            ListItem(
                 headlineContent = { Text("Screenshot access") },
                 supportingContent = {
                     Column {
@@ -214,23 +235,6 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
                     TextButton(onClick = viewModel::openRingerAccessSettings) { Text("Open Settings") }
                 },
             )
-
-            ListItem(
-                headlineContent = { Text("Voice command language packs") },
-                supportingContent = {
-                    Text("Which languages/dialects a typed or spoken shortcut name is matched against.")
-                },
-            )
-            LazyRow(modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 8.dp)) {
-                items(VoiceLanguageRegistry.packs) { pack ->
-                    FilterChip(
-                        modifier = Modifier.padding(end = 8.dp),
-                        selected = pack.code in viewModel.enabledVoicePacks,
-                        onClick = { viewModel.toggleVoicePack(pack.code, pack.code !in viewModel.enabledVoicePacks) },
-                        label = { Text(pack.displayName) },
-                    )
-                }
-            }
 
             ListItem(
                 headlineContent = { Text("Anthropic API key") },
@@ -275,6 +279,20 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
             confirmButton = { TextButton(onClick = viewModel::dismissOverlayPermissionError) { Text("OK") } },
         )
     }
+}
+
+/** UI Redesign Phase ي (docs/UI_REDESIGN_PLAN.md) — a plain section label, not a navigable
+ * sub-screen: grouping every existing setting under "Voice & Language"/"General" headers
+ * matches the mockup's visual organization without the risk of restructuring navigation or
+ * moving state around sub-screens for ~15 real settings accumulated across Phases 1-8. */
+@Composable
+private fun SectionHeader(title: String) {
+    Text(
+        title,
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 4.dp),
+    )
 }
 
 @Composable
