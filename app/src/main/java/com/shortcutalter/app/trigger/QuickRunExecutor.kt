@@ -11,16 +11,19 @@ import com.shortcutalter.core.engine.Value
  * RemoteInput reply) and `VoiceRunActivity` (a spoken query) — matches [query] against the
  * whole shortcut library with [QuickRunMatcher], then runs it immediately if the device is
  * unlocked or queues it for [UnlockPendingRunReceiver] if locked, exactly like the app's own
- * "never run anything sight-unseen on a locked screen" rule already required. Pulled out
- * from [QuickRunReceiver] so the voice UI can react to the actual [QuickRunOutcome] instead
- * of firing a broadcast and hoping — Siri-style feedback needs to *know* whether it ran.
+ * "never run anything sight-unseen on a locked screen" rule already required. When nothing
+ * in the library matches, [SmartCommand] gets a turn (arithmetic, "call so-and-so"...)
+ * before this gives up as [QuickRunOutcome.NoMatch] — same fallback order [QuickRunReceiver]
+ * used before this was pulled out of it, so the voice UI can react to the actual
+ * [QuickRunOutcome] instead of firing a broadcast and hoping — Siri-style feedback needs to
+ * *know* whether it ran.
  */
 object QuickRunExecutor {
     suspend fun execute(context: Context, query: String): QuickRunOutcome {
         val container = (context.applicationContext as ShortcutAlterApp).container
         val fuzzySensitivity = QuickRunStore(context).fuzzySensitivity
         val shortcut = QuickRunMatcher.match(query, container.repository.shortcuts.value, fuzzySensitivity)
-            ?: return QuickRunOutcome.NoMatch
+            ?: return if (SmartCommand.tryHandle(context, query)) QuickRunOutcome.SmartHandled else QuickRunOutcome.NoMatch
 
         val keyguard = context.getSystemService(KeyguardManager::class.java)
         if (keyguard?.isKeyguardLocked == true) {
