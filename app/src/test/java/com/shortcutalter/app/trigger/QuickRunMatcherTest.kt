@@ -71,4 +71,11 @@ class QuickRunMatcherTest {
     fun `fuzzy matching does not fire on something that is not actually close`() {
         assertNull(QuickRunMatcher.match("Lights", listOf(shortcut("ساعة"))))
     }
+
+    @Test
+    fun `a spoken run-command sentence has its filler words stripped before matching`() {
+        assertEquals("ساعة", QuickRunMatcher.match("شغل اختصار ساعة", arabic)?.name)
+        assertEquals("ساعة", QuickRunMatcher.match("شغّل ساعة", arabic)?.name)
+        assertEquals("Lights Off", QuickRunMatcher.match("run the lights off shortcut", library)?.name)
+    }
 }

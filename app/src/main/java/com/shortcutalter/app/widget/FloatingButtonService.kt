@@ -8,7 +8,9 @@ import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.MotionEvent
@@ -22,9 +24,10 @@ import com.shortcutalter.app.trigger.FloatingButtonStore
 import kotlin.math.abs
 
 /**
- * A draggable, always-on-top bubble that expands into "Type"/"Say" buttons on tap — the
- * on-screen equivalent of [QuickRunNotification]'s two actions, for when the notification
- * shade isn't open. Plain [View]s, not Compose: a [WindowManager] overlay has no natural
+ * A draggable, always-on-top bubble that expands into "Type"/"Say" buttons on tap, and
+ * jumps straight into voice mode on a long press — the on-screen equivalent of
+ * [QuickRunNotification]'s two actions, for when the notification shade isn't open. Plain
+ * [View]s, not Compose: a [WindowManager] overlay has no natural
  * `LifecycleOwner`/`ViewModelStoreOwner`/`SavedStateRegistryOwner` the way an Activity
  * does, and standing one up just to host two buttons would be more code than the classic
  * View approach every "chat heads"-style Android app already uses.
@@ -146,15 +149,25 @@ class FloatingButtonService : Service() {
         setupDragAndTap(store)
     }
 
-    /** One touch listener drives drag, tap-to-expand and tap-outside-to-collapse — a
-     * `dispatchTouchEvent`-level override would need its own Window/View hierarchy, more
-     * machinery than this bubble's single hit target justifies. */
+    /** One touch listener drives drag, tap-to-expand, long-press-to-speak and
+     * tap-outside-to-collapse — a `dispatchTouchEvent`-level override would need its own
+     * Window/View hierarchy, more machinery than this bubble's single hit target justifies. */
     private fun setupDragAndTap(store: FloatingButtonStore) {
         var downRawX = 0f
         var downRawY = 0f
         var downParamX = 0
         var downParamY = 0
         var dragging = false
+        var longPressTriggered = false
+        val longPressHandler = Handler(Looper.getMainLooper())
+        // Long-pressing the bubble jumps straight into voice mode — the same destination
+        // the expand-then-tap-the-mic path reaches, but without the extra step, since
+        // holding it down is the more natural "talk to it" gesture.
+        val longPressRunnable = Runnable {
+            longPressTriggered = true
+            if (expanded) collapse()
+            startActivity(Intent(this, VoiceRunActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        }
 
         bubble.setOnTouchListener { _, event ->
             when (event.action) {
@@ -164,12 +177,17 @@ class FloatingButtonService : Service() {
                     downParamX = params.x
                     downParamY = params.y
                     dragging = false
+                    longPressTriggered = false
+                    longPressHandler.postDelayed(longPressRunnable, android.view.ViewConfiguration.getLongPressTimeout().toLong())
                     true
                 }
                 MotionEvent.ACTION_MOVE -> {
                     val dx = (event.rawX - downRawX).toInt()
                     val dy = (event.rawY - downRawY).toInt()
-                    if (!dragging && (abs(dx) > TOUCH_SLOP_PX || abs(dy) > TOUCH_SLOP_PX)) dragging = true
+                    if (!dragging && (abs(dx) > TOUCH_SLOP_PX || abs(dy) > TOUCH_SLOP_PX)) {
+                        dragging = true
+                        longPressHandler.removeCallbacks(longPressRunnable)
+                    }
                     if (dragging) {
                         params.x = downParamX + dx
                         params.y = downParamY + dy
@@ -178,12 +196,19 @@ class FloatingButtonService : Service() {
                     true
                 }
                 MotionEvent.ACTION_UP -> {
-                    if (dragging) {
-                        store.x = params.x
-                        store.y = params.y
-                    } else {
-                        toggleExpanded()
+                    longPressHandler.removeCallbacks(longPressRunnable)
+                    when {
+                        longPressTriggered -> {} // already handled by longPressRunnable
+                        dragging -> {
+                            store.x = params.x
+                            store.y = params.y
+                        }
+                        else -> toggleExpanded()
                     }
+                    true
+                }
+                MotionEvent.ACTION_CANCEL -> {
+                    longPressHandler.removeCallbacks(longPressRunnable)
                     true
                 }
                 else -> false
@@ -220,7 +245,7 @@ class FloatingButtonService : Service() {
         }
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle("Floating shortcut button is on")
-            .setContentText("Drag it anywhere; tap it to type or say a shortcut's name")
+            .setContentText("Drag it anywhere; tap to type or say a shortcut's name, or hold it down to talk right away")
             .setSmallIcon(R.drawable.ic_notification)
             .setOngoing(true)
             .build()

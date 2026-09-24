@@ -17,15 +17,39 @@ import kotlin.math.min
  *    ([fuzzyBudget]) absorbs the rest (a dropped/added letter, one substitution) — e.g.
  *    "ساع" and "سعة" both land on "ساعة" at distance 1. Never guesses between two
  *    candidates that are equally close.
+ *
+ * Before any of that, [stripCommandWords] removes the verb/noun a spoken command naturally
+ * carries around the shortcut's actual name ("شغل اختصار الطقس", "run the weather shortcut")
+ * — [VoiceRunActivity] hands over the whole sentence verbatim, and without this step every
+ * step above would be comparing that whole sentence against a name, not the name alone.
  */
 object QuickRunMatcher {
     fun match(query: String, shortcuts: List<Shortcut>): Shortcut? {
-        val q = query.trim()
+        val q = stripCommandWords(query.trim())
         if (q.isEmpty()) return null
         shortcuts.firstOrNull { it.name.equals(q, ignoreCase = true) }?.let { return it }
         shortcuts.filter { it.name.contains(q, ignoreCase = true) }.singleOrNull()?.let { return it }
         return fuzzyMatch(q, shortcuts)
     }
+
+    /** Strips filler words a spoken (or typed) run-command sentence carries around the
+     * actual shortcut name, in both Arabic and English, then rejoins whatever whitespace
+     * that leaves behind. Splits on whitespace and drops whole tokens, rather than a
+     * `\b`-based regex replace — Java's `\b` is defined in terms of `\w`, which by default
+     * only covers ASCII letters, so it never finds a boundary around an Arabic word at all
+     * (every character on both sides is equally "non-word"). Whole-token comparison also
+     * means it never eats a substring inside the shortcut's own name (a shortcut named
+     * "افتح الباب" keeps "الباب" — only the standalone "افتح" token is dropped). */
+    private fun stripCommandWords(text: String): String =
+        text.split(Regex("\\s+"))
+            .filter { token -> COMMAND_WORDS.none { it.equals(token, ignoreCase = true) } }
+            .joinToString(" ")
+            .trim()
+
+    private val COMMAND_WORDS = listOf(
+        "شغل", "شغّل", "افتح", "نفذ", "نفّذ", "ابدأ", "ابدء", "اختصار",
+        "run", "start", "open", "execute", "launch", "shortcut", "the",
+    )
 
     private fun fuzzyMatch(query: String, shortcuts: List<Shortcut>): Shortcut? {
         val normalizedQuery = normalizeArabic(query)
