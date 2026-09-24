@@ -20,16 +20,19 @@ class AlarmActions(private val context: Context) {
                 ParamSpec("hour", "Hour (0-23)", ParamKind.NUMBER, "7"),
                 ParamSpec("minute", "Minute (0-59)", ParamKind.NUMBER, "0"),
                 ParamSpec("label", "Label", default = "Shortcut Alter"),
+                ParamSpec("days", "Repeat on (optional — Mon,Wed,Fri or الأحد,الاثنين — blank = one-time)"),
             ),
         ),
     ) { input, ctx ->
         val hour = input.number("hour").toInt()
         val minute = input.number("minute").toInt()
         if (hour !in 0..23 || minute !in 0..59) throw ShortcutException("Hour must be 0-23 and minute 0-59")
+        val days = AlarmDays.parse(input.text("days"))
         val intent = Intent(AlarmClock.ACTION_SET_ALARM).apply {
             putExtra(AlarmClock.EXTRA_HOUR, hour)
             putExtra(AlarmClock.EXTRA_MINUTES, minute)
             putExtra(AlarmClock.EXTRA_MESSAGE, input.text("label"))
+            if (days.isNotEmpty()) putIntegerArrayListExtra(AlarmClock.EXTRA_DAYS, ArrayList(days))
         }
         launch(intent, "set an alarm")
         ctx.lastResult
