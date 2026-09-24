@@ -12,19 +12,26 @@ import com.shortcutalter.core.engine.Value
  * whole shortcut library with [QuickRunMatcher], then runs it immediately if the device is
  * unlocked or queues it for [UnlockPendingRunReceiver] if locked, exactly like the app's own
  * "never run anything sight-unseen on a locked screen" rule already required. When nothing
- * in the library matches, [SmartCommand] gets a turn (arithmetic, "call so-and-so"...)
- * before this gives up as [QuickRunOutcome.NoMatch] — same fallback order [QuickRunReceiver]
- * used before this was pulled out of it, so the voice UI can react to the actual
- * [QuickRunOutcome] instead of firing a broadcast and hoping — Siri-style feedback needs to
- * *know* whether it ran.
+ * in the library matches, [SmartCommand] gets a turn (arithmetic, "call so-and-so"...), then
+ * — only if that also finds nothing — [com.shortcutalter.app.ai.AiCommandFallback] (Phase 8
+ * of docs/SMART_AI_PLAN.md) gets a last try at resolving dialect speech no registered
+ * [com.shortcutalter.app.voice.VoiceLanguagePack] covers, before this gives up as
+ * [QuickRunOutcome.NoMatch] — same fallback order [QuickRunReceiver] used before this was
+ * pulled out of it, so the voice UI can react to the actual [QuickRunOutcome] instead of
+ * firing a broadcast and hoping — Siri-style feedback needs to *know* whether it ran.
  */
 object QuickRunExecutor {
     suspend fun execute(context: Context, query: String): QuickRunOutcome {
         val container = (context.applicationContext as ShortcutAlterApp).container
         val fuzzySensitivity = QuickRunStore(context).fuzzySensitivity
         val enabledPacks = VoiceLanguageStore(context).enabledCodes
-        val shortcut = QuickRunMatcher.match(query, container.repository.shortcuts.value, fuzzySensitivity, enabledPacks)
-            ?: return if (SmartCommand.tryHandle(context, query)) QuickRunOutcome.SmartHandled else QuickRunOutcome.NoMatch
+        val shortcuts = container.repository.shortcuts.value
+
+        val shortcut = QuickRunMatcher.match(query, shortcuts, fuzzySensitivity, enabledPacks) ?: run {
+            if (SmartCommand.tryHandle(context, query)) return QuickRunOutcome.SmartHandled
+            val aiMatchedName = container.aiCommandFallback.resolve(query, shortcuts.map { it.name })
+            shortcuts.firstOrNull { it.name.equals(aiMatchedName, ignoreCase = true) }
+        } ?: return QuickRunOutcome.NoMatch
 
         val keyguard = context.getSystemService(KeyguardManager::class.java)
         if (keyguard?.isKeyguardLocked == true) {

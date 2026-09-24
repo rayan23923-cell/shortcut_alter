@@ -5,18 +5,11 @@ import com.shortcutalter.core.engine.ActionRegistry
 import com.shortcutalter.core.model.ActionStep
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonPrimitive
-import java.io.IOException
-import java.net.HttpURLConnection
-import java.net.SocketTimeoutException
-import java.net.URL
-import java.net.UnknownHostException
 import java.util.UUID
 
 /** Outcome of [AiShortcutGenerator.generate] — never throws, so the caller (a ViewModel)
@@ -51,27 +44,10 @@ class AiShortcutGenerator(
         }
         if (prompt.isBlank()) return@withContext AiGenerateResult.Failure("Describe what you want the shortcut to do first")
 
-        val requestBody = Json.encodeToString(
-            AnthropicRequest.serializer(),
-            AnthropicRequest(
-                model = MODEL,
-                maxTokens = 2048,
-                system = systemPrompt(),
-                messages = listOf(AnthropicMessage(role = "user", content = prompt)),
-            ),
-        )
-
-        val responseText = try {
-            callAnthropic(apiKey, requestBody)
-        } catch (e: AiHttpException) {
-            return@withContext AiGenerateResult.Failure(e.message ?: "Couldn't reach Anthropic")
-        }
-
         val reply = try {
-            val parsed = Json.decodeFromString(AnthropicResponse.serializer(), responseText)
-            parsed.content.firstOrNull { it.type == "text" }?.text.orEmpty()
-        } catch (e: Exception) {
-            return@withContext AiGenerateResult.Failure("Anthropic returned something this app couldn't read")
+            AnthropicClient.sendMessage(apiKey, systemPrompt(), prompt, maxTokens = 2048)
+        } catch (e: AnthropicClient.AnthropicException) {
+            return@withContext AiGenerateResult.Failure(e.message ?: "Couldn't reach Anthropic")
         }
         if (reply.isBlank()) return@withContext AiGenerateResult.Failure("Anthropic didn't return a usable reply")
 
@@ -124,61 +100,4 @@ class AiShortcutGenerator(
             request can't be mapped to any of these actions at all, reply with [].
         """.trimIndent()
     }
-
-    private fun callAnthropic(apiKey: String, requestBody: String): String {
-        val connection = URL(API_URL).openConnection() as HttpURLConnection
-        try {
-            connection.requestMethod = "POST"
-            connection.connectTimeout = 30_000
-            connection.readTimeout = 30_000
-            connection.doOutput = true
-            connection.setRequestProperty("content-type", "application/json")
-            connection.setRequestProperty("x-api-key", apiKey)
-            connection.setRequestProperty("anthropic-version", "2023-06-01")
-            connection.outputStream.use { it.write(requestBody.toByteArray()) }
-
-            val ok = connection.responseCode in 200..299
-            val text = (if (ok) connection.inputStream else connection.errorStream)
-                ?.bufferedReader()?.use { it.readText() }.orEmpty()
-            if (!ok) {
-                throw AiHttpException(
-                    if (connection.responseCode == 401) "That Anthropic API key was rejected — check it in Settings"
-                    else "Anthropic request failed (HTTP ${connection.responseCode})",
-                )
-            }
-            return text
-        } catch (e: UnknownHostException) {
-            throw AiHttpException("No internet connection")
-        } catch (e: SocketTimeoutException) {
-            throw AiHttpException("Anthropic didn't respond in time")
-        } catch (e: IOException) {
-            throw AiHttpException("Couldn't reach Anthropic: ${e.message}")
-        } finally {
-            connection.disconnect()
-        }
-    }
-
-    private class AiHttpException(message: String) : Exception(message)
-
-    private companion object {
-        const val API_URL = "https://api.anthropic.com/v1/messages"
-        const val MODEL = "claude-sonnet-5"
-    }
 }
-
-@Serializable
-private data class AnthropicRequest(
-    val model: String,
-    @SerialName("max_tokens") val maxTokens: Int,
-    val system: String,
-    val messages: List<AnthropicMessage>,
-)
-
-@Serializable
-private data class AnthropicMessage(val role: String, val content: String)
-
-@Serializable
-private data class AnthropicResponse(val content: List<AnthropicContentBlock> = emptyList())
-
-@Serializable
-private data class AnthropicContentBlock(val type: String = "", val text: String = "")

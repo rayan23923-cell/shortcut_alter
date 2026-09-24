@@ -6,6 +6,7 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
 import androidx.core.content.ContextCompat
+import com.shortcutalter.app.ai.AiCommandFallback
 import com.shortcutalter.app.ai.AiShortcutGenerator
 import com.shortcutalter.app.data.BackupManager
 import com.shortcutalter.app.data.FileShortcutRepository
@@ -266,6 +267,8 @@ class AppContainer(context: Context) {
     )
 
     val aiShortcutGenerator = AiShortcutGenerator(aiSettingsStore, actionRegistry)
+
+    val aiCommandFallback = AiCommandFallback(aiSettingsStore)
 
     val runner = ShortcutRunner(actionRegistry, lookup = { nameOrId ->
         repository.shortcuts.value.find { it.id == nameOrId } ?: repository.shortcuts.value.find { it.name == nameOrId }
