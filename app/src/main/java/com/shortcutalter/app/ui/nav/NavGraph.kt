@@ -15,6 +15,8 @@ import com.shortcutalter.app.ui.editor.EditorScreen
 import com.shortcutalter.app.ui.editor.EditorViewModel
 import com.shortcutalter.app.ui.library.LibraryScreen
 import com.shortcutalter.app.ui.library.LibraryViewModel
+import com.shortcutalter.app.ui.messages.MessagesScreen
+import com.shortcutalter.app.ui.messages.MessagesViewModel
 import com.shortcutalter.app.ui.picker.ActionPickerScreen
 import com.shortcutalter.app.ui.settings.SettingsScreen
 import com.shortcutalter.app.ui.settings.SettingsViewModel
@@ -26,6 +28,7 @@ private object Routes {
     const val EDITOR = "editor/{id}"
     const val PICKER = "editor/{id}/picker"
     const val WIDGETS = "widgets"
+    const val MESSAGES = "messages"
     const val SETTINGS = "settings"
     fun editor(id: String) = "editor/$id"
     fun picker(id: String) = "editor/$id/picker"
@@ -55,9 +58,6 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
             container.quickRunStore,
             { container.postQuickRunNotification() },
             { container.cancelQuickRunNotification() },
-            container.notificationTriggerStore,
-            container.isNotificationAccessEnabled,
-            container.openNotificationAccessSettings,
         ),
     )
 
@@ -71,8 +71,21 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
                 },
                 onEdit = { id -> navController.navigate(Routes.editor(id)) },
                 onOpenWidgets = { navController.navigate(Routes.WIDGETS) },
+                onOpenMessages = { navController.navigate(Routes.MESSAGES) },
                 onOpenSettings = { navController.navigate(Routes.SETTINGS) },
             )
+        }
+
+        composable(Routes.MESSAGES) {
+            val messagesViewModel: MessagesViewModel = viewModel(
+                factory = MessagesViewModel.Factory(
+                    container.notificationRuleRepository,
+                    container.repository,
+                    container.isNotificationAccessEnabled,
+                    container.openNotificationAccessSettings,
+                ),
+            )
+            MessagesScreen(viewModel = messagesViewModel, onBack = { navController.popBackStack() })
         }
 
         composable(Routes.WIDGETS) {
@@ -90,6 +103,8 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
                     container.ensureOverlayPermission,
                     { container.startFloatingButton() },
                     { container.stopFloatingButton() },
+                    container.isScreenshotAccessEnabled,
+                    container.openAccessibilitySettings,
                 ),
             )
             SettingsScreen(viewModel = settingsViewModel, onBack = { navController.popBackStack() })

@@ -14,11 +14,19 @@ class SettingsViewModel(
     private val ensureOverlayPermission: suspend () -> Boolean,
     private val onStartFloatingButton: () -> Unit,
     private val onStopFloatingButton: () -> Unit,
+    private val isScreenshotAccessEnabled: () -> Boolean,
+    private val onOpenAccessibilitySettings: () -> Unit,
 ) : ViewModel() {
     var floatingButtonEnabled by mutableStateOf(floatingButtonStore.enabled)
         private set
     var overlayPermissionError by mutableStateOf<String?>(null)
         private set
+
+    /** No request-and-result flow exists for this either (special, Settings-only
+     * permission) — just re-checks the live state on demand, e.g. right before rendering. */
+    fun screenshotAccessEnabled(): Boolean = isScreenshotAccessEnabled()
+
+    fun openAccessibilitySettings() = onOpenAccessibilitySettings()
 
     /** "Display over other apps" is a *special* permission (same shape as
      * `PermissionGate.ensureWriteSettings`) — Android grants it only through a Settings
@@ -50,9 +58,14 @@ class SettingsViewModel(
         private val ensureOverlayPermission: suspend () -> Boolean,
         private val onStartFloatingButton: () -> Unit,
         private val onStopFloatingButton: () -> Unit,
+        private val isScreenshotAccessEnabled: () -> Boolean,
+        private val onOpenAccessibilitySettings: () -> Unit,
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T =
-            SettingsViewModel(floatingButtonStore, ensureOverlayPermission, onStartFloatingButton, onStopFloatingButton) as T
+            SettingsViewModel(
+                floatingButtonStore, ensureOverlayPermission, onStartFloatingButton, onStopFloatingButton,
+                isScreenshotAccessEnabled, onOpenAccessibilitySettings,
+            ) as T
     }
 }

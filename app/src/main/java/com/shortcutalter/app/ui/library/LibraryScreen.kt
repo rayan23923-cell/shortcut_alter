@@ -51,13 +51,13 @@ fun LibraryScreen(
     onCreate: (Shortcut) -> Unit,
     onEdit: (String) -> Unit,
     onOpenWidgets: () -> Unit,
+    onOpenMessages: () -> Unit,
     onOpenSettings: () -> Unit,
 ) {
     val shortcuts by viewModel.shortcuts.collectAsStateWithLifecycle()
     val triggers by viewModel.triggers.collectAsStateWithLifecycle()
     var schedulingShortcut by remember { mutableStateOf<Shortcut?>(null) }
     var wifiTriggerShortcut by remember { mutableStateOf<Shortcut?>(null) }
-    var notificationTriggerShortcut by remember { mutableStateOf<Shortcut?>(null) }
     var confirmingRestore by remember { mutableStateOf(false) }
     var movingShortcut by remember { mutableStateOf<Shortcut?>(null) }
     var collapsedFolders by remember { mutableStateOf(emptySet<String>()) }
@@ -74,6 +74,7 @@ fun LibraryScreen(
                         )
                     }
                     IconButton(onClick = onOpenWidgets) { Icon(Icons.Default.Widgets, "Widgets") }
+                    IconButton(onClick = onOpenMessages) { Icon(Icons.Default.Notifications, "Messages") }
                     IconButton(onClick = { viewModel.import() }) { Icon(Icons.Default.FileUpload, "Import shortcut") }
                     IconButton(onClick = { viewModel.backup() }) { Icon(Icons.Default.CloudUpload, "Back up library") }
                     IconButton(onClick = { confirmingRestore = true }) { Icon(Icons.Default.CloudDownload, "Restore library") }
@@ -102,7 +103,6 @@ fun LibraryScreen(
                         onEdit = onEdit,
                         onSchedule = { schedulingShortcut = it },
                         onWifiTrigger = { wifiTriggerShortcut = it },
-                        onNotificationTrigger = { notificationTriggerShortcut = it },
                         onMoveToFolder = { movingShortcut = it },
                     )
                 }
@@ -125,7 +125,6 @@ fun LibraryScreen(
                                 onEdit = onEdit,
                                 onSchedule = { schedulingShortcut = it },
                                 onWifiTrigger = { wifiTriggerShortcut = it },
-                                onNotificationTrigger = { notificationTriggerShortcut = it },
                                 onMoveToFolder = { movingShortcut = it },
                                 modifier = Modifier.padding(start = 16.dp),
                             )
@@ -209,23 +208,6 @@ fun LibraryScreen(
         )
     }
 
-    notificationTriggerShortcut?.let { shortcut ->
-        val isCurrent = viewModel.notificationTriggerShortcutId == shortcut.id
-        NotificationTriggerDialog(
-            shortcut = shortcut,
-            accessEnabled = viewModel.notificationAccessEnabled(),
-            existingAppPackage = if (isCurrent) viewModel.notificationTriggerAppPackage else null,
-            existingKeyword = if (isCurrent) viewModel.notificationTriggerKeyword else null,
-            onOpenSettings = viewModel::openNotificationAccessSettings,
-            onSet = { appPackage, keyword ->
-                viewModel.setNotificationTrigger(shortcut.id, appPackage, keyword)
-                notificationTriggerShortcut = null
-            },
-            onClear = { viewModel.clearNotificationTrigger(); notificationTriggerShortcut = null },
-            onDismiss = { notificationTriggerShortcut = null },
-        )
-    }
-
     viewModel.backupError?.let { message ->
         AlertDialog(
             onDismissRequest = viewModel::dismissBackupError,
@@ -267,7 +249,6 @@ private fun ShortcutRow(
     onEdit: (String) -> Unit,
     onSchedule: (Shortcut) -> Unit,
     onWifiTrigger: (Shortcut) -> Unit,
-    onNotificationTrigger: (Shortcut) -> Unit,
     onMoveToFolder: (Shortcut) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -350,13 +331,6 @@ private fun ShortcutRow(
                             },
                             leadingIcon = { Icon(Icons.Default.Wifi, null) },
                             onClick = { menuExpanded = false; onWifiTrigger(shortcut) },
-                        )
-                        DropdownMenuItem(
-                            text = {
-                                Text(if (viewModel.notificationTriggerShortcutId == shortcut.id) "On Notification ✓" else "Run on Notification")
-                            },
-                            leadingIcon = { Icon(Icons.Default.Notifications, null) },
-                            onClick = { menuExpanded = false; onNotificationTrigger(shortcut) },
                         )
                         DropdownMenuItem(
                             text = { Text("Register NFC Tag") },
@@ -521,77 +495,6 @@ private fun WifiTriggerDialog(
         dismissButton = {
             Row {
                 if (existingSsid != null) TextButton(onClick = onClear) { Text("Remove") }
-                TextButton(onClick = onDismiss) { Text("Cancel") }
-            }
-        },
-    )
-}
-
-@Composable
-private fun NotificationTriggerDialog(
-    shortcut: Shortcut,
-    accessEnabled: Boolean,
-    existingAppPackage: String?,
-    existingKeyword: String?,
-    onOpenSettings: () -> Unit,
-    onSet: (appPackage: String?, keyword: String?) -> Unit,
-    onClear: () -> Unit,
-    onDismiss: () -> Unit,
-) {
-    var appPackage by remember { mutableStateOf(existingAppPackage.orEmpty()) }
-    var keyword by remember { mutableStateOf(existingKeyword.orEmpty()) }
-    val hasExisting = existingAppPackage != null || existingKeyword != null
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("Run \"${shortcut.name}\" on notification") },
-        text = {
-            Column {
-                Text(
-                    "Runs automatically when a matching notification arrives — even while " +
-                        "the screen is locked. Needs \"Notification access\", a special " +
-                        "permission granted from Settings, not a runtime dialog.",
-                )
-                if (!accessEnabled) {
-                    Spacer(Modifier.height(12.dp))
-                    Text(
-                        "Notification access isn't granted yet.",
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                    TextButton(onClick = onOpenSettings) { Text("Open Settings") }
-                }
-                Spacer(Modifier.height(12.dp))
-                OutlinedTextField(
-                    value = appPackage,
-                    onValueChange = { appPackage = it },
-                    label = { Text("App package (optional, e.g. com.whatsapp)") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                Spacer(Modifier.height(8.dp))
-                OutlinedTextField(
-                    value = keyword,
-                    onValueChange = { keyword = it },
-                    label = { Text("Contains text (optional)") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                if (appPackage.isBlank() && keyword.isBlank()) {
-                    Spacer(Modifier.height(8.dp))
-                    Text(
-                        "With no filter, this fires on every notification on the device.",
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = { onSet(appPackage.ifBlank { null }, keyword.ifBlank { null }) }) { Text("Set") }
-        },
-        dismissButton = {
-            Row {
-                if (hasExisting) TextButton(onClick = onClear) { Text("Remove") }
                 TextButton(onClick = onDismiss) { Text("Cancel") }
             }
         },

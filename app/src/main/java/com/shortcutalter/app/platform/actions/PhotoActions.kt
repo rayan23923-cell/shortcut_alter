@@ -11,6 +11,7 @@ import android.provider.MediaStore
 import androidx.core.content.FileProvider
 import com.shortcutalter.app.platform.PhotoPicker
 import com.shortcutalter.app.platform.permissions.PermissionGate
+import com.shortcutalter.app.trigger.ScreenshotAccessibilityService
 import com.shortcutalter.core.engine.ShortcutException
 import com.shortcutalter.core.engine.Value
 import com.shortcutalter.core.engine.actionHandler
@@ -182,5 +183,26 @@ class PhotoActions(
     private val legacyWebp: Bitmap.CompressFormat
         get() = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) Bitmap.CompressFormat.WEBP_LOSSY else Bitmap.CompressFormat.WEBP
 
-    val all = listOf(pick, saveToGallery, resize, rotate, crop, convertFormat)
+    /** Needs the "Shortcut Alter Screenshots" accessibility service turned on in
+     * Settings > Accessibility — a special permission with no runtime dialog, same shape
+     * as [saveToGallery]'s pre-Q `WRITE_EXTERNAL_STORAGE` check has no equivalent for.
+     * See [ScreenshotAccessibilityService]'s doc comment for why an accessibility
+     * service, not `MediaProjection`, is what backs this. */
+    val takeScreenshot = actionHandler(
+        ActionDefinition(
+            "device.take_screenshot", "Take Screenshot", ActionCategory.DEVICE,
+            "Captures the current screen.",
+        ),
+    ) { _, _ ->
+        if (!ScreenshotAccessibilityService.isEnabled()) {
+            throw ShortcutException(
+                "Taking a screenshot needs the \"Shortcut Alter Screenshots\" accessibility " +
+                    "service turned on — turn it on in Settings > Accessibility, then run this again.",
+            )
+        }
+        val bitmap = ScreenshotAccessibilityService.capture() ?: throw ShortcutException("Couldn't take a screenshot")
+        Value.Image(saveToCache(bitmap, "png", Bitmap.CompressFormat.PNG).toString())
+    }
+
+    val all = listOf(pick, saveToGallery, resize, rotate, crop, convertFormat, takeScreenshot)
 }

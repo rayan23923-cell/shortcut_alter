@@ -20,7 +20,9 @@ import kotlinx.coroutines.launch
  * library, then: unlocked -> runs it now; locked -> queues it for
  * [UnlockPendingRunReceiver] instead of running anything sight-unseen on a locked screen.
  * Either way the notification is updated to say what happened, since a RemoteInput reply
- * has no other visible result.
+ * has no other visible result. When nothing in the library matches, [SmartCommand] gets a
+ * turn before giving up — a saved shortcut with a colliding name always wins over it, since
+ * this only runs once [QuickRunMatcher] has already come back empty.
  */
 class QuickRunReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -31,7 +33,16 @@ class QuickRunReceiver : BroadcastReceiver() {
         val container = (context.applicationContext as ShortcutAlterApp).container
         val shortcut = QuickRunMatcher.match(query, container.repository.shortcuts.value)
         if (shortcut == null) {
-            QuickRunNotification.post(context, "No single shortcut matches \"$query\"")
+            val pendingResult = goAsync()
+            CoroutineScope(Dispatchers.Default).launch {
+                try {
+                    if (!SmartCommand.tryHandle(context, query)) {
+                        QuickRunNotification.post(context, "No single shortcut matches \"$query\"")
+                    }
+                } finally {
+                    pendingResult.finish()
+                }
+            }
             return
         }
 
