@@ -86,5 +86,27 @@
       "fillerWords": ["yo", "hey", "please", "man", "dude"],
       "note": "Same caveat as ar-IQ: draft list, needs real usage data before shipping. 'yo'/'hey' double as both a command word and a filler since they never carry meaning in this context either way."
     }
-  ]
+  ],
+  "profanityFilter": {
+    "status": "draft — data only, no code",
+    "purpose": "When the input contains profanity/abusive language, the matcher should never try to fuzzy-match it to a real shortcut (that's how an unrelated shortcut could end up run by accident) and never echo the input back — it should just decline politely, exactly like a query with no match at all, using one of excuseResponses picked at random instead of the usual \"No single shortcut matches …\" message.",
+    "detectionNote": "sampleBlockedTerms below is a small, restrained illustrative sample — ordinary vulgar/rude words only (no slurs targeting race, religion, ethnicity, gender or orientation; that's a distinct moderation category this filter isn't meant to cover). For real coverage, wire in an established public profanity-word dataset per language (e.g. the community-maintained LDNOOBW lists, one per language) at implementation time rather than hand-typing an exhaustive list into this repo.",
+    "sampleBlockedTerms": {
+      "ar": ["كسمك", "كس اختك", "احمق", "غبي", "حيوان", "يا كلب", "خرا"],
+      "en": ["fuck", "shit", "bitch", "asshole", "damn", "idiot", "stupid"]
+    },
+    "excuseResponses": {
+      "ar": [
+        "عذراً، لم أفهم قصدك — ممكن تعيد الطلب بصيغة ثانية؟",
+        "ما قدرت أفهم هذا الأمر، جرّب تصيغه بطريقة مختلفة.",
+        "لم أستطع التعرف على أي اختصار أو أمر بهذا الطلب."
+      ],
+      "en": [
+        "Sorry, I didn't understand that — could you rephrase?",
+        "I couldn't quite catch what you meant. Try saying it differently?",
+        "I couldn't match that to any shortcut or command."
+      ]
+    },
+    "note": "One excuse is chosen at random per run (not always the same one) so a repeated attempt doesn't feel like a scripted rejection. This applies equally to profanity and to any other unmatchable input — the two share the same fallback path, profanity just skips fuzzy-matching entirely rather than trying and failing."
+  }
 }
