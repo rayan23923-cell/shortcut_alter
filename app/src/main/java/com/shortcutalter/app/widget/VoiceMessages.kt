@@ -28,6 +28,12 @@ object VoiceMessages {
     fun noMatch(locale: Locale, query: String): String =
         if (isArabic(locale)) "لم يتم العثور على تطابق مع \"$query\"" else "No match found for \"$query\""
 
+    /** No saved shortcut matched, but [SmartCommand] handled it directly (a math expression,
+     * a "call X" command) — it already showed its own result, this is just a short spoken
+     * acknowledgement that something happened. */
+    fun smartHandled(locale: Locale): String =
+        if (isArabic(locale)) "تم" else "Done"
+
     fun didNotCatch(locale: Locale): String =
         if (isArabic(locale)) "لم يتم التقاط الصوت بوضوح" else "Didn't catch that"
 
