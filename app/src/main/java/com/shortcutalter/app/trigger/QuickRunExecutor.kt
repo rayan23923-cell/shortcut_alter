@@ -22,7 +22,8 @@ object QuickRunExecutor {
     suspend fun execute(context: Context, query: String): QuickRunOutcome {
         val container = (context.applicationContext as ShortcutAlterApp).container
         val fuzzySensitivity = QuickRunStore(context).fuzzySensitivity
-        val shortcut = QuickRunMatcher.match(query, container.repository.shortcuts.value, fuzzySensitivity)
+        val enabledPacks = VoiceLanguageStore(context).enabledCodes
+        val shortcut = QuickRunMatcher.match(query, container.repository.shortcuts.value, fuzzySensitivity, enabledPacks)
             ?: return if (SmartCommand.tryHandle(context, query)) QuickRunOutcome.SmartHandled else QuickRunOutcome.NoMatch
 
         val keyguard = context.getSystemService(KeyguardManager::class.java)

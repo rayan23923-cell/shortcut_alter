@@ -39,6 +39,7 @@ import com.shortcutalter.app.trigger.TimeTriggerRepository
 import com.shortcutalter.app.trigger.TimeTriggerScheduler
 import com.shortcutalter.app.trigger.TtsStore
 import com.shortcutalter.app.trigger.VoiceBorderStore
+import com.shortcutalter.app.trigger.VoiceLanguageStore
 import com.shortcutalter.app.trigger.WifiTriggerStore
 import com.shortcutalter.app.widget.FloatingButtonService
 import com.shortcutalter.app.widget.QuickRunNotification
@@ -121,6 +122,8 @@ class AppContainer(context: Context) {
     val floatingButtonStore = FloatingButtonStore(context)
 
     val voiceBorderStore = VoiceBorderStore(context)
+
+    val voiceLanguageStore = VoiceLanguageStore(context)
 
     val ttsStore = TtsStore(context)
 

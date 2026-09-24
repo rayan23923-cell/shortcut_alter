@@ -15,6 +15,8 @@ import com.shortcutalter.app.trigger.TtsStore
 import com.shortcutalter.app.trigger.TtsVoiceGender
 import com.shortcutalter.app.trigger.VoiceBorderStore
 import com.shortcutalter.app.trigger.VoiceBorderStyle
+import com.shortcutalter.app.trigger.VoiceLanguageStore
+import com.shortcutalter.app.voice.VoiceLanguageRegistry
 import kotlinx.coroutines.launch
 
 class SettingsViewModel(
@@ -34,6 +36,7 @@ class SettingsViewModel(
     private val isRingerAccessEnabled: () -> Boolean,
     private val onOpenRingerAccessSettings: () -> Unit,
     private val aiSettingsStore: AiSettingsStore,
+    private val voiceLanguageStore: VoiceLanguageStore,
 ) : ViewModel() {
     var floatingButtonEnabled by mutableStateOf(floatingButtonStore.enabled)
         private set
@@ -64,6 +67,11 @@ class SettingsViewModel(
     /** Only whether a key is set is kept in Compose state — the key itself is written
      * straight through to [AiSettingsStore]'s encrypted storage and never held here. */
     var aiApiKeySet by mutableStateOf(aiSettingsStore.hasApiKey())
+        private set
+
+    /** Phase 7 of docs/SMART_AI_PLAN.md — which registered voice-language/dialect packs
+     * (see [VoiceLanguageRegistry]) are considered when matching a spoken/typed command. */
+    var enabledVoicePacks by mutableStateOf(voiceLanguageStore.enabledCodes)
         private set
 
     /** No request-and-result flow exists for this either (special, Settings-only
@@ -164,6 +172,12 @@ class SettingsViewModel(
         aiApiKeySet = false
     }
 
+    fun toggleVoicePack(code: String, enabled: Boolean) {
+        val updated = if (enabled) enabledVoicePacks + code else enabledVoicePacks - code
+        voiceLanguageStore.enabledCodes = updated
+        enabledVoicePacks = updated
+    }
+
     class Factory(
         private val floatingButtonStore: FloatingButtonStore,
         private val voiceBorderStore: VoiceBorderStore,
@@ -181,6 +195,7 @@ class SettingsViewModel(
         private val isRingerAccessEnabled: () -> Boolean,
         private val onOpenRingerAccessSettings: () -> Unit,
         private val aiSettingsStore: AiSettingsStore,
+        private val voiceLanguageStore: VoiceLanguageStore,
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T =
@@ -201,6 +216,7 @@ class SettingsViewModel(
                 isRingerAccessEnabled,
                 onOpenRingerAccessSettings,
                 aiSettingsStore,
+                voiceLanguageStore,
             ) as T
     }
 }

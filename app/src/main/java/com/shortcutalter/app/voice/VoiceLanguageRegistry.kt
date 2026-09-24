@@ -9,11 +9,18 @@ import com.shortcutalter.core.voice.VoiceLanguagePack
  * used to before this registry existed. Phase 7's Iraqi/English-slang packs plug in here.
  */
 object VoiceLanguageRegistry {
-    val packs: List<VoiceLanguagePack> = listOf(ArabicPack.pack, EnglishPack.pack)
+    val packs: List<VoiceLanguagePack> = listOf(ArabicPack.pack, EnglishPack.pack, IraqiPack.pack, EnglishSlangPack.pack)
 
-    /** The union of every registered pack's command words — used by `QuickRunMatcher` to
-     * strip a spoken run-command sentence down to just the shortcut name/phrase. */
-    val commandWords: Set<String> = packs.flatMap { it.commandWords }.toSet()
+    /** Every registered pack's code — the default "everything on" set for
+     * [com.shortcutalter.app.trigger.VoiceLanguageStore] and [commandWords]. */
+    val allCodes: Set<String> = packs.map { it.code }.toSet()
+
+    /** The union of the *enabled* packs' command words — used by `QuickRunMatcher` to
+     * strip a spoken run-command sentence down to just the shortcut name/phrase. Defaults
+     * to every pack, so existing callers that don't care about the Phase 7 on/off toggle
+     * (and every pre-Phase-7 test) see the same behavior as before this parameter existed. */
+    fun commandWords(enabledCodes: Set<String> = allCodes): Set<String> =
+        packs.filter { it.code in enabledCodes }.flatMap { it.commandWords }.toSet()
 
     /** Tries each pack's own [VoiceLanguagePack.normalize] against its own [VoiceLanguagePack.dayNames] —
      * a token only matches under the normalization the pack that owns it actually built its

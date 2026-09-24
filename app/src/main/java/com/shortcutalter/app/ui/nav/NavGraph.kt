@@ -122,6 +122,7 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
                     container.isRingerAccessEnabled,
                     container.openRingerAccessSettings,
                     container.aiSettingsStore,
+                    container.voiceLanguageStore,
                 ),
             )
             SettingsScreen(viewModel = settingsViewModel, onBack = { navController.popBackStack() })

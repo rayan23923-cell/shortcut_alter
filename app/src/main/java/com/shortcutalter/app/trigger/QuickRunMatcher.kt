@@ -34,9 +34,16 @@ import kotlin.math.min
 object QuickRunMatcher {
     /** [fuzzySensitivity] is added straight onto [fuzzyBudget]'s length-based budget — see
      * [QuickRunStore.fuzzySensitivity], the user-facing "predictive text detection level"
-     * Settings control. */
-    fun match(query: String, shortcuts: List<Shortcut>, fuzzySensitivity: Int = 0): Shortcut? {
-        val q = stripCommandWords(query.trim())
+     * Settings control. [enabledPackCodes] is Phase 7's per-pack on/off toggle (see
+     * [com.shortcutalter.app.trigger.VoiceLanguageStore]) — defaults to every registered
+     * pack, same as before this parameter existed. */
+    fun match(
+        query: String,
+        shortcuts: List<Shortcut>,
+        fuzzySensitivity: Int = 0,
+        enabledPackCodes: Set<String> = VoiceLanguageRegistry.allCodes,
+    ): Shortcut? {
+        val q = stripCommandWords(query.trim(), enabledPackCodes)
         if (q.isEmpty()) return null
         val aliases = shortcuts.flatMap(::aliasesOf)
         aliases.firstOrNull { (alias, _) -> alias.equals(q, ignoreCase = true) }?.let { return it.second }
@@ -60,9 +67,9 @@ object QuickRunMatcher {
      * (every character on both sides is equally "non-word"). Whole-token comparison also
      * means it never eats a substring inside the shortcut's own name (a shortcut named
      * "افتح الباب" keeps "الباب" — only the standalone "افتح" token is dropped). */
-    private fun stripCommandWords(text: String): String =
+    private fun stripCommandWords(text: String, enabledPackCodes: Set<String>): String =
         text.split(Regex("\\s+"))
-            .filter { token -> VoiceLanguageRegistry.commandWords.none { it.equals(token, ignoreCase = true) } }
+            .filter { token -> VoiceLanguageRegistry.commandWords(enabledPackCodes).none { it.equals(token, ignoreCase = true) } }
             .joinToString(" ")
             .trim()
 

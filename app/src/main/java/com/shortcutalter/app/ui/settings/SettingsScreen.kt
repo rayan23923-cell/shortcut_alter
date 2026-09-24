@@ -40,6 +40,7 @@ import com.shortcutalter.app.trigger.TtsStore
 import com.shortcutalter.app.trigger.TtsVoiceGender
 import com.shortcutalter.app.trigger.VoiceBorderStore
 import com.shortcutalter.app.trigger.VoiceBorderStyle
+import com.shortcutalter.app.voice.VoiceLanguageRegistry
 import kotlin.math.round
 import kotlin.math.roundToInt
 
@@ -213,6 +214,23 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
                     TextButton(onClick = viewModel::openRingerAccessSettings) { Text("Open Settings") }
                 },
             )
+
+            ListItem(
+                headlineContent = { Text("Voice command language packs") },
+                supportingContent = {
+                    Text("Which languages/dialects a typed or spoken shortcut name is matched against.")
+                },
+            )
+            LazyRow(modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 8.dp)) {
+                items(VoiceLanguageRegistry.packs) { pack ->
+                    FilterChip(
+                        modifier = Modifier.padding(end = 8.dp),
+                        selected = pack.code in viewModel.enabledVoicePacks,
+                        onClick = { viewModel.toggleVoicePack(pack.code, pack.code !in viewModel.enabledVoicePacks) },
+                        label = { Text(pack.displayName) },
+                    )
+                }
+            }
 
             ListItem(
                 headlineContent = { Text("Anthropic API key") },
