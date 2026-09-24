@@ -76,3 +76,12 @@ for.
   feature-by-feature comparison against iOS Shortcuts (every category), with
   what's shipped, what's a real Android platform limitation vs. just unbuilt,
   and the Phase 6+ plan to close the gap.
+- [docs/SMART_AI_PLAN.md](docs/SMART_AI_PLAN.md) — the official numbered
+  roadmap (Phases 1-9) for an AI shortcut-building agent, a
+  confirm-before-sensitive-action framework, and a pluggable multi-language
+  architecture for voice commands.
+- [docs/VOICE_VOCABULARY.md](docs/VOICE_VOCABULARY.md) /
+  [docs/voice_vocabulary.json](docs/voice_vocabulary.json) — the command-word/
+  day-name/language-name vocabulary behind voice matching, per language pack
+  (Arabic and English shipped; Iraqi dialect and English slang are drafts for
+  Phase 7, data only, not yet wired into any code).

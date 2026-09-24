@@ -1,0 +1,90 @@
+{
+  "$schema_note": "Data source for the VoiceLanguagePack architecture planned in docs/SMART_AI_PLAN.md, Phase 6. This file is data only — no code was written for this task. 'ar' and 'en' rows are already live in the app (scattered across QuickRunMatcher.kt/AlarmDays.kt/LanguageCodes.kt/SmartCommand.kt); 'ar-IQ' and 'en-slang' are drafts for Phase 7, not yet wired into any code and not yet reviewed by native speakers.",
+  "version": 1,
+  "packs": [
+    {
+      "code": "ar",
+      "displayName": "العربية (فصحى)",
+      "status": "shipped",
+      "shippedIn": ["QuickRunMatcher.COMMAND_WORDS", "AlarmDays.NAMES", "LanguageCodes.NAMES", "SmartCommand.CALL_PREFIXES"],
+      "commandWords": ["شغل", "شغّل", "افتح", "نفذ", "نفّذ", "ابدأ", "ابدء", "اختصار"],
+      "callPrefixes": ["اتصل على", "اتصل ب", "كلم"],
+      "dayNames": {
+        "الأحد": "SUNDAY", "أحد": "SUNDAY",
+        "الإثنين": "MONDAY", "الاثنين": "MONDAY", "إثنين": "MONDAY", "اثنين": "MONDAY",
+        "الثلاثاء": "TUESDAY", "ثلاثاء": "TUESDAY",
+        "الأربعاء": "WEDNESDAY", "أربعاء": "WEDNESDAY",
+        "الخميس": "THURSDAY", "خميس": "THURSDAY",
+        "الجمعة": "FRIDAY", "جمعة": "FRIDAY",
+        "السبت": "SATURDAY", "سبت": "SATURDAY"
+      },
+      "languageNames": {
+        "الإنجليزية": "en", "انجليزي": "en",
+        "العربية": "ar", "عربي": "ar",
+        "الفرنسية": "fr", "فرنسي": "fr",
+        "الإسبانية": "es", "اسباني": "es",
+        "الألمانية": "de", "الماني": "de",
+        "التركية": "tr", "تركي": "tr",
+        "الروسية": "ru", "روسي": "ru",
+        "الصينية": "zh", "صيني": "zh",
+        "اليابانية": "ja", "ياباني": "ja",
+        "الكورية": "ko", "كوري": "ko",
+        "الإيطالية": "it", "ايطالي": "it",
+        "البرتغالية": "pt", "برتغالي": "pt",
+        "الهندية": "hi", "هندي": "hi",
+        "الأردية": "ur", "اردو": "ur"
+      }
+    },
+    {
+      "code": "en",
+      "displayName": "English (standard)",
+      "status": "shipped",
+      "shippedIn": ["QuickRunMatcher.COMMAND_WORDS", "AlarmDays.NAMES", "LanguageCodes.NAMES", "SmartCommand.CALL_PREFIXES"],
+      "commandWords": ["run", "start", "open", "execute", "launch", "shortcut", "the"],
+      "callPrefixes": ["call ", "phone "],
+      "dayNames": {
+        "sunday": "SUNDAY", "sun": "SUNDAY",
+        "monday": "MONDAY", "mon": "MONDAY",
+        "tuesday": "TUESDAY", "tue": "TUESDAY", "tues": "TUESDAY",
+        "wednesday": "WEDNESDAY", "wed": "WEDNESDAY",
+        "thursday": "THURSDAY", "thu": "THURSDAY", "thur": "THURSDAY", "thurs": "THURSDAY",
+        "friday": "FRIDAY", "fri": "FRIDAY",
+        "saturday": "SATURDAY", "sat": "SATURDAY"
+      },
+      "languageNames": {
+        "english": "en", "arabic": "ar", "french": "fr", "spanish": "es",
+        "german": "de", "turkish": "tr", "russian": "ru", "chinese": "zh",
+        "japanese": "ja", "korean": "ko", "italian": "it", "portuguese": "pt",
+        "hindi": "hi", "urdu": "ur"
+      }
+    },
+    {
+      "code": "ar-IQ",
+      "displayName": "العراقية (لهجة)",
+      "status": "draft — Phase 7, not reviewed by native speakers, not wired into any code",
+      "extendsPack": "ar",
+      "commandWords": [
+        "سوي", "سوّي", "سوّيلي", "سويلي",
+        "خل", "خلي", "خله",
+        "دز", "دزلي", "دزها",
+        "طلعلي", "طلع",
+        "گوم", "كوم",
+        "رده", "ردها",
+        "افتحلي"
+      ],
+      "fillerWords": ["لو سمحت", "خويه", "استاذ", "اخوية"],
+      "note": "Command-verb synonyms only — day names and language names are shared with the parent 'ar' pack, not re-listed per dialect. Needs real usage/testing with Iraqi speakers before shipping; several entries are attached-pronoun variants of the same verb (e.g. سوي/سوّيلي) that a real speech recognizer transcription would help prioritize."
+    },
+    {
+      "code": "en-slang",
+      "displayName": "English (informal / slang)",
+      "status": "draft — Phase 7, not wired into any code",
+      "extendsPack": "en",
+      "commandWords": [
+        "yo", "gimme", "lemme", "kick off", "fire up", "hit", "pop", "go ahead and", "just"
+      ],
+      "fillerWords": ["yo", "hey", "please", "man", "dude"],
+      "note": "Same caveat as ar-IQ: draft list, needs real usage data before shipping. 'yo'/'hey' double as both a command word and a filler since they never carry meaning in this context either way."
+    }
+  ]
+}
