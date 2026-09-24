@@ -9,7 +9,7 @@ import kotlin.math.min
  * [com.shortcutalter.app.platform.actions.UrlNormalizer]. Tried in order, each one only
  * a fallback for when the previous found nothing (or found more than one candidate, which
  * counts as nothing rather than a guess):
- * 1. An exact (case-insensitive) name.
+ * 1. An exact (case-insensitive) name or [Shortcut.voicePhrase].
  * 2. A single unambiguous substring match.
  * 3. A single unambiguous *fuzzy* match — [normalizeArabic] first, so spelling variants a
  *    speech recognizer routinely produces (ة/ه, أ/إ/آ/ا, ى/ي, and tashkeel it may or may
@@ -22,14 +22,30 @@ import kotlin.math.min
  * carries around the shortcut's actual name ("شغل اختصار الطقس", "run the weather shortcut")
  * — [VoiceRunActivity] hands over the whole sentence verbatim, and without this step every
  * step above would be comparing that whole sentence against a name, not the name alone.
+ *
+ * A shortcut with a [Shortcut.voicePhrase] set is reachable by *either* its real name or
+ * that phrase — never only the phrase — the same way iOS Shortcuts' own custom Siri phrase
+ * doesn't retire the shortcut's actual name. [aliasesOf] is where that fan-out happens;
+ * every stage below matches against aliases, then folds back to the owning [Shortcut] so a
+ * shortcut matched through two aliases at once still counts as one unambiguous candidate,
+ * not two.
  */
 object QuickRunMatcher {
     fun match(query: String, shortcuts: List<Shortcut>): Shortcut? {
         val q = stripCommandWords(query.trim())
         if (q.isEmpty()) return null
-        shortcuts.firstOrNull { it.name.equals(q, ignoreCase = true) }?.let { return it }
-        shortcuts.filter { it.name.contains(q, ignoreCase = true) }.singleOrNull()?.let { return it }
-        return fuzzyMatch(q, shortcuts)
+        val aliases = shortcuts.flatMap(::aliasesOf)
+        aliases.firstOrNull { (alias, _) -> alias.equals(q, ignoreCase = true) }?.let { return it.second }
+        aliases.filter { (alias, _) -> alias.contains(q, ignoreCase = true) }
+            .map { it.second }.distinct().singleOrNull()?.let { return it }
+        return fuzzyMatch(q, aliases)
+    }
+
+    /** A shortcut's name, plus its voice phrase too if it has one. */
+    private fun aliasesOf(shortcut: Shortcut): List<Pair<String, Shortcut>> = buildList {
+        add(shortcut.name to shortcut)
+        val phrase = shortcut.voicePhrase
+        if (!phrase.isNullOrBlank()) add(phrase to shortcut)
     }
 
     /** Strips filler words a spoken (or typed) run-command sentence carries around the
@@ -51,12 +67,16 @@ object QuickRunMatcher {
         "run", "start", "open", "execute", "launch", "shortcut", "the",
     )
 
-    private fun fuzzyMatch(query: String, shortcuts: List<Shortcut>): Shortcut? {
+    private fun fuzzyMatch(query: String, aliases: List<Pair<String, Shortcut>>): Shortcut? {
         val normalizedQuery = normalizeArabic(query)
         val budget = fuzzyBudget(normalizedQuery.length)
-        val scored = shortcuts
-            .map { it to levenshtein(normalizedQuery, normalizeArabic(it.name)) }
+        val scored = aliases
+            .map { (alias, shortcut) -> shortcut to levenshtein(normalizedQuery, normalizeArabic(alias)) }
             .filter { (_, distance) -> distance <= budget }
+            // A shortcut with two aliases (name + phrase) is one candidate, scored by
+            // whichever alias came closest — not two separate, possibly-tying candidates.
+            .groupBy({ it.first }, { it.second })
+            .map { (shortcut, distances) -> shortcut to distances.min() }
             .sortedBy { it.second }
         if (scored.isEmpty()) return null
         if (scored.size == 1) return scored[0].first

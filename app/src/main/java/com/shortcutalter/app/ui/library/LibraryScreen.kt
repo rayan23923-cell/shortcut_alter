@@ -16,6 +16,7 @@ import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.MicOff
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.RecordVoiceOver
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.AirplanemodeActive
 import androidx.compose.material.icons.filled.Bluetooth
@@ -60,6 +61,7 @@ fun LibraryScreen(
     var wifiTriggerShortcut by remember { mutableStateOf<Shortcut?>(null) }
     var confirmingRestore by remember { mutableStateOf(false) }
     var movingShortcut by remember { mutableStateOf<Shortcut?>(null) }
+    var voicePhraseShortcut by remember { mutableStateOf<Shortcut?>(null) }
     var collapsedFolders by remember { mutableStateOf(emptySet<String>()) }
 
     Scaffold(
@@ -104,6 +106,7 @@ fun LibraryScreen(
                         onSchedule = { schedulingShortcut = it },
                         onWifiTrigger = { wifiTriggerShortcut = it },
                         onMoveToFolder = { movingShortcut = it },
+                        onVoicePhrase = { voicePhraseShortcut = it },
                     )
                 }
                 folders.forEach { folder ->
@@ -126,6 +129,7 @@ fun LibraryScreen(
                                 onSchedule = { schedulingShortcut = it },
                                 onWifiTrigger = { wifiTriggerShortcut = it },
                                 onMoveToFolder = { movingShortcut = it },
+                                onVoicePhrase = { voicePhraseShortcut = it },
                                 modifier = Modifier.padding(start = 16.dp),
                             )
                         }
@@ -239,6 +243,15 @@ fun LibraryScreen(
             onDismiss = { movingShortcut = null },
         )
     }
+
+    voicePhraseShortcut?.let { shortcut ->
+        VoicePhraseDialog(
+            shortcut = shortcut,
+            onSet = { phrase -> viewModel.setVoicePhrase(shortcut, phrase); voicePhraseShortcut = null },
+            onClear = { viewModel.setVoicePhrase(shortcut, null); voicePhraseShortcut = null },
+            onDismiss = { voicePhraseShortcut = null },
+        )
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -250,6 +263,7 @@ private fun ShortcutRow(
     onSchedule: (Shortcut) -> Unit,
     onWifiTrigger: (Shortcut) -> Unit,
     onMoveToFolder: (Shortcut) -> Unit,
+    onVoicePhrase: (Shortcut) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
@@ -279,6 +293,11 @@ private fun ShortcutRow(
                             text = { Text("Move to Folder") },
                             leadingIcon = { Icon(Icons.Default.Folder, null) },
                             onClick = { menuExpanded = false; onMoveToFolder(shortcut) },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(if (shortcut.voicePhrase != null) "Voice Phrase ✓" else "Voice Phrase") },
+                            leadingIcon = { Icon(Icons.Default.RecordVoiceOver, null) },
+                            onClick = { menuExpanded = false; onVoicePhrase(shortcut) },
                         )
                         DropdownMenuItem(
                             text = { Text("Schedule") },
@@ -460,6 +479,47 @@ private fun MoveToFolderDialog(
         },
         dismissButton = {
             TextButton(onClick = onDismiss) { Text("Cancel") }
+        },
+    )
+}
+
+@Composable
+private fun VoicePhraseDialog(
+    shortcut: Shortcut,
+    onSet: (phrase: String) -> Unit,
+    onClear: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var phrase by remember { mutableStateOf(shortcut.voicePhrase.orEmpty()) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Voice phrase for \"${shortcut.name}\"") },
+        text = {
+            Column {
+                Text(
+                    "Say this instead of the shortcut's name to run it — the name still " +
+                        "works too, this is just an extra alias (e.g. \"يلا نطلع\" for a " +
+                        "shortcut actually named \"Leave for Work\").",
+                )
+                Spacer(Modifier.height(12.dp))
+                OutlinedTextField(
+                    value = phrase,
+                    onValueChange = { phrase = it },
+                    label = { Text("Voice phrase") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onSet(phrase) }, enabled = phrase.isNotBlank()) { Text("Set") }
+        },
+        dismissButton = {
+            Row {
+                if (shortcut.voicePhrase != null) TextButton(onClick = onClear) { Text("Remove") }
+                TextButton(onClick = onDismiss) { Text("Cancel") }
+            }
         },
     )
 }

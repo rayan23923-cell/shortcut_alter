@@ -6,7 +6,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
 class QuickRunMatcherTest {
-    private fun shortcut(name: String) = Shortcut(id = name, name = name)
+    private fun shortcut(name: String, voicePhrase: String? = null) = Shortcut(id = name, name = name, voicePhrase = voicePhrase)
 
     private val library = listOf(shortcut("Weather"), shortcut("Weather Report"), shortcut("Lights Off"))
 
@@ -77,5 +77,32 @@ class QuickRunMatcherTest {
         assertEquals("ساعة", QuickRunMatcher.match("شغل اختصار ساعة", arabic)?.name)
         assertEquals("ساعة", QuickRunMatcher.match("شغّل ساعة", arabic)?.name)
         assertEquals("Lights Off", QuickRunMatcher.match("run the lights off shortcut", library)?.name)
+    }
+
+    @Test
+    fun `a custom voice phrase runs the shortcut, wholly unrelated to its real name`() {
+        val commute = listOf(shortcut("Leave for Work", voicePhrase = "يلا نطلع"))
+        assertEquals("Leave for Work", QuickRunMatcher.match("يلا نطلع", commute)?.name)
+    }
+
+    @Test
+    fun `the real name still works even after a voice phrase is set`() {
+        val commute = listOf(shortcut("Leave for Work", voicePhrase = "يلا نطلع"))
+        assertEquals("Leave for Work", QuickRunMatcher.match("leave for work", commute)?.name)
+    }
+
+    @Test
+    fun `matching through both the name and the phrase at once is still one unambiguous candidate`() {
+        // "leave" is a substring of the name only; "يلا" only of the phrase — each stage
+        // must fold both aliases back to the same Shortcut rather than ever seeing two.
+        val commute = listOf(shortcut("Leave for Work", voicePhrase = "يلا نطلع"))
+        assertEquals("Leave for Work", QuickRunMatcher.match("leave", commute)?.name)
+        assertEquals("Leave for Work", QuickRunMatcher.match("يلا", commute)?.name)
+    }
+
+    @Test
+    fun `a substring shared between one shortcut's name and another's phrase is still ambiguous`() {
+        val ambiguous = listOf(shortcut("Weather Report"), shortcut("Storm", voicePhrase = "Weather Alert"))
+        assertNull(QuickRunMatcher.match("Weather", ambiguous))
     }
 }

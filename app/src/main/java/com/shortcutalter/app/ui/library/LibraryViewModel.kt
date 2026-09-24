@@ -103,6 +103,13 @@ class LibraryViewModel(
         repository.save(shortcut.copy(folder = folder?.trim()?.ifBlank { null }))
     }
 
+    /** A custom voice-command alias, unrelated to the shortcut's real name if the user
+     * wants — [QuickRunMatcher] matches either one. `null`/blank clears it (the real
+     * name keeps working either way). */
+    fun setVoicePhrase(shortcut: Shortcut, phrase: String?) = viewModelScope.launch {
+        repository.save(shortcut.copy(voicePhrase = phrase?.trim()?.ifBlank { null }))
+    }
+
     fun delete(id: String) = viewModelScope.launch {
         repository.delete(id)
         timeTriggerRepository.forShortcut(id)?.let { timeTriggerScheduler.cancel(it) }
