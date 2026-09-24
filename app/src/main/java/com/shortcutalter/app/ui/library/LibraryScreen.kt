@@ -53,6 +53,7 @@ fun LibraryScreen(
     onCreate: (Shortcut) -> Unit,
     onCreateWithAi: (Shortcut) -> Unit,
     onEdit: (String) -> Unit,
+    onOpenDetail: (String) -> Unit,
     onOpenWidgets: () -> Unit,
     onOpenMessages: () -> Unit,
     onOpenSettings: () -> Unit,
@@ -141,6 +142,7 @@ fun LibraryScreen(
                             shortcut = shortcut,
                             viewModel = viewModel,
                             onEdit = onEdit,
+                            onOpenDetail = onOpenDetail,
                             onSchedule = { schedulingShortcut = it },
                             onWifiTrigger = { wifiTriggerShortcut = it },
                             onMoveToFolder = { movingShortcut = it },
@@ -318,13 +320,14 @@ private fun ShortcutCard(
     shortcut: Shortcut,
     viewModel: LibraryViewModel,
     onEdit: (String) -> Unit,
+    onOpenDetail: (String) -> Unit,
     onSchedule: (Shortcut) -> Unit,
     onWifiTrigger: (Shortcut) -> Unit,
     onMoveToFolder: (Shortcut) -> Unit,
     onVoicePhrase: (Shortcut) -> Unit,
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
-    Card(modifier = Modifier.padding(4.dp).fillMaxWidth()) {
+    Card(onClick = { onOpenDetail(shortcut.id) }, modifier = Modifier.padding(4.dp).fillMaxWidth()) {
         Column(Modifier.padding(12.dp)) {
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                 ShortcutGlyphBadge(shortcut, size = 40.dp)

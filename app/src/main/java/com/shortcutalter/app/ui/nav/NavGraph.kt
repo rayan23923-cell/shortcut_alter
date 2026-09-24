@@ -26,6 +26,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.shortcutalter.app.di.AppContainer
+import com.shortcutalter.app.ui.detail.ShortcutDetailScreen
+import com.shortcutalter.app.ui.detail.ShortcutDetailViewModel
 import com.shortcutalter.app.ui.editor.EditorScreen
 import com.shortcutalter.app.ui.editor.EditorViewModel
 import com.shortcutalter.app.ui.home.HomeScreen
@@ -49,11 +51,13 @@ private object Routes {
     const val MORE = "more"
     const val EDITOR = "editor/{id}"
     const val PICKER = "editor/{id}/picker"
+    const val DETAIL = "detail/{id}"
     const val WIDGETS = "widgets"
     const val MESSAGES = "messages"
     const val SETTINGS = "settings"
     fun editor(id: String) = "editor/$id"
     fun picker(id: String) = "editor/$id/picker"
+    fun detail(id: String) = "detail/$id"
 
     /** The three permanent bottom-nav destinations (UI Redesign Phase ب,
      * docs/UI_REDESIGN_PLAN.md) — every other route (editor, picker, settings...) is
@@ -153,6 +157,7 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
                         navController.navigate(Routes.editor(draft.id))
                     },
                     onEdit = { id -> navController.navigate(Routes.editor(id)) },
+                    onOpenDetail = { id -> navController.navigate(Routes.detail(id)) },
                     onOpenWidgets = { navController.navigate(Routes.WIDGETS) },
                     onOpenMessages = { navController.navigate(Routes.MESSAGES) },
                     onOpenSettings = { navController.navigate(Routes.SETTINGS) },
@@ -210,6 +215,20 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
                     ),
                 )
                 SettingsScreen(viewModel = settingsViewModel, onBack = { navController.popBackStack() })
+            }
+
+            composable(Routes.DETAIL) { backStackEntry ->
+                val id = backStackEntry.arguments?.getString("id").orEmpty()
+                val detailViewModel: ShortcutDetailViewModel = viewModel(
+                    factory = ShortcutDetailViewModel.Factory(
+                        container.repository, container.actionRegistry, container.runner, container.shortcutExporter, id,
+                    ),
+                )
+                ShortcutDetailScreen(
+                    viewModel = detailViewModel,
+                    onBack = { navController.popBackStack() },
+                    onEdit = { editId -> navController.navigate(Routes.editor(editId)) },
+                )
             }
 
             composable(Routes.EDITOR) { backStackEntry ->
