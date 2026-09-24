@@ -57,8 +57,9 @@ class ShakeDetectorService : Service(), SensorEventListener {
     override fun onSensorChanged(event: SensorEvent) {
         val (x, y, z) = event.values
         val gForce = sqrt((x * x + y * y + z * z).toDouble()) / SensorManager.GRAVITY_EARTH
-        if (gForce > 1.2) Log.d("ShakeDetector", "gForce=$gForce (threshold=$SHAKE_THRESHOLD_G)")
-        if (gForce < SHAKE_THRESHOLD_G) return
+        val threshold = ShakeTriggerStore(this).thresholdG
+        if (gForce > 1.2) Log.d("ShakeDetector", "gForce=$gForce (threshold=$threshold)")
+        if (gForce < threshold) return
         val now = System.currentTimeMillis()
         if (now - lastShakeAt < COOLDOWN_MS) return
         lastShakeAt = now
@@ -98,11 +99,6 @@ class ShakeDetectorService : Service(), SensorEventListener {
     private companion object {
         const val CHANNEL_ID = "shake_trigger"
         const val NOTIFICATION_ID = 4821
-        // Tablets are much heavier than phones and can't reach the ~2.5G a phone-shake
-        // threshold assumes — a real attempt on a tablet topped out around 1.3G (measured
-        // via a debug log on the actual accelerometer output), so 1.5G is the lowest
-        // threshold that still comfortably clears ordinary handling/repositioning.
-        const val SHAKE_THRESHOLD_G = 1.5
         const val COOLDOWN_MS = 1500L
     }
 }

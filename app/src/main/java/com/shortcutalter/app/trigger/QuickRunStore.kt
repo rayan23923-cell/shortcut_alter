@@ -28,8 +28,24 @@ class QuickRunStore(context: Context) {
         prefs.edit().remove(KEY_PENDING).apply()
     }
 
-    private companion object {
-        const val KEY_ENABLED = "enabled"
-        const val KEY_PENDING = "pending_shortcut_id"
+    /** How much extra edit-distance [QuickRunMatcher]'s fuzzy step tolerates, on top of its
+     * own length-based budget — 0 keeps the built-in budget as-is, higher values forgive
+     * more mis-transcription at the cost of more false positives. User-configurable from
+     * Settings since "how loose should this be" depends on how well the device's speech
+     * recognizer tends to do with the user's voice/accent. */
+    var fuzzySensitivity: Int
+        get() = prefs.getInt(KEY_FUZZY_SENSITIVITY, DEFAULT_FUZZY_SENSITIVITY)
+        set(value) {
+            prefs.edit().putInt(KEY_FUZZY_SENSITIVITY, value).apply()
+        }
+
+    companion object {
+        const val MIN_FUZZY_SENSITIVITY = 0
+        const val MAX_FUZZY_SENSITIVITY = 3
+        const val DEFAULT_FUZZY_SENSITIVITY = 0
+
+        private const val KEY_ENABLED = "enabled"
+        private const val KEY_PENDING = "pending_shortcut_id"
+        private const val KEY_FUZZY_SENSITIVITY = "fuzzy_sensitivity"
     }
 }

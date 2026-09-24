@@ -1,50 +1,272 @@
 package com.shortcutalter.app.widget
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Bundle
+import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
-import com.shortcutalter.app.trigger.QuickRunReceiver
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.lifecycleScope
+import com.shortcutalter.app.trigger.QuickRunExecutor
+import com.shortcutalter.app.trigger.QuickRunOutcome
+import com.shortcutalter.app.trigger.VoiceBorderStore
+import com.shortcutalter.app.trigger.VoiceBorderStyle
+import com.shortcutalter.app.ui.theme.ShortcutAlterTheme
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import java.util.Locale
 
 /**
- * A trampoline with no UI of its own (translucent theme, same trick as
- * [RunShortcutActivity]) — launches the system's own speech recognizer, then hands
- * whatever it heard to [QuickRunReceiver] exactly like a typed RemoteInput reply would.
- * Android itself requires the device to be unlocked before this can show over a locked
- * screen, so voice never bypasses the "don't run anything sight-unseen while locked" rule
- * [QuickRunReceiver] enforces for the typed path.
+ * No system UI of its own to hand the screen over to: instead of firing an implicit
+ * `ACTION_RECOGNIZE_SPEECH` intent (which hands the whole screen to the Google app's own
+ * recognizer dialog, hiding whatever was there), this drives [SpeechRecognizer] directly so
+ * it can paint its own listening indicator — a colorful ring hugging the screen edge (see
+ * [ListeningBorder]) — and own the rest of the flow, Siri-style: show what it heard, then
+ * what it resolved that to (a matched shortcut, or "no match"), speak the outcome out loud,
+ * and only then dismiss itself. [QuickRunExecutor] (shared with [QuickRunReceiver]'s
+ * notification path) does the actual matching and running/queuing.
  */
 class VoiceRunActivity : ComponentActivity() {
-    private val recognize = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-        val text = result.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
-        if (text != null) {
-            // QuickRunReceiver's own post() calls (a match, no match, or queued-for-unlock)
-            // land moments later and overwrite this — it exists only so the notification
-            // doesn't sit on "Type or say a shortcut's name" while that lookup is in
-            // flight, which reads as if the voice input was never heard at all.
-            QuickRunNotification.post(this, "Searching for \"$text\"…")
-            sendBroadcast(Intent(this, QuickRunReceiver::class.java).putExtra(QuickRunReceiver.EXTRA_QUERY, text))
+    private var recognizer: SpeechRecognizer? = null
+    private var level by mutableFloatStateOf(0f)
+    private var heardText by mutableStateOf("")
+    private val feedback by lazy { VoiceFeedback(this) }
+
+    private val requestMic = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) {
+            startListening()
         } else {
-            Toast.makeText(this, "Didn't catch that", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Needs microphone access to listen", Toast.LENGTH_SHORT).show()
+            finish()
         }
-        finish()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
-            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-            putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale.getDefault())
-            putExtra(RecognizerIntent.EXTRA_PROMPT, "Which shortcut?")
-        }
-        if (intent.resolveActivity(packageManager) == null) {
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) {
             Toast.makeText(this, "No speech recognizer available on this device", Toast.LENGTH_SHORT).show()
             finish()
             return
         }
-        recognize.launch(intent)
+        val borderStore = VoiceBorderStore(this)
+        setContent {
+            ShortcutAlterTheme {
+                ListeningOverlay(
+                    level = level,
+                    heardText = heardText,
+                    style = borderStore.style,
+                    maxThicknessCm = borderStore.maxThicknessCm,
+                )
+            }
+        }
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+            startListening()
+        } else {
+            requestMic.launch(Manifest.permission.RECORD_AUDIO)
+        }
+    }
+
+    private fun startListening() {
+        val r = SpeechRecognizer.createSpeechRecognizer(this)
+        recognizer = r
+        r.setRecognitionListener(object : RecognitionListener {
+            override fun onReadyForSpeech(params: Bundle?) {}
+            override fun onBeginningOfSpeech() {}
+
+            override fun onRmsChanged(rmsdB: Float) {
+                // SpeechRecognizer's own indicator level, not a calibrated scale — roughly
+                // -2 (near-silence) to 10+ (loud) in practice on real devices/mics.
+                level = (rmsdB / 10f).coerceIn(0f, 1f)
+            }
+
+            override fun onBufferReceived(buffer: ByteArray?) {}
+
+            override fun onEndOfSpeech() {
+                level = 0f
+            }
+
+            override fun onError(error: Int) {
+                // Detects language from whatever was heard before the error, if anything
+                // (e.g. speech started then a network blip cut it off) — falls back to the
+                // device's own language for a "nothing was heard at all" error, which is the
+                // best guess available with no spoken text to go by.
+                val locale = if (heardText.isNotBlank()) VoiceMessages.detectLanguage(heardText) else Locale.getDefault()
+                finishWithFeedback(errorMessage(error, locale), locale)
+            }
+
+            override fun onPartialResults(partialResults: Bundle?) {
+                partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()?.let {
+                    heardText = it
+                }
+            }
+
+            override fun onResults(results: Bundle?) {
+                val text = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()
+                if (text.isNullOrBlank()) {
+                    val locale = Locale.getDefault()
+                    finishWithFeedback(VoiceMessages.didNotCatch(locale), locale)
+                    return
+                }
+                heardText = text
+                resolveAndFinish(text)
+            }
+
+            override fun onEvent(eventType: Int, params: Bundle?) {}
+        })
+        r.startListening(
+            Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale.getDefault())
+                putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+            },
+        )
+    }
+
+    private fun errorMessage(error: Int, locale: Locale): String = when (error) {
+        SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> VoiceMessages.didNotCatch(locale)
+        SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> VoiceMessages.networkError(locale)
+        SpeechRecognizer.ERROR_AUDIO -> VoiceMessages.microphoneError(locale)
+        SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> VoiceMessages.needsMicPermission(locale)
+        else -> VoiceMessages.recognitionError(locale)
+    }
+
+    /** Holds the raw transcription on screen briefly before switching to the resolved
+     * outcome — "show what I heard, then what I understood it to mean" — then runs (or
+     * queues) the match exactly like [QuickRunReceiver]'s notification path does, speaks
+     * the outcome, and only then dismisses itself, so the result isn't a flash the user
+     * has to have been staring at the right moment to catch. */
+    private fun resolveAndFinish(text: String) = lifecycleScope.launch {
+        // The language of the command itself decides the language of the answer — see
+        // [VoiceMessages] — not the device's own configured language, so "شغل اختصار
+        // الطقس" is confirmed in Arabic even on an English-locale device and vice versa.
+        val locale = VoiceMessages.detectLanguage(text)
+        delay(RAW_TEXT_HOLD_MS)
+        val outcome = QuickRunExecutor.execute(this@VoiceRunActivity, text)
+        val message = when (outcome) {
+            is QuickRunOutcome.Ran -> VoiceMessages.ran(locale, outcome.shortcut.name)
+            is QuickRunOutcome.QueuedForUnlock -> VoiceMessages.queuedForUnlock(locale, outcome.shortcut.name)
+            QuickRunOutcome.NoMatch -> VoiceMessages.noMatch(locale, text)
+        }
+        finishWithFeedback(message, locale)
+    }
+
+    /** Shows [message] (replacing whatever was there), speaks it in [locale], updates the
+     * always-on Quick Run notification the same way [QuickRunReceiver] does so it reflects
+     * the latest action regardless of which path triggered it, and only finishes once the
+     * speech is done — so the visible/spoken result and the activity's lifetime line up. */
+    private fun finishWithFeedback(message: String, locale: Locale = Locale.getDefault()) = lifecycleScope.launch {
+        heardText = message
+        QuickRunNotification.post(this@VoiceRunActivity, message)
+        feedback.speakAndAwait(message, locale)
+        finish()
+    }
+
+    override fun onDestroy() {
+        recognizer?.destroy()
+        feedback.release()
+        super.onDestroy()
+    }
+
+    private companion object {
+        const val RAW_TEXT_HOLD_MS = 550L
     }
 }
+
+@Composable
+private fun ListeningOverlay(level: Float, heardText: String, style: VoiceBorderStyle, maxThicknessCm: Float) {
+    Box(Modifier.fillMaxSize()) {
+        ListeningBorder(level = level, style = style, maxThicknessCm = maxThicknessCm)
+        if (heardText.isNotBlank()) {
+            Text(
+                text = heardText,
+                color = Color.White,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = 48.dp)
+                    .background(Color.Black.copy(alpha = 0.6f), RoundedCornerShape(16.dp))
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
+            )
+        }
+    }
+}
+
+/**
+ * A colorful ring hugging the screen edge, thickness driven by [level] (0f..1f, silence to
+ * loud) and capped at [maxThicknessCm] *physical* centimeters — computed from the device's
+ * real DPI, not approximated with dp, since a dp is only a nominal 1/160in and drifts from
+ * a true centimeter across devices. The ring is drawn as many thin concentric strokes with
+ * decreasing alpha, so it fades from fully opaque at the screen edge to fully transparent
+ * at its inner edge, rather than a hard-edged band.
+ */
+@Composable
+private fun ListeningBorder(level: Float, style: VoiceBorderStyle, maxThicknessCm: Float) {
+    val metrics = LocalContext.current.resources.displayMetrics
+    val pxPerCm = (metrics.xdpi + metrics.ydpi) / 2f / 2.54f
+    val minPx = pxPerCm * 0.12f
+    val maxPx = pxPerCm * maxThicknessCm
+    val thickness by animateFloatAsState(
+        targetValue = (minPx + (maxPx - minPx) * level).coerceAtLeast(1f),
+        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow),
+        label = "voiceBorderThickness",
+    )
+    val colors = remember(style) { colorsFor(style) }
+    Canvas(Modifier.fillMaxSize()) {
+        val baseCornerPx = 24.dp.toPx()
+        val brush = Brush.sweepGradient(colors = colors, center = Offset(size.width / 2f, size.height / 2f))
+        for (step in 0 until FADE_STEPS) {
+            val stepFrac = step / (FADE_STEPS - 1f) // 0f at the screen edge .. 1f at the ring's inner edge
+            val subThickness = thickness / FADE_STEPS
+            val inset = subThickness * step + subThickness / 2f
+            drawRoundRect(
+                brush = brush,
+                topLeft = Offset(inset, inset),
+                size = Size((size.width - inset * 2f).coerceAtLeast(0f), (size.height - inset * 2f).coerceAtLeast(0f)),
+                cornerRadius = CornerRadius((baseCornerPx - inset).coerceAtLeast(0f)),
+                style = Stroke(width = subThickness),
+                alpha = 1f - stepFrac,
+            )
+        }
+    }
+}
+
+private fun colorsFor(style: VoiceBorderStyle): List<Color> = when (style) {
+    VoiceBorderStyle.RAINBOW -> listOf(
+        Color(0xFF4285F4), Color(0xFFEA4335), Color(0xFFFBBC05), Color(0xFF34A853), Color(0xFF4285F4),
+    )
+    VoiceBorderStyle.PURPLE -> listOf(Color(0xFF9C27B0), Color(0xFF5E5CE6), Color(0xFFD500F9), Color(0xFF9C27B0))
+    VoiceBorderStyle.OCEAN -> listOf(Color(0xFF00C6FF), Color(0xFF0072FF), Color(0xFF00E5FF), Color(0xFF00C6FF))
+}
+
+private const val FADE_STEPS = 14

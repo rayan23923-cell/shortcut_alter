@@ -7,17 +7,52 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.shortcutalter.app.trigger.FloatingButtonStore
+import com.shortcutalter.app.trigger.HeadsetButtonStore
+import com.shortcutalter.app.trigger.QuickRunStore
+import com.shortcutalter.app.trigger.ShakeTriggerStore
+import com.shortcutalter.app.trigger.TtsStore
+import com.shortcutalter.app.trigger.TtsVoiceGender
+import com.shortcutalter.app.trigger.VoiceBorderStore
+import com.shortcutalter.app.trigger.VoiceBorderStyle
 import kotlinx.coroutines.launch
 
 class SettingsViewModel(
     private val floatingButtonStore: FloatingButtonStore,
+    private val voiceBorderStore: VoiceBorderStore,
+    private val shakeTriggerStore: ShakeTriggerStore,
+    private val quickRunStore: QuickRunStore,
+    private val ttsStore: TtsStore,
+    private val headsetButtonStore: HeadsetButtonStore,
     private val ensureOverlayPermission: suspend () -> Boolean,
     private val onStartFloatingButton: () -> Unit,
     private val onStopFloatingButton: () -> Unit,
+    private val onStartHeadsetButtonService: () -> Unit,
+    private val onStopHeadsetButtonService: () -> Unit,
 ) : ViewModel() {
     var floatingButtonEnabled by mutableStateOf(floatingButtonStore.enabled)
         private set
     var overlayPermissionError by mutableStateOf<String?>(null)
+        private set
+
+    var voiceBorderStyle by mutableStateOf(voiceBorderStore.style)
+        private set
+    var voiceBorderThicknessCm by mutableStateOf(voiceBorderStore.maxThicknessCm)
+        private set
+
+    var shakeThresholdG by mutableStateOf(shakeTriggerStore.thresholdG)
+        private set
+
+    var fuzzySensitivity by mutableStateOf(quickRunStore.fuzzySensitivity)
+        private set
+
+    var ttsVoiceGender by mutableStateOf(ttsStore.voiceGender)
+        private set
+    var ttsSpeechRate by mutableStateOf(ttsStore.speechRate)
+        private set
+    var ttsPitch by mutableStateOf(ttsStore.pitch)
+        private set
+
+    var headsetButtonEnabled by mutableStateOf(headsetButtonStore.enabled)
         private set
 
     /** "Display over other apps" is a *special* permission (same shape as
@@ -45,14 +80,82 @@ class SettingsViewModel(
 
     fun dismissOverlayPermissionError() { overlayPermissionError = null }
 
+    /** No special permission to gate on (a media session, unlike an overlay, needs no
+     * runtime grant), so this just flips the store and the service straight away. Named
+     * `toggle...` rather than `set...` to avoid a JVM signature clash with
+     * `headsetButtonEnabled`'s own compiler-generated (if private) setter. */
+    fun toggleHeadsetButtonEnabled(enabled: Boolean) {
+        headsetButtonStore.enabled = enabled
+        headsetButtonEnabled = enabled
+        if (enabled) onStartHeadsetButtonService() else onStopHeadsetButtonService()
+    }
+
+    /** All of the setters below take effect the next time the relevant feature runs — read
+     * once when that voice session/shake service/etc. starts, not observed live — and are
+     * named `choose`/`change` rather than `set...` to avoid a JVM signature clash with their
+     * properties' own compiler-generated (if private) setters. */
+    fun chooseVoiceBorderStyle(style: VoiceBorderStyle) {
+        voiceBorderStore.style = style
+        voiceBorderStyle = style
+    }
+
+    fun changeVoiceBorderThicknessCm(cm: Float) {
+        voiceBorderStore.maxThicknessCm = cm
+        voiceBorderThicknessCm = cm
+    }
+
+    fun changeShakeThresholdG(g: Float) {
+        shakeTriggerStore.thresholdG = g
+        shakeThresholdG = g
+    }
+
+    fun changeFuzzySensitivity(level: Int) {
+        quickRunStore.fuzzySensitivity = level
+        fuzzySensitivity = level
+    }
+
+    fun chooseTtsVoiceGender(gender: TtsVoiceGender) {
+        ttsStore.voiceGender = gender
+        ttsVoiceGender = gender
+    }
+
+    fun changeTtsSpeechRate(rate: Float) {
+        ttsStore.speechRate = rate
+        ttsSpeechRate = rate
+    }
+
+    fun changeTtsPitch(pitch: Float) {
+        ttsStore.pitch = pitch
+        ttsPitch = pitch
+    }
+
     class Factory(
         private val floatingButtonStore: FloatingButtonStore,
+        private val voiceBorderStore: VoiceBorderStore,
+        private val shakeTriggerStore: ShakeTriggerStore,
+        private val quickRunStore: QuickRunStore,
+        private val ttsStore: TtsStore,
+        private val headsetButtonStore: HeadsetButtonStore,
         private val ensureOverlayPermission: suspend () -> Boolean,
         private val onStartFloatingButton: () -> Unit,
         private val onStopFloatingButton: () -> Unit,
+        private val onStartHeadsetButtonService: () -> Unit,
+        private val onStopHeadsetButtonService: () -> Unit,
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T =
-            SettingsViewModel(floatingButtonStore, ensureOverlayPermission, onStartFloatingButton, onStopFloatingButton) as T
+            SettingsViewModel(
+                floatingButtonStore,
+                voiceBorderStore,
+                shakeTriggerStore,
+                quickRunStore,
+                ttsStore,
+                headsetButtonStore,
+                ensureOverlayPermission,
+                onStartFloatingButton,
+                onStopFloatingButton,
+                onStartHeadsetButtonService,
+                onStopHeadsetButtonService,
+            ) as T
     }
 }

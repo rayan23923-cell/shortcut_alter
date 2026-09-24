@@ -1,14 +1,10 @@
 package com.shortcutalter.app.trigger
 
-import android.app.KeyguardManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import androidx.core.app.RemoteInput
-import com.shortcutalter.app.ShortcutAlterApp
-import com.shortcutalter.app.widget.HeadlessUserInteraction
 import com.shortcutalter.app.widget.QuickRunNotification
-import com.shortcutalter.core.engine.Value
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -16,11 +12,9 @@ import kotlinx.coroutines.launch
 /**
  * Handles a shortcut name typed into [QuickRunNotification]'s [RemoteInput] (or spoken via
  * [com.shortcutalter.app.widget.VoiceRunActivity], which forwards the recognized text here
- * via [EXTRA_QUERY] the same way). Matches it with [QuickRunMatcher] against the whole
- * library, then: unlocked -> runs it now; locked -> queues it for
- * [UnlockPendingRunReceiver] instead of running anything sight-unseen on a locked screen.
- * Either way the notification is updated to say what happened, since a RemoteInput reply
- * has no other visible result.
+ * via [EXTRA_QUERY] the same way) — delegates the actual matching and running to
+ * [QuickRunExecutor] (shared with the voice UI) and posts the outcome to the notification,
+ * since a RemoteInput reply has no other visible result.
  */
 class QuickRunReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -28,25 +22,15 @@ class QuickRunReceiver : BroadcastReceiver() {
             ?: intent.getStringExtra(EXTRA_QUERY)
             ?: return
 
-        val container = (context.applicationContext as ShortcutAlterApp).container
-        val shortcut = QuickRunMatcher.match(query, container.repository.shortcuts.value)
-        if (shortcut == null) {
-            QuickRunNotification.post(context, "No single shortcut matches \"$query\"")
-            return
-        }
-
-        val keyguard = context.getSystemService(KeyguardManager::class.java)
-        if (keyguard?.isKeyguardLocked == true) {
-            QuickRunStore(context).setPending(shortcut.id)
-            QuickRunNotification.post(context, "Will run \"${shortcut.name}\" once you unlock")
-            return
-        }
-
         val pendingResult = goAsync()
         CoroutineScope(Dispatchers.Default).launch {
             try {
-                container.runner.run(shortcut, HeadlessUserInteraction(context), Value.Empty)
-                QuickRunNotification.post(context, "Ran \"${shortcut.name}\"")
+                when (val outcome = QuickRunExecutor.execute(context, query)) {
+                    is QuickRunOutcome.Ran -> QuickRunNotification.post(context, "Ran \"${outcome.shortcut.name}\"")
+                    is QuickRunOutcome.QueuedForUnlock ->
+                        QuickRunNotification.post(context, "Will run \"${outcome.shortcut.name}\" once you unlock")
+                    QuickRunOutcome.NoMatch -> QuickRunNotification.post(context, "No single shortcut matches \"$query\"")
+                }
             } finally {
                 pendingResult.finish()
             }

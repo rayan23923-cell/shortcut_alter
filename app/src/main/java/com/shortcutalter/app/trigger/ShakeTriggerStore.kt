@@ -22,7 +22,22 @@ class ShakeTriggerStore(context: Context) {
         prefs.edit().remove(KEY).apply()
     }
 
-    private companion object {
-        const val KEY = "shortcut_id"
+    /** G-force [ShakeDetectorService] must see before it counts as a shake — lower is more
+     * sensitive. User-configurable since how hard a "shake" needs to be depends heavily on
+     * the device (a tablet can't reach the same G-force a phone can, see the service's own
+     * doc comment) and how the user actually holds/carries theirs. */
+    var thresholdG: Float
+        get() = prefs.getFloat(KEY_THRESHOLD, DEFAULT_THRESHOLD_G)
+        set(value) {
+            prefs.edit().putFloat(KEY_THRESHOLD, value).apply()
+        }
+
+    companion object {
+        const val MIN_THRESHOLD_G = 1f
+        const val MAX_THRESHOLD_G = 3f
+        const val DEFAULT_THRESHOLD_G = 1.5f
+
+        private const val KEY = "shortcut_id"
+        private const val KEY_THRESHOLD = "threshold_g"
     }
 }

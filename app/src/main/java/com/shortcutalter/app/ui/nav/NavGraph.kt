@@ -87,9 +87,16 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
             val settingsViewModel: SettingsViewModel = viewModel(
                 factory = SettingsViewModel.Factory(
                     container.floatingButtonStore,
+                    container.voiceBorderStore,
+                    container.shakeTriggerStore,
+                    container.quickRunStore,
+                    container.ttsStore,
+                    container.headsetButtonStore,
                     container.ensureOverlayPermission,
                     { container.startFloatingButton() },
                     { container.stopFloatingButton() },
+                    { container.startHeadsetButtonService() },
+                    { container.stopHeadsetButtonService() },
                 ),
             )
             SettingsScreen(viewModel = settingsViewModel, onBack = { navController.popBackStack() })

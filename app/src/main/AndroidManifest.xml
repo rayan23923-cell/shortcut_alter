@@ -321,6 +321,19 @@
                 android:value="Shows a draggable floating bubble to run a shortcut by typing or saying its name" />
         </service>
 
+        <!-- Long-press-the-headset-button voice trigger (see HeadsetButtonService's doc
+             comment) — specialUse for the same reason as FloatingButtonService/
+             ShakeDetectorService: it holds a MediaSession purely to catch a hardware key
+             event, it never actually plays media, so "mediaPlayback" would misdescribe it. -->
+        <service
+            android:name=".trigger.HeadsetButtonService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Holds a media session to catch a long-press of the headset button and run a shortcut by voice" />
+        </service>
+
         <!-- The notification trigger (see NotificationTriggerService's doc comment) —
              exported="true" + BIND_NOTIFICATION_LISTENER_SERVICE is the standard,
              required pattern for this service type, same shape as

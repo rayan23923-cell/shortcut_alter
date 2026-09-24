@@ -22,6 +22,8 @@ import com.shortcutalter.app.trigger.BluetoothEventStore
 import com.shortcutalter.app.trigger.BootTriggerStore
 import com.shortcutalter.app.trigger.ChargerEventStore
 import com.shortcutalter.app.trigger.FloatingButtonStore
+import com.shortcutalter.app.trigger.HeadsetButtonService
+import com.shortcutalter.app.trigger.HeadsetButtonStore
 import com.shortcutalter.app.trigger.NfcTagRepository
 import com.shortcutalter.app.trigger.NotificationTriggerService
 import com.shortcutalter.app.trigger.NotificationTriggerStore
@@ -30,6 +32,8 @@ import com.shortcutalter.app.trigger.ShakeDetectorService
 import com.shortcutalter.app.trigger.ShakeTriggerStore
 import com.shortcutalter.app.trigger.TimeTriggerRepository
 import com.shortcutalter.app.trigger.TimeTriggerScheduler
+import com.shortcutalter.app.trigger.TtsStore
+import com.shortcutalter.app.trigger.VoiceBorderStore
 import com.shortcutalter.app.trigger.WifiTriggerStore
 import com.shortcutalter.app.widget.FloatingButtonService
 import com.shortcutalter.app.widget.QuickRunNotification
@@ -110,6 +114,10 @@ class AppContainer(context: Context) {
 
     val floatingButtonStore = FloatingButtonStore(context)
 
+    val voiceBorderStore = VoiceBorderStore(context)
+
+    val ttsStore = TtsStore(context)
+
     /** Set by MainActivity once its ActivityResultLauncher exists; nullable so core tests need no Activity. */
     var overlayPermissionRequester: (suspend () -> Boolean)? = null
 
@@ -139,6 +147,16 @@ class AppContainer(context: Context) {
 
     val stopShakeService: () -> Unit = {
         context.stopService(Intent(context, ShakeDetectorService::class.java))
+    }
+
+    val headsetButtonStore = HeadsetButtonStore(context)
+
+    val startHeadsetButtonService: () -> Unit = {
+        ContextCompat.startForegroundService(context, Intent(context, HeadsetButtonService::class.java))
+    }
+
+    val stopHeadsetButtonService: () -> Unit = {
+        context.stopService(Intent(context, HeadsetButtonService::class.java))
     }
 
     val notificationTriggerStore = NotificationTriggerStore(context)

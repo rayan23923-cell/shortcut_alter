@@ -71,5 +71,12 @@ class ShortcutAlterApp : Application() {
         if (container.floatingButtonStore.enabled && android.provider.Settings.canDrawOverlays(this)) {
             container.startFloatingButton()
         }
+
+        // Same reasoning as the shake/floating-button services above: HeadsetButtonService
+        // doesn't survive a process restart on its own, and unlike the overlay permission
+        // above, holding a media session needs no runtime grant to re-check here.
+        if (container.headsetButtonStore.enabled) {
+            container.startHeadsetButtonService()
+        }
     }
 }

@@ -24,12 +24,15 @@ import kotlin.math.min
  * step above would be comparing that whole sentence against a name, not the name alone.
  */
 object QuickRunMatcher {
-    fun match(query: String, shortcuts: List<Shortcut>): Shortcut? {
+    /** [fuzzySensitivity] is added straight onto [fuzzyBudget]'s length-based budget — see
+     * [QuickRunStore.fuzzySensitivity], the user-facing "predictive text detection level"
+     * Settings control. */
+    fun match(query: String, shortcuts: List<Shortcut>, fuzzySensitivity: Int = 0): Shortcut? {
         val q = stripCommandWords(query.trim())
         if (q.isEmpty()) return null
         shortcuts.firstOrNull { it.name.equals(q, ignoreCase = true) }?.let { return it }
         shortcuts.filter { it.name.contains(q, ignoreCase = true) }.singleOrNull()?.let { return it }
-        return fuzzyMatch(q, shortcuts)
+        return fuzzyMatch(q, shortcuts, fuzzySensitivity)
     }
 
     /** Strips filler words a spoken (or typed) run-command sentence carries around the
@@ -51,9 +54,9 @@ object QuickRunMatcher {
         "run", "start", "open", "execute", "launch", "shortcut", "the",
     )
 
-    private fun fuzzyMatch(query: String, shortcuts: List<Shortcut>): Shortcut? {
+    private fun fuzzyMatch(query: String, shortcuts: List<Shortcut>, fuzzySensitivity: Int): Shortcut? {
         val normalizedQuery = normalizeArabic(query)
-        val budget = fuzzyBudget(normalizedQuery.length)
+        val budget = fuzzyBudget(normalizedQuery.length) + fuzzySensitivity
         val scored = shortcuts
             .map { it to levenshtein(normalizedQuery, normalizeArabic(it.name)) }
             .filter { (_, distance) -> distance <= budget }
