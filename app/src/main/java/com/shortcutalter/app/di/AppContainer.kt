@@ -8,9 +8,11 @@ import android.provider.Settings
 import androidx.core.content.ContextCompat
 import com.shortcutalter.app.data.BackupManager
 import com.shortcutalter.app.data.FileShortcutRepository
+import com.shortcutalter.app.data.NoteRepository
 import com.shortcutalter.app.data.RecentActionsStore
 import com.shortcutalter.app.data.ShortcutExporter
 import com.shortcutalter.app.data.ShortcutRepository
+import com.shortcutalter.app.data.TaskRepository
 import com.shortcutalter.app.platform.DocumentImporter
 import com.shortcutalter.app.platform.FilePicker
 import com.shortcutalter.app.platform.PhotoCapture
@@ -179,6 +181,20 @@ class AppContainer(context: Context) {
         context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 
+    /** Same special-permission shape again, for "Set Ringer Mode"'s "Do Not Disturb
+     * access" instead of the notification listener/accessibility service. */
+    val isRingerAccessEnabled: () -> Boolean = {
+        context.getSystemService(android.app.NotificationManager::class.java).isNotificationPolicyAccessGranted
+    }
+
+    val openRingerAccessSettings: () -> Unit = {
+        context.startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
+
+    val noteRepository = NoteRepository(File(context.filesDir, "notes.json"))
+
+    val taskRepository = TaskRepository(File(context.filesDir, "tasks.json"))
+
     val nfcTagRepository = NfcTagRepository(File(context.filesDir, "nfc_tags.json"))
 
     val hostedWidgetStore = HostedWidgetStore(File(context.filesDir, "hosted_widgets.json"))
@@ -230,7 +246,9 @@ class AppContainer(context: Context) {
     var pickPhotoRequester: (suspend () -> Uri?)? = null
 
     val actionRegistry: ActionRegistry = ActionRegistry(
-        CoreActions.all + PlatformActionRegistry.build(context, permissionGate, photoCapture, filePicker, photoPicker),
+        CoreActions.all + PlatformActionRegistry.build(
+            context, permissionGate, photoCapture, filePicker, photoPicker, noteRepository, taskRepository,
+        ),
     )
 
     val runner = ShortcutRunner(actionRegistry, lookup = { nameOrId ->

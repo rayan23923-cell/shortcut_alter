@@ -14,7 +14,10 @@ import com.shortcutalter.app.platform.actions.ContactActions
 import com.shortcutalter.app.platform.actions.DeviceInfoActions
 import com.shortcutalter.app.platform.actions.FileActions
 import com.shortcutalter.app.platform.actions.GeocodeActions
+import com.shortcutalter.app.data.NoteRepository
+import com.shortcutalter.app.data.TaskRepository
 import com.shortcutalter.app.platform.actions.MessagingActions
+import com.shortcutalter.app.platform.actions.NoteActions
 import com.shortcutalter.app.platform.actions.NotificationActions
 import com.shortcutalter.app.platform.actions.OcrActions
 import com.shortcutalter.app.platform.actions.PhoneActions
@@ -23,6 +26,7 @@ import com.shortcutalter.app.platform.actions.QrCodeActions
 import com.shortcutalter.app.platform.actions.RunIntentActions
 import com.shortcutalter.app.platform.actions.SettingsPanelActions
 import com.shortcutalter.app.platform.actions.SpeechActions
+import com.shortcutalter.app.platform.actions.TaskActions
 import com.shortcutalter.app.platform.actions.TorchActions
 import com.shortcutalter.app.platform.actions.TranslateActions
 import com.shortcutalter.app.platform.actions.VibrationActions
@@ -44,6 +48,8 @@ object PlatformActionRegistry {
         photoCapture: PhotoCapture,
         filePicker: FilePicker,
         photoPicker: PhotoPicker,
+        noteRepository: NoteRepository,
+        taskRepository: TaskRepository,
     ): List<ActionHandler> {
         val appContext = context.applicationContext
         return AppLaunchActions(appContext).all +
@@ -73,6 +79,8 @@ object PlatformActionRegistry {
             CalendarActions(appContext, permissions).all +
             GeocodeActions(appContext).all +
             WeatherActions.all +
-            TranslateActions().all
+            TranslateActions().all +
+            NoteActions(noteRepository).all +
+            TaskActions(taskRepository).all
     }
 }

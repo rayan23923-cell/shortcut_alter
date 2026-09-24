@@ -1,5 +1,6 @@
 package com.shortcutalter.app.platform.actions
 
+import android.app.NotificationManager
 import android.content.Context
 import android.media.AudioManager
 import com.shortcutalter.core.engine.ShortcutException
@@ -36,5 +37,33 @@ class VolumeActions(private val context: Context) {
         Value.Number(if (max > 0) current * 100.0 / max else 0.0)
     }
 
-    val all = listOf(setVolume, getVolume)
+    /** Silent/vibrate needs "Do Not Disturb access" — a special permission (no runtime
+     * dialog, no manifest entry) since Android 6, the same shape as `WRITE_SETTINGS`: the
+     * user grants it once from Settings > Sound > Do Not Disturb access, then this keeps
+     * working silently after that. Switching to/from Normal doesn't strictly require the
+     * permission, but checking it uniformly for all three modes keeps the error message
+     * (and the "did I turn this on yet?" mental model) the same regardless of target mode. */
+    val setRingerMode = actionHandler(
+        ActionDefinition(
+            "device.set_ringer_mode", "Set Ringer Mode", ActionCategory.DEVICE,
+            "Switches the ringer between silent, vibrate, and normal.",
+            listOf(ParamSpec("mode", "Mode", ParamKind.CHOICE, "Normal", listOf("Silent", "Vibrate", "Normal"))),
+        ),
+    ) { input, ctx ->
+        val notificationManager = context.getSystemService(NotificationManager::class.java)
+        if (!notificationManager.isNotificationPolicyAccessGranted) {
+            throw ShortcutException(
+                "Changing the ringer mode needs \"Do Not Disturb access\" turned on for Shortcut Alter — " +
+                    "turn it on in Settings > Sound > Do Not Disturb access, then run this again.",
+            )
+        }
+        manager.ringerMode = when (input.text("mode")) {
+            "Silent" -> AudioManager.RINGER_MODE_SILENT
+            "Vibrate" -> AudioManager.RINGER_MODE_VIBRATE
+            else -> AudioManager.RINGER_MODE_NORMAL
+        }
+        ctx.lastResult
+    }
+
+    val all = listOf(setVolume, getVolume, setRingerMode)
 }

@@ -112,6 +112,8 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
                     { container.stopHeadsetButtonService() },
                     container.isScreenshotAccessEnabled,
                     container.openAccessibilitySettings,
+                    container.isRingerAccessEnabled,
+                    container.openRingerAccessSettings,
                 ),
             )
             SettingsScreen(viewModel = settingsViewModel, onBack = { navController.popBackStack() })

@@ -30,6 +30,8 @@ class SettingsViewModel(
     private val onStopHeadsetButtonService: () -> Unit,
     private val isScreenshotAccessEnabled: () -> Boolean,
     private val onOpenAccessibilitySettings: () -> Unit,
+    private val isRingerAccessEnabled: () -> Boolean,
+    private val onOpenRingerAccessSettings: () -> Unit,
 ) : ViewModel() {
     var floatingButtonEnabled by mutableStateOf(floatingButtonStore.enabled)
         private set
@@ -62,6 +64,12 @@ class SettingsViewModel(
     fun screenshotAccessEnabled(): Boolean = isScreenshotAccessEnabled()
 
     fun openAccessibilitySettings() = onOpenAccessibilitySettings()
+
+    /** Same shape as [screenshotAccessEnabled]/[openAccessibilitySettings] — "Do Not
+     * Disturb access" for "Set Ringer Mode" instead of the accessibility service. */
+    fun ringerAccessEnabled(): Boolean = isRingerAccessEnabled()
+
+    fun openRingerAccessSettings() = onOpenRingerAccessSettings()
 
     /** "Display over other apps" is a *special* permission (same shape as
      * `PermissionGate.ensureWriteSettings`) — Android grants it only through a Settings
@@ -151,6 +159,8 @@ class SettingsViewModel(
         private val onStopHeadsetButtonService: () -> Unit,
         private val isScreenshotAccessEnabled: () -> Boolean,
         private val onOpenAccessibilitySettings: () -> Unit,
+        private val isRingerAccessEnabled: () -> Boolean,
+        private val onOpenRingerAccessSettings: () -> Unit,
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T =
@@ -168,6 +178,8 @@ class SettingsViewModel(
                 onStopHeadsetButtonService,
                 isScreenshotAccessEnabled,
                 onOpenAccessibilitySettings,
+                isRingerAccessEnabled,
+                onOpenRingerAccessSettings,
             ) as T
     }
 }

@@ -12,6 +12,7 @@
     <uses-permission android:name="android.permission.CAMERA" /> <!-- device.torch -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" /> <!-- interaction.notify -->
     <uses-permission android:name="android.permission.READ_CONTACTS" /> <!-- communication.get_contact -->
+    <uses-permission android:name="android.permission.WRITE_CONTACTS" /> <!-- communication.add_favorite -->
     <uses-permission android:name="android.permission.CALL_PHONE" /> <!-- communication.call -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" /> <!-- device.get_location -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" /> <!-- media.record_audio -->

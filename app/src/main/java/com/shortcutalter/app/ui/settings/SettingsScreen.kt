@@ -186,6 +186,25 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
                     TextButton(onClick = viewModel::openAccessibilitySettings) { Text("Open Settings") }
                 },
             )
+
+            ListItem(
+                headlineContent = { Text("Ringer access") },
+                supportingContent = {
+                    Column {
+                        Text("Lets the \"Set Ringer Mode\" action switch between silent/vibrate/normal.")
+                        if (!viewModel.ringerAccessEnabled()) {
+                            Text(
+                                "Not turned on yet.",
+                                color = MaterialTheme.colorScheme.error,
+                                style = MaterialTheme.typography.bodySmall,
+                            )
+                        }
+                    }
+                },
+                trailingContent = {
+                    TextButton(onClick = viewModel::openRingerAccessSettings) { Text("Open Settings") }
+                },
+            )
         }
     }
 
