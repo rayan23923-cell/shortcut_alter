@@ -6,6 +6,8 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.shortcutalter.app.ai.AiGenerateResult
+import com.shortcutalter.app.ai.AiShortcutGenerator
 import com.shortcutalter.app.data.BackupManager
 import com.shortcutalter.app.data.ShortcutExporter
 import com.shortcutalter.app.data.ShortcutRepository
@@ -51,6 +53,7 @@ class LibraryViewModel(
     private val quickRunStore: QuickRunStore,
     private val onPostQuickRunNotification: () -> Unit,
     private val onCancelQuickRunNotification: () -> Unit,
+    private val aiShortcutGenerator: AiShortcutGenerator,
 ) : ViewModel() {
     val shortcuts: StateFlow<List<Shortcut>> = repository.shortcuts
     val triggers: StateFlow<List<TimeTrigger>> = timeTriggerRepository.triggers
@@ -90,6 +93,10 @@ class LibraryViewModel(
     var importError by mutableStateOf<String?>(null)
         private set
     var backupError by mutableStateOf<String?>(null)
+        private set
+    var aiGenerating by mutableStateOf(false)
+        private set
+    var aiError by mutableStateOf<String?>(null)
         private set
 
     fun createBlank(): Shortcut {
@@ -326,6 +333,26 @@ class LibraryViewModel(
 
     fun dismissQuickRunPermissionError() { quickRunPermissionError = null }
 
+    /** Phase 3 of docs/SMART_AI_PLAN.md. The generated actions are never saved or run
+     * here — `onDraftReady` only navigates to the editor with them prefilled, same as
+     * [createBlank] does for a plain "New Shortcut"; the user still reviews and saves. */
+    fun generateWithAi(prompt: String, onDraftReady: (Shortcut) -> Unit) {
+        aiGenerating = true
+        viewModelScope.launch {
+            when (val result = aiShortcutGenerator.generate(prompt)) {
+                is AiGenerateResult.Success -> {
+                    val now = System.currentTimeMillis()
+                    val name = prompt.trim().take(40).ifBlank { "AI Shortcut" }
+                    onDraftReady(Shortcut(id = UUID.randomUUID().toString(), name = name, actions = result.steps, createdAt = now, updatedAt = now))
+                }
+                is AiGenerateResult.Failure -> aiError = result.message
+            }
+            aiGenerating = false
+        }
+    }
+
+    fun dismissAiError() { aiError = null }
+
     class Factory(
         private val repository: ShortcutRepository,
         private val runner: ShortcutRunner,
@@ -347,6 +374,7 @@ class LibraryViewModel(
         private val quickRunStore: QuickRunStore,
         private val onPostQuickRunNotification: () -> Unit,
         private val onCancelQuickRunNotification: () -> Unit,
+        private val aiShortcutGenerator: AiShortcutGenerator,
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T =
@@ -357,6 +385,7 @@ class LibraryViewModel(
                 onStartNfcRegistration, backupManager, bluetoothEventStore, airplaneModeTriggerStore,
                 shakeTriggerStore, onStartShakeService, onStopShakeService,
                 quickRunStore, onPostQuickRunNotification, onCancelQuickRunNotification,
+                aiShortcutGenerator,
             ) as T
     }
 }

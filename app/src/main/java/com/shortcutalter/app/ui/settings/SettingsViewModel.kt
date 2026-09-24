@@ -6,6 +6,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.shortcutalter.app.trigger.AiSettingsStore
 import com.shortcutalter.app.trigger.FloatingButtonStore
 import com.shortcutalter.app.trigger.HeadsetButtonStore
 import com.shortcutalter.app.trigger.QuickRunStore
@@ -32,6 +33,7 @@ class SettingsViewModel(
     private val onOpenAccessibilitySettings: () -> Unit,
     private val isRingerAccessEnabled: () -> Boolean,
     private val onOpenRingerAccessSettings: () -> Unit,
+    private val aiSettingsStore: AiSettingsStore,
 ) : ViewModel() {
     var floatingButtonEnabled by mutableStateOf(floatingButtonStore.enabled)
         private set
@@ -57,6 +59,11 @@ class SettingsViewModel(
         private set
 
     var headsetButtonEnabled by mutableStateOf(headsetButtonStore.enabled)
+        private set
+
+    /** Only whether a key is set is kept in Compose state — the key itself is written
+     * straight through to [AiSettingsStore]'s encrypted storage and never held here. */
+    var aiApiKeySet by mutableStateOf(aiSettingsStore.hasApiKey())
         private set
 
     /** No request-and-result flow exists for this either (special, Settings-only
@@ -145,6 +152,18 @@ class SettingsViewModel(
         ttsPitch = pitch
     }
 
+    /** Phase 3 of docs/SMART_AI_PLAN.md — "bring your own key" for the AI shortcut
+     * generator. A blank key is treated the same as clearing it. */
+    fun setAiApiKey(key: String) {
+        aiSettingsStore.apiKey = key.trim()
+        aiApiKeySet = key.isNotBlank()
+    }
+
+    fun clearAiApiKey() {
+        aiSettingsStore.apiKey = ""
+        aiApiKeySet = false
+    }
+
     class Factory(
         private val floatingButtonStore: FloatingButtonStore,
         private val voiceBorderStore: VoiceBorderStore,
@@ -161,6 +180,7 @@ class SettingsViewModel(
         private val onOpenAccessibilitySettings: () -> Unit,
         private val isRingerAccessEnabled: () -> Boolean,
         private val onOpenRingerAccessSettings: () -> Unit,
+        private val aiSettingsStore: AiSettingsStore,
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T =
@@ -180,6 +200,7 @@ class SettingsViewModel(
                 onOpenAccessibilitySettings,
                 isRingerAccessEnabled,
                 onOpenRingerAccessSettings,
+                aiSettingsStore,
             ) as T
     }
 }

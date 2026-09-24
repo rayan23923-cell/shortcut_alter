@@ -6,6 +6,7 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
 import androidx.core.content.ContextCompat
+import com.shortcutalter.app.ai.AiShortcutGenerator
 import com.shortcutalter.app.data.BackupManager
 import com.shortcutalter.app.data.FileShortcutRepository
 import com.shortcutalter.app.data.NoteRepository
@@ -19,6 +20,7 @@ import com.shortcutalter.app.platform.PhotoCapture
 import com.shortcutalter.app.platform.PhotoPicker
 import com.shortcutalter.app.platform.PlatformActionRegistry
 import com.shortcutalter.app.platform.permissions.PermissionGate
+import com.shortcutalter.app.trigger.AiSettingsStore
 import com.shortcutalter.app.trigger.AirplaneModeTriggerStore
 import com.shortcutalter.app.trigger.BluetoothEventStore
 import com.shortcutalter.app.trigger.BootTriggerStore
@@ -45,6 +47,7 @@ import com.shortcutalter.app.widget.host.WidgetHostController
 import com.shortcutalter.core.actions.CoreActions
 import com.shortcutalter.core.engine.ActionRegistry
 import com.shortcutalter.core.engine.ShortcutRunner
+import com.shortcutalter.core.model.Shortcut
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.Dispatchers
@@ -215,6 +218,14 @@ class AppContainer(context: Context) {
      * MainActivity checks this first when a tag is discovered. Null the rest of the time. */
     var pendingNfcRegistration: String? = null
 
+    /** Set right before navigating to the editor with an AI-generated draft (Phase 3 of
+     * docs/SMART_AI_PLAN.md) — the editor route reads this once by id, same transient-holder
+     * shape as [pendingNfcRegistration], so the generated (still unsaved) `Shortcut` survives
+     * the navigation call without being written to [repository] first. */
+    var pendingAiDraft: Shortcut? = null
+
+    val aiSettingsStore = AiSettingsStore(context)
+
     val backupManager = BackupManager(
         context = context,
         repository = repository,
@@ -250,6 +261,8 @@ class AppContainer(context: Context) {
             context, permissionGate, photoCapture, filePicker, photoPicker, noteRepository, taskRepository,
         ),
     )
+
+    val aiShortcutGenerator = AiShortcutGenerator(aiSettingsStore, actionRegistry)
 
     val runner = ShortcutRunner(actionRegistry, lookup = { nameOrId ->
         repository.shortcuts.value.find { it.id == nameOrId } ?: repository.shortcuts.value.find { it.name == nameOrId }

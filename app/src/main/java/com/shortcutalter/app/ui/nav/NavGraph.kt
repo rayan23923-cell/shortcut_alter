@@ -58,6 +58,7 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
             container.quickRunStore,
             { container.postQuickRunNotification() },
             { container.cancelQuickRunNotification() },
+            container.aiShortcutGenerator,
         ),
     )
 
@@ -68,6 +69,12 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
                 onCreate = { blank ->
                     // Not yet saved; the editor persists it on first Save.
                     navController.navigate(Routes.editor(blank.id))
+                },
+                onCreateWithAi = { draft ->
+                    // Also not yet saved — same shape as onCreate, but the editor
+                    // route needs the generated actions too, not just a fresh id.
+                    container.pendingAiDraft = draft
+                    navController.navigate(Routes.editor(draft.id))
                 },
                 onEdit = { id -> navController.navigate(Routes.editor(id)) },
                 onOpenWidgets = { navController.navigate(Routes.WIDGETS) },
@@ -114,6 +121,7 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
                     container.openAccessibilitySettings,
                     container.isRingerAccessEnabled,
                     container.openRingerAccessSettings,
+                    container.aiSettingsStore,
                 ),
             )
             SettingsScreen(viewModel = settingsViewModel, onBack = { navController.popBackStack() })
@@ -121,8 +129,12 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
 
         composable(Routes.EDITOR) { backStackEntry ->
             val id = backStackEntry.arguments?.getString("id").orEmpty()
+            val blank = remember(id) {
+                container.pendingAiDraft?.takeIf { it.id == id }?.also { container.pendingAiDraft = null }
+                    ?: libraryViewModel.createBlank().copy(id = id)
+            }
             val editorViewModel: EditorViewModel = viewModel(
-                factory = EditorViewModel.Factory(container.repository, container.actionRegistry, container.runner, id, libraryViewModel.createBlank().copy(id = id)),
+                factory = EditorViewModel.Factory(container.repository, container.actionRegistry, container.runner, id, blank),
             )
             EditorScreen(
                 viewModel = editorViewModel,

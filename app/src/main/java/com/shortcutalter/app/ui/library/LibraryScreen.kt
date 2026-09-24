@@ -8,6 +8,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
@@ -50,6 +51,7 @@ import com.shortcutalter.core.model.TimeTrigger
 fun LibraryScreen(
     viewModel: LibraryViewModel,
     onCreate: (Shortcut) -> Unit,
+    onCreateWithAi: (Shortcut) -> Unit,
     onEdit: (String) -> Unit,
     onOpenWidgets: () -> Unit,
     onOpenMessages: () -> Unit,
@@ -63,6 +65,7 @@ fun LibraryScreen(
     var movingShortcut by remember { mutableStateOf<Shortcut?>(null) }
     var voicePhraseShortcut by remember { mutableStateOf<Shortcut?>(null) }
     var collapsedFolders by remember { mutableStateOf(emptySet<String>()) }
+    var showAiPrompt by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
@@ -75,6 +78,7 @@ fun LibraryScreen(
                             "Run a shortcut by typing or saying its name from the notification shade",
                         )
                     }
+                    IconButton(onClick = { showAiPrompt = true }) { Icon(Icons.Default.AutoAwesome, "Create with AI") }
                     IconButton(onClick = onOpenWidgets) { Icon(Icons.Default.Widgets, "Widgets") }
                     IconButton(onClick = onOpenMessages) { Icon(Icons.Default.Notifications, "Messages") }
                     IconButton(onClick = { viewModel.import() }) { Icon(Icons.Default.FileUpload, "Import shortcut") }
@@ -250,6 +254,25 @@ fun LibraryScreen(
             onSet = { phrase -> viewModel.setVoicePhrase(shortcut, phrase); voicePhraseShortcut = null },
             onClear = { viewModel.setVoicePhrase(shortcut, null); voicePhraseShortcut = null },
             onDismiss = { voicePhraseShortcut = null },
+        )
+    }
+
+    if (showAiPrompt) {
+        AiPromptDialog(
+            generating = viewModel.aiGenerating,
+            onGenerate = { prompt ->
+                viewModel.generateWithAi(prompt) { draft -> showAiPrompt = false; onCreateWithAi(draft) }
+            },
+            onDismiss = { showAiPrompt = false },
+        )
+    }
+
+    viewModel.aiError?.let { message ->
+        AlertDialog(
+            onDismissRequest = viewModel::dismissAiError,
+            title = { Text("Couldn't create that shortcut") },
+            text = { Text(message) },
+            confirmButton = { TextButton(onClick = viewModel::dismissAiError) { Text("OK") } },
         )
     }
 }
@@ -520,6 +543,47 @@ private fun VoicePhraseDialog(
                 if (shortcut.voicePhrase != null) TextButton(onClick = onClear) { Text("Remove") }
                 TextButton(onClick = onDismiss) { Text("Cancel") }
             }
+        },
+    )
+}
+
+@Composable
+private fun AiPromptDialog(
+    generating: Boolean,
+    onGenerate: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var prompt by remember { mutableStateOf("") }
+
+    AlertDialog(
+        onDismissRequest = { if (!generating) onDismiss() },
+        title = { Text("Create a shortcut with AI") },
+        text = {
+            Column {
+                Text("Describe what you want in plain language — the app builds real steps from it, and opens them in the editor for you to review before saving.")
+                Spacer(Modifier.height(12.dp))
+                OutlinedTextField(
+                    value = prompt,
+                    onValueChange = { prompt = it },
+                    label = { Text("What should this shortcut do?") },
+                    enabled = !generating,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                if (generating) {
+                    Spacer(Modifier.height(12.dp))
+                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                        CircularProgressIndicator(modifier = Modifier.size(20.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text("Generating…")
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onGenerate(prompt) }, enabled = !generating && prompt.isNotBlank()) { Text("Generate") }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss, enabled = !generating) { Text("Cancel") }
         },
     )
 }
