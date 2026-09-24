@@ -33,6 +33,7 @@ import com.shortcutalter.app.ui.library.LibraryViewModel
 import com.shortcutalter.app.ui.messages.MessagesScreen
 import com.shortcutalter.app.ui.messages.MessagesViewModel
 import com.shortcutalter.app.ui.more.MoreScreen
+import com.shortcutalter.app.ui.onboarding.OnboardingScreen
 import com.shortcutalter.app.ui.picker.ActionPickerScreen
 import com.shortcutalter.app.ui.settings.SettingsScreen
 import com.shortcutalter.app.ui.settings.SettingsViewModel
@@ -41,6 +42,7 @@ import com.shortcutalter.app.widget.VoiceRunActivity
 import kotlinx.coroutines.launch
 
 private object Routes {
+    const val ONBOARDING = "onboarding"
     const val HOME = "home"
     const val LIBRARY = "library"
     const val MORE = "more"
@@ -116,7 +118,17 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
             }
         },
     ) { bottomPadding ->
-        NavHost(navController, startDestination = Routes.HOME, modifier = Modifier.padding(bottomPadding)) {
+        val startDestination = remember { if (container.onboardingStore.completed) Routes.HOME else Routes.ONBOARDING }
+        NavHost(navController, startDestination = startDestination, modifier = Modifier.padding(bottomPadding)) {
+            composable(Routes.ONBOARDING) {
+                OnboardingScreen(
+                    onStart = {
+                        container.onboardingStore.completed = true
+                        navController.navigate(Routes.HOME) { popUpTo(Routes.ONBOARDING) { inclusive = true } }
+                    },
+                )
+            }
+
             composable(Routes.HOME) {
                 HomeScreen(
                     viewModel = libraryViewModel,

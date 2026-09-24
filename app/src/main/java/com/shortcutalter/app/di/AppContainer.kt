@@ -32,6 +32,7 @@ import com.shortcutalter.app.trigger.HeadsetButtonStore
 import com.shortcutalter.app.trigger.NfcTagRepository
 import com.shortcutalter.app.trigger.NotificationRuleRepository
 import com.shortcutalter.app.trigger.NotificationTriggerService
+import com.shortcutalter.app.trigger.OnboardingStore
 import com.shortcutalter.app.trigger.QuickRunStore
 import com.shortcutalter.app.trigger.ScreenshotAccessibilityService
 import com.shortcutalter.app.trigger.ShakeDetectorService
@@ -125,6 +126,8 @@ class AppContainer(context: Context) {
     val voiceBorderStore = VoiceBorderStore(context)
 
     val voiceLanguageStore = VoiceLanguageStore(context)
+
+    val onboardingStore = OnboardingStore(context)
 
     val ttsStore = TtsStore(context)
 
