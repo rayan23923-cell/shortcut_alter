@@ -85,6 +85,130 @@
       ],
       "fillerWords": ["yo", "hey", "please", "man", "dude"],
       "note": "Same caveat as ar-IQ: draft list, needs real usage data before shipping. 'yo'/'hey' double as both a command word and a filler since they never carry meaning in this context either way."
+    },
+    {
+      "code": "ar-GULF",
+      "displayName": "الخليجية (لهجة)",
+      "status": "draft — not requested for a specific phase yet, not reviewed, not wired into any code",
+      "extendsPack": "ar",
+      "commandWords": ["سو", "سوّي", "حط", "خله", "دز", "طلّع"],
+      "fillerWords": ["يبه", "يبا", "الله يخليك"],
+      "note": "Overlaps heavily with ar-IQ (سوّي/دز are shared Gulf-Iraqi colloquial verbs) — kept as a separate code since a real speech recognizer transcription and regional accent differ even when the written word matches."
+    },
+    {
+      "code": "ar-LEV",
+      "displayName": "الشامية (لهجة)",
+      "status": "draft — not requested for a specific phase yet, not reviewed, not wired into any code",
+      "extendsPack": "ar",
+      "commandWords": ["شغّلّي", "افتحلّي", "دير", "حط"],
+      "fillerWords": ["يا زلمة", "ولا يهمك", "منيح"],
+      "note": "دير (\"do/turn\") is the distinctly Levantine verb here — سوّي/خل from ar-IQ/ar-GULF are understood but less native-sounding in this dialect."
+    },
+    {
+      "code": "ar-EG",
+      "displayName": "المصرية (لهجة)",
+      "status": "draft — not requested for a specific phase yet, not reviewed, not wired into any code",
+      "extendsPack": "ar",
+      "commandWords": ["اعمل", "افتح", "شغل", "بص"],
+      "fillerWords": ["يلا", "بص", "يا باشا"],
+      "note": "اعمل (\"do/make\") is the characteristically Egyptian general-purpose verb, doing the job سوّي does in Gulf/Iraqi dialects. يلا/بص are extremely common attention-getting fillers, not command verbs themselves."
+    },
+    {
+      "code": "ar-MA",
+      "displayName": "المغربية/الدارجة (لهجة)",
+      "status": "draft — not requested for a specific phase yet, not reviewed, not wired into any code",
+      "extendsPack": "ar",
+      "commandWords": ["دير", "حل", "زيد"],
+      "fillerWords": ["خويا", "عافاك"],
+      "note": "Maghrebi Darija is the furthest from Modern Standard Arabic phonetically/lexically of all dialects here — دير (\"do\") and حل (\"open\") in particular would benefit the most from real speech-recognizer transcription samples before shipping, more than any other dialect pack in this file."
+    },
+    {
+      "code": "en-GB",
+      "displayName": "British English (informal)",
+      "status": "draft — not requested for a specific phase yet, not wired into any code",
+      "extendsPack": "en",
+      "commandWords": ["sort out", "have a go at", "crack on with", "get cracking with", "bung on"],
+      "note": "Regional alternative to en-slang's American-leaning informal terms (gimme/lemme/kick off read as American; this list is the British equivalent register)."
+    },
+    {
+      "code": "en-AU",
+      "displayName": "Australian English (informal)",
+      "status": "draft — not requested for a specific phase yet, not wired into any code",
+      "extendsPack": "en",
+      "commandWords": ["have a squiz at", "give it a burl", "crack on", "chuck on"],
+      "note": "Same reasoning as en-GB — a distinct regional register, not just a subset of en-slang."
+    },
+    {
+      "code": "fr",
+      "displayName": "Français",
+      "status": "draft — not requested for a specific phase yet, not wired into any code",
+      "commandWords": ["exécuter", "lancer", "ouvrir", "démarrer", "raccourci"]
+    },
+    {
+      "code": "es",
+      "displayName": "Español",
+      "status": "draft — not requested for a specific phase yet, not wired into any code",
+      "commandWords": ["ejecutar", "iniciar", "abrir", "arrancar", "atajo"]
+    },
+    {
+      "code": "de",
+      "displayName": "Deutsch",
+      "status": "draft — not requested for a specific phase yet, not wired into any code",
+      "commandWords": ["ausführen", "starten", "öffnen", "Verknüpfung"]
+    },
+    {
+      "code": "tr",
+      "displayName": "Türkçe",
+      "status": "draft — not requested for a specific phase yet, not wired into any code",
+      "commandWords": ["çalıştır", "başlat", "aç", "kısayol"]
+    },
+    {
+      "code": "ru",
+      "displayName": "Русский",
+      "status": "draft — not requested for a specific phase yet, not wired into any code",
+      "commandWords": ["запустить", "открыть", "начать", "ярлык"]
+    },
+    {
+      "code": "zh",
+      "displayName": "中文 (简体)",
+      "status": "draft — not requested for a specific phase yet, not wired into any code",
+      "commandWords": ["运行", "打开", "启动", "快捷方式"]
+    },
+    {
+      "code": "ja",
+      "displayName": "日本語",
+      "status": "draft — not requested for a specific phase yet, not wired into any code",
+      "commandWords": ["実行", "開く", "始める", "ショートカット"]
+    },
+    {
+      "code": "ko",
+      "displayName": "한국어",
+      "status": "draft — not requested for a specific phase yet, not wired into any code",
+      "commandWords": ["실행", "열기", "시작", "바로가기"]
+    },
+    {
+      "code": "it",
+      "displayName": "Italiano",
+      "status": "draft — not requested for a specific phase yet, not wired into any code",
+      "commandWords": ["eseguire", "avviare", "aprire", "scorciatoia"]
+    },
+    {
+      "code": "pt",
+      "displayName": "Português",
+      "status": "draft — not requested for a specific phase yet, not wired into any code",
+      "commandWords": ["executar", "iniciar", "abrir", "atalho"]
+    },
+    {
+      "code": "hi",
+      "displayName": "हिन्दी",
+      "status": "draft — not requested for a specific phase yet, not wired into any code",
+      "commandWords": ["चलाओ", "खोलो", "शुरू करो", "शॉर्टकट"]
+    },
+    {
+      "code": "ur",
+      "displayName": "اردو",
+      "status": "draft — not requested for a specific phase yet, not wired into any code",
+      "commandWords": ["چلاؤ", "کھولو", "شروع کرو", "شارٹ کٹ"]
     }
   ],
   "profanityFilter": {
@@ -108,5 +232,31 @@
       ]
     },
     "note": "One excuse is chosen at random per run (not always the same one) so a repeated attempt doesn't feel like a scripted rejection. This applies equally to profanity and to any other unmatchable input — the two share the same fallback path, profanity just skips fuzzy-matching entirely rather than trying and failing."
+  },
+  "spokenNumbers": {
+    "status": "draft — not wired into any code",
+    "purpose": "SmartCommand.extractMathExpression today only recognizes digits typed/spoken as digits (\"1+1\") — a fully spoken \"one plus one\" never reaches it. This is the word-to-digit/operator table a future version of that function would need.",
+    "ar": {
+      "0": "صفر", "1": "واحد", "2": "اثنين", "3": "ثلاثة", "4": "اربعة",
+      "5": "خمسة", "6": "ستة", "7": "سبعة", "8": "ثمانية", "9": "تسعة", "10": "عشرة",
+      "+": "زائد", "-": "ناقص", "*": "ضرب", "/": "تقسيم"
+    },
+    "en": {
+      "0": "zero", "1": "one", "2": "two", "3": "three", "4": "four",
+      "5": "five", "6": "six", "7": "seven", "8": "eight", "9": "nine", "10": "ten",
+      "+": "plus", "-": "minus", "*": "times", "/": "divided by"
+    }
+  },
+  "contactHonorifics": {
+    "status": "draft — not wired into any code",
+    "purpose": "SmartCommand.parseCallCommand today takes whatever follows the call prefix as a literal contact name to look up verbatim (\"اتصل بأحمد\" looks up \"أحمد\"). It has no idea \"اتصل بأمي\" means look up whichever contact is saved as \"mom\"/\"أمي\" rather than a literal display name matching that word — this list is what a resolver for that would need.",
+    "ar": ["أمي", "ماما", "بابا", "ابويه", "اخوي", "اختي", "زوجتي", "مرتي", "زوجي", "جدي", "جدتي"],
+    "en": ["mom", "mother", "dad", "father", "brother", "sister", "wife", "husband", "grandma", "grandpa"]
+  },
+  "relativeTimeExpressions": {
+    "status": "draft — not wired into any code",
+    "purpose": "Referenced only as an illustrative example in SMART_AI_PLAN.md's AI-agent section (a recurring 'remind me every hour' reminder, which doesn't exist as a real action yet) — collected here in case that gap gets built later.",
+    "ar": ["بعد شوي", "بعد ساعة", "بكرة", "بعد بكرة", "الحين", "بعدين"],
+    "en": ["in a bit", "in an hour", "tomorrow", "the day after tomorrow", "now", "later"]
   }
 }
