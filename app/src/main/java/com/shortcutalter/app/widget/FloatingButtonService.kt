@@ -1,9 +1,11 @@
 package com.shortcutalter.app.widget
 
+import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.Service
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.drawable.GradientDrawable
@@ -19,13 +21,14 @@ import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
 import com.shortcutalter.app.R
 import com.shortcutalter.app.trigger.FloatingButtonStore
 import kotlin.math.abs
 
 /**
- * A draggable, always-on-top bubble that expands into "Type"/"Say" buttons on tap, and
- * jumps straight into voice mode on a long press — the on-screen equivalent of
+ * A draggable, always-on-top bubble that expands into "Type"/"Say"/"Record" buttons on
+ * tap, and jumps straight into voice mode on a long press — the on-screen equivalent of
  * [QuickRunNotification]'s two actions, for when the notification shade isn't open. Plain
  * [View]s, not Compose: a [WindowManager] overlay has no natural
  * `LifecycleOwner`/`ViewModelStoreOwner`/`SavedStateRegistryOwner` the way an Activity
@@ -43,6 +46,7 @@ class FloatingButtonService : Service() {
     private lateinit var bubble: TextView
     private lateinit var typeButton: TextView
     private lateinit var sayButton: TextView
+    private lateinit var recordButton: TextView
     private var expanded = false
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -120,9 +124,14 @@ class FloatingButtonService : Service() {
             visibility = View.GONE
             (layoutParams as FrameLayout.LayoutParams).gravity = Gravity.TOP or Gravity.END
         }
+        recordButton = circle(40, 0xFF3A3A3C.toInt(), 16f, RECORD_IDLE_LABEL).apply {
+            visibility = View.GONE
+            (layoutParams as FrameLayout.LayoutParams).gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+        }
 
         root.addView(typeButton)
         root.addView(sayButton)
+        root.addView(recordButton)
         root.addView(bubble) // added last so the main bubble is always on top / hit-tested first
 
         typeButton.setOnClickListener {
@@ -133,6 +142,7 @@ class FloatingButtonService : Service() {
             collapse()
             startActivity(Intent(this, VoiceRunActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }
+        recordButton.setOnClickListener { toggleVoiceNoteRecording() }
 
         params = WindowManager.LayoutParams(
             dp(CANVAS_W),
@@ -222,12 +232,16 @@ class FloatingButtonService : Service() {
 
     private fun expand() {
         expanded = true
+        refreshRecordButtonIcon()
         typeButton.visibility = View.VISIBLE
         sayButton.visibility = View.VISIBLE
+        recordButton.visibility = View.VISIBLE
         typeButton.alpha = 0f
         sayButton.alpha = 0f
+        recordButton.alpha = 0f
         typeButton.animate().alpha(1f).setDuration(ANIM_MS).start()
         sayButton.animate().alpha(1f).setDuration(ANIM_MS).start()
+        recordButton.animate().alpha(1f).setDuration(ANIM_MS).start()
         bubble.animate().alpha(1f).scaleX(1.15f).scaleY(1.15f).setDuration(ANIM_MS).start()
     }
 
@@ -236,6 +250,35 @@ class FloatingButtonService : Service() {
         bubble.animate().alpha(IDLE_ALPHA).scaleX(1f).scaleY(1f).setDuration(ANIM_MS).start()
         typeButton.animate().alpha(0f).setDuration(ANIM_MS).withEndAction { typeButton.visibility = View.GONE }.start()
         sayButton.animate().alpha(0f).setDuration(ANIM_MS).withEndAction { sayButton.visibility = View.GONE }.start()
+        recordButton.animate().alpha(0f).setDuration(ANIM_MS).withEndAction { recordButton.visibility = View.GONE }.start()
+    }
+
+    /** Press to start a variable-duration voice note, press again to stop it (Phase 5 of
+     * docs/SMART_AI_PLAN.md) — unlike `media.record_audio`'s fixed-seconds shortcut step,
+     * this is a UI-driven action with no shortcut run involved at all, so it talks straight
+     * to [VoiceNoteRecordingService] rather than going through [com.shortcutalter.core.engine.ShortcutRunner].
+     * Recording keeps going even if the bubble is later collapsed — the service's own
+     * notification has a Stop action as a fallback way to end it. */
+    private fun toggleVoiceNoteRecording() {
+        if (VoiceNoteRecordingService.isRecording) {
+            VoiceNoteRecordingService.stop(this)
+        } else {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                // A Service has no Activity to request a runtime permission from — this
+                // silently no-ops rather than crashing MediaRecorder.start(); the user
+                // grants RECORD_AUDIO the normal way first, e.g. via media.record_audio.
+                return
+            }
+            VoiceNoteRecordingService.start(this)
+        }
+        // onStartCommand runs asynchronously relative to this click, so isRecording may
+        // not have flipped yet — a short delay is simpler than wiring a callback/broadcast
+        // back from the service just to keep this icon in sync.
+        Handler(Looper.getMainLooper()).postDelayed({ refreshRecordButtonIcon() }, 150)
+    }
+
+    private fun refreshRecordButtonIcon() {
+        recordButton.text = if (VoiceNoteRecordingService.isRecording) RECORD_ACTIVE_LABEL else RECORD_IDLE_LABEL
     }
 
     private fun buildNotification(): android.app.Notification {
@@ -245,7 +288,9 @@ class FloatingButtonService : Service() {
         }
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle("Floating shortcut button is on")
-            .setContentText("Drag it anywhere; tap to type or say a shortcut's name, or hold it down to talk right away")
+            .setContentText(
+                "Drag it anywhere; tap to type, say, or record a voice note, or hold it down to talk right away",
+            )
             .setSmallIcon(R.drawable.ic_notification)
             .setOngoing(true)
             .build()
@@ -257,11 +302,14 @@ class FloatingButtonService : Service() {
         const val ANIM_MS = 150L
         const val TOUCH_SLOP_PX = 12
         const val IDLE_ALPHA = 0.55f
+        const val RECORD_IDLE_LABEL = "⏺"
+        const val RECORD_ACTIVE_LABEL = "⏹"
 
-        // dp. Wide/tall enough for the two 44dp buttons plus the 56dp bubble with a
-        // visible gap between them (see buildViews' doc comment) — not so large that the
-        // collapsed bubble's invisible hit-rectangle eats a noticeable chunk of screen.
-        const val CANVAS_W = 108
+        // dp. Wide/tall enough for the two 44dp corner buttons, the 40dp record button
+        // between them, and the 56dp bubble below, all with a visible gap (see buildViews'
+        // doc comment) — not so large that the collapsed bubble's invisible hit-rectangle
+        // eats a noticeable chunk of screen.
+        const val CANVAS_W = 148
         const val CANVAS_H = 116
     }
 

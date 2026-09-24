@@ -1,12 +1,21 @@
 package com.shortcutalter.core.model
 
-/** Static description of an action, used by the editor to render the catalog and parameter fields. */
+/**
+ * Static description of an action, used by the editor to render the catalog and parameter
+ * fields. [sensitive] marks an action whose effect is hard to undo or easy to trigger by
+ * accident (placing a call, blocking a number, sending a message, deleting something) —
+ * [com.shortcutalter.core.engine.ShortcutRunner] asks [com.shortcutalter.core.engine.UserInteraction.confirm]
+ * before running one, every time, regardless of who built the shortcut or how it was
+ * triggered. `false` for everything by default; each `true` is a deliberate, reviewed
+ * choice per action, not something inferred from the category or the permission it needs.
+ */
 data class ActionDefinition(
     val type: String,
     val title: String,
     val category: ActionCategory,
     val description: String,
     val params: List<ParamSpec> = emptyList(),
+    val sensitive: Boolean = false,
 )
 
 data class ParamSpec(

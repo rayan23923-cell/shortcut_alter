@@ -23,6 +23,12 @@ class FakeInteraction(
 
     override suspend fun askForInput(prompt: String, defaultValue: String) = answers.removeFirst()
     override suspend fun chooseFromList(prompt: String, items: List<String>) = choices.removeFirst()
+
+    /** No `:core` action is ever `sensitive` (only a handful of `:app` platform actions
+     * are), so no existing test exercises this — defaults to approving, overridable via
+     * [confirmAnswer] for the one that will. */
+    var confirmAnswer: Boolean = true
+    override suspend fun confirm(title: String, detail: String) = confirmAnswer
 }
 
 val registry = ActionRegistry(CoreActions.all)

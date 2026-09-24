@@ -6,6 +6,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -98,9 +99,28 @@ fun ActionPickerScreen(
                         }
                         items(actions) { action -> ActionRow(action) { onPick(action) } }
                     }
+                    // UI Redesign Phase ح (docs/UI_REDESIGN_PLAN.md): the mockup's tip footer,
+                    // shown only on the default browse view (not while searching/filtering).
+                    item { TipFooter() }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun TipFooter() {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(16.dp),
+        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+    ) {
+        Icon(Icons.Default.Lightbulb, null, tint = MaterialTheme.colorScheme.primary)
+        Spacer(Modifier.width(12.dp))
+        Text(
+            "You can add more than one action to build a complete shortcut",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 

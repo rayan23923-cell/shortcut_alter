@@ -66,6 +66,11 @@ object PlatformCapabilities {
             android.Manifest.permission.BLUETOOTH_CONNECT,
             "To turn Bluetooth on.",
         ),
+        PlatformCapability(
+            "communication.add_favorite",
+            android.Manifest.permission.WRITE_CONTACTS,
+            "To mark the chosen contact as a favorite.",
+        ),
     )
 
     private val byAction = all.associateBy { it.actionType }

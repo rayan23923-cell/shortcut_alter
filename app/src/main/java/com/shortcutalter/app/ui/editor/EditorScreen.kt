@@ -104,6 +104,23 @@ fun EditorScreen(
                                 .graphicsLayer { translationY = if (isDragging) dragOffsetY else 0f }
                                 .zIndex(if (isDragging) 1f else 0f),
                         ) {
+                            // UI Redesign Phase ز (docs/UI_REDESIGN_PLAN.md): a small numbered
+                            // badge per step, matching the mockup's numbered action list —
+                            // purely additive, doesn't touch reorder/indent/undo-redo logic.
+                            Surface(
+                                shape = androidx.compose.foundation.shape.CircleShape,
+                                color = MaterialTheme.colorScheme.primaryContainer,
+                                modifier = Modifier.size(24.dp).align(androidx.compose.ui.Alignment.CenterVertically),
+                            ) {
+                                Box(contentAlignment = androidx.compose.ui.Alignment.Center) {
+                                    Text(
+                                        "${index + 1}",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    )
+                                }
+                            }
+                            Spacer(Modifier.width(8.dp))
                             ElevatedCard(
                                 onClick = { if (definition?.params?.isNotEmpty() == true) editingStep = step },
                                 elevation = CardDefaults.elevatedCardElevation(defaultElevation = if (isDragging) 8.dp else 1.dp),

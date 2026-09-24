@@ -1,0 +1,139 @@
+package com.shortcutalter.app.ui.detail
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.shortcutalter.app.ui.RunPromptHost
+import com.shortcutalter.app.ui.RunResultDialog
+import com.shortcutalter.app.ui.ShortcutGlyphBadge
+import com.shortcutalter.core.engine.RunResult
+import com.shortcutalter.core.engine.Value
+
+/**
+ * UI Redesign Phase و (docs/UI_REDESIGN_PLAN.md) — the "view/run" screen a shortcut card
+ * opens now, separate from the editor: icon, name, voice phrase, its action list (read-only,
+ * by title — chaining into the editor for actual edits), a Run button, and Delete/Edit/Share.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ShortcutDetailScreen(
+    viewModel: ShortcutDetailViewModel,
+    onBack: () -> Unit,
+    onEdit: (String) -> Unit,
+) {
+    val shortcut by viewModel.shortcut.collectAsStateWithLifecycle()
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Shortcut Details") },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
+            )
+        },
+    ) { padding ->
+        val current = shortcut
+        if (current == null) {
+            Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
+                Text("This shortcut was deleted", style = MaterialTheme.typography.bodyLarge)
+            }
+        } else {
+            Column(
+                modifier = Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Spacer(Modifier.height(24.dp))
+                ShortcutGlyphBadge(current, size = 88.dp)
+                Spacer(Modifier.height(16.dp))
+                Text(current.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                current.voicePhrase?.let { phrase ->
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        "\"$phrase\"",
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontStyle = FontStyle.Italic,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Spacer(Modifier.height(24.dp))
+
+                Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+                    Text("Actions", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.height(4.dp))
+                    if (current.actions.isEmpty()) {
+                        Text("No actions yet", style = MaterialTheme.typography.bodyMedium)
+                    } else {
+                        current.actions.forEachIndexed { index, step ->
+                            val title = viewModel.actionRegistry.definition(step.type)?.title ?: step.type
+                            ListItem(
+                                leadingContent = { Text("${index + 1}", style = MaterialTheme.typography.titleSmall) },
+                                headlineContent = { Text(title) },
+                            )
+                        }
+                    }
+                }
+
+                Spacer(Modifier.height(16.dp))
+                Button(
+                    onClick = viewModel::run,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(52.dp),
+                    enabled = current.actions.isNotEmpty(),
+                ) {
+                    Icon(Icons.Default.PlayArrow, null)
+                    Spacer(Modifier.width(8.dp))
+                    Text("Run Shortcut")
+                }
+                Spacer(Modifier.height(16.dp))
+
+                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+                    TextButton(onClick = { viewModel.delete(onBack) }) {
+                        Icon(Icons.Default.Delete, null)
+                        Spacer(Modifier.width(4.dp))
+                        Text("Delete")
+                    }
+                    TextButton(onClick = { onEdit(current.id) }) {
+                        Icon(Icons.Default.Edit, null)
+                        Spacer(Modifier.width(4.dp))
+                        Text("Edit")
+                    }
+                    TextButton(onClick = viewModel::share) {
+                        Icon(Icons.Default.Share, null)
+                        Spacer(Modifier.width(4.dp))
+                        Text("Share")
+                    }
+                }
+                Spacer(Modifier.height(24.dp))
+            }
+        }
+    }
+
+    viewModel.runningInteraction?.let { RunPromptHost(it) }
+    viewModel.lastRunOutcome?.let { outcome ->
+        when {
+            outcome is RunResult.Success && outcome.output != Value.Empty ->
+                RunResultDialog(outcome.output, onDismiss = viewModel::dismissOutcome)
+            outcome is RunResult.Failure ->
+                AlertDialog(
+                    onDismissRequest = viewModel::dismissOutcome,
+                    title = { Text("Shortcut failed") },
+                    text = { Text(outcome.message) },
+                    confirmButton = { TextButton(onClick = viewModel::dismissOutcome) { Text("OK") } },
+                )
+            else -> viewModel.dismissOutcome()
+        }
+    }
+}

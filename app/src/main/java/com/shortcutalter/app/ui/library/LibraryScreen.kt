@@ -1,13 +1,14 @@
 package com.shortcutalter.app.ui.library
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
@@ -18,13 +19,13 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.RecordVoiceOver
 import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.AirplanemodeActive
 import androidx.compose.material.icons.filled.Bluetooth
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Nfc
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Settings
@@ -50,7 +51,9 @@ import com.shortcutalter.core.model.TimeTrigger
 fun LibraryScreen(
     viewModel: LibraryViewModel,
     onCreate: (Shortcut) -> Unit,
+    onCreateWithAi: (Shortcut) -> Unit,
     onEdit: (String) -> Unit,
+    onOpenDetail: (String) -> Unit,
     onOpenWidgets: () -> Unit,
     onOpenMessages: () -> Unit,
     onOpenSettings: () -> Unit,
@@ -62,7 +65,20 @@ fun LibraryScreen(
     var confirmingRestore by remember { mutableStateOf(false) }
     var movingShortcut by remember { mutableStateOf<Shortcut?>(null) }
     var voicePhraseShortcut by remember { mutableStateOf<Shortcut?>(null) }
-    var collapsedFolders by remember { mutableStateOf(emptySet<String>()) }
+    var showAiPrompt by remember { mutableStateOf(false) }
+    var searchQuery by remember { mutableStateOf("") }
+    var selectedFolder by remember { mutableStateOf<String?>(null) }
+
+    // UI Redesign Phase هـ (docs/UI_REDESIGN_PLAN.md): "All" + one filter chip per real
+    // folder — the mockup's "Home"/"Work" tabs are illustrative names for whatever
+    // folders the user actually made, not a second fixed category system alongside them.
+    val folders = remember(shortcuts) { shortcuts.mapNotNull { it.folder }.distinct().sorted() }
+    val filteredShortcuts = remember(shortcuts, searchQuery, selectedFolder) {
+        shortcuts.filter { shortcut ->
+            (selectedFolder == null || shortcut.folder == selectedFolder) &&
+                (searchQuery.isBlank() || shortcut.name.contains(searchQuery, ignoreCase = true))
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -75,6 +91,7 @@ fun LibraryScreen(
                             "Run a shortcut by typing or saying its name from the notification shade",
                         )
                     }
+                    IconButton(onClick = { showAiPrompt = true }) { Icon(Icons.Default.AutoAwesome, "Create with AI") }
                     IconButton(onClick = onOpenWidgets) { Icon(Icons.Default.Widgets, "Widgets") }
                     IconButton(onClick = onOpenMessages) { Icon(Icons.Default.Notifications, "Messages") }
                     IconButton(onClick = { viewModel.import() }) { Icon(Icons.Default.FileUpload, "Import shortcut") }
@@ -88,51 +105,49 @@ fun LibraryScreen(
             FloatingActionButton(onClick = { onCreate(viewModel.createBlank()) }) { Icon(Icons.Default.Add, "New shortcut") }
         },
     ) { padding ->
-        if (shortcuts.isEmpty()) {
-            Box(Modifier.fillMaxSize().padding(padding), contentAlignment = androidx.compose.ui.Alignment.Center) {
-                Text("Tap + to build your first shortcut", style = MaterialTheme.typography.bodyLarge)
-            }
-        } else {
-            val grouped = remember(shortcuts) { shortcuts.groupBy { it.folder } }
-            val ungrouped = grouped[null].orEmpty()
-            val folders = remember(grouped) { grouped.keys.filterNotNull().sorted() }
+        Column(Modifier.fillMaxSize().padding(padding)) {
+            OutlinedTextField(
+                value = searchQuery,
+                onValueChange = { searchQuery = it },
+                placeholder = { Text("Search shortcuts...") },
+                leadingIcon = { Icon(Icons.Default.Search, null) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+            )
 
-            LazyColumn(Modifier.fillMaxSize().padding(padding)) {
-                items(ungrouped, key = { it.id }) { shortcut ->
-                    ShortcutRow(
-                        shortcut = shortcut,
-                        viewModel = viewModel,
-                        onEdit = onEdit,
-                        onSchedule = { schedulingShortcut = it },
-                        onWifiTrigger = { wifiTriggerShortcut = it },
-                        onMoveToFolder = { movingShortcut = it },
-                        onVoicePhrase = { voicePhraseShortcut = it },
-                    )
+            if (folders.isNotEmpty()) {
+                LazyRowFilterChips(
+                    folders = folders,
+                    selected = selectedFolder,
+                    onSelect = { selectedFolder = it },
+                )
+            }
+
+            if (shortcuts.isEmpty()) {
+                Box(Modifier.fillMaxSize(), contentAlignment = androidx.compose.ui.Alignment.Center) {
+                    Text("Tap + to build your first shortcut", style = MaterialTheme.typography.bodyLarge)
                 }
-                folders.forEach { folder ->
-                    item(key = "folder:$folder") {
-                        val collapsed = folder in collapsedFolders
-                        ListItem(
-                            headlineContent = { Text(folder, style = MaterialTheme.typography.titleSmall) },
-                            leadingContent = { Icon(if (collapsed) Icons.Default.Folder else Icons.Default.FolderOpen, null) },
-                            modifier = Modifier.clickable {
-                                collapsedFolders = if (collapsed) collapsedFolders - folder else collapsedFolders + folder
-                            },
+            } else if (filteredShortcuts.isEmpty()) {
+                Box(Modifier.fillMaxSize(), contentAlignment = androidx.compose.ui.Alignment.Center) {
+                    Text("No shortcuts match", style = MaterialTheme.typography.bodyLarge)
+                }
+            } else {
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(2),
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(12.dp),
+                ) {
+                    items(filteredShortcuts, key = { it.id }) { shortcut ->
+                        ShortcutCard(
+                            shortcut = shortcut,
+                            viewModel = viewModel,
+                            onEdit = onEdit,
+                            onOpenDetail = onOpenDetail,
+                            onSchedule = { schedulingShortcut = it },
+                            onWifiTrigger = { wifiTriggerShortcut = it },
+                            onMoveToFolder = { movingShortcut = it },
+                            onVoicePhrase = { voicePhraseShortcut = it },
                         )
-                    }
-                    if (folder !in collapsedFolders) {
-                        items(grouped[folder].orEmpty(), key = { it.id }) { shortcut ->
-                            ShortcutRow(
-                                shortcut = shortcut,
-                                viewModel = viewModel,
-                                onEdit = onEdit,
-                                onSchedule = { schedulingShortcut = it },
-                                onWifiTrigger = { wifiTriggerShortcut = it },
-                                onMoveToFolder = { movingShortcut = it },
-                                onVoicePhrase = { voicePhraseShortcut = it },
-                                modifier = Modifier.padding(start = 16.dp),
-                            )
-                        }
                     }
                 }
             }
@@ -238,7 +253,7 @@ fun LibraryScreen(
     movingShortcut?.let { shortcut ->
         MoveToFolderDialog(
             shortcut = shortcut,
-            existingFolders = shortcuts.mapNotNull { it.folder }.distinct().sorted(),
+            existingFolders = folders,
             onSet = { folder -> viewModel.setFolder(shortcut, folder); movingShortcut = null },
             onDismiss = { movingShortcut = null },
         )
@@ -252,28 +267,81 @@ fun LibraryScreen(
             onDismiss = { voicePhraseShortcut = null },
         )
     }
+
+    if (showAiPrompt) {
+        AiPromptDialog(
+            generating = viewModel.aiGenerating,
+            onGenerate = { prompt ->
+                viewModel.generateWithAi(prompt) { draft -> showAiPrompt = false; onCreateWithAi(draft) }
+            },
+            onDismiss = { showAiPrompt = false },
+        )
+    }
+
+    viewModel.aiError?.let { message ->
+        AlertDialog(
+            onDismissRequest = viewModel::dismissAiError,
+            title = { Text("Couldn't create that shortcut") },
+            text = { Text(message) },
+            confirmButton = { TextButton(onClick = viewModel::dismissAiError) { Text("OK") } },
+        )
+    }
 }
 
+@Composable
+private fun LazyRowFilterChips(folders: List<String>, selected: String?, onSelect: (String?) -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp),
+    ) {
+        FilterChip(
+            selected = selected == null,
+            onClick = { onSelect(null) },
+            label = { Text("All") },
+            modifier = Modifier.padding(end = 8.dp),
+        )
+        folders.forEach { folder ->
+            FilterChip(
+                selected = selected == folder,
+                onClick = { onSelect(folder) },
+                label = { Text(folder) },
+                modifier = Modifier.padding(end = 8.dp),
+            )
+        }
+    }
+}
+
+/** UI Redesign Phase هـ (docs/UI_REDESIGN_PLAN.md): a grid tile replacing the old
+ * `ShortcutRow` list row — same [ShortcutGlyphBadge]/run/edit/more-menu functionality
+ * (every trigger toggle this app supports lives in that menu), just a Card container
+ * sized for a 2-column grid instead of a full-width row. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ShortcutRow(
+private fun ShortcutCard(
     shortcut: Shortcut,
     viewModel: LibraryViewModel,
     onEdit: (String) -> Unit,
+    onOpenDetail: (String) -> Unit,
     onSchedule: (Shortcut) -> Unit,
     onWifiTrigger: (Shortcut) -> Unit,
     onMoveToFolder: (Shortcut) -> Unit,
     onVoicePhrase: (Shortcut) -> Unit,
-    modifier: Modifier = Modifier,
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
-    ListItem(
-        modifier = modifier,
-        headlineContent = { Text(shortcut.name) },
-        supportingContent = { Text("${shortcut.actions.size} actions") },
-        leadingContent = { ShortcutGlyphBadge(shortcut) },
-        trailingContent = {
-            Row {
+    Card(onClick = { onOpenDetail(shortcut.id) }, modifier = Modifier.padding(4.dp).fillMaxWidth()) {
+        Column(Modifier.padding(12.dp)) {
+            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                ShortcutGlyphBadge(shortcut, size = 40.dp)
+                Spacer(Modifier.width(8.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(shortcut.name, style = MaterialTheme.typography.titleSmall, maxLines = 1)
+                    Text(
+                        "${shortcut.actions.size} actions",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 IconButton(onClick = { viewModel.run(shortcut) }) { Icon(Icons.Default.PlayArrow, "Run") }
                 IconButton(onClick = { onEdit(shortcut.id) }) { Icon(Icons.Default.Edit, "Edit") }
                 Box {
@@ -432,9 +500,8 @@ private fun ShortcutRow(
                     }
                 }
             }
-        },
-    )
-    HorizontalDivider()
+        }
+    }
 }
 
 @Composable
@@ -520,6 +587,47 @@ private fun VoicePhraseDialog(
                 if (shortcut.voicePhrase != null) TextButton(onClick = onClear) { Text("Remove") }
                 TextButton(onClick = onDismiss) { Text("Cancel") }
             }
+        },
+    )
+}
+
+@Composable
+private fun AiPromptDialog(
+    generating: Boolean,
+    onGenerate: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var prompt by remember { mutableStateOf("") }
+
+    AlertDialog(
+        onDismissRequest = { if (!generating) onDismiss() },
+        title = { Text("Create a shortcut with AI") },
+        text = {
+            Column {
+                Text("Describe what you want in plain language — the app builds real steps from it, and opens them in the editor for you to review before saving.")
+                Spacer(Modifier.height(12.dp))
+                OutlinedTextField(
+                    value = prompt,
+                    onValueChange = { prompt = it },
+                    label = { Text("What should this shortcut do?") },
+                    enabled = !generating,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                if (generating) {
+                    Spacer(Modifier.height(12.dp))
+                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                        CircularProgressIndicator(modifier = Modifier.size(20.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text("Generating…")
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onGenerate(prompt) }, enabled = !generating && prompt.isNotBlank()) { Text("Generate") }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss, enabled = !generating) { Text("Cancel") }
         },
     )
 }

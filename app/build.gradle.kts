@@ -69,6 +69,7 @@ dependencies {
     implementation(libs.mlkit.text.recognition)
     implementation(libs.mlkit.translate)
     implementation(libs.mlkit.language.id)
+    implementation(libs.androidx.security.crypto)
 
     testImplementation(kotlin("test"))
     testImplementation(libs.kotlinx.coroutines.test)

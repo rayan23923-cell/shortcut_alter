@@ -12,6 +12,7 @@
     <uses-permission android:name="android.permission.CAMERA" /> <!-- device.torch -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" /> <!-- interaction.notify -->
     <uses-permission android:name="android.permission.READ_CONTACTS" /> <!-- communication.get_contact -->
+    <uses-permission android:name="android.permission.WRITE_CONTACTS" /> <!-- communication.add_favorite -->
     <uses-permission android:name="android.permission.CALL_PHONE" /> <!-- communication.call -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" /> <!-- device.get_location -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" /> <!-- media.record_audio -->
@@ -79,6 +80,14 @@
     -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" /> <!-- trigger.shake -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" /> <!-- trigger.shake -->
+
+    <!--
+        Phase 5 (docs/SMART_AI_PLAN.md): the floating button's press-to-start/press-to-stop
+        voice note (VoiceNoteRecordingService) — a real "microphone" foreground-service type
+        (unlike the specialUse ones above) since it genuinely records audio the whole time
+        it's running. Required alongside plain FOREGROUND_SERVICE on API 34+.
+    -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" /> <!-- media.record_audio -->
 
     <!--
         Phase 13: the floating shortcut button (Settings screen, off by default). A
@@ -320,6 +329,13 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Shows a draggable floating bubble to run a shortcut by typing or saying its name" />
         </service>
+
+        <!-- Phase 5: the floating button's press-to-start/press-to-stop voice note (see
+             VoiceNoteRecordingService's doc comment). -->
+        <service
+            android:name=".widget.VoiceNoteRecordingService"
+            android:exported="false"
+            android:foregroundServiceType="microphone" />
 
         <!-- Long-press-the-headset-button voice trigger (see HeadsetButtonService's doc
              comment) — specialUse for the same reason as FloatingButtonService/

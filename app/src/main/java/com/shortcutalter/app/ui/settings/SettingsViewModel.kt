@@ -6,6 +6,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.shortcutalter.app.trigger.AiSettingsStore
 import com.shortcutalter.app.trigger.FloatingButtonStore
 import com.shortcutalter.app.trigger.HeadsetButtonStore
 import com.shortcutalter.app.trigger.QuickRunStore
@@ -14,6 +15,8 @@ import com.shortcutalter.app.trigger.TtsStore
 import com.shortcutalter.app.trigger.TtsVoiceGender
 import com.shortcutalter.app.trigger.VoiceBorderStore
 import com.shortcutalter.app.trigger.VoiceBorderStyle
+import com.shortcutalter.app.trigger.VoiceLanguageStore
+import com.shortcutalter.app.voice.VoiceLanguageRegistry
 import kotlinx.coroutines.launch
 
 class SettingsViewModel(
@@ -30,6 +33,10 @@ class SettingsViewModel(
     private val onStopHeadsetButtonService: () -> Unit,
     private val isScreenshotAccessEnabled: () -> Boolean,
     private val onOpenAccessibilitySettings: () -> Unit,
+    private val isRingerAccessEnabled: () -> Boolean,
+    private val onOpenRingerAccessSettings: () -> Unit,
+    private val aiSettingsStore: AiSettingsStore,
+    private val voiceLanguageStore: VoiceLanguageStore,
 ) : ViewModel() {
     var floatingButtonEnabled by mutableStateOf(floatingButtonStore.enabled)
         private set
@@ -57,11 +64,27 @@ class SettingsViewModel(
     var headsetButtonEnabled by mutableStateOf(headsetButtonStore.enabled)
         private set
 
+    /** Only whether a key is set is kept in Compose state — the key itself is written
+     * straight through to [AiSettingsStore]'s encrypted storage and never held here. */
+    var aiApiKeySet by mutableStateOf(aiSettingsStore.hasApiKey())
+        private set
+
+    /** Phase 7 of docs/SMART_AI_PLAN.md — which registered voice-language/dialect packs
+     * (see [VoiceLanguageRegistry]) are considered when matching a spoken/typed command. */
+    var enabledVoicePacks by mutableStateOf(voiceLanguageStore.enabledCodes)
+        private set
+
     /** No request-and-result flow exists for this either (special, Settings-only
      * permission) — just re-checks the live state on demand, e.g. right before rendering. */
     fun screenshotAccessEnabled(): Boolean = isScreenshotAccessEnabled()
 
     fun openAccessibilitySettings() = onOpenAccessibilitySettings()
+
+    /** Same shape as [screenshotAccessEnabled]/[openAccessibilitySettings] — "Do Not
+     * Disturb access" for "Set Ringer Mode" instead of the accessibility service. */
+    fun ringerAccessEnabled(): Boolean = isRingerAccessEnabled()
+
+    fun openRingerAccessSettings() = onOpenRingerAccessSettings()
 
     /** "Display over other apps" is a *special* permission (same shape as
      * `PermissionGate.ensureWriteSettings`) — Android grants it only through a Settings
@@ -137,6 +160,24 @@ class SettingsViewModel(
         ttsPitch = pitch
     }
 
+    /** Phase 3 of docs/SMART_AI_PLAN.md — "bring your own key" for the AI shortcut
+     * generator. A blank key is treated the same as clearing it. */
+    fun setAiApiKey(key: String) {
+        aiSettingsStore.apiKey = key.trim()
+        aiApiKeySet = key.isNotBlank()
+    }
+
+    fun clearAiApiKey() {
+        aiSettingsStore.apiKey = ""
+        aiApiKeySet = false
+    }
+
+    fun toggleVoicePack(code: String, enabled: Boolean) {
+        val updated = if (enabled) enabledVoicePacks + code else enabledVoicePacks - code
+        voiceLanguageStore.enabledCodes = updated
+        enabledVoicePacks = updated
+    }
+
     class Factory(
         private val floatingButtonStore: FloatingButtonStore,
         private val voiceBorderStore: VoiceBorderStore,
@@ -151,6 +192,10 @@ class SettingsViewModel(
         private val onStopHeadsetButtonService: () -> Unit,
         private val isScreenshotAccessEnabled: () -> Boolean,
         private val onOpenAccessibilitySettings: () -> Unit,
+        private val isRingerAccessEnabled: () -> Boolean,
+        private val onOpenRingerAccessSettings: () -> Unit,
+        private val aiSettingsStore: AiSettingsStore,
+        private val voiceLanguageStore: VoiceLanguageStore,
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T =
@@ -168,6 +213,10 @@ class SettingsViewModel(
                 onStopHeadsetButtonService,
                 isScreenshotAccessEnabled,
                 onOpenAccessibilitySettings,
+                isRingerAccessEnabled,
+                onOpenRingerAccessSettings,
+                aiSettingsStore,
+                voiceLanguageStore,
             ) as T
     }
 }
