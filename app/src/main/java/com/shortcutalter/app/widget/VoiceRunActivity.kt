@@ -17,9 +17,17 @@ import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -88,6 +96,7 @@ class VoiceRunActivity : ComponentActivity() {
                     heardText = heardText,
                     style = borderStore.style,
                     maxThicknessCm = borderStore.maxThicknessCm,
+                    onCancel = { finish() },
                 )
             }
         }
@@ -205,20 +214,52 @@ class VoiceRunActivity : ComponentActivity() {
     }
 }
 
+/** UI Redesign Phase ط (docs/UI_REDESIGN_PLAN.md) — a fixed dark background (independent
+ * of system light/dark theme, same intentional choice as [com.shortcutalter.app.ui.onboarding.OnboardingScreen])
+ * plus the mockup's "Listening…" / "Speak now clearly" copy and an explicit Cancel button,
+ * layered on top of the existing [ListeningBorder] without touching its own logic. */
 @Composable
-private fun ListeningOverlay(level: Float, heardText: String, style: VoiceBorderStyle, maxThicknessCm: Float) {
-    Box(Modifier.fillMaxSize()) {
+private fun ListeningOverlay(
+    level: Float,
+    heardText: String,
+    style: VoiceBorderStyle,
+    maxThicknessCm: Float,
+    onCancel: () -> Unit,
+) {
+    Box(Modifier.fillMaxSize().background(Color(0xFF0F0F1A))) {
         ListeningBorder(level = level, style = style, maxThicknessCm = maxThicknessCm)
-        if (heardText.isNotBlank()) {
-            Text(
-                text = heardText,
-                color = Color.White,
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(bottom = 48.dp)
-                    .background(Color.Black.copy(alpha = 0.6f), RoundedCornerShape(16.dp))
-                    .padding(horizontal = 16.dp, vertical = 10.dp),
-            )
+
+        Column(
+            modifier = Modifier.align(Alignment.Center).padding(horizontal = 32.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            if (heardText.isBlank()) {
+                Text("Listening…", color = Color.White, style = MaterialTheme.typography.headlineSmall)
+                Text(
+                    "Speak now clearly",
+                    color = Color(0xFFB4B2FF),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(top = 8.dp),
+                )
+            } else {
+                Text(
+                    text = heardText,
+                    color = Color.White,
+                    modifier = Modifier
+                        .background(Color.Black.copy(alpha = 0.6f), RoundedCornerShape(16.dp))
+                        .padding(horizontal = 16.dp, vertical = 10.dp),
+                )
+            }
+        }
+
+        Button(
+            onClick = onCancel,
+            shape = CircleShape,
+            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2A2A40), contentColor = Color.White),
+            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 48.dp),
+        ) {
+            Icon(Icons.Default.Close, null, modifier = Modifier.padding(end = 8.dp))
+            Text("Cancel")
         }
     }
 }
