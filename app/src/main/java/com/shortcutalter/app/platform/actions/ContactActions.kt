@@ -74,6 +74,7 @@ class ContactActions(private val context: Context, private val permissions: Perm
             "communication.block_number", "Block Phone Number", ActionCategory.COMMUNICATION,
             "Blocks calls and texts from a phone number.",
             listOf(ParamSpec("number", "Number", default = "{{input}}")),
+            sensitive = true,
         ),
     ) { input, ctx ->
         if (!BlockedNumberContract.canCurrentUserBlockNumbers(context)) {

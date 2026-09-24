@@ -42,12 +42,16 @@ class VolumeActions(private val context: Context) {
      * user grants it once from Settings > Sound > Do Not Disturb access, then this keeps
      * working silently after that. Switching to/from Normal doesn't strictly require the
      * permission, but checking it uniformly for all three modes keeps the error message
-     * (and the "did I turn this on yet?" mental model) the same regardless of target mode. */
+     * (and the "did I turn this on yet?" mental model) the same regardless of target mode.
+     * `sensitive = true`: silencing the ringer unattended risks a missed call the user
+     * never meant to silence, so [ShortcutRunner][com.shortcutalter.core.engine.ShortcutRunner]
+     * confirms before it runs, same as [PhoneActions.call]/[ContactActions.blockNumber]. */
     val setRingerMode = actionHandler(
         ActionDefinition(
             "device.set_ringer_mode", "Set Ringer Mode", ActionCategory.DEVICE,
             "Switches the ringer between silent, vibrate, and normal.",
             listOf(ParamSpec("mode", "Mode", ParamKind.CHOICE, "Normal", listOf("Silent", "Vibrate", "Normal"))),
+            sensitive = true,
         ),
     ) { input, ctx ->
         val notificationManager = context.getSystemService(NotificationManager::class.java)

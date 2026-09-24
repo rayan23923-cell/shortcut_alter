@@ -135,6 +135,13 @@ class ShortcutRunner(
             if (step.type == ControlFlow.STOP) throw StopSignal
             val handler = registry.handler(step.type)
                 ?: throw ShortcutException("This action isn't available on this device (${step.type})")
+            if (handler.definition.sensitive) {
+                val allowed = context.interaction.confirm(
+                    handler.definition.title,
+                    "This step (${handler.definition.title}) can be hard to undo. Run it?",
+                )
+                if (!allowed) throw UserCancelledException()
+            }
             context.lastResult = handler.execute(resolve(step), context)
         }
 

@@ -20,6 +20,7 @@ sealed interface PendingPrompt {
     data class Result(val title: String, val value: Value, val ack: Channel<Unit>) : PendingPrompt
     data class Ask(val prompt: String, val default: String, val reply: Channel<String?>) : PendingPrompt
     data class Choose(val prompt: String, val items: List<String>, val reply: Channel<Int?>) : PendingPrompt
+    data class Confirm(val title: String, val detail: String, val reply: Channel<Boolean>) : PendingPrompt
 }
 
 /**
@@ -46,6 +47,12 @@ class ComposeUserInteraction : UserInteraction {
     override suspend fun chooseFromList(prompt: String, items: List<String>): Int? {
         val reply = Channel<Int?>()
         pending = PendingPrompt.Choose(prompt, items, reply)
+        return reply.receive().also { pending = null }
+    }
+
+    override suspend fun confirm(title: String, detail: String): Boolean {
+        val reply = Channel<Boolean>()
+        pending = PendingPrompt.Confirm(title, detail, reply)
         return reply.receive().also { pending = null }
     }
 }
@@ -90,6 +97,14 @@ fun RunPromptHost(interaction: ComposeUserInteraction) {
             },
             confirmButton = {},
             dismissButton = { TextButton(onClick = { prompt.reply.trySend(null) }) { Text("Cancel") } },
+        )
+
+        is PendingPrompt.Confirm -> AlertDialog(
+            onDismissRequest = { prompt.reply.trySend(false) },
+            title = { Text(prompt.title) },
+            text = { Text(prompt.detail) },
+            confirmButton = { TextButton(onClick = { prompt.reply.trySend(true) }) { Text("Yes") } },
+            dismissButton = { TextButton(onClick = { prompt.reply.trySend(false) }) { Text("Cancel") } },
         )
     }
 }
