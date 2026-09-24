@@ -71,6 +71,7 @@ iOS نفسها.
 | Base64 Encode/Decode | ❌ | غير موجود |
 | Hash (MD5/SHA) | ❌ | غير موجود |
 | Format Number / Format Date | ❌ | `date.current` يعطي تاريخاً لكن لا يوجد تنسيق مخصص |
+| Translate Text | ✅ | `text.translate` — ML Kit على الجهاز، يكتشف لغة المصدر تلقائياً، يسأل فقط عن اللغة الهدف (نفس تجربة iOS Shortcuts) |
 
 ---
 

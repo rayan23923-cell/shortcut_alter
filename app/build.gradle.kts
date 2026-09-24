@@ -67,6 +67,8 @@ dependencies {
     implementation(libs.zxing.core)
     implementation(libs.mlkit.barcode.scanning)
     implementation(libs.mlkit.text.recognition)
+    implementation(libs.mlkit.translate)
+    implementation(libs.mlkit.language.id)
 
     testImplementation(kotlin("test"))
     testImplementation(libs.kotlinx.coroutines.test)
