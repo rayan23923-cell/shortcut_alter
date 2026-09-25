@@ -78,6 +78,25 @@
     <string name="lib_hour_label">الساعة (0-23)</string>
     <string name="lib_minute_label">الدقيقة (0-59)</string>
 
+    <string name="editor_undo">تراجع</string>
+    <string name="editor_redo">إعادة</string>
+    <string name="editor_save">حفظ</string>
+    <string name="editor_add_action">إضافة إجراء</string>
+    <string name="editor_drag_to_reorder">اسحب لإعادة الترتيب</string>
+    <string name="editor_move_up">تحريك لأعلى</string>
+    <string name="editor_move_down">تحريك لأسفل</string>
+
+    <string name="detail_title">تفاصيل الاختصار</string>
+    <string name="detail_deleted">تم حذف هذا الاختصار</string>
+    <string name="detail_actions_header">الإجراءات</string>
+    <string name="detail_no_actions">لا توجد إجراءات بعد</string>
+    <string name="detail_run">تشغيل الاختصار</string>
+
+    <string name="onboarding_app_name">اختصاراتي</string>
+    <string name="onboarding_subtitle">أوامر صوتية لحياة أسهل</string>
+    <string name="onboarding_body">استخدم صوتك لتشغيل اختصاراتك وإنجاز مهامك بسرعة وسهولة.</string>
+    <string name="onboarding_start">ابدأ الآن</string>
+
     <string name="settings_title">الإعدادات</string>
     <string name="settings_section_voice_language">الصوت واللغة</string>
     <string name="settings_section_appearance">المظهر</string>

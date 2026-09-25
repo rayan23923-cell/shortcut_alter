@@ -15,10 +15,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.shortcutalter.app.R
 import com.shortcutalter.app.i18n.localizedTitle
 import com.shortcutalter.app.ui.RunPromptHost
 import com.shortcutalter.app.ui.RunResultDialog
@@ -43,15 +45,15 @@ fun ShortcutDetailScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Shortcut Details") },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
+                title = { Text(stringResource(R.string.detail_title)) },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.action_back)) } },
             )
         },
     ) { padding ->
         val current = shortcut
         if (current == null) {
             Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-                Text("This shortcut was deleted", style = MaterialTheme.typography.bodyLarge)
+                Text(stringResource(R.string.detail_deleted), style = MaterialTheme.typography.bodyLarge)
             }
         } else {
             Column(
@@ -74,10 +76,10 @@ fun ShortcutDetailScreen(
                 Spacer(Modifier.height(24.dp))
 
                 Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
-                    Text("Actions", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.detail_actions_header), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(4.dp))
                     if (current.actions.isEmpty()) {
-                        Text("No actions yet", style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(R.string.detail_no_actions), style = MaterialTheme.typography.bodyMedium)
                     } else {
                         val context = LocalContext.current
                         current.actions.forEachIndexed { index, step ->
@@ -98,7 +100,7 @@ fun ShortcutDetailScreen(
                 ) {
                     Icon(Icons.Default.PlayArrow, null)
                     Spacer(Modifier.width(8.dp))
-                    Text("Run Shortcut")
+                    Text(stringResource(R.string.detail_run))
                 }
                 Spacer(Modifier.height(16.dp))
 
@@ -106,17 +108,17 @@ fun ShortcutDetailScreen(
                     TextButton(onClick = { viewModel.delete(onBack) }) {
                         Icon(Icons.Default.Delete, null)
                         Spacer(Modifier.width(4.dp))
-                        Text("Delete")
+                        Text(stringResource(R.string.common_delete))
                     }
                     TextButton(onClick = { onEdit(current.id) }) {
                         Icon(Icons.Default.Edit, null)
                         Spacer(Modifier.width(4.dp))
-                        Text("Edit")
+                        Text(stringResource(R.string.common_edit))
                     }
                     TextButton(onClick = viewModel::share) {
                         Icon(Icons.Default.Share, null)
                         Spacer(Modifier.width(4.dp))
-                        Text("Share")
+                        Text(stringResource(R.string.common_share))
                     }
                 }
                 Spacer(Modifier.height(24.dp))
@@ -132,9 +134,9 @@ fun ShortcutDetailScreen(
             outcome is RunResult.Failure ->
                 AlertDialog(
                     onDismissRequest = viewModel::dismissOutcome,
-                    title = { Text("Shortcut failed") },
+                    title = { Text(stringResource(R.string.home_shortcut_failed)) },
                     text = { Text(outcome.message) },
-                    confirmButton = { TextButton(onClick = viewModel::dismissOutcome) { Text("OK") } },
+                    confirmButton = { TextButton(onClick = viewModel::dismissOutcome) { Text(stringResource(R.string.common_ok)) } },
                 )
             else -> viewModel.dismissOutcome()
         }

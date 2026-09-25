@@ -18,9 +18,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.shortcutalter.app.R
 
 /**
  * UI Redesign Phase ج (docs/UI_REDESIGN_PLAN.md) — the first-launch welcome screen, shown
@@ -53,20 +55,20 @@ fun OnboardingScreen(onStart: () -> Unit) {
 
             Spacer(Modifier.height(32.dp))
             Text(
-                "My Shortcuts",
+                stringResource(R.string.onboarding_app_name),
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold,
                 color = Color.White,
             )
             Spacer(Modifier.height(8.dp))
             Text(
-                "Voice commands for an easier life",
+                stringResource(R.string.onboarding_subtitle),
                 style = MaterialTheme.typography.titleMedium,
                 color = Color(0xFFB4B2FF),
             )
             Spacer(Modifier.height(16.dp))
             Text(
-                "Use your voice to run your shortcuts and get things done quickly and easily.",
+                stringResource(R.string.onboarding_body),
                 style = MaterialTheme.typography.bodyMedium,
                 color = Color(0xFFA8A8C0),
                 textAlign = TextAlign.Center,
@@ -78,7 +80,7 @@ fun OnboardingScreen(onStart: () -> Unit) {
                 colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color(0xFF1B1640)),
                 modifier = Modifier.fillMaxWidth().height(56.dp),
             ) {
-                Text("Start Now", fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.onboarding_start), fontWeight = FontWeight.Bold)
                 Spacer(Modifier.width(8.dp))
                 Icon(Icons.AutoMirrored.Filled.ArrowForward, null)
             }

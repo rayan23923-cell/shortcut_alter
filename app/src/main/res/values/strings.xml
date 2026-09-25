@@ -81,6 +81,28 @@
     <string name="lib_hour_label">Hour (0-23)</string>
     <string name="lib_minute_label">Minute (0-59)</string>
 
+    <!-- i18n: EditorScreen chrome. -->
+    <string name="editor_undo">Undo</string>
+    <string name="editor_redo">Redo</string>
+    <string name="editor_save">Save</string>
+    <string name="editor_add_action">Add action</string>
+    <string name="editor_drag_to_reorder">Drag to reorder</string>
+    <string name="editor_move_up">Move up</string>
+    <string name="editor_move_down">Move down</string>
+
+    <!-- i18n: ShortcutDetailScreen chrome. -->
+    <string name="detail_title">Shortcut Details</string>
+    <string name="detail_deleted">This shortcut was deleted</string>
+    <string name="detail_actions_header">Actions</string>
+    <string name="detail_no_actions">No actions yet</string>
+    <string name="detail_run">Run Shortcut</string>
+
+    <!-- i18n: OnboardingScreen chrome. -->
+    <string name="onboarding_app_name">My Shortcuts</string>
+    <string name="onboarding_subtitle">Voice commands for an easier life</string>
+    <string name="onboarding_body">Use your voice to run your shortcuts and get things done quickly and easily.</string>
+    <string name="onboarding_start">Start Now</string>
+
     <!-- i18n: SettingsScreen chrome. -->
     <string name="settings_title">Settings</string>
     <string name="settings_section_voice_language">Voice &amp; Language</string>

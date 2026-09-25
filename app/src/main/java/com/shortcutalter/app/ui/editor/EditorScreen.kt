@@ -16,8 +16,10 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import com.shortcutalter.app.R
 import com.shortcutalter.app.i18n.localizedTitle
 import com.shortcutalter.app.ui.ResultBanner
 import com.shortcutalter.app.ui.RunPromptHost
@@ -65,15 +67,15 @@ fun EditorScreen(
                         )
                     }
                 },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.action_back)) } },
                 actions = {
                     IconButton(onClick = viewModel::undo, enabled = viewModel.canUndo) {
-                        Icon(Icons.AutoMirrored.Filled.Undo, "Undo")
+                        Icon(Icons.AutoMirrored.Filled.Undo, stringResource(R.string.editor_undo))
                     }
                     IconButton(onClick = viewModel::redo, enabled = viewModel.canRedo) {
-                        Icon(Icons.AutoMirrored.Filled.Redo, "Redo")
+                        Icon(Icons.AutoMirrored.Filled.Redo, stringResource(R.string.editor_redo))
                     }
-                    IconButton(onClick = { viewModel.save(); onBack() }) { Icon(Icons.Default.Check, "Save") }
+                    IconButton(onClick = { viewModel.save(); onBack() }) { Icon(Icons.Default.Check, stringResource(R.string.editor_save)) }
                 },
             )
         },
@@ -83,10 +85,10 @@ fun EditorScreen(
         bottomBar = {
             BottomAppBar(
                 actions = {
-                    IconButton(onClick = viewModel::run) { Icon(Icons.Default.PlayArrow, "Run") }
+                    IconButton(onClick = viewModel::run) { Icon(Icons.Default.PlayArrow, stringResource(R.string.common_run)) }
                 },
                 floatingActionButton = {
-                    FloatingActionButton(onClick = onOpenPicker) { Icon(Icons.Default.Add, "Add action") }
+                    FloatingActionButton(onClick = onOpenPicker) { Icon(Icons.Default.Add, stringResource(R.string.editor_add_action)) }
                 },
             )
         },
@@ -143,7 +145,7 @@ fun EditorScreen(
                             if (viewModel.canReorder(index)) {
                                 Icon(
                                     Icons.Default.DragHandle,
-                                    contentDescription = "Drag to reorder",
+                                    contentDescription = stringResource(R.string.editor_drag_to_reorder),
                                     modifier = Modifier
                                         .align(androidx.compose.ui.Alignment.CenterVertically)
                                         .pointerInput(step.id) {
@@ -167,9 +169,9 @@ fun EditorScreen(
                                             )
                                         },
                                 )
-                                IconButton(onClick = { viewModel.moveUp(index) }) { Icon(Icons.Default.KeyboardArrowUp, "Move up") }
-                                IconButton(onClick = { viewModel.moveDown(index) }) { Icon(Icons.Default.KeyboardArrowDown, "Move down") }
-                                IconButton(onClick = { viewModel.removeAt(index) }) { Icon(Icons.Default.Delete, "Remove") }
+                                IconButton(onClick = { viewModel.moveUp(index) }) { Icon(Icons.Default.KeyboardArrowUp, stringResource(R.string.editor_move_up)) }
+                                IconButton(onClick = { viewModel.moveDown(index) }) { Icon(Icons.Default.KeyboardArrowDown, stringResource(R.string.editor_move_down)) }
+                                IconButton(onClick = { viewModel.removeAt(index) }) { Icon(Icons.Default.Delete, stringResource(R.string.common_remove)) }
                             }
                         }
                     }
@@ -196,9 +198,9 @@ fun EditorScreen(
         if (outcome is RunResult.Failure) {
             AlertDialog(
                 onDismissRequest = viewModel::dismissOutcome,
-                title = { Text("Shortcut failed") },
+                title = { Text(stringResource(R.string.home_shortcut_failed)) },
                 text = { Text(outcome.message) },
-                confirmButton = { TextButton(onClick = viewModel::dismissOutcome) { Text("OK") } },
+                confirmButton = { TextButton(onClick = viewModel::dismissOutcome) { Text(stringResource(R.string.common_ok)) } },
             )
         }
     }
