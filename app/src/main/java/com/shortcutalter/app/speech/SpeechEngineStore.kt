@@ -34,8 +34,19 @@ class SpeechEngineStore(context: Context) {
             ?: VoskModelCatalog.models.first().id
     }
 
+    /** Which [WhisperModelCatalog] model ([WhisperModelInfo.id]) to use when [engineKind] is
+     * [SpeechEngineKind.WHISPER_OFFLINE]. Unlike [voskModelId] this has no language to key a
+     * default off of — Whisper's models are multilingual — so it just defaults to the
+     * smallest/fastest one. */
+    var whisperModelId: String
+        get() = prefs.getString(KEY_WHISPER_MODEL_ID, null) ?: WhisperModelCatalog.models.first().id
+        set(value) {
+            prefs.edit().putString(KEY_WHISPER_MODEL_ID, value).apply()
+        }
+
     private companion object {
         const val KEY_ENGINE = "engine_kind"
         const val KEY_VOSK_MODEL_ID = "vosk_model_id"
+        const val KEY_WHISPER_MODEL_ID = "whisper_model_id"
     }
 }

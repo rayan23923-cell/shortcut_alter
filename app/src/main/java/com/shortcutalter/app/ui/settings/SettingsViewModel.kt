@@ -12,6 +12,9 @@ import com.shortcutalter.app.speech.SpeechEngineStore
 import com.shortcutalter.app.speech.VoskModelCatalog
 import com.shortcutalter.app.speech.VoskModelInfo
 import com.shortcutalter.app.speech.VoskModelManager
+import com.shortcutalter.app.speech.WhisperModelCatalog
+import com.shortcutalter.app.speech.WhisperModelInfo
+import com.shortcutalter.app.speech.WhisperModelManager
 import com.shortcutalter.app.trigger.AiSettingsStore
 import com.shortcutalter.app.trigger.FloatingButtonStore
 import com.shortcutalter.app.trigger.HeadsetButtonStore
@@ -29,9 +32,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** One [VoskModelInfo]'s download state, as shown in Settings. [error] holds the last
- * download failure's message, if any — cleared on the next attempt. */
-data class VoskModelUiState(
+/** One offline model's download state, as shown in Settings — shared shape for both
+ * [VoskModelInfo] and [WhisperModelInfo], the two independent model catalogs this app
+ * offers. [error] holds the last download failure's message, if any — cleared on the next
+ * attempt. */
+data class OfflineModelUiState(
     val isDownloaded: Boolean,
     val isDownloading: Boolean = false,
     val progress: Float = 0f,
@@ -100,16 +105,25 @@ class SettingsViewModel(
     var themeMode by mutableStateOf(themeStore.mode.value)
         private set
 
-    /** Phase 10 of docs/SMART_AI_PLAN.md — [SpeechEngineKind.SYSTEM] (Android's built-in
-     * recognizer) vs [SpeechEngineKind.VOSK_OFFLINE] (a downloaded local model, no network
-     * needed once it's downloaded). */
+    /** Phase 10/12 of docs/SMART_AI_PLAN.md — [SpeechEngineKind.SYSTEM] (Android's built-in
+     * recognizer) vs [SpeechEngineKind.VOSK_OFFLINE]/[SpeechEngineKind.WHISPER_OFFLINE] (a
+     * downloaded local model, no network needed once it's downloaded). */
     var speechEngineKind by mutableStateOf(speechEngineStore.engineKind)
         private set
     var voskModelId by mutableStateOf(speechEngineStore.voskModelId)
         private set
     var voskModelStates by mutableStateOf(
         VoskModelCatalog.models.associate { model ->
-            model.id to VoskModelUiState(isDownloaded = VoskModelManager.isDownloaded(appContext, model))
+            model.id to OfflineModelUiState(isDownloaded = VoskModelManager.isDownloaded(appContext, model))
+        },
+    )
+        private set
+
+    var whisperModelId by mutableStateOf(speechEngineStore.whisperModelId)
+        private set
+    var whisperModelStates by mutableStateOf(
+        WhisperModelCatalog.models.associate { model ->
+            model.id to OfflineModelUiState(isDownloaded = WhisperModelManager.isDownloaded(appContext, model))
         },
     )
         private set
@@ -260,9 +274,44 @@ class SettingsViewModel(
         setVoskState(model.id) { it.copy(isDownloaded = false, progress = 0f, error = null) }
     }
 
-    private fun setVoskState(modelId: String, update: (VoskModelUiState) -> VoskModelUiState) {
-        val current = voskModelStates[modelId] ?: VoskModelUiState(isDownloaded = false)
+    private fun setVoskState(modelId: String, update: (OfflineModelUiState) -> OfflineModelUiState) {
+        val current = voskModelStates[modelId] ?: OfflineModelUiState(isDownloaded = false)
         voskModelStates = voskModelStates + (modelId to update(current))
+    }
+
+    fun chooseWhisperModel(id: String) {
+        speechEngineStore.whisperModelId = id
+        whisperModelId = id
+    }
+
+    /** No-ops if [model] is already downloading — same rationale as [downloadVoskModel]. */
+    fun downloadWhisperModel(model: WhisperModelInfo) {
+        if (whisperModelStates[model.id]?.isDownloading == true) return
+        setWhisperState(model.id) { it.copy(isDownloading = true, progress = 0f, error = null) }
+        viewModelScope.launch {
+            try {
+                withContext(Dispatchers.IO) {
+                    WhisperModelManager.download(appContext, model) { progress ->
+                        setWhisperState(model.id) { it.copy(progress = progress) }
+                    }
+                }
+                setWhisperState(model.id) { it.copy(isDownloading = false, progress = 1f, isDownloaded = true) }
+            } catch (e: Exception) {
+                setWhisperState(model.id) {
+                    it.copy(isDownloading = false, progress = 0f, error = e.message ?: "Download failed")
+                }
+            }
+        }
+    }
+
+    fun deleteWhisperModel(model: WhisperModelInfo) {
+        WhisperModelManager.delete(appContext, model)
+        setWhisperState(model.id) { it.copy(isDownloaded = false, progress = 0f, error = null) }
+    }
+
+    private fun setWhisperState(modelId: String, update: (OfflineModelUiState) -> OfflineModelUiState) {
+        val current = whisperModelStates[modelId] ?: OfflineModelUiState(isDownloaded = false)
+        whisperModelStates = whisperModelStates + (modelId to update(current))
     }
 
     class Factory(

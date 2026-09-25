@@ -17,6 +17,7 @@ mlkitTranslate = "17.0.2"
 mlkitLanguageId = "17.0.4"
 securityCrypto = "1.1.0-alpha06"
 voskAndroid = "0.3.75"
+whisperAndroid = "1.0.0"
 
 [libraries]
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
@@ -44,6 +45,7 @@ mlkit-translate = { module = "com.google.mlkit:translate", version.ref = "mlkitT
 mlkit-language-id = { module = "com.google.mlkit:language-id", version.ref = "mlkitLanguageId" }
 androidx-security-crypto = { module = "androidx.security:security-crypto", version.ref = "securityCrypto" }
 vosk-android = { module = "com.alphacephei:vosk-android", version.ref = "voskAndroid" }
+whisper-android = { module = "dev.ffmpegkit-maintained:whisper-android", version.ref = "whisperAndroid" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

@@ -80,6 +80,12 @@ dependencies {
     implementation(libs.vosk.android)
     implementation("net.java.dev.jna:jna:5.18.1@aar")
 
+    // Second offline speech engine (Whisper, see app/.../speech/WhisperSpeechSession.kt) —
+    // a prebuilt whisper.cpp AAR, arm64-v8a only. Unlike Vosk it has one multilingual model
+    // per size rather than one model per language, so its own catalog/manager are separate
+    // types from VoskModelCatalog/VoskModelManager rather than reusing them.
+    implementation(libs.whisper.android)
+
     testImplementation(kotlin("test"))
     testImplementation(libs.kotlinx.coroutines.test)
     androidTestImplementation(platform(libs.compose.bom))

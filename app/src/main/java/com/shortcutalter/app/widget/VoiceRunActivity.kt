@@ -55,6 +55,9 @@ import com.shortcutalter.app.speech.SystemSpeechSession
 import com.shortcutalter.app.speech.VoskModelCatalog
 import com.shortcutalter.app.speech.VoskModelManager
 import com.shortcutalter.app.speech.VoskSpeechSession
+import com.shortcutalter.app.speech.WhisperModelCatalog
+import com.shortcutalter.app.speech.WhisperModelManager
+import com.shortcutalter.app.speech.WhisperSpeechSession
 import com.shortcutalter.app.trigger.QuickRunExecutor
 import com.shortcutalter.app.trigger.QuickRunOutcome
 import com.shortcutalter.app.trigger.VoiceBorderStore
@@ -93,21 +96,25 @@ class VoiceRunActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // Only the system engine depends on Android's own recognizer service being present
-        // at all — Vosk brings its own model, so that check would wrongly block offline
-        // mode on a device/ROM with no Google/system recognizer installed.
-        val usingSystemEngine = speechEngineStore.engineKind == SpeechEngineKind.SYSTEM
-        if (usingSystemEngine && !SpeechRecognizer.isRecognitionAvailable(this)) {
+        // at all — the offline engines bring their own model, so that check would wrongly
+        // block offline mode on a device/ROM with no Google/system recognizer installed.
+        val engineKind = speechEngineStore.engineKind
+        if (engineKind == SpeechEngineKind.SYSTEM && !SpeechRecognizer.isRecognitionAvailable(this)) {
             Toast.makeText(this, getString(R.string.voice_no_recognizer), Toast.LENGTH_SHORT).show()
             finish()
             return
         }
-        if (!usingSystemEngine) {
-            val model = VoskModelCatalog.byId(speechEngineStore.voskModelId)
-            if (model == null || !VoskModelManager.isDownloaded(this, model)) {
-                Toast.makeText(this, getString(R.string.voice_offline_model_missing), Toast.LENGTH_LONG).show()
-                finish()
-                return
-            }
+        val offlineModelReady = when (engineKind) {
+            SpeechEngineKind.SYSTEM -> true
+            SpeechEngineKind.VOSK_OFFLINE -> VoskModelCatalog.byId(speechEngineStore.voskModelId)
+                ?.let { VoskModelManager.isDownloaded(this, it) } ?: false
+            SpeechEngineKind.WHISPER_OFFLINE -> WhisperModelCatalog.byId(speechEngineStore.whisperModelId)
+                ?.let { WhisperModelManager.isDownloaded(this, it) } ?: false
+        }
+        if (!offlineModelReady) {
+            Toast.makeText(this, getString(R.string.voice_offline_model_missing), Toast.LENGTH_LONG).show()
+            finish()
+            return
         }
         val borderStore = VoiceBorderStore(this)
         setContent {
@@ -132,13 +139,18 @@ class VoiceRunActivity : ComponentActivity() {
      * and starts it — the engine choice is read fresh here rather than cached in
      * `onCreate`, so a session always reflects whatever was picked most recently. */
     private fun startListening() = lifecycleScope.launch {
-        val engineKind = speechEngineStore.engineKind
-        val newSession = if (engineKind == SpeechEngineKind.SYSTEM) {
-            SystemSpeechSession(this@VoiceRunActivity)
-        } else {
-            val model = VoskModelCatalog.byId(speechEngineStore.voskModelId)
-                ?: VoskModelCatalog.models.first()
-            VoskSpeechSession(this@VoiceRunActivity, model)
+        val newSession = when (speechEngineStore.engineKind) {
+            SpeechEngineKind.SYSTEM -> SystemSpeechSession(this@VoiceRunActivity)
+            SpeechEngineKind.VOSK_OFFLINE -> {
+                val model = VoskModelCatalog.byId(speechEngineStore.voskModelId)
+                    ?: VoskModelCatalog.models.first()
+                VoskSpeechSession(this@VoiceRunActivity, model)
+            }
+            SpeechEngineKind.WHISPER_OFFLINE -> {
+                val model = WhisperModelCatalog.byId(speechEngineStore.whisperModelId)
+                    ?: WhisperModelCatalog.models.first()
+                WhisperSpeechSession(this@VoiceRunActivity, model)
+            }
         }
         session = newSession
         newSession.start(object : SpeechSessionListener {

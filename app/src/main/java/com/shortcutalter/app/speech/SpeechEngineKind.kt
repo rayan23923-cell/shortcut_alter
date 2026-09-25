@@ -11,8 +11,15 @@ package com.shortcutalter.app.speech
  * from Settings (see [VoskModelCatalog]/[VoskModelManager]) — no network needed once that
  * one-time download is done, so voice commands keep working with the phone in airplane
  * mode or with no data connection at all.
+ *
+ * [WHISPER_OFFLINE] is the same idea with OpenAI's Whisper instead of Vosk (see
+ * [WhisperModelCatalog]/[WhisperModelManager]) — one multilingual model per size (tiny/base/
+ * small/...) rather than one model per language, generally more accurate than Vosk's small
+ * models at the cost of being slower and file-based (it transcribes a finished recording
+ * rather than streaming partial results — see [WhisperSpeechSession]).
  */
 enum class SpeechEngineKind(val id: String) {
     SYSTEM("system"),
     VOSK_OFFLINE("vosk_offline"),
+    WHISPER_OFFLINE("whisper_offline"),
 }
