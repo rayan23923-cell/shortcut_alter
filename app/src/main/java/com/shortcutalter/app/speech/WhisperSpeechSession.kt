@@ -64,6 +64,13 @@ class WhisperSpeechSession(
             // main thread for as long as the native model took to load, freezing the
             // listening UI and, on a slow enough device/model, risking an ANR kill mid-load
             // — exactly the "slow, sometimes just exits" symptom this fixes.
+            //
+            // Deliberately loaded fresh every session, not cached the way VoskModelCache
+            // caches Vosk's Model — confirmed live on-device that reusing one WhisperModel
+            // across a second Whisper.transcribe() call fails (the first session's
+            // transcription succeeds, the second throws), so this native model isn't safe
+            // to reuse the way Vosk's is until that's understood, and it's not worth
+            // trading a confirmed crash for the extra speed.
             withContext(Dispatchers.IO) { WhisperModelManager.loadModel(context, modelInfo) }
         } catch (e: Exception) {
             listener.onError(SpeechErrorKind.OTHER, e.message)

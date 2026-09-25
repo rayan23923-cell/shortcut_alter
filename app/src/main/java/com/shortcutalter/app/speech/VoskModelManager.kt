@@ -45,9 +45,10 @@ object VoskModelManager {
 
     /** Loads an already-downloaded model. Throws [VoskModelException] if [isDownloaded]
      * would return false — callers must check/download first. Expensive (reads the whole
-     * acoustic model from disk); [com.shortcutalter.app.speech.VoskSpeechSession] loads one
-     * fresh per listening session rather than caching it in [com.shortcutalter.app.di.AppContainer],
-     * a deliberate simplicity-over-latency tradeoff left as a future optimization. */
+     * acoustic model from disk, several seconds for even the small models) — call through
+     * [com.shortcutalter.app.speech.VoskModelCache] rather than directly so repeated
+     * listening sessions reuse the same loaded [Model] instead of paying this cost every
+     * single time. */
     fun loadModel(context: Context, model: VoskModelInfo): Model {
         if (!isDownloaded(context, model)) {
             throw VoskModelException("Model ${model.displayName} isn't downloaded yet")

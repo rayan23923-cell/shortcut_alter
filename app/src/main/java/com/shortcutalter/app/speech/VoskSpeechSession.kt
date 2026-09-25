@@ -12,10 +12,11 @@ import org.vosk.android.SpeechService
 
 /**
  * [SpeechSession] backed by a local [VoskModelInfo] — Phase 10 of docs/SMART_AI_PLAN.md,
- * the offline alternative to [SystemSpeechSession]. Loads the model fresh per session (see
- * [VoskModelManager.loadModel]'s doc comment on why) off the calling coroutine's dispatcher,
- * then hands mic capture and recognition to Vosk's own [SpeechService] — this app never
- * touches [android.media.AudioRecord] directly, [SpeechService] owns that internally.
+ * the offline alternative to [SystemSpeechSession]. Obtains the model through
+ * [VoskModelCache] (reused across sessions rather than reloaded from disk every time — see
+ * its doc comment) off the calling coroutine's dispatcher, then hands mic capture and
+ * recognition to Vosk's own [SpeechService] — this app never touches
+ * [android.media.AudioRecord] directly, [SpeechService] owns that internally.
  */
 class VoskSpeechSession(
     private val context: Context,
@@ -26,7 +27,7 @@ class VoskSpeechSession(
 
     override suspend fun start(listener: SpeechSessionListener) {
         val loaded = try {
-            withContext(Dispatchers.IO) { VoskModelManager.loadModel(context, modelInfo) }
+            withContext(Dispatchers.IO) { VoskModelCache.obtain(context, modelInfo) }
         } catch (e: Exception) {
             listener.onError(SpeechErrorKind.OTHER, e.message)
             return
@@ -83,7 +84,8 @@ class VoskSpeechSession(
     override fun release() {
         speechService?.shutdown()
         speechService = null
-        voskModel?.close()
+        // The Model itself is owned by VoskModelCache now, not this session — closing it
+        // here would break whatever session starts next and expects to reuse it.
         voskModel = null
     }
 

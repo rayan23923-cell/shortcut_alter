@@ -9,6 +9,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.shortcutalter.app.speech.SpeechEngineKind
 import com.shortcutalter.app.speech.SpeechEngineStore
+import com.shortcutalter.app.speech.VoskModelCache
 import com.shortcutalter.app.speech.VoskModelCatalog
 import com.shortcutalter.app.speech.VoskModelInfo
 import com.shortcutalter.app.speech.VoskModelManager
@@ -256,6 +257,10 @@ class SettingsViewModel(
         viewModelScope.launch {
             try {
                 withContext(Dispatchers.IO) {
+                    // Evicts a stale cached Model before download() wipes and rewrites this
+                    // model's files, so VoskModelCache never hands a later session a Model
+                    // instance pointing at data that's since changed underneath it.
+                    VoskModelCache.evict(model.id)
                     VoskModelManager.download(appContext, model) { progress ->
                         setVoskState(model.id) { it.copy(progress = progress) }
                     }
@@ -271,6 +276,7 @@ class SettingsViewModel(
 
     fun deleteVoskModel(model: VoskModelInfo) {
         VoskModelManager.delete(appContext, model)
+        VoskModelCache.evict(model.id)
         setVoskState(model.id) { it.copy(isDownloaded = false, progress = 0f, error = null) }
     }
 
