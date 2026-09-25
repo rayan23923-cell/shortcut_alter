@@ -9,7 +9,10 @@ import androidx.compose.material.icons.filled.Undo
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.shortcutalter.app.i18n.localizedDescription
+import com.shortcutalter.app.i18n.localizedTitle
 import com.shortcutalter.core.model.ActionDefinition
 import com.shortcutalter.core.model.ActionStep
 import com.shortcutalter.core.model.ParamKind
@@ -32,9 +35,10 @@ fun StepParamSheet(
     }
 
     ModalBottomSheet(onDismissRequest = onDismiss) {
+        val context = LocalContext.current
         Column(Modifier.padding(16.dp)) {
-            Text(definition.title, style = MaterialTheme.typography.titleLarge)
-            Text(definition.description, style = MaterialTheme.typography.bodySmall)
+            Text(definition.localizedTitle(context), style = MaterialTheme.typography.titleLarge)
+            Text(definition.localizedDescription(context), style = MaterialTheme.typography.bodySmall)
             Spacer(Modifier.height(16.dp))
 
             definition.params.forEach { spec ->

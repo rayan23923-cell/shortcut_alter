@@ -14,9 +14,11 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import com.shortcutalter.app.i18n.localizedTitle
 import com.shortcutalter.app.ui.ResultBanner
 import com.shortcutalter.app.ui.RunPromptHost
 import com.shortcutalter.app.ui.ShortcutGlyphBadge
@@ -127,7 +129,8 @@ fun EditorScreen(
                                 modifier = Modifier.weight(1f),
                             ) {
                                 Column(Modifier.padding(12.dp)) {
-                                    Text(definition?.title ?: step.type, style = MaterialTheme.typography.titleSmall)
+                                    val context = LocalContext.current
+                                    Text(definition?.localizedTitle(context) ?: step.type, style = MaterialTheme.typography.titleSmall)
                                     if (step.params.isNotEmpty()) {
                                         Text(
                                             step.params.entries.joinToString { "${it.key}=${it.value}" },

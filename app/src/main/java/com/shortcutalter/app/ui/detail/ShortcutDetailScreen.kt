@@ -14,10 +14,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.shortcutalter.app.i18n.localizedTitle
 import com.shortcutalter.app.ui.RunPromptHost
 import com.shortcutalter.app.ui.RunResultDialog
 import com.shortcutalter.app.ui.ShortcutGlyphBadge
@@ -77,8 +79,9 @@ fun ShortcutDetailScreen(
                     if (current.actions.isEmpty()) {
                         Text("No actions yet", style = MaterialTheme.typography.bodyMedium)
                     } else {
+                        val context = LocalContext.current
                         current.actions.forEachIndexed { index, step ->
-                            val title = viewModel.actionRegistry.definition(step.type)?.title ?: step.type
+                            val title = viewModel.actionRegistry.definition(step.type)?.localizedTitle(context) ?: step.type
                             ListItem(
                                 leadingContent = { Text("${index + 1}", style = MaterialTheme.typography.titleSmall) },
                                 headlineContent = { Text(title) },
