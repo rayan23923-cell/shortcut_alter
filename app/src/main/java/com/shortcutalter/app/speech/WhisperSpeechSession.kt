@@ -17,6 +17,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.RandomAccessFile
 import java.nio.ByteBuffer
@@ -56,7 +57,14 @@ class WhisperSpeechSession(
         }
 
         val model = try {
-            WhisperModelManager.loadModel(context, modelInfo)
+            // WhisperModelManager.loadModel is documented "blocking, run on Dispatchers.IO
+            // yourself" (the same contract VoskModelManager.loadModel has, which
+            // VoskSpeechSession honors) — calling it straight from this suspend fun ran it
+            // on the caller's dispatcher, lifecycleScope's Main.immediate. That blocked the
+            // main thread for as long as the native model took to load, freezing the
+            // listening UI and, on a slow enough device/model, risking an ANR kill mid-load
+            // — exactly the "slow, sometimes just exits" symptom this fixes.
+            withContext(Dispatchers.IO) { WhisperModelManager.loadModel(context, modelInfo) }
         } catch (e: Exception) {
             listener.onError(SpeechErrorKind.OTHER, e.message)
             return

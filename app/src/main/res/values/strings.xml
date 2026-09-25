@@ -109,6 +109,7 @@
     <string name="voice_offline_model_missing">Offline speech model isn\'t downloaded yet — go to Settings to download it, or switch back to the system recognizer</string>
     <string name="voice_listening">Listening…</string>
     <string name="voice_speak_now">Speak now clearly</string>
+    <string name="voice_preparing">Getting ready…</string>
 
     <!-- i18n: MessagesScreen chrome. -->
     <string name="messages_title">Messages</string>

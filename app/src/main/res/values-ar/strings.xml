@@ -100,6 +100,7 @@
     <string name="voice_offline_model_missing">نموذج التعرّف الصوتي غير المتصل غير مُنزَّل بعد — اذهب للإعدادات لتنزيله، أو ارجع للتعرّف الصوتي الافتراضي</string>
     <string name="voice_listening">جارٍ الاستماع…</string>
     <string name="voice_speak_now">تحدّث الآن بوضوح</string>
+    <string name="voice_preparing">جارٍ التحضير…</string>
 
     <string name="messages_title">الرسائل</string>
     <string name="messages_add_rule">إضافة قاعدة</string>

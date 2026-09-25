@@ -81,6 +81,7 @@ class VoiceRunActivity : ComponentActivity() {
     private var session: SpeechSession? = null
     private var level by mutableFloatStateOf(0f)
     private var heardText by mutableStateOf("")
+    private var isListening by mutableStateOf(false)
     private val feedback by lazy { VoiceFeedback(this) }
     private val speechEngineStore by lazy { SpeechEngineStore(this) }
 
@@ -122,6 +123,7 @@ class VoiceRunActivity : ComponentActivity() {
                 ListeningOverlay(
                     level = level,
                     heardText = heardText,
+                    isListening = isListening,
                     style = borderStore.style,
                     maxThicknessCm = borderStore.maxThicknessCm,
                     onCancel = { finish() },
@@ -153,6 +155,11 @@ class VoiceRunActivity : ComponentActivity() {
             }
         }
         session = newSession
+        // The offline engines' start() suspends through their (sometimes multi-second)
+        // model-load before returning — see SpeechSession.start's own doc comment. Until
+        // it returns, the mic isn't actually capturing yet, so the overlay showed "Speak
+        // now" while anything the user said that early was simply never heard. isListening
+        // flips only once start() actually returns, i.e. once the mic is genuinely live.
         newSession.start(object : SpeechSessionListener {
             override fun onPartialText(text: String) {
                 heardText = text
@@ -183,6 +190,7 @@ class VoiceRunActivity : ComponentActivity() {
                 finishWithFeedback(errorMessage(kind, locale), locale)
             }
         })
+        isListening = true
     }
 
     private fun errorMessage(kind: SpeechErrorKind, locale: Locale): String = when (kind) {
@@ -245,6 +253,7 @@ class VoiceRunActivity : ComponentActivity() {
 private fun ListeningOverlay(
     level: Float,
     heardText: String,
+    isListening: Boolean,
     style: VoiceBorderStyle,
     maxThicknessCm: Float,
     onCancel: () -> Unit,
@@ -257,13 +266,22 @@ private fun ListeningOverlay(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             if (heardText.isBlank()) {
-                Text(stringResource(R.string.voice_listening), color = Color.White, style = MaterialTheme.typography.headlineSmall)
+                // Before isListening, the offline engines are still loading their model
+                // off the mic thread — a distinct message, not "Speak now", since talking
+                // now would go unheard (see the isListening flip in startListening()).
                 Text(
-                    stringResource(R.string.voice_speak_now),
-                    color = Color(0xFFB4B2FF),
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.padding(top = 8.dp),
+                    stringResource(if (isListening) R.string.voice_listening else R.string.voice_preparing),
+                    color = Color.White,
+                    style = MaterialTheme.typography.headlineSmall,
                 )
+                if (isListening) {
+                    Text(
+                        stringResource(R.string.voice_speak_now),
+                        color = Color(0xFFB4B2FF),
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(top = 8.dp),
+                    )
+                }
             } else {
                 Text(
                     text = heardText,
