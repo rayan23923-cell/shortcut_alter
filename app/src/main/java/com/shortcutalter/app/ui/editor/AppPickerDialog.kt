@@ -3,6 +3,7 @@ package com.shortcutalter.app.ui.editor
 import android.content.Intent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -13,6 +14,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
@@ -23,15 +25,20 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import com.shortcutalter.app.R
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * Searches installed launchable apps and lets the user pick one by name, instead of typing
@@ -42,26 +49,36 @@ import com.shortcutalter.app.R
  * Same `queryIntentActivities(ACTION_MAIN/CATEGORY_LAUNCHER)` query `AppLaunchActions` uses
  * (not `getInstalledApplications`) — the one Android 11+'s package-visibility model already
  * has a `<queries>` declaration for, so no extra manifest change or broad permission needed.
+ *
+ * Querying every launchable activity *and* decoding each one's icon to a bitmap is slow
+ * enough on a device with a couple hundred installed apps (common on OEM skins) that doing
+ * it synchronously inside `remember` froze the dialog on an empty body for several seconds
+ * with no feedback — indistinguishable, from the user's side, from the picker not working at
+ * all. Loading it in [produceState] off the main thread and showing a spinner in the
+ * meantime makes the wait visible instead of silent.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppPickerDialog(onPick: (String) -> Unit, onDismiss: () -> Unit) {
     val context = LocalContext.current
-    val packageManager = context.packageManager
-    val apps = remember {
-        val launchable = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-        packageManager.queryIntentActivities(launchable, 0)
-            .distinctBy { it.activityInfo.packageName }
-            .map { info ->
-                val label = info.loadLabel(packageManager).toString()
-                val icon = runCatching { info.loadIcon(packageManager).toBitmap().asImageBitmap() }.getOrNull()
-                Triple(label, info.activityInfo.packageName, icon)
-            }
-            .sortedBy { it.first.lowercase() }
+    val apps by produceState<List<Triple<String, String, ImageBitmap?>>?>(initialValue = null) {
+        value = withContext(Dispatchers.Default) {
+            val packageManager = context.packageManager
+            val launchable = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+            packageManager.queryIntentActivities(launchable, 0)
+                .distinctBy { it.activityInfo.packageName }
+                .map { info ->
+                    val label = info.loadLabel(packageManager).toString()
+                    val icon = runCatching { info.loadIcon(packageManager).toBitmap().asImageBitmap() }.getOrNull()
+                    Triple(label, info.activityInfo.packageName, icon)
+                }
+                .sortedBy { it.first.lowercase() }
+        }
     }
     var query by remember { mutableStateOf("") }
     val filtered = remember(query, apps) {
-        if (query.isBlank()) apps else apps.filter { it.first.contains(query, ignoreCase = true) }
+        val loaded = apps ?: return@remember null
+        if (query.isBlank()) loaded else loaded.filter { it.first.contains(query, ignoreCase = true) }
     }
 
     AlertDialog(
@@ -77,7 +94,11 @@ fun AppPickerDialog(onPick: (String) -> Unit, onDismiss: () -> Unit) {
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                if (filtered.isEmpty()) {
+                if (filtered == null) {
+                    Box(modifier = Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator()
+                    }
+                } else if (filtered.isEmpty()) {
                     Text(
                         stringResource(R.string.app_picker_no_matches),
                         style = MaterialTheme.typography.bodyMedium,
