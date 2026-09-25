@@ -159,6 +159,31 @@
     <string name="run_shortcut_gone">That shortcut no longer exists</string>
     <string name="run_shortcut_failed_toast">%1$s failed: %2$s</string>
 
+    <!-- i18n: FloatingButtonService's persistent notification chrome. -->
+    <string name="floating_button_channel_name">Floating Button</string>
+    <string name="floating_button_notif_title">Floating shortcut button is on</string>
+    <string name="floating_button_notif_text">Drag it anywhere; tap to type, say, or record a voice note, or hold it down to talk right away</string>
+
+    <!-- i18n: QuickRunNotification's persistent notification chrome. -->
+    <string name="quickrun_channel_name">Quick Run</string>
+    <string name="quickrun_notif_type_label">Shortcut name</string>
+    <string name="quickrun_notif_type_action">Type</string>
+    <string name="quickrun_notif_say_action">Say</string>
+    <string name="quickrun_notif_title">Run a shortcut</string>
+    <string name="quickrun_notif_default_text">Type or say a shortcut\'s name</string>
+
+    <!-- i18n: VoiceNoteRecordingService's two notification channels. -->
+    <string name="voice_note_recording_channel">Voice note recording</string>
+    <string name="voice_note_recording_title">Recording voice note…</string>
+    <string name="voice_note_recording_text">Tap the floating button again, or Stop below, to finish</string>
+    <string name="voice_note_stop_action">Stop</string>
+    <string name="voice_note_saved_channel">Voice note saved</string>
+    <string name="voice_note_saved_title">Voice note saved</string>
+
+    <!-- i18n: NotificationActions' interaction.notify channel (shown in system Settings >
+         App notifications, not in this app's own UI). -->
+    <string name="notif_channel_shortcuts_name">Shortcuts</string>
+
     <!-- i18n: ShortcutDetailScreen chrome. -->
     <string name="detail_title">Shortcut Details</string>
     <string name="detail_deleted">This shortcut was deleted</string>

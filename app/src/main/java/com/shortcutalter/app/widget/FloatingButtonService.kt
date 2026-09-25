@@ -283,14 +283,12 @@ class FloatingButtonService : Service() {
 
     private fun buildNotification(): android.app.Notification {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel(CHANNEL_ID, "Floating Button", NotificationManager.IMPORTANCE_MIN)
+            val channel = NotificationChannel(CHANNEL_ID, getString(R.string.floating_button_channel_name), NotificationManager.IMPORTANCE_MIN)
             getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
         }
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("Floating shortcut button is on")
-            .setContentText(
-                "Drag it anywhere; tap to type, say, or record a voice note, or hold it down to talk right away",
-            )
+            .setContentTitle(getString(R.string.floating_button_notif_title))
+            .setContentText(getString(R.string.floating_button_notif_text))
             .setSmallIcon(R.drawable.ic_notification)
             .setOngoing(true)
             .build()

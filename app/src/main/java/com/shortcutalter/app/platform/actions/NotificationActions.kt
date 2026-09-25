@@ -19,7 +19,11 @@ class NotificationActions(private val context: Context, private val permissions:
     init {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             manager.createNotificationChannel(
-                NotificationChannel(NotificationChannels.DEFAULT, "Shortcuts", NotificationManager.IMPORTANCE_DEFAULT),
+                NotificationChannel(
+                    NotificationChannels.DEFAULT,
+                    context.getString(R.string.notif_channel_shortcuts_name),
+                    NotificationManager.IMPORTANCE_DEFAULT,
+                ),
             )
         }
     }

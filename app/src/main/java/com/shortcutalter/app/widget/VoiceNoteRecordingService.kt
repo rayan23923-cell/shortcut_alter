@@ -110,25 +110,25 @@ class VoiceNoteRecordingService : Service() {
             android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE,
         )
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel(CHANNEL_ID, "Voice note recording", NotificationManager.IMPORTANCE_LOW)
+            val channel = NotificationChannel(CHANNEL_ID, getString(R.string.voice_note_recording_channel), NotificationManager.IMPORTANCE_LOW)
             getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
         }
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("Recording voice note…")
-            .setContentText("Tap the floating button again, or Stop below, to finish")
+            .setContentTitle(getString(R.string.voice_note_recording_title))
+            .setContentText(getString(R.string.voice_note_recording_text))
             .setSmallIcon(R.drawable.ic_notification)
             .setOngoing(true)
-            .addAction(0, "Stop", stopPendingIntent)
+            .addAction(0, getString(R.string.voice_note_stop_action), stopPendingIntent)
             .build()
     }
 
     private fun postSavedNotification(file: File) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel(SAVED_CHANNEL_ID, "Voice note saved", NotificationManager.IMPORTANCE_DEFAULT)
+            val channel = NotificationChannel(SAVED_CHANNEL_ID, getString(R.string.voice_note_saved_channel), NotificationManager.IMPORTANCE_DEFAULT)
             getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
         }
         val notification = NotificationCompat.Builder(this, SAVED_CHANNEL_ID)
-            .setContentTitle("Voice note saved")
+            .setContentTitle(getString(R.string.voice_note_saved_title))
             .setContentText(file.name)
             .setSmallIcon(R.drawable.ic_notification)
             .setAutoCancel(true)

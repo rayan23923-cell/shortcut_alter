@@ -31,16 +31,18 @@ object QuickRunNotification {
 
     fun post(context: Context, status: String? = null) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel(CHANNEL_ID, "Quick Run", NotificationManager.IMPORTANCE_LOW)
+            val channel = NotificationChannel(CHANNEL_ID, context.getString(R.string.quickrun_channel_name), NotificationManager.IMPORTANCE_LOW)
             context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
         }
 
-        val remoteInput = RemoteInput.Builder(REMOTE_INPUT_KEY).setLabel("Shortcut name").build()
+        val remoteInput = RemoteInput.Builder(REMOTE_INPUT_KEY).setLabel(context.getString(R.string.quickrun_notif_type_label)).build()
         val replyPendingIntent = PendingIntent.getBroadcast(
             context, 0, Intent(context, QuickRunReceiver::class.java),
             PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        val typeAction = NotificationCompat.Action.Builder(R.drawable.ic_notification, "Type", replyPendingIntent)
+        val typeAction = NotificationCompat.Action.Builder(
+            R.drawable.ic_notification, context.getString(R.string.quickrun_notif_type_action), replyPendingIntent,
+        )
             .addRemoteInput(remoteInput)
             .build()
 
@@ -48,12 +50,14 @@ object QuickRunNotification {
             context, 0, Intent(context, VoiceRunActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        val voiceAction = NotificationCompat.Action.Builder(R.drawable.ic_notification, "Say", voicePendingIntent).build()
+        val voiceAction = NotificationCompat.Action.Builder(
+            R.drawable.ic_notification, context.getString(R.string.quickrun_notif_say_action), voicePendingIntent,
+        ).build()
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle("Run a shortcut")
-            .setContentText(status ?: "Type or say a shortcut's name")
+            .setContentTitle(context.getString(R.string.quickrun_notif_title))
+            .setContentText(status ?: context.getString(R.string.quickrun_notif_default_text))
             .setOngoing(true)
             .setPriority(NotificationCompat.PRIORITY_LOW)
             // Public on purpose: a shortcut's *name* isn't sensitive, and the whole point

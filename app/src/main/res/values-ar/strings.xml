@@ -143,6 +143,26 @@
     <string name="run_shortcut_gone">هذا الاختصار لم يعد موجوداً</string>
     <string name="run_shortcut_failed_toast">فشل %1$s: %2$s</string>
 
+    <string name="floating_button_channel_name">الزر العائم</string>
+    <string name="floating_button_notif_title">الزر العائم للاختصارات مفعّل</string>
+    <string name="floating_button_notif_text">اسحبه لأي مكان؛ اضغط للكتابة أو النطق أو تسجيل ملاحظة صوتية، أو اضغط مطولاً للتحدث فوراً</string>
+
+    <string name="quickrun_channel_name">التشغيل السريع</string>
+    <string name="quickrun_notif_type_label">اسم الاختصار</string>
+    <string name="quickrun_notif_type_action">كتابة</string>
+    <string name="quickrun_notif_say_action">نطق</string>
+    <string name="quickrun_notif_title">تشغيل اختصار</string>
+    <string name="quickrun_notif_default_text">اكتب أو انطق اسم اختصار</string>
+
+    <string name="voice_note_recording_channel">تسجيل ملاحظة صوتية</string>
+    <string name="voice_note_recording_title">جارٍ تسجيل ملاحظة صوتية…</string>
+    <string name="voice_note_recording_text">اضغط الزر العائم مجدداً، أو إيقاف بالأسفل، للإنهاء</string>
+    <string name="voice_note_stop_action">إيقاف</string>
+    <string name="voice_note_saved_channel">تم حفظ الملاحظة الصوتية</string>
+    <string name="voice_note_saved_title">تم حفظ الملاحظة الصوتية</string>
+
+    <string name="notif_channel_shortcuts_name">الاختصارات</string>
+
     <string name="detail_title">تفاصيل الاختصار</string>
     <string name="detail_deleted">تم حذف هذا الاختصار</string>
     <string name="detail_actions_header">الإجراءات</string>
