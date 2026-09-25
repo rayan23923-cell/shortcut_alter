@@ -2,6 +2,160 @@
     <string name="app_name">Shortcut Alter</string>
     <string name="screenshot_service_description">Lets Shortcut Alter\'s \"Take Screenshot\" action capture the screen. Doesn\'t read screen content otherwise.</string>
 
+    <!-- i18n: shared/common chrome reused across screens. -->
+    <string name="common_ok">OK</string>
+    <string name="common_cancel">Cancel</string>
+    <string name="common_all">All</string>
+    <string name="common_run">Run</string>
+    <string name="common_edit">Edit</string>
+    <string name="common_more">More</string>
+    <string name="common_share">Share</string>
+    <string name="common_delete">Delete</string>
+    <string name="common_set">Set</string>
+    <string name="common_remove">Remove</string>
+    <string name="common_settings">Settings</string>
+
+    <!-- i18n: LibraryScreen chrome. -->
+    <string name="lib_title">Shortcuts</string>
+    <string name="lib_quick_run_toggle_desc">Run a shortcut by typing or saying its name from the notification shade</string>
+    <string name="lib_create_with_ai">Create with AI</string>
+    <string name="lib_widgets">Widgets</string>
+    <string name="lib_messages">Messages</string>
+    <string name="lib_import">Import shortcut</string>
+    <string name="lib_backup">Back up library</string>
+    <string name="lib_restore">Restore library</string>
+    <string name="lib_new_shortcut">New shortcut</string>
+    <string name="lib_search_placeholder">Search shortcuts...</string>
+    <string name="lib_empty">Tap + to build your first shortcut</string>
+    <string name="lib_no_match">No shortcuts match</string>
+    <string name="lib_import_failed_title">Import failed</string>
+    <string name="lib_trigger_setup_failed_title">Couldn\'t set up trigger</string>
+    <string name="lib_quick_run_failed_title">Couldn\'t turn on Quick Run</string>
+    <string name="lib_backup_failed_title">Backup failed</string>
+    <string name="lib_restore_confirm_title">Restore library?</string>
+    <string name="lib_restore_confirm_text">This replaces every shortcut currently in the app with the ones from the backup file you pick. This can\'t be undone.</string>
+    <string name="lib_restore_action">Restore</string>
+    <string name="lib_ai_failed_title">Couldn\'t create that shortcut</string>
+    <string name="lib_action_count">%1$d actions</string>
+    <string name="lib_menu_duplicate">Duplicate</string>
+    <string name="lib_menu_move_to_folder">Move to Folder</string>
+    <string name="lib_menu_voice_phrase_on">Voice Phrase ✓</string>
+    <string name="lib_menu_voice_phrase_off">Voice Phrase</string>
+    <string name="lib_menu_schedule">Schedule</string>
+    <string name="lib_menu_charge_start_on">On Charge Start ✓</string>
+    <string name="lib_menu_charge_start_off">Run on Charge Start</string>
+    <string name="lib_menu_charge_stop_on">On Charge Stop ✓</string>
+    <string name="lib_menu_charge_stop_off">Run on Charge Stop</string>
+    <string name="lib_menu_boot_on">On Boot ✓</string>
+    <string name="lib_menu_boot_off">Run on Boot</string>
+    <string name="lib_menu_wifi_on">On Wi-Fi Connect ✓</string>
+    <string name="lib_menu_wifi_off">Run on Wi-Fi Connect</string>
+    <string name="lib_menu_nfc_register">Register NFC Tag</string>
+    <string name="lib_menu_bt_connect_on">On Bluetooth Connect ✓</string>
+    <string name="lib_menu_bt_connect_off">Run on Bluetooth Connect</string>
+    <string name="lib_menu_bt_disconnect_on">On Bluetooth Disconnect ✓</string>
+    <string name="lib_menu_bt_disconnect_off">Run on Bluetooth Disconnect</string>
+    <string name="lib_menu_airplane_on_on">On Airplane Mode On ✓</string>
+    <string name="lib_menu_airplane_on_off">Run on Airplane Mode On</string>
+    <string name="lib_menu_airplane_off_on">On Airplane Mode Off ✓</string>
+    <string name="lib_menu_airplane_off_off">Run on Airplane Mode Off</string>
+    <string name="lib_menu_shake_on">On Shake ✓</string>
+    <string name="lib_menu_shake_off">Run on Shake</string>
+    <string name="lib_move_dialog_title">Move \"%1$s\" to folder</string>
+    <string name="lib_folder_name_label">Folder name (blank = no folder)</string>
+    <string name="lib_existing_folders">Existing folders</string>
+    <string name="lib_move_action">Move</string>
+    <string name="lib_voice_phrase_dialog_title">Voice phrase for \"%1$s\"</string>
+    <string name="lib_voice_phrase_dialog_desc">Say this instead of the shortcut\'s name to run it — the name still works too, this is just an extra alias (e.g. \"يلا نطلع\" for a shortcut actually named \"Leave for Work\").</string>
+    <string name="lib_voice_phrase_label">Voice phrase</string>
+    <string name="lib_ai_dialog_title">Create a shortcut with AI</string>
+    <string name="lib_ai_dialog_desc">Describe what you want in plain language — the app builds real steps from it, and opens them in the editor for you to review before saving.</string>
+    <string name="lib_ai_dialog_label">What should this shortcut do?</string>
+    <string name="lib_ai_generating">Generating…</string>
+    <string name="lib_ai_generate_action">Generate</string>
+    <string name="lib_wifi_dialog_title">Run \"%1$s\" on Wi-Fi connect</string>
+    <string name="lib_wifi_dialog_desc">Runs automatically whenever this device connects to the given network (only while the app is running — see docs/ROADMAP.md).</string>
+    <string name="lib_wifi_ssid_label">Network name (SSID)</string>
+    <string name="lib_schedule_dialog_title">Run \"%1$s\" daily</string>
+    <string name="lib_schedule_dialog_desc">Runs automatically at this time every day (approximate — see docs/ROADMAP.md).</string>
+    <string name="lib_hour_label">Hour (0-23)</string>
+    <string name="lib_minute_label">Minute (0-59)</string>
+
+    <!-- i18n: SettingsScreen chrome. -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_section_voice_language">Voice &amp; Language</string>
+    <string name="settings_section_appearance">Appearance</string>
+    <string name="settings_section_general">General</string>
+    <string name="settings_border_style_title">Listening border style</string>
+    <string name="settings_border_style_desc">The color of the ring shown around the screen edge while listening.</string>
+    <string name="settings_border_width_title">Listening border width</string>
+    <string name="settings_border_width_desc">How thick the ring gets at full voice volume — up to %1$s cm.</string>
+    <string name="settings_shake_title">Shake sensitivity</string>
+    <string name="settings_shake_desc">How hard the device needs to be shaken to run its assigned shortcut — lower is more sensitive. Currently %1$sG.</string>
+    <string name="settings_fuzzy_title">Predictive text detection level</string>
+    <string name="settings_fuzzy_desc">How loosely a spoken or typed name has to match a shortcut\'s real name — higher forgives more mis-transcription, at the cost of more mistaken matches. Currently: %1$s.</string>
+    <string name="settings_fuzzy_strict">Strict</string>
+    <string name="settings_fuzzy_balanced">Balanced</string>
+    <string name="settings_fuzzy_loose">Loose</string>
+    <string name="settings_fuzzy_very_loose">Very loose</string>
+    <string name="settings_tts_voice_title">Spoken feedback voice</string>
+    <string name="settings_tts_voice_desc">The voice used to speak a voice command\'s result out loud.</string>
+    <string name="settings_tts_rate_title">Speech rate</string>
+    <string name="settings_tts_rate_desc">How fast the spoken feedback talks — %1$sx.</string>
+    <string name="settings_tts_pitch_title">Speech pitch</string>
+    <string name="settings_tts_pitch_desc">How high or low the spoken feedback sounds — %1$sx.</string>
+    <string name="settings_headset_title">Voice command via headset button</string>
+    <string name="settings_headset_desc">Hold the headset\'s play/pause or hook button to run a shortcut by voice, the same as long-pressing the floating button. Only catches the button reliably when nothing else is actively playing audio.</string>
+    <string name="settings_voice_packs_title">Voice command language packs</string>
+    <string name="settings_voice_packs_desc">Which languages/dialects a typed or spoken shortcut name is matched against.</string>
+    <string name="settings_theme_title">Theme</string>
+    <string name="settings_theme_desc">Follow the system setting, or force light/dark mode.</string>
+    <string name="settings_floating_button_title">Floating shortcut button</string>
+    <string name="settings_floating_button_desc">A draggable bubble you can put anywhere on screen, in any app — like iPhone\'s AssistiveTouch — to type or say a shortcut\'s name.</string>
+    <string name="settings_screenshot_title">Screenshot access</string>
+    <string name="settings_screenshot_desc">Lets the \"Take Screenshot\" action capture the screen.</string>
+    <string name="settings_not_enabled_yet">Not turned on yet.</string>
+    <string name="settings_open_settings">Open Settings</string>
+    <string name="settings_ringer_title">Ringer access</string>
+    <string name="settings_ringer_desc">Lets the \"Set Ringer Mode\" action switch between silent/vibrate/normal.</string>
+    <string name="settings_ai_key_title">Anthropic API key</string>
+    <string name="settings_ai_key_desc">Needed for \"Create with AI\" on the shortcuts screen. There\'s no server for this app, so your request text is sent directly to Anthropic using this key, at your own API usage cost.</string>
+    <string name="settings_ai_key_label_new">New key (leave blank to keep current)</string>
+    <string name="settings_ai_key_label">API key</string>
+    <string name="settings_save">Save</string>
+    <string name="settings_key_saved">A key is saved.</string>
+    <string name="settings_floating_button_error_title">Couldn\'t turn on the floating button</string>
+
+    <!-- i18n: small setting enum labels (VoiceBorderStyle/TtsVoiceGender/AppThemeMode). -->
+    <string name="enum_voice_border_rainbow">Rainbow</string>
+    <string name="enum_voice_border_purple">Purple</string>
+    <string name="enum_voice_border_ocean">Ocean</string>
+    <string name="enum_tts_gender_default">Default</string>
+    <string name="enum_tts_gender_male">Male</string>
+    <string name="enum_tts_gender_female">Female</string>
+    <string name="enum_theme_auto">Automatic</string>
+    <string name="enum_theme_light">Light</string>
+    <string name="enum_theme_dark">Dark</string>
+
+    <!-- i18n: MoreScreen chrome. -->
+    <string name="more_title">More</string>
+    <string name="more_messages_desc">Run a shortcut when a matching notification arrives</string>
+
+    <!-- i18n: HomeScreen chrome. -->
+    <string name="home_title">Shortcuts</string>
+    <string name="home_quick_shortcuts">Quick Shortcuts</string>
+    <string name="home_see_all">See All</string>
+    <string name="home_no_shortcuts">No shortcuts yet — create one from the Shortcuts tab</string>
+    <string name="home_recent_commands">Recent Commands</string>
+    <string name="home_recent_empty">Commands you run show up here</string>
+    <string name="home_shortcut_failed">Shortcut failed</string>
+    <string name="home_press_and_talk">Press and Talk</string>
+    <string name="home_press_and_talk_hint">Say a command like: open the camera</string>
+    <string name="home_time_now">now</string>
+    <string name="home_time_min_ago">%1$d min ago</string>
+    <string name="home_time_hr_ago">%1$d hr ago</string>
+    <string name="home_time_d_ago">%1$d d ago</string>
+
     <!-- i18n: ActionPickerScreen chrome. -->
     <string name="picker_title">Add Action</string>
     <string name="picker_search_placeholder">Search actions</string>

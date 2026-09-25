@@ -17,10 +17,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.shortcutalter.app.R
 import com.shortcutalter.app.ui.RunPromptHost
 import com.shortcutalter.app.ui.RunResultDialog
 import com.shortcutalter.app.ui.ShortcutGlyphBadge
@@ -54,20 +56,24 @@ fun HomeScreen(
         shortcuts.find { it.id == run.shortcutId }?.let { it to run.ranAt }
     }
 
-    Scaffold(topBar = { TopAppBar(title = { Text("Shortcuts") }) }) { padding ->
+    Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.home_title)) }) }) { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding)) {
             item {
                 VoiceHeroCard(onClick = onOpenVoice, modifier = Modifier.padding(16.dp))
             }
 
             item {
-                SectionHeader(title = "Quick Shortcuts", actionLabel = "See All", onAction = onSeeAllShortcuts)
+                SectionHeader(
+                    title = stringResource(R.string.home_quick_shortcuts),
+                    actionLabel = stringResource(R.string.home_see_all),
+                    onAction = onSeeAllShortcuts,
+                )
             }
 
             if (quickAccess.isEmpty()) {
                 item {
                     Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
-                        Text("No shortcuts yet — create one from the Shortcuts tab", style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(R.string.home_no_shortcuts), style = MaterialTheme.typography.bodyMedium)
                     }
                 }
             } else {
@@ -80,14 +86,14 @@ fun HomeScreen(
             }
 
             item {
-                SectionHeader(title = "Recent Commands")
+                SectionHeader(title = stringResource(R.string.home_recent_commands))
             }
 
             if (recentEntries.isEmpty()) {
                 item {
                     Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 24.dp)) {
                         Text(
-                            "Commands you run show up here",
+                            stringResource(R.string.home_recent_empty),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -111,9 +117,9 @@ fun HomeScreen(
             outcome is RunResult.Failure ->
                 AlertDialog(
                     onDismissRequest = viewModel::dismissOutcome,
-                    title = { Text("Shortcut failed") },
+                    title = { Text(stringResource(R.string.home_shortcut_failed)) },
                     text = { Text(outcome.message) },
-                    confirmButton = { TextButton(onClick = viewModel::dismissOutcome) { Text("OK") } },
+                    confirmButton = { TextButton(onClick = viewModel::dismissOutcome) { Text(stringResource(R.string.common_ok)) } },
                 )
             else -> viewModel.dismissOutcome()
         }
@@ -154,13 +160,13 @@ private fun VoiceHeroCard(onClick: () -> Unit, modifier: Modifier = Modifier) {
                     ),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(Icons.Default.Mic, "Press and talk", tint = Color.White)
+                Icon(Icons.Default.Mic, stringResource(R.string.home_press_and_talk), tint = Color.White)
             }
             Spacer(Modifier.width(16.dp))
             Column {
-                Text("Press and Talk", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.home_press_and_talk), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 Text(
-                    "Say a command like: open the camera",
+                    stringResource(R.string.home_press_and_talk_hint),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
@@ -192,14 +198,15 @@ private fun RecentCommandRow(shortcut: Shortcut, ranAt: Long, onClick: () -> Uni
     )
 }
 
+@Composable
 private fun relativeTime(timestampMs: Long): String {
     val diffMs = System.currentTimeMillis() - timestampMs
     val minutes = diffMs / 60_000
     return when {
-        minutes < 1 -> "now"
-        minutes < 60 -> "$minutes min ago"
-        minutes < 60 * 24 -> "${minutes / 60} hr ago"
-        else -> "${minutes / (60 * 24)} d ago"
+        minutes < 1 -> stringResource(R.string.home_time_now)
+        minutes < 60 -> stringResource(R.string.home_time_min_ago, minutes)
+        minutes < 60 * 24 -> stringResource(R.string.home_time_hr_ago, minutes / 60)
+        else -> stringResource(R.string.home_time_d_ago, minutes / (60 * 24))
     }
 }
 

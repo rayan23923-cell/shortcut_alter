@@ -16,6 +16,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import com.shortcutalter.app.R
 
 /**
  * UI Redesign Phase ب (docs/UI_REDESIGN_PLAN.md) — the third bottom-nav tab, a hub for
@@ -31,21 +33,21 @@ fun MoreScreen(
     onOpenMessages: () -> Unit,
     onOpenSettings: () -> Unit,
 ) {
-    Scaffold(topBar = { TopAppBar(title = { Text("More") }) }) { padding ->
+    Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.more_title)) }) }) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
             ListItem(
-                headlineContent = { Text("Widgets") },
+                headlineContent = { Text(stringResource(R.string.lib_widgets)) },
                 leadingContent = { Icon(Icons.Default.Widgets, null) },
                 modifier = Modifier.clickable(onClick = onOpenWidgets),
             )
             ListItem(
-                headlineContent = { Text("Messages") },
-                supportingContent = { Text("Run a shortcut when a matching notification arrives") },
+                headlineContent = { Text(stringResource(R.string.lib_messages)) },
+                supportingContent = { Text(stringResource(R.string.more_messages_desc)) },
                 leadingContent = { Icon(Icons.Default.Notifications, null) },
                 modifier = Modifier.clickable(onClick = onOpenMessages),
             )
             ListItem(
-                headlineContent = { Text("Settings") },
+                headlineContent = { Text(stringResource(R.string.common_settings)) },
                 leadingContent = { Icon(Icons.Default.Settings, null) },
                 modifier = Modifier.clickable(onClick = onOpenSettings),
             )

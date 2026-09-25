@@ -32,8 +32,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import com.shortcutalter.app.R
+import com.shortcutalter.app.i18n.localizedLabel
 import com.shortcutalter.app.trigger.QuickRunStore
 import com.shortcutalter.app.trigger.ShakeTriggerStore
 import com.shortcutalter.app.trigger.TtsStore
@@ -48,20 +52,21 @@ import kotlin.math.roundToInt
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
+    val context = LocalContext.current
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Settings") },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, "Back") } },
+                title = { Text(stringResource(R.string.settings_title)) },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, stringResource(R.string.action_back)) } },
             )
         },
     ) { padding ->
         Column(modifier = Modifier.padding(padding).verticalScroll(rememberScrollState())) {
-            SectionHeader("Voice & Language")
+            SectionHeader(stringResource(R.string.settings_section_voice_language))
 
             ListItem(
-                headlineContent = { Text("Listening border style") },
-                supportingContent = { Text("The color of the ring shown around the screen edge while listening.") },
+                headlineContent = { Text(stringResource(R.string.settings_border_style_title)) },
+                supportingContent = { Text(stringResource(R.string.settings_border_style_desc)) },
             )
             LazyRow(modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 8.dp)) {
                 items(VoiceBorderStyle.entries) { style ->
@@ -69,15 +74,15 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
                         modifier = Modifier.padding(end = 8.dp),
                         selected = viewModel.voiceBorderStyle == style,
                         onClick = { viewModel.chooseVoiceBorderStyle(style) },
-                        label = { Text(style.label) },
+                        label = { Text(style.localizedLabel(context)) },
                     )
                 }
             }
 
             ListItem(
-                headlineContent = { Text("Listening border width") },
+                headlineContent = { Text(stringResource(R.string.settings_border_width_title)) },
                 supportingContent = {
-                    Text("How thick the ring gets at full voice volume — up to ${formatOneDecimal(viewModel.voiceBorderThicknessCm)} cm.")
+                    Text(stringResource(R.string.settings_border_width_desc, formatOneDecimal(viewModel.voiceBorderThicknessCm)))
                 },
             )
             SliderRow(
@@ -87,12 +92,9 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
             )
 
             ListItem(
-                headlineContent = { Text("Shake sensitivity") },
+                headlineContent = { Text(stringResource(R.string.settings_shake_title)) },
                 supportingContent = {
-                    Text(
-                        "How hard the device needs to be shaken to run its assigned shortcut — " +
-                            "lower is more sensitive. Currently ${formatOneDecimal(viewModel.shakeThresholdG)}G.",
-                    )
+                    Text(stringResource(R.string.settings_shake_desc, formatOneDecimal(viewModel.shakeThresholdG)))
                 },
             )
             SliderRow(
@@ -102,13 +104,9 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
             )
 
             ListItem(
-                headlineContent = { Text("Predictive text detection level") },
+                headlineContent = { Text(stringResource(R.string.settings_fuzzy_title)) },
                 supportingContent = {
-                    Text(
-                        "How loosely a spoken or typed name has to match a shortcut's real name — " +
-                            "higher forgives more mis-transcription, at the cost of more mistaken matches. " +
-                            "Currently: ${fuzzySensitivityLabel(viewModel.fuzzySensitivity)}.",
-                    )
+                    Text(stringResource(R.string.settings_fuzzy_desc, fuzzySensitivityLabel(viewModel.fuzzySensitivity)))
                 },
             )
             SliderRow(
@@ -119,8 +117,8 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
             )
 
             ListItem(
-                headlineContent = { Text("Spoken feedback voice") },
-                supportingContent = { Text("The voice used to speak a voice command's result out loud.") },
+                headlineContent = { Text(stringResource(R.string.settings_tts_voice_title)) },
+                supportingContent = { Text(stringResource(R.string.settings_tts_voice_desc)) },
             )
             LazyRow(modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 8.dp)) {
                 items(TtsVoiceGender.entries) { gender ->
@@ -128,14 +126,14 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
                         modifier = Modifier.padding(end = 8.dp),
                         selected = viewModel.ttsVoiceGender == gender,
                         onClick = { viewModel.chooseTtsVoiceGender(gender) },
-                        label = { Text(gender.label) },
+                        label = { Text(gender.localizedLabel(context)) },
                     )
                 }
             }
 
             ListItem(
-                headlineContent = { Text("Speech rate") },
-                supportingContent = { Text("How fast the spoken feedback talks — ${formatOneDecimal(viewModel.ttsSpeechRate)}x.") },
+                headlineContent = { Text(stringResource(R.string.settings_tts_rate_title)) },
+                supportingContent = { Text(stringResource(R.string.settings_tts_rate_desc, formatOneDecimal(viewModel.ttsSpeechRate))) },
             )
             SliderRow(
                 value = viewModel.ttsSpeechRate,
@@ -144,8 +142,8 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
             )
 
             ListItem(
-                headlineContent = { Text("Speech pitch") },
-                supportingContent = { Text("How high or low the spoken feedback sounds — ${formatOneDecimal(viewModel.ttsPitch)}x.") },
+                headlineContent = { Text(stringResource(R.string.settings_tts_pitch_title)) },
+                supportingContent = { Text(stringResource(R.string.settings_tts_pitch_desc, formatOneDecimal(viewModel.ttsPitch))) },
             )
             SliderRow(
                 value = viewModel.ttsPitch,
@@ -154,24 +152,16 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
             )
 
             ListItem(
-                headlineContent = { Text("Voice command via headset button") },
-                supportingContent = {
-                    Text(
-                        "Hold the headset's play/pause or hook button to run a shortcut by voice, " +
-                            "the same as long-pressing the floating button. Only catches the button " +
-                            "reliably when nothing else is actively playing audio.",
-                    )
-                },
+                headlineContent = { Text(stringResource(R.string.settings_headset_title)) },
+                supportingContent = { Text(stringResource(R.string.settings_headset_desc)) },
                 trailingContent = {
                     Switch(checked = viewModel.headsetButtonEnabled, onCheckedChange = viewModel::toggleHeadsetButtonEnabled)
                 },
             )
 
             ListItem(
-                headlineContent = { Text("Voice command language packs") },
-                supportingContent = {
-                    Text("Which languages/dialects a typed or spoken shortcut name is matched against.")
-                },
+                headlineContent = { Text(stringResource(R.string.settings_voice_packs_title)) },
+                supportingContent = { Text(stringResource(R.string.settings_voice_packs_desc)) },
             )
             LazyRow(modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 8.dp)) {
                 items(VoiceLanguageRegistry.packs) { pack ->
@@ -184,11 +174,11 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
                 }
             }
 
-            SectionHeader("Appearance")
+            SectionHeader(stringResource(R.string.settings_section_appearance))
 
             ListItem(
-                headlineContent = { Text("Theme") },
-                supportingContent = { Text("Follow the system setting, or force light/dark mode.") },
+                headlineContent = { Text(stringResource(R.string.settings_theme_title)) },
+                supportingContent = { Text(stringResource(R.string.settings_theme_desc)) },
             )
             LazyRow(modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 8.dp)) {
                 items(AppThemeMode.entries) { mode ->
@@ -196,34 +186,29 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
                         modifier = Modifier.padding(end = 8.dp),
                         selected = viewModel.themeMode == mode,
                         onClick = { viewModel.chooseThemeMode(mode) },
-                        label = { Text(mode.label) },
+                        label = { Text(mode.localizedLabel(context)) },
                     )
                 }
             }
 
-            SectionHeader("General")
+            SectionHeader(stringResource(R.string.settings_section_general))
 
             ListItem(
-                headlineContent = { Text("Floating shortcut button") },
-                supportingContent = {
-                    Text(
-                        "A draggable bubble you can put anywhere on screen, in any app — like " +
-                            "iPhone's AssistiveTouch — to type or say a shortcut's name.",
-                    )
-                },
+                headlineContent = { Text(stringResource(R.string.settings_floating_button_title)) },
+                supportingContent = { Text(stringResource(R.string.settings_floating_button_desc)) },
                 trailingContent = {
                     Switch(checked = viewModel.floatingButtonEnabled, onCheckedChange = viewModel::setFloatingButtonEnabled)
                 },
             )
 
             ListItem(
-                headlineContent = { Text("Screenshot access") },
+                headlineContent = { Text(stringResource(R.string.settings_screenshot_title)) },
                 supportingContent = {
                     Column {
-                        Text("Lets the \"Take Screenshot\" action capture the screen.")
+                        Text(stringResource(R.string.settings_screenshot_desc))
                         if (!viewModel.screenshotAccessEnabled()) {
                             Text(
-                                "Not turned on yet.",
+                                stringResource(R.string.settings_not_enabled_yet),
                                 color = MaterialTheme.colorScheme.error,
                                 style = MaterialTheme.typography.bodySmall,
                             )
@@ -231,18 +216,18 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
                     }
                 },
                 trailingContent = {
-                    TextButton(onClick = viewModel::openAccessibilitySettings) { Text("Open Settings") }
+                    TextButton(onClick = viewModel::openAccessibilitySettings) { Text(stringResource(R.string.settings_open_settings)) }
                 },
             )
 
             ListItem(
-                headlineContent = { Text("Ringer access") },
+                headlineContent = { Text(stringResource(R.string.settings_ringer_title)) },
                 supportingContent = {
                     Column {
-                        Text("Lets the \"Set Ringer Mode\" action switch between silent/vibrate/normal.")
+                        Text(stringResource(R.string.settings_ringer_desc))
                         if (!viewModel.ringerAccessEnabled()) {
                             Text(
-                                "Not turned on yet.",
+                                stringResource(R.string.settings_not_enabled_yet),
                                 color = MaterialTheme.colorScheme.error,
                                 style = MaterialTheme.typography.bodySmall,
                             )
@@ -250,26 +235,22 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
                     }
                 },
                 trailingContent = {
-                    TextButton(onClick = viewModel::openRingerAccessSettings) { Text("Open Settings") }
+                    TextButton(onClick = viewModel::openRingerAccessSettings) { Text(stringResource(R.string.settings_open_settings)) }
                 },
             )
 
             ListItem(
-                headlineContent = { Text("Anthropic API key") },
-                supportingContent = {
-                    Text(
-                        "Needed for \"Create with AI\" on the shortcuts screen. There's no server " +
-                            "for this app, so your request text is sent directly to Anthropic using " +
-                            "this key, at your own API usage cost.",
-                    )
-                },
+                headlineContent = { Text(stringResource(R.string.settings_ai_key_title)) },
+                supportingContent = { Text(stringResource(R.string.settings_ai_key_desc)) },
             )
             var apiKeyInput by remember { mutableStateOf("") }
             Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
                 OutlinedTextField(
                     value = apiKeyInput,
                     onValueChange = { apiKeyInput = it },
-                    label = { Text(if (viewModel.aiApiKeySet) "New key (leave blank to keep current)" else "API key") },
+                    label = {
+                        Text(stringResource(if (viewModel.aiApiKeySet) R.string.settings_ai_key_label_new else R.string.settings_ai_key_label))
+                    },
                     singleLine = true,
                     visualTransformation = PasswordVisualTransformation(),
                     modifier = Modifier.weight(1f),
@@ -277,13 +258,13 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
                 TextButton(
                     onClick = { viewModel.setAiApiKey(apiKeyInput); apiKeyInput = "" },
                     enabled = apiKeyInput.isNotBlank(),
-                ) { Text("Save") }
+                ) { Text(stringResource(R.string.settings_save)) }
             }
             if (viewModel.aiApiKeySet) {
                 Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
-                    Text("A key is saved.", style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(R.string.settings_key_saved), style = MaterialTheme.typography.bodySmall)
                     Spacer(Modifier.width(8.dp))
-                    TextButton(onClick = viewModel::clearAiApiKey) { Text("Remove") }
+                    TextButton(onClick = viewModel::clearAiApiKey) { Text(stringResource(R.string.common_remove)) }
                 }
             }
         }
@@ -292,9 +273,9 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
     viewModel.overlayPermissionError?.let { message ->
         AlertDialog(
             onDismissRequest = viewModel::dismissOverlayPermissionError,
-            title = { Text("Couldn't turn on the floating button") },
+            title = { Text(stringResource(R.string.settings_floating_button_error_title)) },
             text = { Text(message) },
-            confirmButton = { TextButton(onClick = viewModel::dismissOverlayPermissionError) { Text("OK") } },
+            confirmButton = { TextButton(onClick = viewModel::dismissOverlayPermissionError) { Text(stringResource(R.string.common_ok)) } },
         )
     }
 }
@@ -325,11 +306,12 @@ private fun SliderRow(
     }
 }
 
+@Composable
 private fun fuzzySensitivityLabel(level: Int): String = when (level) {
-    0 -> "Strict"
-    1 -> "Balanced"
-    2 -> "Loose"
-    else -> "Very loose"
+    0 -> stringResource(R.string.settings_fuzzy_strict)
+    1 -> stringResource(R.string.settings_fuzzy_balanced)
+    2 -> stringResource(R.string.settings_fuzzy_loose)
+    else -> stringResource(R.string.settings_fuzzy_very_loose)
 }
 
 private fun formatOneDecimal(value: Float): String = (round(value * 10) / 10).toString()
