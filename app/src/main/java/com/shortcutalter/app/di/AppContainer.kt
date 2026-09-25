@@ -272,6 +272,7 @@ class AppContainer(context: Context) {
     val actionRegistry: ActionRegistry = ActionRegistry(
         CoreActions.all + PlatformActionRegistry.build(
             context, permissionGate, photoCapture, filePicker, photoPicker, noteRepository, taskRepository,
+            aiSettingsStore,
         ),
     )
 

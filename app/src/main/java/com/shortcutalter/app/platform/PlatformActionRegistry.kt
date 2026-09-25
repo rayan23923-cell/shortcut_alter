@@ -30,10 +30,12 @@ import com.shortcutalter.app.platform.actions.TaskActions
 import com.shortcutalter.app.platform.actions.TorchActions
 import com.shortcutalter.app.platform.actions.TranslateActions
 import com.shortcutalter.app.platform.actions.VibrationActions
+import com.shortcutalter.app.platform.actions.VisionActions
 import com.shortcutalter.app.platform.actions.VolumeActions
 import com.shortcutalter.app.platform.actions.WeatherActions
 import com.shortcutalter.app.platform.actions.WebActions
 import com.shortcutalter.app.platform.permissions.PermissionGate
+import com.shortcutalter.app.trigger.AiSettingsStore
 import com.shortcutalter.core.engine.ActionHandler
 
 /**
@@ -50,6 +52,7 @@ object PlatformActionRegistry {
         photoPicker: PhotoPicker,
         noteRepository: NoteRepository,
         taskRepository: TaskRepository,
+        aiSettingsStore: AiSettingsStore,
     ): List<ActionHandler> {
         val appContext = context.applicationContext
         return AppLaunchActions(appContext).all +
@@ -81,6 +84,7 @@ object PlatformActionRegistry {
             WeatherActions.all +
             TranslateActions().all +
             NoteActions(noteRepository).all +
-            TaskActions(taskRepository).all
+            TaskActions(taskRepository).all +
+            VisionActions(appContext, aiSettingsStore).all
     }
 }

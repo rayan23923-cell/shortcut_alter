@@ -3,6 +3,10 @@ package com.shortcutalter.app.ai
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonArray
+import kotlinx.serialization.json.putJsonObject
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.SocketTimeoutException
@@ -10,10 +14,10 @@ import java.net.URL
 import java.net.UnknownHostException
 
 /**
- * Thin, shared wrapper around Anthropic's Messages API (text-only) — the "bring your own
- * API key" HTTP call is identical for [AiShortcutGenerator] (Phase 3) and
- * [AiCommandFallback] (Phase 8), so the request/response shape and error handling live in
- * exactly one place instead of being copy-pasted per feature.
+ * Thin, shared wrapper around Anthropic's Messages API — the "bring your own API key" HTTP
+ * call is identical for [AiShortcutGenerator] (Phase 3), [AiCommandFallback] (Phase 8), and
+ * `VisionActions` (Phase 4), so the request/response shape and error handling live in exactly
+ * one place instead of being copy-pasted per feature.
  */
 object AnthropicClient {
     const val DEFAULT_MODEL = "claude-sonnet-5"
@@ -29,6 +33,48 @@ object AnthropicClient {
             AnthropicRequest.serializer(),
             AnthropicRequest(model, maxTokens, system, listOf(AnthropicMessage("user", userMessage))),
         )
+        return send(apiKey, requestBody)
+    }
+
+    /** Same request/response handling as [sendMessage], but with a base64-encoded image
+     * alongside the text prompt in the user message's content — Anthropic's vision input
+     * shape, used by `VisionActions`' `vision.describe_image`. */
+    fun sendVisionMessage(
+        apiKey: String,
+        prompt: String,
+        imageBase64: String,
+        mediaType: String,
+        maxTokens: Int,
+        model: String = DEFAULT_MODEL,
+    ): String {
+        val requestBody = buildJsonObject {
+            put("model", model)
+            put("max_tokens", maxTokens)
+            putJsonArray("messages") {
+                add(
+                    buildJsonObject {
+                        put("role", "user")
+                        putJsonArray("content") {
+                            add(
+                                buildJsonObject {
+                                    put("type", "image")
+                                    putJsonObject("source") {
+                                        put("type", "base64")
+                                        put("media_type", mediaType)
+                                        put("data", imageBase64)
+                                    }
+                                },
+                            )
+                            add(buildJsonObject { put("type", "text"); put("text", prompt) })
+                        }
+                    },
+                )
+            }
+        }.toString()
+        return send(apiKey, requestBody)
+    }
+
+    private fun send(apiKey: String, requestBody: String): String {
         val connection = URL(API_URL).openConnection() as HttpURLConnection
         try {
             connection.requestMethod = "POST"
