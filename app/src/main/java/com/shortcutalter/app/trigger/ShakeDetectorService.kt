@@ -85,12 +85,12 @@ class ShakeDetectorService : Service(), SensorEventListener {
 
     private fun buildNotification(): android.app.Notification {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel(CHANNEL_ID, "Shake Trigger", NotificationManager.IMPORTANCE_MIN)
+            val channel = NotificationChannel(CHANNEL_ID, getString(R.string.shake_trigger_channel), NotificationManager.IMPORTANCE_MIN)
             getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
         }
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle(getString(R.string.app_name))
-            .setContentText("Listening for a shake to run your shortcut")
+            .setContentText(getString(R.string.shake_trigger_notif_text))
             .setSmallIcon(R.drawable.ic_notification)
             .setOngoing(true)
             .build()

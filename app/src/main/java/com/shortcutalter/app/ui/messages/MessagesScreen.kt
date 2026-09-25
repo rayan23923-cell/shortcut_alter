@@ -104,9 +104,11 @@ fun MessagesScreen(viewModel: MessagesViewModel, onBack: () -> Unit) {
 
 @Composable
 private fun ruleDescription(rule: NotificationRule): String {
+    val appPackage = rule.appPackage
+    val keyword = rule.keyword
     val parts = buildList {
-        if (!rule.appPackage.isNullOrBlank()) add(stringResource(R.string.messages_rule_app, rule.appPackage))
-        if (!rule.keyword.isNullOrBlank()) add(stringResource(R.string.messages_rule_contains, rule.keyword))
+        if (!appPackage.isNullOrBlank()) add(stringResource(R.string.messages_rule_app, appPackage))
+        if (!keyword.isNullOrBlank()) add(stringResource(R.string.messages_rule_contains, keyword))
     }
     return if (parts.isEmpty()) stringResource(R.string.messages_rule_every_notification) else parts.joinToString(", ")
 }

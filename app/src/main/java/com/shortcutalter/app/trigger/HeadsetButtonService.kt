@@ -80,12 +80,12 @@ class HeadsetButtonService : Service() {
 
     private fun buildNotification(): android.app.Notification {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel(CHANNEL_ID, "Headset Button", NotificationManager.IMPORTANCE_MIN)
+            val channel = NotificationChannel(CHANNEL_ID, getString(R.string.headset_button_channel), NotificationManager.IMPORTANCE_MIN)
             getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
         }
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle(getString(R.string.app_name))
-            .setContentText("Hold the headset button to run a shortcut by voice")
+            .setContentText(getString(R.string.headset_button_notif_text))
             .setSmallIcon(R.drawable.ic_notification)
             .setOngoing(true)
             .build()

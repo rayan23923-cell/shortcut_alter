@@ -184,6 +184,25 @@
          App notifications, not in this app's own UI). -->
     <string name="notif_channel_shortcuts_name">Shortcuts</string>
 
+    <!-- i18n: ShareReceiverActivity chrome. -->
+    <string name="share_pick_shortcut">Run a shortcut with this text</string>
+
+    <!-- i18n: bottom navigation bar labels (NavGraph.kt). -->
+    <string name="nav_home">Home</string>
+    <string name="nav_shortcuts">Shortcuts</string>
+    <string name="nav_more">More</string>
+
+    <!-- i18n: HeadsetButtonService's persistent notification. -->
+    <string name="headset_button_channel">Headset Button</string>
+    <string name="headset_button_notif_text">Hold the headset button to run a shortcut by voice</string>
+
+    <!-- i18n: ShakeDetectorService's persistent notification. -->
+    <string name="shake_trigger_channel">Shake Trigger</string>
+    <string name="shake_trigger_notif_text">Listening for a shake to run your shortcut</string>
+
+    <!-- i18n: MainActivity's NFC-registration toast. -->
+    <string name="nfc_tag_registered">NFC tag registered</string>
+
     <!-- i18n: ShortcutDetailScreen chrome. -->
     <string name="detail_title">Shortcut Details</string>
     <string name="detail_deleted">This shortcut was deleted</string>

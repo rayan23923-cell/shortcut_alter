@@ -17,6 +17,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -25,6 +26,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.shortcutalter.app.R
 import com.shortcutalter.app.di.AppContainer
 import com.shortcutalter.app.ui.detail.ShortcutDetailScreen
 import com.shortcutalter.app.ui.detail.ShortcutDetailViewModel
@@ -105,20 +107,20 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
                     NavigationBarItem(
                         selected = currentRoute == Routes.HOME,
                         onClick = { navController.navigateTopLevel(Routes.HOME) },
-                        icon = { Icon(Icons.Default.Home, "Home") },
-                        label = { Text("Home") },
+                        icon = { Icon(Icons.Default.Home, stringResource(R.string.nav_home)) },
+                        label = { Text(stringResource(R.string.nav_home)) },
                     )
                     NavigationBarItem(
                         selected = currentRoute == Routes.LIBRARY,
                         onClick = { navController.navigateTopLevel(Routes.LIBRARY) },
-                        icon = { Icon(Icons.Default.Bolt, "Shortcuts") },
-                        label = { Text("Shortcuts") },
+                        icon = { Icon(Icons.Default.Bolt, stringResource(R.string.nav_shortcuts)) },
+                        label = { Text(stringResource(R.string.nav_shortcuts)) },
                     )
                     NavigationBarItem(
                         selected = currentRoute == Routes.MORE,
                         onClick = { navController.navigateTopLevel(Routes.MORE) },
-                        icon = { Icon(Icons.Default.MoreHoriz, "More") },
-                        label = { Text("More") },
+                        icon = { Icon(Icons.Default.MoreHoriz, stringResource(R.string.nav_more)) },
+                        label = { Text(stringResource(R.string.nav_more)) },
                     )
                 }
             }

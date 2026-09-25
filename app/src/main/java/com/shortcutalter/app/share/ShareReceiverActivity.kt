@@ -25,8 +25,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.lifecycleScope
+import com.shortcutalter.app.R
 import com.shortcutalter.app.ShortcutAlterApp
 import com.shortcutalter.app.ui.ComposeUserInteraction
 import com.shortcutalter.app.ui.RunPromptHost
@@ -75,9 +77,9 @@ class ShareReceiverActivity : ComponentActivity() {
                             result is RunResult.Failure ->
                                 AlertDialog(
                                     onDismissRequest = { finish() },
-                                    title = { Text("Shortcut failed") },
+                                    title = { Text(stringResource(R.string.home_shortcut_failed)) },
                                     text = { Text(result.message) },
-                                    confirmButton = { TextButton(onClick = { finish() }) { Text("OK") } },
+                                    confirmButton = { TextButton(onClick = { finish() }) { Text(stringResource(R.string.common_ok)) } },
                                 )
                             else -> LaunchedEffect(result) { finish() }
                         }
@@ -93,7 +95,7 @@ class ShareReceiverActivity : ComponentActivity() {
 private fun PickShortcutToShareInto(shortcuts: List<Shortcut>, onPick: (Shortcut) -> Unit) {
     Column(Modifier.fillMaxSize()) {
         Text(
-            "Run a shortcut with this text",
+            stringResource(R.string.share_pick_shortcut),
             style = MaterialTheme.typography.titleMedium,
             modifier = Modifier.padding(16.dp),
         )

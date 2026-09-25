@@ -244,7 +244,7 @@ class MainActivity : ComponentActivity() {
         if (pendingShortcutId != null) {
             container.nfcTagRepository.save(NfcTagBinding(tagId = tagId, shortcutId = pendingShortcutId))
             container.pendingNfcRegistration = null
-            Toast.makeText(this, "NFC tag registered", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.nfc_tag_registered), Toast.LENGTH_SHORT).show()
             return
         }
 
