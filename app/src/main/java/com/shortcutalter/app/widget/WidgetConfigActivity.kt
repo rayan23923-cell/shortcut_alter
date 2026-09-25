@@ -21,7 +21,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.shortcutalter.app.R
 import com.shortcutalter.app.ShortcutAlterApp
 import com.shortcutalter.app.ui.ShortcutGlyphBadge
 import com.shortcutalter.app.ui.theme.ShortcutAlterTheme
@@ -69,7 +71,7 @@ class WidgetConfigActivity : ComponentActivity() {
 @Composable
 private fun PickShortcutForWidget(shortcuts: List<Shortcut>, onPick: (Shortcut) -> Unit) {
     Column(Modifier.fillMaxSize()) {
-        Text("Choose a shortcut for this widget", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(16.dp))
+        Text(stringResource(R.string.widget_config_pick_shortcut), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(16.dp))
         LazyColumn {
             items(shortcuts, key = { it.id }) { shortcut ->
                 ListItem(

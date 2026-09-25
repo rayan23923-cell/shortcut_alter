@@ -133,6 +133,16 @@
     <string name="run_result">النتيجة</string>
     <string name="run_dismiss">إغلاق</string>
 
+    <string name="icon_picker_title">اختيار أيقونة</string>
+    <string name="icon_picker_color">اللون</string>
+    <string name="icon_picker_icon">الأيقونة</string>
+    <string name="icon_picker_done">تم</string>
+
+    <string name="widget_config_pick_shortcut">اختر اختصاراً لهذا الودجت</string>
+    <string name="tile_picker_run_shortcut">تشغيل اختصار</string>
+    <string name="run_shortcut_gone">هذا الاختصار لم يعد موجوداً</string>
+    <string name="run_shortcut_failed_toast">فشل %1$s: %2$s</string>
+
     <string name="detail_title">تفاصيل الاختصار</string>
     <string name="detail_deleted">تم حذف هذا الاختصار</string>
     <string name="detail_actions_header">الإجراءات</string>

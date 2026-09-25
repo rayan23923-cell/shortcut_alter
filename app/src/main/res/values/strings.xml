@@ -147,6 +147,18 @@
     <string name="run_result">Result</string>
     <string name="run_dismiss">Dismiss</string>
 
+    <!-- i18n: IconPickerDialog chrome. -->
+    <string name="icon_picker_title">Choose Icon</string>
+    <string name="icon_picker_color">Color</string>
+    <string name="icon_picker_icon">Icon</string>
+    <string name="icon_picker_done">Done</string>
+
+    <!-- i18n: widget-host activities chrome. -->
+    <string name="widget_config_pick_shortcut">Choose a shortcut for this widget</string>
+    <string name="tile_picker_run_shortcut">Run a shortcut</string>
+    <string name="run_shortcut_gone">That shortcut no longer exists</string>
+    <string name="run_shortcut_failed_toast">%1$s failed: %2$s</string>
+
     <!-- i18n: ShortcutDetailScreen chrome. -->
     <string name="detail_title">Shortcut Details</string>
     <string name="detail_deleted">This shortcut was deleted</string>

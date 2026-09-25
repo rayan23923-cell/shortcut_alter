@@ -25,7 +25,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.shortcutalter.app.R
 
 /**
  * The curated glyph set + color palette a shortcut's icon can be customized from — the
@@ -56,7 +58,7 @@ fun IconPickerDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Choose Icon") },
+        title = { Text(stringResource(R.string.icon_picker_title)) },
         text = {
             Column {
                 Box(
@@ -71,7 +73,7 @@ fun IconPickerDialog(
                     Text(glyph, style = MaterialTheme.typography.headlineMedium)
                 }
 
-                Text("Color", style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.icon_picker_color), style = MaterialTheme.typography.labelLarge)
                 LazyVerticalGrid(columns = GridCells.Fixed(5), modifier = Modifier.height(96.dp)) {
                     items(COLORS) { c ->
                         Box(
@@ -92,7 +94,7 @@ fun IconPickerDialog(
                     }
                 }
 
-                Text("Icon", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 12.dp))
+                Text(stringResource(R.string.icon_picker_icon), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 12.dp))
                 LazyVerticalGrid(columns = GridCells.Fixed(6), modifier = Modifier.height(180.dp)) {
                     items(GLYPHS) { g ->
                         Box(
@@ -111,10 +113,10 @@ fun IconPickerDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = { onPick(glyph, color); onDismiss() }) { Text("Done") }
+            TextButton(onClick = { onPick(glyph, color); onDismiss() }) { Text(stringResource(R.string.icon_picker_done)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) }
         },
     )
 }

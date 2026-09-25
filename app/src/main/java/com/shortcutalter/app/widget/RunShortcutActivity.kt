@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.lifecycle.lifecycleScope
+import com.shortcutalter.app.R
 import com.shortcutalter.app.ShortcutAlterApp
 import com.shortcutalter.core.engine.RunResult
 import com.shortcutalter.core.engine.Value
@@ -21,7 +22,7 @@ class RunShortcutActivity : ComponentActivity() {
         val shortcut = intent?.getStringExtra(EXTRA_SHORTCUT_ID)?.let { container.repository.get(it) }
 
         if (shortcut == null) {
-            Toast.makeText(this, "That shortcut no longer exists", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.run_shortcut_gone), Toast.LENGTH_SHORT).show()
             finish()
             return
         }
@@ -29,7 +30,8 @@ class RunShortcutActivity : ComponentActivity() {
         lifecycleScope.launch {
             val result = container.runner.run(shortcut, HeadlessUserInteraction(this@RunShortcutActivity), Value.Empty)
             if (result is RunResult.Failure) {
-                Toast.makeText(this@RunShortcutActivity, "${shortcut.name} failed: ${result.message}", Toast.LENGTH_LONG).show()
+                val message = getString(R.string.run_shortcut_failed_toast, shortcut.name, result.message)
+                Toast.makeText(this@RunShortcutActivity, message, Toast.LENGTH_LONG).show()
             }
             finish()
         }
