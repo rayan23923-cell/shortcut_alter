@@ -36,17 +36,21 @@ Android) — لا وصول لموارد `strings.xml` هناك إطلاقاً. �
 | `ActionCatalogLocalization.kt` (خرائط + دوال امتداد) | ✅ |
 | كل الشاشات المستهلكة لـ`.title`/`.description`: `ActionPickerScreen`،
   `EditorScreen`، `StepParamSheet`، `ShortcutDetailScreen` | ✅ |
-| نصوص واجهة الشاشات الرئيسية: Home، Library، More، Settings، Onboarding،
+| نصوص واجهة كل الشاشات: Home، Library، More، Settings، Onboarding،
   ShortcutDetail، Editor، StepParamSheet (غير تسميات المعاملات)،
-  VoiceRunActivity، Messages، Widgets، TypeRunActivity/QuickRunReceiver
-  (نص إشعار التشغيل السريع، وُحِّد بدالة مشتركة واحدة بدل نسختين) | ✅ |
+  VoiceRunActivity، Messages، Widgets، RunHost/ResultBanner،
+  IconPickerDialog، شريط التنقّل السفلي (Home/Shortcuts/More)،
+  ShareReceiverActivity | ✅ |
+| كل الإشعارات الدائمة/القنوات: `QuickRunNotification`،
+  `FloatingButtonService`، `HeadsetButtonService`، `ShakeDetectorService`،
+  `VoiceNoteRecordingService`، `NotificationActions` (قناة "Shortcuts")،
+  نص نتيجة التشغيل السريع الموحَّد (`QuickRunOutcomeText.kt`) | ✅ |
+| أنشطة/ودجت مضيفة: `WidgetConfigActivity`، `TilePickerActivity`،
+  `RunShortcutActivity`، `ShortcutWidgetProvider` (تسمية "اضغط للإعداد")،
+  تنبيه NFC بـ`MainActivity` | ✅ |
 | تسميات المعاملات (`ParamSpec.label`) والخيارات (`choices`) لكل الـ92
-  إجراءً | ❌ لم تبدأ — حجم إضافي كبير (كل معامل/خيار بكل إجراء) |
-| شاشات/خدمات أقل ظهوراً لم تُترجَم بعد: `IconPickerDialog`، `RunHost`/
-  `ResultBanner`، اسم قناة الإشعارات بـ`NotificationActions`، أنشطة
-  الودجت المضيفة (`WidgetConfigActivity`/`TilePickerActivity`/
-  `RunShortcutActivity`)، `FloatingButtonService`، `QuickRunNotification`
-  (عناوين/أزرار الإشعار الثابت)، `VoiceNoteRecordingService` | ❌ لم تبدأ |
+  إجراءً | ❌ لم تبدأ — حجم إضافي كبير (كل معامل/خيار بكل إجراء)، نطاق
+  منفصل موثَّق أدناه |
 | تبديل لغة فعلي بالتطبيق (مستقل عن لغة نظام الجهاز) | ❌ لم يُطلب صراحة —
   الافتراض الحالي: يتبع لغة نظام Android (`values-ar` تُطبَّق تلقائياً
   لو لغة الجهاز عربية) |
