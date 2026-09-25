@@ -30,6 +30,14 @@ class IraqiEntityParsersTest {
     }
 
     @Test
+    fun `twenty past adds 20 minutes`() {
+        // Regression test for a real bug found alongside parseDurationSeconds' own: this
+        // branch checked for "دقيقة" (ة), which normalize() always folds to "دقيقه" (ه)
+        // before this function ever runs, so it could never actually match in production.
+        assertEquals(9 to 20, IraqiEntityParsers.parseAlarmTime("الساعه تسعه وعشرين دقيقه الصبح"))
+    }
+
+    @Test
     fun `quarter to rolls back to the previous hour, and الظهر still means afternoon not noon`() {
         // "quarter to three, الظهر" = 2:45 PM = 14:45 — also a regression test for a real
         // bug caught while writing this: treating bare "12 + الظهر" as PM (needed so 1-11
@@ -66,8 +74,17 @@ class IraqiEntityParsersTest {
 
     @Test
     fun `duration parses a fraction-of-an-hour phrase`() {
-        assertEquals(15 * 60, IraqiEntityParsers.parseDurationSeconds("ربع ساعة"))
-        assertEquals(30 * 60, IraqiEntityParsers.parseDurationSeconds("نص ساعة"))
+        // ه, not ة — a real bug found while adding calendar-event support: these branches
+        // used to check for "ساعة" (ة), which normalize() always folds to "ساعه" (ه) before
+        // parseDurationSeconds ever runs, so they could never actually match in production.
+        assertEquals(15 * 60, IraqiEntityParsers.parseDurationSeconds("ربع ساعه"))
+        assertEquals(30 * 60, IraqiEntityParsers.parseDurationSeconds("نص ساعه"))
+    }
+
+    @Test
+    fun `duration parses a bare hour word`() {
+        assertEquals(3600, IraqiEntityParsers.parseDurationSeconds("ساعه"))
+        assertEquals(2 * 3600, IraqiEntityParsers.parseDurationSeconds("ساعتين"))
     }
 
     @Test
@@ -103,5 +120,36 @@ class IraqiEntityParsersTest {
     @Test
     fun `math expression returns null when nothing recognizable is present`() {
         assertNull(IraqiEntityParsers.parseArabicMathExpression("شنو الاخبار"))
+    }
+
+    @Test
+    fun `math expression parses subtraction with either synonym`() {
+        assertEquals("10-3", IraqiEntityParsers.parseArabicMathExpression("عشره ناقص ثلاثه"))
+        assertEquals("10-3", IraqiEntityParsers.parseArabicMathExpression("عشره طرح ثلاثه"))
+    }
+
+    @Test
+    fun `math expression parses division with any of its synonyms`() {
+        assertEquals("10/2", IraqiEntityParsers.parseArabicMathExpression("عشره تقسيم اثنين"))
+        assertEquals("10/2", IraqiEntityParsers.parseArabicMathExpression("عشره على اثنين"))
+        assertEquals("10/2", IraqiEntityParsers.parseArabicMathExpression("عشره مقسوم على اثنين"))
+    }
+
+    @Test
+    fun `math expression parses multiplication with the في synonym`() {
+        assertEquals("5*3", IraqiEntityParsers.parseArabicMathExpression("خمسه مضروب في ثلاثه"))
+    }
+
+    @Test
+    fun `math expression parses teens, formal and informal Iraqi forms`() {
+        assertEquals("11+2", IraqiEntityParsers.parseArabicMathExpression("احد عشر زائد اثنين"))
+        assertEquals("15-3", IraqiEntityParsers.parseArabicMathExpression("خمسطعش ناقص ثلاثه"))
+    }
+
+    @Test
+    fun `math expression parses a two-digit compound number`() {
+        // "خمسه وعشرين" = 25 — "و" (and) is attached to the following word ("وعشرين"),
+        // not its own token, so the tens word must be recognized both ways.
+        assertEquals("25+1", IraqiEntityParsers.parseArabicMathExpression("خمسه وعشرين زائد واحد"))
     }
 }

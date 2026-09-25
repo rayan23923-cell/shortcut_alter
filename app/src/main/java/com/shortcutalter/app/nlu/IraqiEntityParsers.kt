@@ -14,7 +14,7 @@ internal object IraqiEntityParsers {
     // Written in the post-unicode_normalize spelling (ة already folded to ه) for the same
     // reason data/iraqi_normalizer/gen.py's HOUR_NUMBER_WORDS is — matching on "تسعة" here
     // would never fire since normalize() has already turned it into "تسعه".
-    private val HOUR_WORDS = listOf(
+    internal val HOUR_WORDS = listOf(
         "اثنا عشر" to 12, "احد عشر" to 11, "واحد" to 1, "اثنين" to 2, "ثلاثه" to 3,
         "اربعه" to 4, "خمسه" to 5, "سته" to 6, "سبعه" to 7, "ثمانيه" to 8,
         "تسعه" to 9, "عشره" to 10,
@@ -25,9 +25,33 @@ internal object IraqiEntityParsers {
         "ستين" to 60, "سبعين" to 70, "ثمانين" to 80, "تسعين" to 90, "مية" to 100, "مئة" to 100,
     )
 
-    private val PM_PERIODS = listOf("العصر", "المسا", "بالليل")
-    private val MORNING_PERIODS = listOf("الصبح", "الفجر", "الضحى")
-    private val NOON = "الظهر"
+    // 11-19, both formal ("ثلاثه عشر") and the informal Iraqi "-طعش" forms ("ثلطعش") — a
+    // 2-token map key like HOUR_WORDS' own "اثنا عشر" matches fine against the trimmed
+    // multi-word substring parseNumberWord receives from parseArabicMathExpression.
+    private val TEENS_WORDS = mapOf(
+        "احد عشر" to 11, "اثنا عشر" to 12, "ثلاثه عشر" to 13, "اربعه عشر" to 14,
+        "خمسه عشر" to 15, "سته عشر" to 16, "سبعه عشر" to 17, "ثمانيه عشر" to 18, "تسعه عشر" to 19,
+        "حدعشر" to 11, "اثنعشر" to 12, "ثلطعش" to 13, "اربعطعش" to 14, "خمسطعش" to 15,
+        "سطعش" to 16, "سبعطعش" to 17, "ثمنطعش" to 18, "تسعطعش" to 19,
+    )
+
+    internal val PM_PERIODS = listOf("العصر", "المسا", "بالليل")
+    internal val MORNING_PERIODS = listOf("الصبح", "الفجر", "الضحى")
+    internal const val NOON = "الظهر"
+
+    // Every individual word that can appear as part of a time phrase [parseAlarmTime]
+    // recognizes — used by IraqiCalendarParser to strip the time portion out of a
+    // CREATE_CALENDAR_EVENT remainder before treating whatever's left as the event title,
+    // without duplicating the word lists above.
+    private val TIME_GLUE_WORDS = setOf("الساعه", "والربع", "والنص", "الا", "ربع", "خمس", "دقايق", "وعشرين", "دقيقه")
+    private val TIME_VOCABULARY_TOKENS: Set<String> by lazy {
+        TIME_GLUE_WORDS + PM_PERIODS + MORNING_PERIODS + NOON +
+            HOUR_WORDS.flatMap { it.first.split(" ") } + TEENS_WORDS.keys.flatMap { it.split(" ") }
+    }
+
+    /** Whether [token] is part of the time-phrase vocabulary [parseAlarmTime] recognizes —
+     * see [TIME_VOCABULARY_TOKENS]. */
+    internal fun isTimeVocabularyToken(token: String): Boolean = token in TIME_VOCABULARY_TOKENS
 
     /** "الساعة تسعة الصبح" / "الساعة سبعة والنص الصبح" / "الساعة ثلاثة الا ربع الظهر" -> a
      * 24-hour (hour, minute) pair, or null if no recognizable hour word is present. A
@@ -43,7 +67,10 @@ internal object IraqiEntityParsers {
             text.contains("الا خمس دقايق") -> { hour = previousHour(hour); 55 }
             text.contains("والربع") -> 15
             text.contains("والنص") -> 30
-            text.contains("وعشرين دقيقة") -> 20
+            // "دقيقة" (ة) here was a second real bug found alongside parseDurationSeconds'
+            // own — post-normalize() this is always "دقيقه" (ه), so this branch could never
+            // actually match in production either.
+            text.contains("وعشرين دقيقه") -> 20
             else -> 0
         }
 
@@ -72,16 +99,22 @@ internal object IraqiEntityParsers {
         return null
     }
 
-    /** "خمس دقايق" / "ربع ساعة" / "نص ساعة" / "ساعتين" / "ساعة" -> whole seconds, or null.
+    /** "خمس دقايق" / "ربع ساعه" / "نص ساعه" / "ساعتين" / "ساعه" -> whole seconds, or null.
      * Used by `SET_TIMER`. Deliberately narrow (the handful of phrasings the dataset itself
      * generates) rather than a general duration parser — a phrase this doesn't recognize
-     * just means `SET_TIMER` isn't auto-run, not a wrong timer being set. */
+     * just means `SET_TIMER` isn't auto-run, not a wrong timer being set.
+     *
+     * Spelled with ه, not ة (post-`normalize()` again, same reason as [HOUR_WORDS]) — this
+     * was a real, live bug found while adding [IraqiCalendarParser]: every branch below used
+     * to check for "ساعة" (ة), which [IraqiIntentMatcher.normalize] always folds to "ساعه"
+     * (ه) before this function ever sees it, so "ربع ساعة"/"نص ساعة"/bare "ساعة" could never
+     * actually match in production — only the unaffected "ساعتين" (no ة in it) ever worked. */
     fun parseDurationSeconds(text: String): Int? {
         return when {
-            text.contains("ربع ساعة") -> 15 * 60
-            text.contains("نص ساعة") || text.contains("نصف ساعة") -> 30 * 60
+            text.contains("ربع ساعه") -> 15 * 60
+            text.contains("نص ساعه") || text.contains("نصف ساعه") -> 30 * 60
             text.contains("ساعتين") -> 2 * 3600
-            text.contains("ساعة") -> 3600
+            text.contains("ساعه") -> 3600
             else -> {
                 // "دق" (not "دقيق") on purpose: the plural "دقايق"/"دقائق" doesn't contain
                 // "دقيق" as a substring (different internal vowel pattern from "دقيقة"),
@@ -120,14 +153,26 @@ internal object IraqiEntityParsers {
         "سته" to 6, "سبعه" to 7, "ثمانيه" to 8, "تسعه" to 9,
     )
 
-    private val OPERATOR_WORDS = listOf("زائد" to "+", "ناقص" to "-", "ضرب" to "*", "تقسيم" to "/", "على" to "/")
+    // Longer/more specific phrases first, so e.g. "مقسوم على" (divide) is matched whole
+    // rather than accidentally splitting on the bare "على" inside it first.
+    private val OPERATOR_WORDS = listOf(
+        "مضروب في" to "*", "مقسوم على" to "/",
+        "زائد" to "+", "جمع" to "+",
+        "ناقص" to "-", "طرح" to "-",
+        "ضرب" to "*", "في" to "*",
+        "تقسيم" to "/", "قسمة" to "/", "على" to "/",
+    )
 
-    /** "خمسة زائد ثلاثة" -> "5+3" (fed to `MathEvaluator` by `CALCULATE_MATH`'s mapping).
-     * Narrow on purpose, same reasoning as [parseDurationSeconds] — a single
-     * "<number> <operator word> <number>" phrase, not a general expression parser; anything
-     * more complex just means `CALCULATE_MATH` isn't auto-run for that phrasing. Digits are
-     * tried first so a query that's already numeric ("12 + 5") still works without going
-     * through the word lookup at all. */
+    /** "خمسة زائد ثلاثة" -> "5+3", "عشرين ضرب خمسة" -> "20*5" (fed to `MathEvaluator` by
+     * `CALCULATE_MATH`'s mapping) — covers all four operators, not just addition. Narrow on
+     * purpose, same reasoning as [parseDurationSeconds]: a single "<number> <operator word>
+     * <number>" phrase, not a general expression parser; anything more complex just means
+     * `CALCULATE_MATH` isn't auto-run for that phrasing. Digits are tried first so a query
+     * that's already numeric ("12 + 5") still works without going through the word lookup
+     * at all. A wrong operator-word split (e.g. matching "على" inside a longer, unrelated
+     * word) is self-correcting: [parseNumberWord] only accepts its exact narrow vocabulary,
+     * so a bad split just fails to parse as two numbers and the next candidate is tried,
+     * rather than silently computing a wrong result. */
     fun parseArabicMathExpression(text: String): String? {
         Regex("[0-9]+\\s*[+\\-*/]\\s*[0-9]+").find(text)?.let { return it.value.replace(" ", "") }
         for ((word, symbol) in OPERATOR_WORDS) {
@@ -140,10 +185,26 @@ internal object IraqiEntityParsers {
         return null
     }
 
+    /** A single number word/phrase — digits, units (1-9), teens (11-19, formal and the
+     * informal Iraqi "-طعش" forms), tens/hundred (10, 20..90, 100), or a two-word compound
+     * ("خمسه وعشرين" = 25, "unit و tens"). Anything else (larger compounds, ordinals, ...)
+     * isn't recognized — same "decline rather than guess wrong" rule as the rest of this
+     * object. */
     private fun parseNumberWord(text: String): Int? {
         Regex("^(\\d+)$").find(text)?.groupValues?.get(1)?.toIntOrNull()?.let { return it }
+        TEENS_WORDS[text]?.let { return it }
         TENS_WORDS[text]?.let { return it }
         UNIT_WORDS[text]?.let { return it }
+        // "خمسه وعشرين" (25) — Arabic's "و" (and) is normally written attached to the
+        // following word ("وعشرين"), not as its own token, so the tens word is looked up
+        // both as-is and with a leading "و" stripped (a bare "و" token, if present anyway,
+        // is filtered out first so either spelling ends up as exactly two parts).
+        val parts = text.split(Regex("\\s+")).filter { it.isNotBlank() && it != "و" }
+        if (parts.size == 2) {
+            val unit = UNIT_WORDS[parts[0]]
+            val tens = TENS_WORDS[parts[1]] ?: TENS_WORDS[parts[1].removePrefix("و")]
+            if (unit != null && tens != null && tens >= 20) return unit + tens
+        }
         return null
     }
 }

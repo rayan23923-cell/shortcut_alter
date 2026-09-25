@@ -12,9 +12,14 @@ import com.shortcutalter.core.model.ActionStep
  * Deliberately covers a curated subset of the full ~94-intent catalog in
  * `data/iraqi_normalizer/`, not all of it. Left unmapped (returns `null`, so
  * [IraqiIntentCommand] falls through exactly as if the query hadn't matched anything):
- * - Intents needing more than one entity slot with no reliable connector to split the
- *   remainder text on (`SEND_EMAIL`, `CREATE_CALENDAR_EVENT`, `FIND_CALENDAR_EVENTS`,
- *   `SEND_SMS`/`COMPOSE_SMS`/`WHATSAPP_MESSAGE`/`TELEGRAM_MESSAGE`).
+ * - `CREATE_CALENDAR_EVENT` only maps when [IraqiCalendarParser] recognizes an actual
+ *   relative day (today/tomorrow/day-after-tomorrow) in the remainder — an explicit
+ *   Gregorian date ("15 نيسان") isn't handled yet, and a query with no day at all is left
+ *   unmapped rather than silently defaulting to "today" (see [IraqiCalendarParser]'s own
+ *   doc comment). `FIND_CALENDAR_EVENTS` (a date *range*, not a single point) still has no
+ *   reliable connector to split its remainder on either.
+ * - `SEND_EMAIL`, `SEND_SMS`/`COMPOSE_SMS`/`WHATSAPP_MESSAGE`/`TELEGRAM_MESSAGE` — need a
+ *   recipient *and* a message body with no reliable connector to split the remainder on.
  * - The various `OPEN_*_SETTINGS` screen-openers — this app has no generic "open this one
  *   specific system settings screen" action, only the two Quick Settings panels below.
  * - Meta/control intents tied to voice-session state, not a runnable step on their own
@@ -46,6 +51,13 @@ object IraqiIntentActionMapper {
             }
             "MUTE" -> listOf(step("device.set_volume", "percent" to "0"))
             "UNMUTE" -> listOf(step("device.set_volume", "percent" to "50"))
+            "VOLUME_UP" -> listOf(step("device.adjust_volume", "direction" to "Up"))
+            "VOLUME_DOWN" -> listOf(step("device.adjust_volume", "direction" to "Down"))
+
+            "PLAY_MEDIA", "RESUME_MEDIA" -> listOf(step("media.control", "command" to "Play"))
+            "PAUSE_MEDIA" -> listOf(step("media.control", "command" to "Pause"))
+            "NEXT_MEDIA" -> listOf(step("media.control", "command" to "Next"))
+            "PREVIOUS_MEDIA" -> listOf(step("media.control", "command" to "Previous"))
             "SET_BRIGHTNESS" -> IraqiEntityParsers.parsePercent(e)?.let {
                 listOf(step("device.set_brightness", "percent" to it.toString()))
             }
@@ -95,6 +107,7 @@ object IraqiIntentActionMapper {
             "CHECK_IS_CHARGING" -> listOf(step("device.is_charging"), showResult())
             "GET_CURRENT_LOCATION" -> listOf(step("device.get_location"), showResult())
             "GET_CLIPBOARD" -> listOf(step("device.paste"), showResult())
+            "GET_CURRENT_TIME" -> listOf(step("date.current", "format" to "hh:mm a"), showResult())
 
             "COPY_TO_CLIPBOARD" -> requireText(e) { listOf(step("device.copy", "text" to it)) }
             "VIBRATE_DEVICE" -> listOf(step("device.vibrate", "milliseconds" to "300"))
@@ -124,6 +137,14 @@ object IraqiIntentActionMapper {
             }
             "SET_ALARM" -> IraqiEntityParsers.parseAlarmTime(e)?.let { (hour, minute) ->
                 listOf(step("device.set_alarm", "hour" to hour.toString(), "minute" to minute.toString()))
+            }
+            "CREATE_CALENDAR_EVENT" -> IraqiCalendarParser.parse(e)?.let { fields ->
+                listOf(
+                    step(
+                        "calendar.add_event",
+                        "title" to fields.title, "start" to fields.start, "end" to fields.end,
+                    ),
+                )
             }
 
             else -> null

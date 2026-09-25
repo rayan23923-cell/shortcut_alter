@@ -16,6 +16,7 @@ import com.shortcutalter.app.platform.actions.FileActions
 import com.shortcutalter.app.platform.actions.GeocodeActions
 import com.shortcutalter.app.data.NoteRepository
 import com.shortcutalter.app.data.TaskRepository
+import com.shortcutalter.app.platform.actions.MediaControlActions
 import com.shortcutalter.app.platform.actions.MessagingActions
 import com.shortcutalter.app.platform.actions.NoteActions
 import com.shortcutalter.app.platform.actions.NotificationActions
@@ -64,6 +65,7 @@ object PlatformActionRegistry {
             DeviceInfoActions(appContext).all +
             ContactActions(appContext, permissions).all +
             VolumeActions(appContext).all +
+            MediaControlActions(appContext).all +
             PhoneActions(appContext, permissions).all +
             MessagingActions(appContext).all +
             AlarmActions(appContext).all +
