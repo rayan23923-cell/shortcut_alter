@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Undo
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -57,6 +58,54 @@ fun StepParamSheet(
                                     modifier = Modifier.padding(end = 8.dp),
                                 )
                             }
+                        }
+                    }
+                    ParamKind.APP_PICKER -> {
+                        var showAppPicker by remember { mutableStateOf(false) }
+                        val pickAppIcon: @Composable () -> Unit = {
+                            IconButton(onClick = { showAppPicker = true }) {
+                                Icon(Icons.Default.Search, contentDescription = stringResource(R.string.editor_pick_app))
+                            }
+                        }
+                        if (value == INPUT_TOKEN) {
+                            OutlinedTextField(
+                                value = "",
+                                onValueChange = { value = it },
+                                label = { Text(spec.label) },
+                                placeholder = { Text(stringResource(R.string.editor_param_uses_previous)) },
+                                leadingIcon = pickAppIcon,
+                                trailingIcon = {
+                                    IconButton(onClick = { value = "" }) {
+                                        Icon(Icons.Default.Close, contentDescription = stringResource(R.string.editor_param_type_instead))
+                                    }
+                                },
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        } else {
+                            OutlinedTextField(
+                                value = value,
+                                onValueChange = { value = it },
+                                label = { Text(spec.label) },
+                                leadingIcon = pickAppIcon,
+                                trailingIcon = if (spec.default == INPUT_TOKEN) {
+                                    {
+                                        IconButton(onClick = { value = INPUT_TOKEN }) {
+                                            Icon(Icons.Default.Undo, contentDescription = stringResource(R.string.editor_param_use_previous))
+                                        }
+                                    }
+                                } else {
+                                    null
+                                },
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
+                        if (showAppPicker) {
+                            AppPickerDialog(
+                                onPick = { appName -> value = appName; showAppPicker = false },
+                                onDismiss = { showAppPicker = false },
+                            )
                         }
                     }
                     // A param whose value is still the raw "{{input}}" pipe token showed

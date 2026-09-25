@@ -6,6 +6,7 @@ import com.shortcutalter.core.engine.ShortcutException
 import com.shortcutalter.core.engine.actionHandler
 import com.shortcutalter.core.model.ActionCategory
 import com.shortcutalter.core.model.ActionDefinition
+import com.shortcutalter.core.model.ParamKind
 import com.shortcutalter.core.model.ParamSpec
 
 /**
@@ -29,7 +30,7 @@ class AppLaunchActions(private val context: Context) {
         ActionDefinition(
             "apps.open_app", "Open App", ActionCategory.APPS,
             "Opens another installed app by its name (e.g. \"WhatsApp\") or exact package name.",
-            listOf(ParamSpec("name", "App name or package", default = "{{input}}")),
+            listOf(ParamSpec("name", "App name or package", ParamKind.APP_PICKER, default = "{{input}}")),
         ),
     ) { input, ctx ->
         val query = input.text("name").trim()

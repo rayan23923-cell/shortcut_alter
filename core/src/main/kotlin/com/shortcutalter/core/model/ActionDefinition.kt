@@ -26,7 +26,11 @@ data class ParamSpec(
     val choices: List<String> = emptyList(),
 )
 
-enum class ParamKind { TEXT, MULTILINE, NUMBER, CHOICE }
+/** [APP_PICKER] is a plain text param whose value is an app name/package (same shape as
+ * [TEXT]) — the distinct kind only tells the editor to offer a searchable installed-app
+ * picker alongside the text field, purely a UI convenience with no effect on how the
+ * action itself reads the value. */
+enum class ParamKind { TEXT, MULTILINE, NUMBER, CHOICE, APP_PICKER }
 
 enum class ActionCategory(val title: String) {
     SCRIPTING("Scripting"),

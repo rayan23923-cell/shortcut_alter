@@ -90,6 +90,11 @@
     <string name="editor_param_use_previous">استخدام نتيجة الخطوة السابقة</string>
     <string name="editor_param_done">تم</string>
 
+    <string name="editor_pick_app">اختيار تطبيق</string>
+    <string name="app_picker_title">اختيار تطبيق</string>
+    <string name="app_picker_search_placeholder">ابحث عن تطبيق</string>
+    <string name="app_picker_no_matches">لا توجد تطبيقات مطابقة</string>
+
     <string name="voice_needs_mic">يحتاج إلى إذن الميكروفون للاستماع</string>
     <string name="voice_no_recognizer">لا يوجد نظام تعرّف على الصوت متاح بهذا الجهاز</string>
     <string name="voice_listening">جارٍ الاستماع…</string>

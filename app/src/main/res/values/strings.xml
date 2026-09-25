@@ -94,6 +94,12 @@
     <string name="editor_param_use_previous">Use the previous step\'s result</string>
     <string name="editor_param_done">Done</string>
 
+    <!-- i18n: AppPickerDialog (apps.open_app's searchable app picker). -->
+    <string name="editor_pick_app">Pick an app</string>
+    <string name="app_picker_title">Choose App</string>
+    <string name="app_picker_search_placeholder">Search apps</string>
+    <string name="app_picker_no_matches">No apps match</string>
+
     <!-- i18n: VoiceRunActivity chrome — the outcome text itself (VoiceMessages.kt) already
          detects and matches the spoken command's own language; these are the fixed screen
          labels shown before any speech is recognized, so they follow the device's own
