@@ -203,6 +203,9 @@
     <!-- i18n: MainActivity's NFC-registration toast. -->
     <string name="nfc_tag_registered">NFC tag registered</string>
 
+    <!-- i18n: ShortcutWidgetProvider's unconfigured-widget placeholder label. -->
+    <string name="widget_tap_to_set_up">Tap to set up</string>
+
     <!-- i18n: ShortcutDetailScreen chrome. -->
     <string name="detail_title">Shortcut Details</string>
     <string name="detail_deleted">This shortcut was deleted</string>

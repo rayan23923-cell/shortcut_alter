@@ -177,6 +177,8 @@
 
     <string name="nfc_tag_registered">تم تسجيل بطاقة NFC</string>
 
+    <string name="widget_tap_to_set_up">اضغط للإعداد</string>
+
     <string name="detail_title">تفاصيل الاختصار</string>
     <string name="detail_deleted">تم حذف هذا الاختصار</string>
     <string name="detail_actions_header">الإجراءات</string>

@@ -41,7 +41,7 @@ class ShortcutWidgetProvider : AppWidgetProvider() {
 
             val views = RemoteViews(context.packageName, R.layout.widget_shortcut)
             views.setTextViewText(R.id.widget_glyph, shortcut?.glyph ?: "⚡")
-            views.setTextViewText(R.id.widget_label, shortcut?.name ?: "Tap to set up")
+            views.setTextViewText(R.id.widget_label, shortcut?.name ?: context.getString(R.string.widget_tap_to_set_up))
 
             if (shortcutId != null) {
                 val runIntent = Intent(context, RunShortcutActivity::class.java).apply {
