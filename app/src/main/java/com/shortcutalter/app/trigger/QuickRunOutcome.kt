@@ -13,4 +13,7 @@ sealed interface QuickRunOutcome {
      * happened, unlike [NoMatch] where nothing did. */
     data object SmartHandled : QuickRunOutcome
     data object NoMatch : QuickRunOutcome
+    /** [ProfanityFilter] flagged the query before any matching was even attempted —
+     * [message] is a random generic apology, never the specific query echoed back. */
+    data class Blocked(val message: String) : QuickRunOutcome
 }

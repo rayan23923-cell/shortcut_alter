@@ -188,6 +188,7 @@ class VoiceRunActivity : ComponentActivity() {
             is QuickRunOutcome.QueuedForUnlock -> VoiceMessages.queuedForUnlock(locale, outcome.shortcut.name)
             QuickRunOutcome.SmartHandled -> VoiceMessages.smartHandled(locale)
             QuickRunOutcome.NoMatch -> VoiceMessages.noMatch(locale, text)
+            is QuickRunOutcome.Blocked -> outcome.message
         }
         finishWithFeedback(message, locale)
     }

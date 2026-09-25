@@ -204,7 +204,7 @@ distinct from `en-slang`'s American-leaning terms (gimme/lemme/kick off):
 
 ---
 
-## مرشّح الكلمات الخادشة/النابية + ردود اعتذار عامة — 📝 مسودة، غير مربوط بأي كود
+## مرشّح الكلمات الخادشة/النابية + ردود اعتذار عامة — ✅ تم شحنه (`ProfanityFilter`)
 
 **الفكرة**: إذا كان الطلب المكتوب/المنطوق يحتوي كلاماً خادشاً أو نابياً،
 المطابق **لا يحاول أبداً** إيجاد اختصار قريب له (fuzzy match) — لأن هذا
@@ -237,6 +237,14 @@ distinct from `en-slang`'s American-leaning terms (gimme/lemme/kick off):
 عام (ليس فقط الكلام النابي) — الاثنان يشتركان بنفس مسار "لا يوجد تطابق"،
 والفرق الوحيد أن الكلام النابي يتخطى محاولة المطابقة التقريبية من الأساس
 بدل تجربتها والفشل.
+
+**التنفيذ الفعلي**: `app/src/main/java/com/shortcutalter/app/trigger/ProfanityFilter.kt`
+(القوائم أعلاه حرفياً)، مربوط في أول سطر بـ`QuickRunExecutor.execute` —
+قبل أي محاولة مطابقة تقريبية أو `SmartCommand` أو رجوع الذكاء الاصطناعي
+الاحتياطي (المرحلة 8). حالة جديدة `QuickRunOutcome.Blocked(message)`
+تحمل الاعتذار العشوائي، ويعرضها كل من `VoiceRunActivity` (كلام)،
+`TypeRunActivity` (نص بحوار)، و`QuickRunReceiver` (إشعار) بنفس طريقة
+عرضهم لـ`NoMatch` الحالية.
 
 ---
 

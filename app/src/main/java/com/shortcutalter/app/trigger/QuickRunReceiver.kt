@@ -33,6 +33,7 @@ class QuickRunReceiver : BroadcastReceiver() {
                     // "Show Result" step, or its own "unlock first" notice) — nothing more to post.
                     QuickRunOutcome.SmartHandled -> {}
                     QuickRunOutcome.NoMatch -> QuickRunNotification.post(context, "No single shortcut matches \"$query\"")
+                    is QuickRunOutcome.Blocked -> QuickRunNotification.post(context, outcome.message)
                 }
             } finally {
                 pendingResult.finish()

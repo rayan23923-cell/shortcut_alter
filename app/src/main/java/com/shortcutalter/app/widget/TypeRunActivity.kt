@@ -73,6 +73,7 @@ class TypeRunActivity : ComponentActivity() {
                                             "Will run \"${outcome.shortcut.name}\" once you unlock"
                                         QuickRunOutcome.SmartHandled -> null
                                         QuickRunOutcome.NoMatch -> "No single shortcut matches \"$text\""
+                                        is QuickRunOutcome.Blocked -> outcome.message
                                     }
                                     if (message != null) QuickRunNotification.post(this@TypeRunActivity, message)
                                     finish()

@@ -19,9 +19,15 @@ import com.shortcutalter.core.engine.Value
  * [QuickRunOutcome.NoMatch] — same fallback order [QuickRunReceiver] used before this was
  * pulled out of it, so the voice UI can react to the actual [QuickRunOutcome] instead of
  * firing a broadcast and hoping — Siri-style feedback needs to *know* whether it ran.
+ *
+ * Before any of that, [ProfanityFilter] gets first look at [query] — profanity never even
+ * reaches the fuzzy matcher, since that's exactly the kind of input that could accidentally
+ * fuzzy-match some unrelated shortcut.
  */
 object QuickRunExecutor {
     suspend fun execute(context: Context, query: String): QuickRunOutcome {
+        if (ProfanityFilter.isProfane(query)) return QuickRunOutcome.Blocked(ProfanityFilter.randomExcuse(query))
+
         val container = (context.applicationContext as ShortcutAlterApp).container
         val fuzzySensitivity = QuickRunStore(context).fuzzySensitivity
         val enabledPacks = VoiceLanguageStore(context).enabledCodes
