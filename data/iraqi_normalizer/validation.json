@@ -1,0 +1,7371 @@
+[
+  {
+    "id": "utt_000067",
+    "text": "اذا يمديك، افتح الكامره",
+    "normalized_text": "اذا يمديك، افتح الكاميرا",
+    "intent": "OPEN_CAMERA",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "polite"
+    ]
+  },
+  {
+    "id": "utt_000068",
+    "text": "اريد الكاميرا هلا هسه",
+    "normalized_text": "الكاميرا الآن",
+    "intent": "OPEN_CAMERA",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_000069",
+    "text": "رجاء وديني للكاميرا بيه",
+    "normalized_text": "وديني للكاميرا بيه",
+    "intent": "OPEN_CAMERA",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_000070",
+    "text": "اذا يمديك، وديني للكاميرا",
+    "normalized_text": "اذا يمديك، وديني للكاميرا",
+    "intent": "OPEN_CAMERA",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "polite"
+    ]
+  },
+  {
+    "id": "utt_000071",
+    "text": "لو سمحت، افتح الكامره",
+    "normalized_text": "لو سمحت، افتح الكاميرا",
+    "intent": "OPEN_CAMERA",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "polite"
+    ]
+  },
+  {
+    "id": "utt_000072",
+    "text": "يلا روح للكاميرا بس",
+    "normalized_text": "يلا روح للكاميرا",
+    "intent": "OPEN_CAMERA",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_000073",
+    "text": "الكمره شغل",
+    "normalized_text": "الكاميرا شغل",
+    "intent": "OPEN_CAMERA",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "different_word_order",
+      "iraqi",
+      "natural"
+    ]
+  },
+  {
+    "id": "utt_000074",
+    "text": "يلا افتحلي الكاميرا بس",
+    "normalized_text": "يلا افتحلي الكاميرا",
+    "intent": "OPEN_CAMERA",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_000149",
+    "text": "هلا بدلها للامامية الحين",
+    "normalized_text": "بدلها للاماميه الآن",
+    "intent": "OPEN_FRONT_CAMERA",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_000150",
+    "text": "ممكن افتح الكاميرا الامامية؟",
+    "normalized_text": "افتح الكاميرا الاماميه؟",
+    "intent": "OPEN_FRONT_CAMERA",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "polite",
+      "question"
+    ]
+  },
+  {
+    "id": "utt_000151",
+    "text": "شغل السيلفي، ارجوك",
+    "normalized_text": "شغل السيلفي، ارجوك",
+    "intent": "OPEN_FRONT_CAMERA",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "polite"
+    ]
+  },
+  {
+    "id": "utt_000152",
+    "text": "زين افتح الامامية",
+    "normalized_text": "زين افتح الاماميه",
+    "intent": "OPEN_FRONT_CAMERA",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_000153",
+    "text": "ريدك شغل السيلفي خلص",
+    "normalized_text": "شغل السيلفي خلص",
+    "intent": "OPEN_FRONT_CAMERA",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_000154",
+    "text": "هلا شغل السيلفي بيه",
+    "normalized_text": "شغل السيلفي بيه",
+    "intent": "OPEN_FRONT_CAMERA",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_000155",
+    "text": "ارجوك، تگدر بدلها للامامية؟",
+    "normalized_text": "ارجوك، بدلها للاماميه؟",
+    "intent": "OPEN_FRONT_CAMERA",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "polite",
+      "question"
+    ]
+  },
+  {
+    "id": "utt_000156",
+    "text": "زين شغل الكاميرا الامامية",
+    "normalized_text": "زين شغل الكاميرا الاماميه",
+    "intent": "OPEN_FRONT_CAMERA",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_000231",
+    "text": "ريدك كبس الصورة بس",
+    "normalized_text": "كبس الصوره",
+    "intent": "TAKE_PHOTO",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_000232",
+    "text": "رجاء خذلي صورة هلا",
+    "normalized_text": "خذلي صوره",
+    "intent": "TAKE_PHOTO",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_000233",
+    "text": "اذا يمديك، صورني",
+    "normalized_text": "اذا يمديك، صورني",
+    "intent": "TAKE_PHOTO",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "polite"
+    ]
+  },
+  {
+    "id": "utt_000234",
+    "text": "هلا صورلي بيه",
+    "normalized_text": "صورلي بيه",
+    "intent": "TAKE_PHOTO",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_000235",
+    "text": "زين اضغط للصورة خلص",
+    "normalized_text": "زين اضغط للصوره خلص",
+    "intent": "TAKE_PHOTO",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_000236",
+    "text": "ارجوك، تگدر اضغط للصورة؟",
+    "normalized_text": "ارجوك، اضغط للصوره؟",
+    "intent": "TAKE_PHOTO",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "polite",
+      "question"
+    ]
+  },
+  {
+    "id": "utt_000237",
+    "text": "لقط صورة، اذا يمديك",
+    "normalized_text": "لقط صوره، اذا يمديك",
+    "intent": "TAKE_PHOTO",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "polite"
+    ]
+  },
+  {
+    "id": "utt_000238",
+    "text": "سوي صورة بيه",
+    "normalized_text": "سوي صوره بيه",
+    "intent": "TAKE_PHOTO",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_000313",
+    "text": "صور فيديو خلص",
+    "normalized_text": "صور فيديو خلص",
+    "intent": "RECORD_VIDEO",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_000314",
+    "text": "يلا ابدأ تصوير فيديو لو سمحت",
+    "normalized_text": "يلا ابدا تصوير فيديو لو سمحت",
+    "intent": "RECORD_VIDEO",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_000315",
+    "text": "كليب",
+    "normalized_text": "كليب",
+    "intent": "RECORD_VIDEO",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "short"
+    ]
+  },
+  {
+    "id": "utt_000316",
+    "text": "ريدك سوي فيديو لو سمحت",
+    "normalized_text": "سوي فيديو لو سمحت",
+    "intent": "RECORD_VIDEO",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_000317",
+    "text": "يلا صورلي فيديو هلا هسه",
+    "normalized_text": "يلا صورلي فيديو الآن",
+    "intent": "RECORD_VIDEO",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_000318",
+    "text": "ارجوك، تگدر صور فيديو؟",
+    "normalized_text": "ارجوك، صور فيديو؟",
+    "intent": "RECORD_VIDEO",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "polite",
+      "question"
+    ]
+  },
+  {
+    "id": "utt_000319",
+    "text": "اذا يمديك، صورلي كليب",
+    "normalized_text": "اذا يمديك، صورلي كليب",
+    "intent": "RECORD_VIDEO",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "polite"
+    ]
+  },
+  {
+    "id": "utt_000320",
+    "text": "زين صورلي فيديو هسه",
+    "normalized_text": "زين صورلي فيديو الآن",
+    "intent": "RECORD_VIDEO",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_000395",
+    "text": "رجاء روح الى واتساب هسه",
+    "normalized_text": "روح واتساب الآن",
+    "intent": "OPEN_APP",
+    "entities": {
+      "app": "واتساب"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_000396",
+    "text": "هلا وديني لانستغرام بس",
+    "normalized_text": "وديني لانستغرام",
+    "intent": "OPEN_APP",
+    "entities": {
+      "app": "انستغرام"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_000397",
+    "text": "خليني روح لتيك توك هلا",
+    "normalized_text": "روح لتيك توك",
+    "intent": "OPEN_APP",
+    "entities": {
+      "app": "تيك توك"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_000398",
+    "text": "يلا شغللي انستغرام لو سمحت",
+    "normalized_text": "يلا شغللي انستغرام لو سمحت",
+    "intent": "OPEN_APP",
+    "entities": {
+      "app": "انستغرام"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_000399",
+    "text": "ريدك روح لفيسبوك خلص",
+    "normalized_text": "روح لفيسبوك خلص",
+    "intent": "OPEN_APP",
+    "entities": {
+      "app": "فيسبوك"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_000400",
+    "text": "روح ليوتيوب هسه",
+    "normalized_text": "روح ليوتيوب الآن",
+    "intent": "OPEN_APP",
+    "entities": {
+      "app": "يوتيوب"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "direct_command",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "time_expression"
+    ]
+  },
+  {
+    "id": "utt_000401",
+    "text": "يلا وديني ليوتيوب لو سمحت",
+    "normalized_text": "يلا وديني ليوتيوب لو سمحت",
+    "intent": "OPEN_APP",
+    "entities": {
+      "app": "يوتيوب"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_000402",
+    "text": "وديني لالرسائل بس",
+    "normalized_text": "وديني لالرسايل",
+    "intent": "OPEN_APP",
+    "entities": {
+      "app": "الرسائل"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_000477",
+    "text": "افتح الموقع facebook.com بيه",
+    "normalized_text": "افتح الموقع facebook.com بيه",
+    "intent": "OPEN_URL",
+    "entities": {
+      "url": "facebook.com"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_000478",
+    "text": "يلا روح للموقع site.com/page خلص",
+    "normalized_text": "يلا روح للموقع site.com/page خلص",
+    "intent": "OPEN_URL",
+    "entities": {
+      "url": "site.com/page"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_000479",
+    "text": "هلا روح للرابط facebook.com خلص",
+    "normalized_text": "روح للرابط facebook.com خلص",
+    "intent": "OPEN_URL",
+    "entities": {
+      "url": "facebook.com"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_000480",
+    "text": "اريد روح للرابط site.com/page هلا هسه",
+    "normalized_text": "روح للرابط site.com/page الآن",
+    "intent": "OPEN_URL",
+    "entities": {
+      "url": "site.com/page"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_000481",
+    "text": "بس خشني الرابط google.com",
+    "normalized_text": "خشني الرابط google.com",
+    "intent": "OPEN_URL",
+    "entities": {
+      "url": "google.com"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "direct_command",
+      "entity_required",
+      "iraqi",
+      "natural"
+    ]
+  },
+  {
+    "id": "utt_000482",
+    "text": "اريد افتح الموقع site.com/page بيه",
+    "normalized_text": "افتح الموقع site.com/page بيه",
+    "intent": "OPEN_URL",
+    "entities": {
+      "url": "site.com/page"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_000483",
+    "text": "روح",
+    "normalized_text": "روح",
+    "intent": "OPEN_URL",
+    "entities": {
+      "url": "site.com/page"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "entity_required",
+      "iraqi",
+      "natural",
+      "short"
+    ]
+  },
+  {
+    "id": "utt_000484",
+    "text": "روح للموقع youtube.com/watch هسه",
+    "normalized_text": "روح للموقع youtube.com/watch الآن",
+    "intent": "OPEN_URL",
+    "entities": {
+      "url": "youtube.com/watch"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "direct_command",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "time_expression"
+    ]
+  },
+  {
+    "id": "utt_000559",
+    "text": "ريدك خشني عالانترنت خلص",
+    "normalized_text": "خشني عالآنترنت خلص",
+    "intent": "OPEN_BROWSER",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_000560",
+    "text": "افتح الانترنت بيه",
+    "normalized_text": "افتح الآنترنت بيه",
+    "intent": "OPEN_BROWSER",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_000561",
+    "text": "لو سمحت، تگدر افتحلي المتصفح؟",
+    "normalized_text": "لو سمحت، افتحلي المتصفح؟",
+    "intent": "OPEN_BROWSER",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "polite",
+      "question"
+    ]
+  },
+  {
+    "id": "utt_000562",
+    "text": "ارجوك، تكدر افتحلي المتصفح؟",
+    "normalized_text": "ارجوك، افتحلي المتصفح؟",
+    "intent": "OPEN_BROWSER",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "polite",
+      "question"
+    ]
+  },
+  {
+    "id": "utt_000563",
+    "text": "للمتصفح روح",
+    "normalized_text": "للمتصفح روح",
+    "intent": "OPEN_BROWSER",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "different_word_order",
+      "iraqi",
+      "natural"
+    ]
+  },
+  {
+    "id": "utt_000564",
+    "text": "زين روح للمتصفح خلص",
+    "normalized_text": "زين روح للمتصفح خلص",
+    "intent": "OPEN_BROWSER",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_000565",
+    "text": "زين خشني عالانترنت بيه",
+    "normalized_text": "زين خشني عالآنترنت بيه",
+    "intent": "OPEN_BROWSER",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_000566",
+    "text": "دشني على النت، ارجوك",
+    "normalized_text": "دشني علي النت، ارجوك",
+    "intent": "OPEN_BROWSER",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "polite"
+    ]
+  },
+  {
+    "id": "utt_000641",
+    "text": "زين ارفع الفوليوم هلا",
+    "normalized_text": "زين ارفع الفوليوم",
+    "intent": "VOLUME_UP",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_000642",
+    "text": "زود الصوت، لو سمحت",
+    "normalized_text": "زود الصوت، لو سمحت",
+    "intent": "VOLUME_UP",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "polite"
+    ]
+  },
+  {
+    "id": "utt_000643",
+    "text": "زين ارفع الفوليوم الحين",
+    "normalized_text": "زين ارفع الفوليوم الآن",
+    "intent": "VOLUME_UP",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_000644",
+    "text": "فوليوم فوك",
+    "normalized_text": "فوليوم فوك",
+    "intent": "VOLUME_UP",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "dialect_spelling",
+      "iraqi",
+      "natural"
+    ]
+  },
+  {
+    "id": "utt_000645",
+    "text": "رجاء الصوت فوك بيه",
+    "normalized_text": "الصوت فوك بيه",
+    "intent": "VOLUME_UP",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_000646",
+    "text": "يلا ارفع الصوت لو سمحت",
+    "normalized_text": "يلا ارفع الصوت لو سمحت",
+    "intent": "VOLUME_UP",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_000647",
+    "text": "يلا الصوت فوك هلا",
+    "normalized_text": "يلا الصوت فوك",
+    "intent": "VOLUME_UP",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_000648",
+    "text": "خليني كبر الصوت لو سمحت",
+    "normalized_text": "كبر الصوت لو سمحت",
+    "intent": "VOLUME_UP",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_000723",
+    "text": "يلا وطي الصوت",
+    "normalized_text": "يلا وطي الصوت",
+    "intent": "VOLUME_DOWN",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_000724",
+    "text": "هلا الصوت تحت بيه",
+    "normalized_text": "الصوت تحت بيه",
+    "intent": "VOLUME_DOWN",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_000725",
+    "text": "ارجوك، الصوت جوه",
+    "normalized_text": "ارجوك، الصوت جوه",
+    "intent": "VOLUME_DOWN",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "polite"
+    ]
+  },
+  {
+    "id": "utt_000726",
+    "text": "تحت",
+    "normalized_text": "تحت",
+    "intent": "VOLUME_DOWN",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "short"
+    ]
+  },
+  {
+    "id": "utt_000727",
+    "text": "زين وطي الصوت هلا هسه",
+    "normalized_text": "زين وطي الصوت الآن",
+    "intent": "VOLUME_DOWN",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_000728",
+    "text": "لو سمحت، تگدر نقص الصوت؟",
+    "normalized_text": "لو سمحت، نقص الصوت؟",
+    "intent": "VOLUME_DOWN",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "polite",
+      "question"
+    ]
+  },
+  {
+    "id": "utt_000729",
+    "text": "يلا الصوت تحت لو سمحت",
+    "normalized_text": "يلا الصوت تحت لو سمحت",
+    "intent": "VOLUME_DOWN",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_000730",
+    "text": "رجاء وطي الصوت",
+    "normalized_text": "وطي الصوت",
+    "intent": "VOLUME_DOWN",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_000805",
+    "text": "خلي فوليوم بنسبة 90%",
+    "normalized_text": "فوليوم بنسبه 90%",
+    "intent": "SET_VOLUME",
+    "entities": {
+      "percent": "90%"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "dialect_spelling",
+      "entity_required",
+      "iraqi",
+      "natural"
+    ]
+  },
+  {
+    "id": "utt_000806",
+    "text": "زين اضبط الصوت على عشرين بالمية هلا",
+    "normalized_text": "زين اضبط الصوت علي عشرين بالميه",
+    "intent": "SET_VOLUME",
+    "entities": {
+      "percent": "عشرين بالمية"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_000807",
+    "text": "خلي الصوت بنسبة 50% هلا هسه",
+    "normalized_text": "الصوت بنسبه 50% الآن",
+    "intent": "SET_VOLUME",
+    "entities": {
+      "percent": "50%"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_000808",
+    "text": "هسه اريد الصوت على 20%",
+    "normalized_text": "الآن الصوت علي 20%",
+    "intent": "SET_VOLUME",
+    "entities": {
+      "percent": "20%"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "direct_command",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "time_expression"
+    ]
+  },
+  {
+    "id": "utt_000809",
+    "text": "اريد الصوت على 20% هلا هسه",
+    "normalized_text": "الصوت علي 20% الآن",
+    "intent": "SET_VOLUME",
+    "entities": {
+      "percent": "20%"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_000810",
+    "text": "لو سمحت، خلي الصوت على 50%",
+    "normalized_text": "لو سمحت، الصوت علي 50%",
+    "intent": "SET_VOLUME",
+    "entities": {
+      "percent": "50%"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "entity_required",
+      "iraqi",
+      "natural",
+      "polite"
+    ]
+  },
+  {
+    "id": "utt_000811",
+    "text": "تقدر خلي الصوت على عشرين بالمية؟",
+    "normalized_text": "الصوت علي عشرين بالميه؟",
+    "intent": "SET_VOLUME",
+    "entities": {
+      "percent": "عشرين بالمية"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "entity_required",
+      "iraqi",
+      "natural",
+      "question"
+    ]
+  },
+  {
+    "id": "utt_000812",
+    "text": "خلي الصوت على 20% خلص",
+    "normalized_text": "الصوت علي 20% خلص",
+    "intent": "SET_VOLUME",
+    "entities": {
+      "percent": "20%"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_000887",
+    "text": "خليني طفي الصوت لو سمحت",
+    "normalized_text": "طفي الصوت لو سمحت",
+    "intent": "MUTE",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_000888",
+    "text": "ارجوك، تكدر بدون صوت؟",
+    "normalized_text": "ارجوك، بدون صوت؟",
+    "intent": "MUTE",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "polite",
+      "question"
+    ]
+  },
+  {
+    "id": "utt_000889",
+    "text": "طفي فوليوم",
+    "normalized_text": "طفي فوليوم",
+    "intent": "MUTE",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "dialect_spelling",
+      "iraqi",
+      "natural"
+    ]
+  },
+  {
+    "id": "utt_000890",
+    "text": "ريدك طفي الصوت خلص",
+    "normalized_text": "طفي الصوت خلص",
+    "intent": "MUTE",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_000891",
+    "text": "يلا كتم الصوت هلا",
+    "normalized_text": "يلا كتم الصوت",
+    "intent": "MUTE",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_000892",
+    "text": "لو سمحت، تگدر كتم الصوت؟",
+    "normalized_text": "لو سمحت، كتم الصوت؟",
+    "intent": "MUTE",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "polite",
+      "question"
+    ]
+  },
+  {
+    "id": "utt_000893",
+    "text": "زين سوي ميوت بس",
+    "normalized_text": "زين سوي ميوت",
+    "intent": "MUTE",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_000894",
+    "text": "زين بدون صوت بس",
+    "normalized_text": "زين بدون صوت",
+    "intent": "MUTE",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_000969",
+    "text": "زين الغ الميوت لو سمحت",
+    "normalized_text": "زين الغ الميوت لو سمحت",
+    "intent": "UNMUTE",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_000970",
+    "text": "افتح فوليوم",
+    "normalized_text": "افتح فوليوم",
+    "intent": "UNMUTE",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "dialect_spelling",
+      "iraqi",
+      "natural"
+    ]
+  },
+  {
+    "id": "utt_000971",
+    "text": "ارجوك، تكدر الغ الميوت؟",
+    "normalized_text": "ارجوك، الغ الميوت؟",
+    "intent": "UNMUTE",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "polite",
+      "question"
+    ]
+  },
+  {
+    "id": "utt_000972",
+    "text": "زين رجع الصوت هلا",
+    "normalized_text": "زين رجع الصوت",
+    "intent": "UNMUTE",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_000973",
+    "text": "زين شيل الميوت هلا",
+    "normalized_text": "زين شيل الميوت",
+    "intent": "UNMUTE",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_000974",
+    "text": "رجع volume",
+    "normalized_text": "رجع volume",
+    "intent": "UNMUTE",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "dialect_spelling",
+      "iraqi",
+      "natural"
+    ]
+  },
+  {
+    "id": "utt_000975",
+    "text": "رجاء الغ الميوت لو سمحت",
+    "normalized_text": "الغ الميوت لو سمحت",
+    "intent": "UNMUTE",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_000976",
+    "text": "تگدر رجع الصوت؟",
+    "normalized_text": "رجع الصوت؟",
+    "intent": "UNMUTE",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "question"
+    ]
+  },
+  {
+    "id": "utt_001051",
+    "text": "يلا افتح اعدادات الصوت لو سمحت",
+    "normalized_text": "يلا افتح اعدادات الصوت لو سمحت",
+    "intent": "OPEN_SOUND_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_001052",
+    "text": "يلا روح لاعدادات الصوت خلص",
+    "normalized_text": "يلا روح لاعدادات الصوت خلص",
+    "intent": "OPEN_SOUND_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_001053",
+    "text": "هلا افتح اعدادات الصوت هسه",
+    "normalized_text": "افتح اعدادات الصوت الآن",
+    "intent": "OPEN_SOUND_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_001054",
+    "text": "ضبط الصوت بيه",
+    "normalized_text": "ضبط الصوت بيه",
+    "intent": "OPEN_SOUND_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_001055",
+    "text": "يلا ضبط الصوت لو سمحت",
+    "normalized_text": "يلا ضبط الصوت لو سمحت",
+    "intent": "OPEN_SOUND_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_001056",
+    "text": "رجاء خيارات الصوت خلص",
+    "normalized_text": "خيارات الصوت خلص",
+    "intent": "OPEN_SOUND_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_001057",
+    "text": "زين افتحلي اعدادات الصوت بيه",
+    "normalized_text": "زين افتحلي اعدادات الصوت بيه",
+    "intent": "OPEN_SOUND_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_001058",
+    "text": "يلا افتح اعدادات الصوت هلا هسه",
+    "normalized_text": "يلا افتح اعدادات الصوت الآن",
+    "intent": "OPEN_SOUND_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_001133",
+    "text": "زين بلاي هلا",
+    "normalized_text": "زين بلاي",
+    "intent": "PLAY_MEDIA",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_001134",
+    "text": "ريدك شغل الموسيقى اغنية كاظم الساهر بيه",
+    "normalized_text": "شغل الموسيقي اغنيه كاظم الساهر بيه",
+    "intent": "PLAY_MEDIA",
+    "entities": {
+      "media_query": "اغنية كاظم الساهر"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_optional",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_001135",
+    "text": "ريدك ابدأ التشغيل هلا هسه",
+    "normalized_text": "ابدا التشغيل الآن",
+    "intent": "PLAY_MEDIA",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_001136",
+    "text": "لو سمحت، تكدر شغل الاغاني اغنية فلان؟",
+    "normalized_text": "لو سمحت، شغل الاغاني اغنيه فلان؟",
+    "intent": "PLAY_MEDIA",
+    "entities": {
+      "media_query": "اغنية فلان"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "entity_optional",
+      "iraqi",
+      "natural",
+      "polite",
+      "question"
+    ]
+  },
+  {
+    "id": "utt_001137",
+    "text": "تگدر شغل اغنية حسين الديك؟",
+    "normalized_text": "شغل اغنيه حسين الديك؟",
+    "intent": "PLAY_MEDIA",
+    "entities": {
+      "media_query": "اغنية حسين الديك"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "entity_optional",
+      "iraqi",
+      "natural",
+      "question"
+    ]
+  },
+  {
+    "id": "utt_001138",
+    "text": "اريد شغل اغاني اغنية كاظم الساهر بيه",
+    "normalized_text": "شغل اغاني اغنيه كاظم الساهر بيه",
+    "intent": "PLAY_MEDIA",
+    "entities": {
+      "media_query": "اغنية كاظم الساهر"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_optional",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_001139",
+    "text": "رجاء شغل اغاني اغنية فلان لو سمحت",
+    "normalized_text": "شغل اغاني اغنيه فلان لو سمحت",
+    "intent": "PLAY_MEDIA",
+    "entities": {
+      "media_query": "اغنية فلان"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_optional",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_001140",
+    "text": "هلا شغل الفيديو اغنية فلان بيه",
+    "normalized_text": "شغل الفيديو اغنيه فلان بيه",
+    "intent": "PLAY_MEDIA",
+    "entities": {
+      "media_query": "اغنية فلان"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_optional",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_001215",
+    "text": "زين بوز لو سمحت",
+    "normalized_text": "زين بوز لو سمحت",
+    "intent": "PAUSE_MEDIA",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_001216",
+    "text": "وقف الاغنية، اذا يمديك",
+    "normalized_text": "وقف الاغنيه، اذا يمديك",
+    "intent": "PAUSE_MEDIA",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "polite"
+    ]
+  },
+  {
+    "id": "utt_001217",
+    "text": "تگدر سوي بوز؟",
+    "normalized_text": "سوي بوز؟",
+    "intent": "PAUSE_MEDIA",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "question"
+    ]
+  },
+  {
+    "id": "utt_001218",
+    "text": "يلا وقف التشغيل بيه",
+    "normalized_text": "يلا وقف التشغيل بيه",
+    "intent": "PAUSE_MEDIA",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_001219",
+    "text": "زين إيقاف مؤقت لو سمحت",
+    "normalized_text": "زين ايقاف موقت لو سمحت",
+    "intent": "PAUSE_MEDIA",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_001220",
+    "text": "يلا سوي بوز هلا",
+    "normalized_text": "يلا سوي بوز",
+    "intent": "PAUSE_MEDIA",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_001221",
+    "text": "لو سمحت، تكدر إيقاف مؤقت؟",
+    "normalized_text": "لو سمحت، ايقاف موقت؟",
+    "intent": "PAUSE_MEDIA",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "polite",
+      "question"
+    ]
+  },
+  {
+    "id": "utt_001222",
+    "text": "زين سوي بوز خلص",
+    "normalized_text": "زين سوي بوز خلص",
+    "intent": "PAUSE_MEDIA",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_001297",
+    "text": "تكدر كمل الاغنية؟",
+    "normalized_text": "كمل الاغنيه؟",
+    "intent": "RESUME_MEDIA",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "question"
+    ]
+  },
+  {
+    "id": "utt_001298",
+    "text": "يلا كمل الاغنية هلا",
+    "normalized_text": "يلا كمل الاغنيه",
+    "intent": "RESUME_MEDIA",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_001299",
+    "text": "زين استأنف خلص",
+    "normalized_text": "زين استانف خلص",
+    "intent": "RESUME_MEDIA",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_001300",
+    "text": "زين كمل الموسيقى",
+    "normalized_text": "زين كمل الموسيقي",
+    "intent": "RESUME_MEDIA",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_001301",
+    "text": "يلا كمل الموسيقى بيه",
+    "normalized_text": "يلا كمل الموسيقي بيه",
+    "intent": "RESUME_MEDIA",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_001302",
+    "text": "يلا كمل الموسيقى",
+    "normalized_text": "يلا كمل الموسيقي",
+    "intent": "RESUME_MEDIA",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_001303",
+    "text": "لو سمحت، تگدر رجع شغل؟",
+    "normalized_text": "لو سمحت، رجع شغل؟",
+    "intent": "RESUME_MEDIA",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "polite",
+      "question"
+    ]
+  },
+  {
+    "id": "utt_001304",
+    "text": "كمل الأغاني",
+    "normalized_text": "كمل الاغاني",
+    "intent": "RESUME_MEDIA",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "dialect_spelling",
+      "iraqi",
+      "natural"
+    ]
+  },
+  {
+    "id": "utt_001379",
+    "text": "هسه التالي",
+    "normalized_text": "الآن التالي",
+    "intent": "NEXT_MEDIA",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "short"
+    ]
+  },
+  {
+    "id": "utt_001380",
+    "text": "شغللي اللي بعدها",
+    "normalized_text": "شغللي اللي بعدها",
+    "intent": "NEXT_MEDIA",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "attached_pronoun",
+      "direct_command",
+      "iraqi",
+      "natural"
+    ]
+  },
+  {
+    "id": "utt_001381",
+    "text": "روح للي بعدها بيه",
+    "normalized_text": "روح للي بعدها بيه",
+    "intent": "NEXT_MEDIA",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "short",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_001382",
+    "text": "خطيها خلص",
+    "normalized_text": "خطيها خلص",
+    "intent": "NEXT_MEDIA",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "short",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_001383",
+    "text": "هسه غيرها",
+    "normalized_text": "الآن غيرها",
+    "intent": "NEXT_MEDIA",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "short"
+    ]
+  },
+  {
+    "id": "utt_001384",
+    "text": "تكدر المقطع الجاي؟",
+    "normalized_text": "المقطع الجاي؟",
+    "intent": "NEXT_MEDIA",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "question",
+      "short"
+    ]
+  },
+  {
+    "id": "utt_001385",
+    "text": "خطيها لو سمحت",
+    "normalized_text": "خطيها لو سمحت",
+    "intent": "NEXT_MEDIA",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "short",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_001386",
+    "text": "شغل اللي بعدها لو سمحت",
+    "normalized_text": "شغل اللي بعدها لو سمحت",
+    "intent": "NEXT_MEDIA",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "short",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_001461",
+    "text": "روح للي قبلها الحين",
+    "normalized_text": "روح للي قبلها الآن",
+    "intent": "PREVIOUS_MEDIA",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "short",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_001462",
+    "text": "هسه شغل اللي قبلها",
+    "normalized_text": "الآن شغل اللي قبلها",
+    "intent": "PREVIOUS_MEDIA",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "short"
+    ]
+  },
+  {
+    "id": "utt_001463",
+    "text": "هسه رجع الاغنية",
+    "normalized_text": "الآن رجع الاغنيه",
+    "intent": "PREVIOUS_MEDIA",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "short"
+    ]
+  },
+  {
+    "id": "utt_001464",
+    "text": "روح للي قبلها بيه",
+    "normalized_text": "روح للي قبلها بيه",
+    "intent": "PREVIOUS_MEDIA",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "short",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_001465",
+    "text": "الاغنية السابقة لو سمحت",
+    "normalized_text": "الاغنيه السابقه لو سمحت",
+    "intent": "PREVIOUS_MEDIA",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "short",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_001466",
+    "text": "هسه اللي قبل هذي",
+    "normalized_text": "الآن اللي قبل هذي",
+    "intent": "PREVIOUS_MEDIA",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "short"
+    ]
+  },
+  {
+    "id": "utt_001467",
+    "text": "رجع للخلف لو سمحت",
+    "normalized_text": "رجع للخلف لو سمحت",
+    "intent": "PREVIOUS_MEDIA",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "short",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_001468",
+    "text": "بريفيوس لو سمحت",
+    "normalized_text": "بريفيوس لو سمحت",
+    "intent": "PREVIOUS_MEDIA",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "short",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_001543",
+    "text": "ريدك شغل اغنية اسمها اغنية كاظم الساهر بيه",
+    "normalized_text": "شغل اغنيه اسمها اغنيه كاظم الساهر بيه",
+    "intent": "PLAY_MEDIA_SEARCH",
+    "entities": {
+      "media_query": "اغنية كاظم الساهر"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_001544",
+    "text": "خليني شغللي اغنية اغنية فلان الحين",
+    "normalized_text": "شغللي اغنيه اغنيه فلان الآن",
+    "intent": "PLAY_MEDIA_SEARCH",
+    "entities": {
+      "media_query": "اغنية فلان"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_001545",
+    "text": "شغللي اغنية بودكاست، اذا يمديك",
+    "normalized_text": "شغللي اغنيه بودكاست، اذا يمديك",
+    "intent": "PLAY_MEDIA_SEARCH",
+    "entities": {
+      "media_query": "بودكاست"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "entity_required",
+      "iraqi",
+      "natural",
+      "polite"
+    ]
+  },
+  {
+    "id": "utt_001546",
+    "text": "ارجوك، تگدر شغل اغاني لاغنية كاظم الساهر؟",
+    "normalized_text": "ارجوك، شغل اغاني لاغنيه كاظم الساهر؟",
+    "intent": "PLAY_MEDIA_SEARCH",
+    "entities": {
+      "media_query": "اغنية كاظم الساهر"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "entity_required",
+      "iraqi",
+      "natural",
+      "polite",
+      "question"
+    ]
+  },
+  {
+    "id": "utt_001547",
+    "text": "يلا شغل موسيقى بودكاست هسه",
+    "normalized_text": "يلا شغل موسيقي بودكاست الآن",
+    "intent": "PLAY_MEDIA_SEARCH",
+    "entities": {
+      "media_query": "بودكاست"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_001548",
+    "text": "شغللي موسيقى بودكاست",
+    "normalized_text": "شغللي موسيقي بودكاست",
+    "intent": "PLAY_MEDIA_SEARCH",
+    "entities": {
+      "media_query": "بودكاست"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "attached_pronoun",
+      "direct_command",
+      "entity_required",
+      "iraqi",
+      "natural"
+    ]
+  },
+  {
+    "id": "utt_001549",
+    "text": "يلا شغل موسيقى اغنية حسين الديك لو سمحت",
+    "normalized_text": "يلا شغل موسيقي اغنيه حسين الديك لو سمحت",
+    "intent": "PLAY_MEDIA_SEARCH",
+    "entities": {
+      "media_query": "اغنية حسين الديك"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_001550",
+    "text": "شغللي اغنية اغنية حسين الديك، لو سمحت",
+    "normalized_text": "شغللي اغنيه اغنيه حسين الديك، لو سمحت",
+    "intent": "PLAY_MEDIA_SEARCH",
+    "entities": {
+      "media_query": "اغنية حسين الديك"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "entity_required",
+      "iraqi",
+      "natural",
+      "polite"
+    ]
+  },
+  {
+    "id": "utt_001625",
+    "text": "ريدك دق على محمد",
+    "normalized_text": "دق علي محمد",
+    "intent": "DIAL_CONTACT",
+    "entities": {
+      "contact": "محمد"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_001626",
+    "text": "اتصل بالمدير الحين",
+    "normalized_text": "اتصل بالمدير الآن",
+    "intent": "DIAL_CONTACT",
+    "entities": {
+      "contact": "المدير"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_001627",
+    "text": "دز اتصال لالمدير هلا هسه",
+    "normalized_text": "دز اتصال لالمدير الآن",
+    "intent": "DIAL_CONTACT",
+    "entities": {
+      "contact": "المدير"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_001628",
+    "text": "اتصل بزينب بس",
+    "normalized_text": "اتصل بزينب",
+    "intent": "DIAL_CONTACT",
+    "entities": {
+      "contact": "زينب"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "direct_command",
+      "entity_required",
+      "iraqi",
+      "natural"
+    ]
+  },
+  {
+    "id": "utt_001629",
+    "text": "يلا اتصل على زينب",
+    "normalized_text": "يلا اتصل علي زينب",
+    "intent": "DIAL_CONTACT",
+    "entities": {
+      "contact": "زينب"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_001630",
+    "text": "خليني اتصل على المدير الحين",
+    "normalized_text": "اتصل علي المدير الآن",
+    "intent": "DIAL_CONTACT",
+    "entities": {
+      "contact": "المدير"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_001631",
+    "text": "لو سمحت، دك على ابوي",
+    "normalized_text": "لو سمحت، دك علي ابوي",
+    "intent": "DIAL_CONTACT",
+    "entities": {
+      "contact": "ابوي"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "entity_required",
+      "iraqi",
+      "natural",
+      "polite"
+    ]
+  },
+  {
+    "id": "utt_001632",
+    "text": "رجاء دق على سارة بس",
+    "normalized_text": "دق علي ساره",
+    "intent": "DIAL_CONTACT",
+    "entities": {
+      "contact": "سارة"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_001707",
+    "text": "دق مباشرة على اخوي هسه",
+    "normalized_text": "دق مباشره علي اخوي الآن",
+    "intent": "CALL_CONTACT",
+    "entities": {
+      "contact": "اخوي"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "direct_command",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "time_expression"
+    ]
+  },
+  {
+    "id": "utt_001708",
+    "text": "اتصل هسه بمحمد بس",
+    "normalized_text": "اتصل الآن بمحمد",
+    "intent": "CALL_CONTACT",
+    "entities": {
+      "contact": "محمد"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_001709",
+    "text": "رجاء اتصل هسه بعلي خلص",
+    "normalized_text": "اتصل الآن بعلي خلص",
+    "intent": "CALL_CONTACT",
+    "entities": {
+      "contact": "علي"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_001710",
+    "text": "زين اتصل مباشرة بالمدير الحين",
+    "normalized_text": "زين اتصل مباشره بالمدير الآن",
+    "intent": "CALL_CONTACT",
+    "entities": {
+      "contact": "المدير"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_001711",
+    "text": "اريد دق مباشرة على المدير بس",
+    "normalized_text": "دق مباشره علي المدير",
+    "intent": "CALL_CONTACT",
+    "entities": {
+      "contact": "المدير"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_001712",
+    "text": "سوي مكالمة لامي بيه",
+    "normalized_text": "سوي مكالمه لامي بيه",
+    "intent": "CALL_CONTACT",
+    "entities": {
+      "contact": "امي"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_001713",
+    "text": "رجاء اتصل مباشرة باخوي هلا هسه",
+    "normalized_text": "اتصل مباشره باخوي الآن",
+    "intent": "CALL_CONTACT",
+    "entities": {
+      "contact": "اخوي"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_001714",
+    "text": "خليني اتصل عليه ابوي بيه",
+    "normalized_text": "اتصل عليه ابوي بيه",
+    "intent": "CALL_CONTACT",
+    "entities": {
+      "contact": "ابوي"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_001789",
+    "text": "تكدر اتصل بالرقم ٠٧٧٠١٢٣٤٥٦٧؟",
+    "normalized_text": "اتصل بالرقم ٠٧٧٠١٢٣٤٥٦٧؟",
+    "intent": "DIAL_NUMBER",
+    "entities": {
+      "phone_number": "٠٧٧٠١٢٣٤٥٦٧"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "entity_required",
+      "iraqi",
+      "natural",
+      "question"
+    ]
+  },
+  {
+    "id": "utt_001790",
+    "text": "اتصال للرقم 07701234567 هلا هسه",
+    "normalized_text": "اتصال للرقم 07701234567 الآن",
+    "intent": "DIAL_NUMBER",
+    "entities": {
+      "phone_number": "07701234567"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_001791",
+    "text": "ريدك افتح الرقم 07701234567 لو سمحت",
+    "normalized_text": "افتح الرقم 07701234567 لو سمحت",
+    "intent": "DIAL_NUMBER",
+    "entities": {
+      "phone_number": "07701234567"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_001792",
+    "text": "هسه اتصل بالرقم 07701234567",
+    "normalized_text": "الآن اتصل بالرقم 07701234567",
+    "intent": "DIAL_NUMBER",
+    "entities": {
+      "phone_number": "07701234567"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "direct_command",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "time_expression"
+    ]
+  },
+  {
+    "id": "utt_001793",
+    "text": "زين اتصال للرقم 07701234567 بيه",
+    "normalized_text": "زين اتصال للرقم 07701234567 بيه",
+    "intent": "DIAL_NUMBER",
+    "entities": {
+      "phone_number": "07701234567"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_001794",
+    "text": "اريد اتصل بالرقم ٠٧٧٠١٢٣٤٥٦٧ هسه",
+    "normalized_text": "اتصل بالرقم ٠٧٧٠١٢٣٤٥٦٧ الآن",
+    "intent": "DIAL_NUMBER",
+    "entities": {
+      "phone_number": "٠٧٧٠١٢٣٤٥٦٧"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_001795",
+    "text": "يلا اتصل بالرقم 07809876543",
+    "normalized_text": "يلا اتصل بالرقم 07809876543",
+    "intent": "DIAL_NUMBER",
+    "entities": {
+      "phone_number": "07809876543"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_001796",
+    "text": "اريد افتح الرقم ٠٧٧٠١٢٣٤٥٦٧ بيه",
+    "normalized_text": "افتح الرقم ٠٧٧٠١٢٣٤٥٦٧ بيه",
+    "intent": "DIAL_NUMBER",
+    "entities": {
+      "phone_number": "٠٧٧٠١٢٣٤٥٦٧"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_001871",
+    "text": "دز رسالة الى علي تحتوي على راح اتاخر شوي بيه",
+    "normalized_text": "دز رساله علي تحتوي علي راح اتاخر شوي بيه",
+    "intent": "SEND_SMS",
+    "entities": {
+      "contact": "علي",
+      "message_text": "راح اتاخر شوي"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_001872",
+    "text": "زين دز رسالة ابوي قوللها وصلت لو لا لو سمحت",
+    "normalized_text": "زين دز رساله ابوي قوللها وصلت لو لا لو سمحت",
+    "intent": "SEND_SMS",
+    "entities": {
+      "contact": "ابوي",
+      "message_text": "وصلت لو لا"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_001873",
+    "text": "هلا دز مسج لزينب مضمونها خلص الدوام وياك الحين",
+    "normalized_text": "دز مسج لزينب مضمونها خلص الدوام وياك الآن",
+    "intent": "SEND_SMS",
+    "entities": {
+      "contact": "زينب",
+      "message_text": "خلص الدوام وياك"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_001874",
+    "text": "اريد ابعث رسالة سارة تكول لا تنسى الموعد هلا هسه",
+    "normalized_text": "ابعث رساله ساره تكول لا تنسي الموعد الآن",
+    "intent": "SEND_SMS",
+    "entities": {
+      "contact": "سارة",
+      "message_text": "لا تنسى الموعد"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_001875",
+    "text": "ابعث رسالة محمد اكتله راح اتاخر شوي",
+    "normalized_text": "ابعث رساله محمد اكتله راح اتاخر شوي",
+    "intent": "SEND_SMS",
+    "entities": {
+      "contact": "محمد",
+      "message_text": "راح اتاخر شوي"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "direct_command",
+      "entity_required",
+      "iraqi",
+      "natural"
+    ]
+  },
+  {
+    "id": "utt_001876",
+    "text": "زين ارسل رسالة زينب قوللها شنو الاخبار",
+    "normalized_text": "زين ارسل رساله زينب قوللها شنو الاخبار",
+    "intent": "SEND_SMS",
+    "entities": {
+      "contact": "زينب",
+      "message_text": "شنو الاخبار"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_001877",
+    "text": "هلا مسج لالمدير تكول خلص الدوام وياك لو سمحت",
+    "normalized_text": "مسج لالمدير تكول خلص الدوام وياك لو سمحت",
+    "intent": "SEND_SMS",
+    "entities": {
+      "contact": "المدير",
+      "message_text": "خلص الدوام وياك"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_001878",
+    "text": "دزلي رسالة حيدر مضمونها شنو الاخبار",
+    "normalized_text": "دزلي رساله حيدر مضمونها شنو الاخبار",
+    "intent": "SEND_SMS",
+    "entities": {
+      "contact": "حيدر",
+      "message_text": "شنو الاخبار"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "direct_command",
+      "entity_required",
+      "iraqi",
+      "natural"
+    ]
+  },
+  {
+    "id": "utt_001953",
+    "text": "جهزلي مسج زينب اكتلها خلص الدوام وياك بيه",
+    "normalized_text": "جهزلي مسج زينب اكتلها خلص الدوام وياك بيه",
+    "intent": "COMPOSE_SMS",
+    "entities": {
+      "contact": "زينب",
+      "message_text": "خلص الدوام وياك"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_001954",
+    "text": "اريد جهزلي مسج احمد اكتله لا تنسى الموعد بس",
+    "normalized_text": "جهزلي مسج احمد اكتله لا تنسي الموعد",
+    "intent": "COMPOSE_SMS",
+    "entities": {
+      "contact": "احمد",
+      "message_text": "لا تنسى الموعد"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_001955",
+    "text": "اكتب رسالة زينب تحتوي على شنو الاخبار هلا",
+    "normalized_text": "اكتب رساله زينب تحتوي علي شنو الاخبار",
+    "intent": "COMPOSE_SMS",
+    "entities": {
+      "contact": "زينب",
+      "message_text": "شنو الاخبار"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_001956",
+    "text": "زين سوي رسالة اخوي اكتله شنو الاخبار بس",
+    "normalized_text": "زين سوي رساله اخوي اكتله شنو الاخبار",
+    "intent": "COMPOSE_SMS",
+    "entities": {
+      "contact": "اخوي",
+      "message_text": "شنو الاخبار"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_001957",
+    "text": "رجاء اكتبلي مسج زينب قوللها راح اتاخر شوي الحين",
+    "normalized_text": "اكتبلي مسج زينب قوللها راح اتاخر شوي الآن",
+    "intent": "COMPOSE_SMS",
+    "entities": {
+      "contact": "زينب",
+      "message_text": "راح اتاخر شوي"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_001958",
+    "text": "رجاء سوي رسالة حيدر تكول وصلت لو لا هلا",
+    "normalized_text": "سوي رساله حيدر تكول وصلت لو لا",
+    "intent": "COMPOSE_SMS",
+    "entities": {
+      "contact": "حيدر",
+      "message_text": "وصلت لو لا"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_001959",
+    "text": "جهزلي مسج علي اكتله لا تنسى الموعد لو سمحت",
+    "normalized_text": "جهزلي مسج علي اكتله لا تنسي الموعد لو سمحت",
+    "intent": "COMPOSE_SMS",
+    "entities": {
+      "contact": "علي",
+      "message_text": "لا تنسى الموعد"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_001960",
+    "text": "تگدر سوي رسالة احمد تحتوي على خلص الدوام وياك؟",
+    "normalized_text": "سوي رساله احمد تحتوي علي خلص الدوام وياك؟",
+    "intent": "COMPOSE_SMS",
+    "entities": {
+      "contact": "احمد",
+      "message_text": "خلص الدوام وياك"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "entity_required",
+      "iraqi",
+      "natural",
+      "question"
+    ]
+  },
+  {
+    "id": "utt_002035",
+    "text": "خليني دز واتساب محمد اكتلها راح اتاخر شوي هسه",
+    "normalized_text": "دز واتساب محمد اكتلها راح اتاخر شوي الآن",
+    "intent": "WHATSAPP_MESSAGE",
+    "entities": {
+      "contact": "محمد",
+      "message_text": "راح اتاخر شوي"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_002036",
+    "text": "دز واتساب ابوي اكتلها راح اتاخر شوي الحين",
+    "normalized_text": "دز واتساب ابوي اكتلها راح اتاخر شوي الآن",
+    "intent": "WHATSAPP_MESSAGE",
+    "entities": {
+      "contact": "ابوي",
+      "message_text": "راح اتاخر شوي"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_002037",
+    "text": "زين مسج واتساب المدير قوللها شنو الاخبار",
+    "normalized_text": "زين مسج واتساب المدير قوللها شنو الاخبار",
+    "intent": "WHATSAPP_MESSAGE",
+    "entities": {
+      "contact": "المدير",
+      "message_text": "شنو الاخبار"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_002038",
+    "text": "هلا دز واتساب سارة اكتله شنو الاخبار بيه",
+    "normalized_text": "دز واتساب ساره اكتله شنو الاخبار بيه",
+    "intent": "WHATSAPP_MESSAGE",
+    "entities": {
+      "contact": "سارة",
+      "message_text": "شنو الاخبار"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_002039",
+    "text": "يلا ارسل واتساب ابوي اكتله وصلت لو لا هلا",
+    "normalized_text": "يلا ارسل واتساب ابوي اكتله وصلت لو لا",
+    "intent": "WHATSAPP_MESSAGE",
+    "entities": {
+      "contact": "ابوي",
+      "message_text": "وصلت لو لا"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_002040",
+    "text": "اريد دز رسالة واتساب احمد تحتوي على راح اتاخر شوي هسه",
+    "normalized_text": "دز رساله واتساب احمد تحتوي علي راح اتاخر شوي الآن",
+    "intent": "WHATSAPP_MESSAGE",
+    "entities": {
+      "contact": "احمد",
+      "message_text": "راح اتاخر شوي"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_002041",
+    "text": "ريدك اكتب واتساب لالمدير قوللها خلص الدوام وياك بيه",
+    "normalized_text": "اكتب واتساب لالمدير قوللها خلص الدوام وياك بيه",
+    "intent": "WHATSAPP_MESSAGE",
+    "entities": {
+      "contact": "المدير",
+      "message_text": "خلص الدوام وياك"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_002042",
+    "text": "هلا ارسل واتساب زينب اكتله خلص الدوام وياك",
+    "normalized_text": "ارسل واتساب زينب اكتله خلص الدوام وياك",
+    "intent": "WHATSAPP_MESSAGE",
+    "entities": {
+      "contact": "زينب",
+      "message_text": "خلص الدوام وياك"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "direct_command",
+      "entity_required",
+      "iraqi",
+      "natural"
+    ]
+  },
+  {
+    "id": "utt_002117",
+    "text": "دز تليغرام محمد مضمونها راح اتاخر شوي، لو سمحت",
+    "normalized_text": "دز تليغرام محمد مضمونها راح اتاخر شوي، لو سمحت",
+    "intent": "TELEGRAM_MESSAGE",
+    "entities": {
+      "contact": "محمد",
+      "message_text": "راح اتاخر شوي"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "entity_required",
+      "iraqi",
+      "natural",
+      "polite"
+    ]
+  },
+  {
+    "id": "utt_002118",
+    "text": "رجاء رسالة تليغرام محمد تحتوي على لا تنسى الموعد بيه",
+    "normalized_text": "رساله تليغرام محمد تحتوي علي لا تنسي الموعد بيه",
+    "intent": "TELEGRAM_MESSAGE",
+    "entities": {
+      "contact": "محمد",
+      "message_text": "لا تنسى الموعد"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_002119",
+    "text": "هلا راسل بالتليغرام حيدر مضمونها وصلت لو لا الحين",
+    "normalized_text": "راسل بالتليغرام حيدر مضمونها وصلت لو لا الآن",
+    "intent": "TELEGRAM_MESSAGE",
+    "entities": {
+      "contact": "حيدر",
+      "message_text": "وصلت لو لا"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_002120",
+    "text": "ممكن ارسل تليغرام ابوي تحتوي على شنو الاخبار؟",
+    "normalized_text": "ارسل تليغرام ابوي تحتوي علي شنو الاخبار؟",
+    "intent": "TELEGRAM_MESSAGE",
+    "entities": {
+      "contact": "ابوي",
+      "message_text": "شنو الاخبار"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "entity_required",
+      "iraqi",
+      "natural",
+      "polite",
+      "question"
+    ]
+  },
+  {
+    "id": "utt_002121",
+    "text": "رجاء راسل بالتليغرام سارة قوللها راح اتاخر شوي هسه",
+    "normalized_text": "راسل بالتليغرام ساره قوللها راح اتاخر شوي الآن",
+    "intent": "TELEGRAM_MESSAGE",
+    "entities": {
+      "contact": "سارة",
+      "message_text": "راح اتاخر شوي"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_002122",
+    "text": "رجاء رسالة تليغرام المدير قوللها خلص الدوام وياك هسه",
+    "normalized_text": "رساله تليغرام المدير قوللها خلص الدوام وياك الآن",
+    "intent": "TELEGRAM_MESSAGE",
+    "entities": {
+      "contact": "المدير",
+      "message_text": "خلص الدوام وياك"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_002123",
+    "text": "لو سمحت، دز تليغرام اخوي اكتله راح اتاخر شوي",
+    "normalized_text": "لو سمحت، دز تليغرام اخوي اكتله راح اتاخر شوي",
+    "intent": "TELEGRAM_MESSAGE",
+    "entities": {
+      "contact": "اخوي",
+      "message_text": "راح اتاخر شوي"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "entity_required",
+      "iraqi",
+      "natural",
+      "polite"
+    ]
+  },
+  {
+    "id": "utt_002124",
+    "text": "خليني ارسل تليغرام امي تكول لا تنسى الموعد هلا هسه",
+    "normalized_text": "ارسل تليغرام امي تكول لا تنسي الموعد الآن",
+    "intent": "TELEGRAM_MESSAGE",
+    "entities": {
+      "contact": "امي",
+      "message_text": "لا تنسى الموعد"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_002199",
+    "text": "واي فاي خلص",
+    "normalized_text": "واي فاي خلص",
+    "intent": "OPEN_WIFI_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_002200",
+    "text": "ارجوك، تگدر افتح الواي فاي؟",
+    "normalized_text": "ارجوك، افتح الواي فاي؟",
+    "intent": "OPEN_WIFI_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "polite",
+      "question"
+    ]
+  },
+  {
+    "id": "utt_002201",
+    "text": "زين فتح wifi لو سمحت",
+    "normalized_text": "زين فتح wifi لو سمحت",
+    "intent": "OPEN_WIFI_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_002202",
+    "text": "روح للواي فاي، ارجوك",
+    "normalized_text": "روح للواي فاي، ارجوك",
+    "intent": "OPEN_WIFI_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "polite"
+    ]
+  },
+  {
+    "id": "utt_002203",
+    "text": "ارجوك، فتح wifi",
+    "normalized_text": "ارجوك، فتح wifi",
+    "intent": "OPEN_WIFI_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "polite"
+    ]
+  },
+  {
+    "id": "utt_002204",
+    "text": "يلا اعدادات الواي فاي هسه",
+    "normalized_text": "يلا اعدادات الواي فاي الآن",
+    "intent": "OPEN_WIFI_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_002205",
+    "text": "هسه فتح wifi",
+    "normalized_text": "الآن فتح wifi",
+    "intent": "OPEN_WIFI_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "direct_command",
+      "iraqi",
+      "natural",
+      "time_expression"
+    ]
+  },
+  {
+    "id": "utt_002206",
+    "text": "اعدادات الواي فاي، لو سمحت",
+    "normalized_text": "اعدادات الواي فاي، لو سمحت",
+    "intent": "OPEN_WIFI_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "polite"
+    ]
+  },
+  {
+    "id": "utt_002281",
+    "text": "يلا اعدادات البلوتوث بيه",
+    "normalized_text": "يلا اعدادات البلوتوث بيه",
+    "intent": "OPEN_BLUETOOTH_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_002282",
+    "text": "زين شغل اعدادات البلوتوث هلا هسه",
+    "normalized_text": "زين شغل اعدادات البلوتوث الآن",
+    "intent": "OPEN_BLUETOOTH_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_002283",
+    "text": "افتح البلوتوث لو سمحت",
+    "normalized_text": "افتح البلوتوث لو سمحت",
+    "intent": "OPEN_BLUETOOTH_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_002284",
+    "text": "تكدر روح للبلوتوث؟",
+    "normalized_text": "روح للبلوتوث؟",
+    "intent": "OPEN_BLUETOOTH_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "question"
+    ]
+  },
+  {
+    "id": "utt_002285",
+    "text": "يلا فتح البلوتوث هسه",
+    "normalized_text": "يلا فتح البلوتوث الآن",
+    "intent": "OPEN_BLUETOOTH_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_002286",
+    "text": "ارجوك، تگدر خيارات البلوتوث؟",
+    "normalized_text": "ارجوك، خيارات البلوتوث؟",
+    "intent": "OPEN_BLUETOOTH_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "polite",
+      "question"
+    ]
+  },
+  {
+    "id": "utt_002287",
+    "text": "لو سمحت، تكدر اعدادات البلوتوث؟",
+    "normalized_text": "لو سمحت، اعدادات البلوتوث؟",
+    "intent": "OPEN_BLUETOOTH_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "polite",
+      "question"
+    ]
+  },
+  {
+    "id": "utt_002288",
+    "text": "اريد شغل اعدادات البلوتوث خلص",
+    "normalized_text": "شغل اعدادات البلوتوث خلص",
+    "intent": "OPEN_BLUETOOTH_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_002363",
+    "text": "هسه اريد البلوتوث يشتغل",
+    "normalized_text": "الآن البلوتوث يشتغل",
+    "intent": "REQUEST_BLUETOOTH_ENABLE",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "direct_command",
+      "iraqi",
+      "natural",
+      "time_expression"
+    ]
+  },
+  {
+    "id": "utt_002364",
+    "text": "شغل البلوتوث، ارجوك",
+    "normalized_text": "شغل البلوتوث، ارجوك",
+    "intent": "REQUEST_BLUETOOTH_ENABLE",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "polite"
+    ]
+  },
+  {
+    "id": "utt_002365",
+    "text": "زين شغل البلوتوث لو سمحت",
+    "normalized_text": "زين شغل البلوتوث لو سمحت",
+    "intent": "REQUEST_BLUETOOTH_ENABLE",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_002366",
+    "text": "زين ولع البلوتوث هلا هسه",
+    "normalized_text": "زين ولع البلوتوث الآن",
+    "intent": "REQUEST_BLUETOOTH_ENABLE",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_002367",
+    "text": "تكدر فعللي البلوث؟",
+    "normalized_text": "فعللي البلوتوث؟",
+    "intent": "REQUEST_BLUETOOTH_ENABLE",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "question"
+    ]
+  },
+  {
+    "id": "utt_002368",
+    "text": "لو سمحت، تگدر شغل البلوث؟",
+    "normalized_text": "لو سمحت، شغل البلوتوث؟",
+    "intent": "REQUEST_BLUETOOTH_ENABLE",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "polite",
+      "question"
+    ]
+  },
+  {
+    "id": "utt_002369",
+    "text": "ريدك فعل البلوتوث",
+    "normalized_text": "فعل البلوتوث",
+    "intent": "REQUEST_BLUETOOTH_ENABLE",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_002370",
+    "text": "ممكن خلي البلوتوث شغال؟",
+    "normalized_text": "البلوتوث شغال؟",
+    "intent": "REQUEST_BLUETOOTH_ENABLE",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "polite",
+      "question"
+    ]
+  },
+  {
+    "id": "utt_002445",
+    "text": "يلا افتح اعدادات الشبكة خلص",
+    "normalized_text": "يلا افتح اعدادات الشبكه خلص",
+    "intent": "OPEN_NETWORK_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_002446",
+    "text": "يلا روح لاعدادات النت بيه",
+    "normalized_text": "يلا روح لاعدادات النت بيه",
+    "intent": "OPEN_NETWORK_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_002447",
+    "text": "الاتصال خيارات",
+    "normalized_text": "الاتصال خيارات",
+    "intent": "OPEN_NETWORK_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "different_word_order",
+      "iraqi",
+      "natural"
+    ]
+  },
+  {
+    "id": "utt_002448",
+    "text": "زين روح لاعدادات النت بيه",
+    "normalized_text": "زين روح لاعدادات النت بيه",
+    "intent": "OPEN_NETWORK_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_002449",
+    "text": "زين خيارات الشبكة هسه",
+    "normalized_text": "زين خيارات الشبكه الآن",
+    "intent": "OPEN_NETWORK_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_002450",
+    "text": "خيارات الشبكة خلص",
+    "normalized_text": "خيارات الشبكه خلص",
+    "intent": "OPEN_NETWORK_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_002451",
+    "text": "ريدك اعدادات الانترنت لو سمحت",
+    "normalized_text": "اعدادات الآنترنت لو سمحت",
+    "intent": "OPEN_NETWORK_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_002452",
+    "text": "ارجوك، تگدر افتح اعدادات الشبكة؟",
+    "normalized_text": "ارجوك، افتح اعدادات الشبكه؟",
+    "intent": "OPEN_NETWORK_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "polite",
+      "question"
+    ]
+  },
+  {
+    "id": "utt_002527",
+    "text": "اريد نزل السطوع 50% هلا هسه",
+    "normalized_text": "نزل السطوع 50% الآن",
+    "intent": "SET_BRIGHTNESS",
+    "entities": {
+      "percent": "50%"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_002528",
+    "text": "اذا يمديك، علي السطوع خمسين بالمية",
+    "normalized_text": "اذا يمديك، علي السطوع خمسين بالميه",
+    "intent": "SET_BRIGHTNESS",
+    "entities": {
+      "percent": "خمسين بالمية"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "entity_required",
+      "iraqi",
+      "natural",
+      "polite"
+    ]
+  },
+  {
+    "id": "utt_002529",
+    "text": "اضبط السطوع على خمسين بالمية، اذا يمديك",
+    "normalized_text": "اضبط السطوع علي خمسين بالميه، اذا يمديك",
+    "intent": "SET_BRIGHTNESS",
+    "entities": {
+      "percent": "خمسين بالمية"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "entity_required",
+      "iraqi",
+      "natural",
+      "polite"
+    ]
+  },
+  {
+    "id": "utt_002530",
+    "text": "يلا قلل السطوع عشرين بالمية",
+    "normalized_text": "يلا قلل السطوع عشرين بالميه",
+    "intent": "SET_BRIGHTNESS",
+    "entities": {
+      "percent": "عشرين بالمية"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_002531",
+    "text": "زين ارفع السطوع 20% الحين",
+    "normalized_text": "زين ارفع السطوع 20% الآن",
+    "intent": "SET_BRIGHTNESS",
+    "entities": {
+      "percent": "20%"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_002532",
+    "text": "رجاء علي السطوع 20% هلا هسه",
+    "normalized_text": "علي السطوع 20% الآن",
+    "intent": "SET_BRIGHTNESS",
+    "entities": {
+      "percent": "20%"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_002533",
+    "text": "وطي السطوع 90% بيه",
+    "normalized_text": "وطي السطوع 90% بيه",
+    "intent": "SET_BRIGHTNESS",
+    "entities": {
+      "percent": "90%"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_002534",
+    "text": "رجاء علي السطوع 50% هلا",
+    "normalized_text": "علي السطوع 50%",
+    "intent": "SET_BRIGHTNESS",
+    "entities": {
+      "percent": "50%"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_002609",
+    "text": "يلا ضبط الشاشة خلص",
+    "normalized_text": "يلا ضبط الشاشه خلص",
+    "intent": "OPEN_DISPLAY_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_002610",
+    "text": "لو سمحت، اعدادات الشاشة",
+    "normalized_text": "لو سمحت، اعدادات الشاشه",
+    "intent": "OPEN_DISPLAY_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "polite"
+    ]
+  },
+  {
+    "id": "utt_002611",
+    "text": "هلا اعدادات الشاشة هسه",
+    "normalized_text": "اعدادات الشاشه الآن",
+    "intent": "OPEN_DISPLAY_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_002612",
+    "text": "ارجوك، تگدر افتح اعدادات الشاشة؟",
+    "normalized_text": "ارجوك، افتح اعدادات الشاشه؟",
+    "intent": "OPEN_DISPLAY_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "polite",
+      "question"
+    ]
+  },
+  {
+    "id": "utt_002613",
+    "text": "الشاشة بيه",
+    "normalized_text": "الشاشه بيه",
+    "intent": "OPEN_DISPLAY_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_002614",
+    "text": "اذا يمديك، اعدادات الشاشة",
+    "normalized_text": "اذا يمديك، اعدادات الشاشه",
+    "intent": "OPEN_DISPLAY_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "polite"
+    ]
+  },
+  {
+    "id": "utt_002615",
+    "text": "يلا ضبط الشاشة هسه",
+    "normalized_text": "يلا ضبط الشاشه الآن",
+    "intent": "OPEN_DISPLAY_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_002616",
+    "text": "يلا الشاشة هلا هسه",
+    "normalized_text": "يلا الشاشه الآن",
+    "intent": "OPEN_DISPLAY_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_002691",
+    "text": "يلا شغل الضوء لو سمحت",
+    "normalized_text": "يلا شغل الضوء لو سمحت",
+    "intent": "SET_FLASHLIGHT_ON",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_002692",
+    "text": "خليني افتح الفلاش هسه",
+    "normalized_text": "افتح الفلاش الآن",
+    "intent": "SET_FLASHLIGHT_ON",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_002693",
+    "text": "ضوة الفلاش شغل",
+    "normalized_text": "ضوه الفلاش شغل",
+    "intent": "SET_FLASHLIGHT_ON",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "different_word_order",
+      "iraqi",
+      "natural"
+    ]
+  },
+  {
+    "id": "utt_002694",
+    "text": "زين شغل ضوة الفلاش الحين",
+    "normalized_text": "زين شغل ضوه الفلاش الآن",
+    "intent": "SET_FLASHLIGHT_ON",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_002695",
+    "text": "يلا ولع الفلاش الحين",
+    "normalized_text": "يلا ولع الفلاش الآن",
+    "intent": "SET_FLASHLIGHT_ON",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_002696",
+    "text": "ريدك ولع الكشاف بيه",
+    "normalized_text": "ولع الكشاف بيه",
+    "intent": "SET_FLASHLIGHT_ON",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_002697",
+    "text": "شغل الكشاف، ارجوك",
+    "normalized_text": "شغل الكشاف، ارجوك",
+    "intent": "SET_FLASHLIGHT_ON",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "polite"
+    ]
+  },
+  {
+    "id": "utt_002698",
+    "text": "يلا شغل الضوء هلا",
+    "normalized_text": "يلا شغل الضوء",
+    "intent": "SET_FLASHLIGHT_ON",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_002773",
+    "text": "تقدر طفي الكشاف؟",
+    "normalized_text": "طفي الكشاف؟",
+    "intent": "SET_FLASHLIGHT_OFF",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "question"
+    ]
+  },
+  {
+    "id": "utt_002774",
+    "text": "زين اطفي الضوء",
+    "normalized_text": "زين اطفي الضوء",
+    "intent": "SET_FLASHLIGHT_OFF",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_002775",
+    "text": "الكشاف",
+    "normalized_text": "الكشاف",
+    "intent": "SET_FLASHLIGHT_OFF",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "short"
+    ]
+  },
+  {
+    "id": "utt_002776",
+    "text": "خليني طفي الفلاش لو سمحت",
+    "normalized_text": "طفي الفلاش لو سمحت",
+    "intent": "SET_FLASHLIGHT_OFF",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_002777",
+    "text": "طفي الكشاف، لو سمحت",
+    "normalized_text": "طفي الكشاف، لو سمحت",
+    "intent": "SET_FLASHLIGHT_OFF",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "polite"
+    ]
+  },
+  {
+    "id": "utt_002778",
+    "text": "هسه سد الفلاش",
+    "normalized_text": "الآن سد الفلاش",
+    "intent": "SET_FLASHLIGHT_OFF",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "direct_command",
+      "iraqi",
+      "natural",
+      "time_expression"
+    ]
+  },
+  {
+    "id": "utt_002779",
+    "text": "يلا سد الفلاش لو سمحت",
+    "normalized_text": "يلا سد الفلاش لو سمحت",
+    "intent": "SET_FLASHLIGHT_OFF",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_002780",
+    "text": "ارجوك، تگدر اطفي الضوء؟",
+    "normalized_text": "ارجوك، اطفي الضوء؟",
+    "intent": "SET_FLASHLIGHT_OFF",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "polite",
+      "question"
+    ]
+  },
+  {
+    "id": "utt_002855",
+    "text": "قلبلي حالة الفلاش لو سمحت",
+    "normalized_text": "قلبلي حاله الفلاش لو سمحت",
+    "intent": "TOGGLE_FLASHLIGHT",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "short",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_002856",
+    "text": "هسه بدل الفلاش",
+    "normalized_text": "الآن بدل الفلاش",
+    "intent": "TOGGLE_FLASHLIGHT",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "short"
+    ]
+  },
+  {
+    "id": "utt_002857",
+    "text": "قلبلي حالة الفلاش بيه",
+    "normalized_text": "قلبلي حاله الفلاش بيه",
+    "intent": "TOGGLE_FLASHLIGHT",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "short",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_002858",
+    "text": "هسه غير حالة الفلاش",
+    "normalized_text": "الآن غير حاله الفلاش",
+    "intent": "TOGGLE_FLASHLIGHT",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "short"
+    ]
+  },
+  {
+    "id": "utt_002859",
+    "text": "اعكس الفلاش بيه",
+    "normalized_text": "اعكس الفلاش بيه",
+    "intent": "TOGGLE_FLASHLIGHT",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "short",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_002860",
+    "text": "بدلها للفلاش خلص",
+    "normalized_text": "بدلها للفلاش خلص",
+    "intent": "TOGGLE_FLASHLIGHT",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "short",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_002861",
+    "text": "غير حالة الفلاش خلص",
+    "normalized_text": "غير حاله الفلاش خلص",
+    "intent": "TOGGLE_FLASHLIGHT",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "short",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_002862",
+    "text": "بدل حالة الكشاف خلص",
+    "normalized_text": "بدل حاله الكشاف خلص",
+    "intent": "TOGGLE_FLASHLIGHT",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "short",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_002937",
+    "text": "زين خيارات عدم الازعاج الحين",
+    "normalized_text": "زين خيارات عدم الازعاج الآن",
+    "intent": "OPEN_DND_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_002938",
+    "text": "ارجوك، تگدر افتح الدو نت ديسترب؟",
+    "normalized_text": "ارجوك، افتح الدو نت ديسترب؟",
+    "intent": "OPEN_DND_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "polite",
+      "question"
+    ]
+  },
+  {
+    "id": "utt_002939",
+    "text": "يلا اعدادات الوضع الصامت هلا",
+    "normalized_text": "يلا اعدادات الوضع الصامت",
+    "intent": "OPEN_DND_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_002940",
+    "text": "زين افتح الدو نت ديسترب هسه",
+    "normalized_text": "زين افتح الدو نت ديسترب الآن",
+    "intent": "OPEN_DND_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_002941",
+    "text": "زين روح لعدم الازعاج خلص",
+    "normalized_text": "زين روح لعدم الازعاج خلص",
+    "intent": "OPEN_DND_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_002942",
+    "text": "يلا خيارات عدم الازعاج الحين",
+    "normalized_text": "يلا خيارات عدم الازعاج الآن",
+    "intent": "OPEN_DND_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_002943",
+    "text": "زين روح لعدم الازعاج الحين",
+    "normalized_text": "زين روح لعدم الازعاج الآن",
+    "intent": "OPEN_DND_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_002944",
+    "text": "الوضع الصامت اعدادات",
+    "normalized_text": "الوضع الصامت اعدادات",
+    "intent": "OPEN_DND_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "different_word_order",
+      "iraqi",
+      "natural"
+    ]
+  },
+  {
+    "id": "utt_003019",
+    "text": "فعل عدم الازعاج، لو سمحت",
+    "normalized_text": "فعل عدم الازعاج، لو سمحت",
+    "intent": "SET_DND",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "polite"
+    ]
+  },
+  {
+    "id": "utt_003020",
+    "text": "فعل",
+    "normalized_text": "فعل",
+    "intent": "SET_DND",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "short"
+    ]
+  },
+  {
+    "id": "utt_003021",
+    "text": "تكدر شغل الصامت؟",
+    "normalized_text": "شغل الصامت؟",
+    "intent": "SET_DND",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "question"
+    ]
+  },
+  {
+    "id": "utt_003022",
+    "text": "هسه خلي الجهاز صامت",
+    "normalized_text": "الآن الجهاز صامت",
+    "intent": "SET_DND",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "direct_command",
+      "iraqi",
+      "natural",
+      "time_expression"
+    ]
+  },
+  {
+    "id": "utt_003023",
+    "text": "يلا شغل الصامت خلص",
+    "normalized_text": "يلا شغل الصامت خلص",
+    "intent": "SET_DND",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003024",
+    "text": "زين حط الموبايل صامت لو سمحت",
+    "normalized_text": "زين حط الموبايل صامت لو سمحت",
+    "intent": "SET_DND",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003025",
+    "text": "زين شغل الصامت هلا هسه",
+    "normalized_text": "زين شغل الصامت الآن",
+    "intent": "SET_DND",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003026",
+    "text": "شغل الصامت، اذا يمديك",
+    "normalized_text": "شغل الصامت، اذا يمديك",
+    "intent": "SET_DND",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "polite"
+    ]
+  },
+  {
+    "id": "utt_003101",
+    "text": "يلا طفي عدم الازعاج بس",
+    "normalized_text": "يلا طفي عدم الازعاج",
+    "intent": "DISABLE_DND",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003102",
+    "text": "زين الغيلي وضع الصامت بس",
+    "normalized_text": "زين الغيلي وضع الصامت",
+    "intent": "DISABLE_DND",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003103",
+    "text": "ارجوك، تكدر طفي الصامت؟",
+    "normalized_text": "ارجوك، طفي الصامت؟",
+    "intent": "DISABLE_DND",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "polite",
+      "question"
+    ]
+  },
+  {
+    "id": "utt_003104",
+    "text": "يلا خلص الصامت هلا هسه",
+    "normalized_text": "يلا خلص الصامت الآن",
+    "intent": "DISABLE_DND",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003105",
+    "text": "يلا رجع الاشعارات",
+    "normalized_text": "يلا رجع الاشعارات",
+    "intent": "DISABLE_DND",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003106",
+    "text": "زين شيل الدو نت ديسترب لو سمحت",
+    "normalized_text": "زين شيل الدو نت ديسترب لو سمحت",
+    "intent": "DISABLE_DND",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003107",
+    "text": "طفي عدم الازعاج، اذا يمديك",
+    "normalized_text": "طفي عدم الازعاج، اذا يمديك",
+    "intent": "DISABLE_DND",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "polite"
+    ]
+  },
+  {
+    "id": "utt_003108",
+    "text": "زين رجع اشعاراتي الحين",
+    "normalized_text": "زين رجع اشعاراتي الآن",
+    "intent": "DISABLE_DND",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003183",
+    "text": "زين شغل الخرائط خلص",
+    "normalized_text": "زين شغل الخرايط خلص",
+    "intent": "OPEN_MAP",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003184",
+    "text": "زين شغل الخرائط هسه",
+    "normalized_text": "زين شغل الخرايط الآن",
+    "intent": "OPEN_MAP",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003185",
+    "text": "تكدر افتح مابس؟",
+    "normalized_text": "افتح مابس؟",
+    "intent": "OPEN_MAP",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "question"
+    ]
+  },
+  {
+    "id": "utt_003186",
+    "text": "يلا افتح غوغل مابس لو سمحت",
+    "normalized_text": "يلا افتح غوغل مابس لو سمحت",
+    "intent": "OPEN_MAP",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003187",
+    "text": "تگدر روح للخرائط؟",
+    "normalized_text": "روح للخرايط؟",
+    "intent": "OPEN_MAP",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "question"
+    ]
+  },
+  {
+    "id": "utt_003188",
+    "text": "زين افتح الخرائط هسه",
+    "normalized_text": "زين افتح الخرايط الآن",
+    "intent": "OPEN_MAP",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003189",
+    "text": "زين افتح مابس هسه",
+    "normalized_text": "زين افتح مابس الآن",
+    "intent": "OPEN_MAP",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003190",
+    "text": "زين افتح الخرائط خلص",
+    "normalized_text": "زين افتح الخرايط خلص",
+    "intent": "OPEN_MAP",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003265",
+    "text": "اريد وصلني لالشغل خلص",
+    "normalized_text": "وصلني لالشغل خلص",
+    "intent": "NAVIGATE_TO_PLACE",
+    "entities": {
+      "place": "الشغل"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003266",
+    "text": "ريدك سوي طريق لالمستشفى هسه",
+    "normalized_text": "سوي طريق لالمستشفي الآن",
+    "intent": "NAVIGATE_TO_PLACE",
+    "entities": {
+      "place": "المستشفى"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003267",
+    "text": "اريد اروح لالمطعم الحين",
+    "normalized_text": "اروح لالمطعم الآن",
+    "intent": "NAVIGATE_TO_PLACE",
+    "entities": {
+      "place": "المطعم"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003268",
+    "text": "ارجوك، تكدر وديني لالشغل؟",
+    "normalized_text": "ارجوك، وديني لالشغل؟",
+    "intent": "NAVIGATE_TO_PLACE",
+    "entities": {
+      "place": "الشغل"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "entity_required",
+      "iraqi",
+      "natural",
+      "polite",
+      "question"
+    ]
+  },
+  {
+    "id": "utt_003269",
+    "text": "رجاء سوي طريق لبيت خالتي هسه",
+    "normalized_text": "سوي طريق لبيت خالتي الآن",
+    "intent": "NAVIGATE_TO_PLACE",
+    "entities": {
+      "place": "بيت خالتي"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003270",
+    "text": "هلا وصلني لالمستشفى بيه",
+    "normalized_text": "وصلني لالمستشفي بيه",
+    "intent": "NAVIGATE_TO_PLACE",
+    "entities": {
+      "place": "المستشفى"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003271",
+    "text": "زين وديني لالجامعة الحين",
+    "normalized_text": "زين وديني لالجامعه الآن",
+    "intent": "NAVIGATE_TO_PLACE",
+    "entities": {
+      "place": "الجامعة"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003272",
+    "text": "خذني لالمطعم هسه",
+    "normalized_text": "خذني لالمطعم الآن",
+    "intent": "NAVIGATE_TO_PLACE",
+    "entities": {
+      "place": "المطعم"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "direct_command",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "time_expression"
+    ]
+  },
+  {
+    "id": "utt_003347",
+    "text": "خليني دورلي على اقرب مستشفى الحين",
+    "normalized_text": "دورلي علي اقرب مستشفي الآن",
+    "intent": "SEARCH_PLACE",
+    "entities": {
+      "place_or_query": "اقرب مستشفى"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003348",
+    "text": "لو سمحت، طلعلي محطة وقود",
+    "normalized_text": "لو سمحت، طلعلي محطه وقود",
+    "intent": "SEARCH_PLACE",
+    "entities": {
+      "place_or_query": "محطة وقود"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "entity_required",
+      "iraqi",
+      "natural",
+      "polite"
+    ]
+  },
+  {
+    "id": "utt_003349",
+    "text": "خليني طلعلي كافيه قريب",
+    "normalized_text": "طلعلي كافيه قريب",
+    "intent": "SEARCH_PLACE",
+    "entities": {
+      "place_or_query": "كافيه قريب"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003350",
+    "text": "زين ابحثلي عن مطعم زين هلا هسه",
+    "normalized_text": "زين ابحثلي عن مطعم زين الآن",
+    "intent": "SEARCH_PLACE",
+    "entities": {
+      "place_or_query": "مطعم زين"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003351",
+    "text": "يلا لكيلي محطة وقود بس",
+    "normalized_text": "يلا لكيلي محطه وقود",
+    "intent": "SEARCH_PLACE",
+    "entities": {
+      "place_or_query": "محطة وقود"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003352",
+    "text": "ريدك ابحث عن محطة وقود الحين",
+    "normalized_text": "ابحث عن محطه وقود الآن",
+    "intent": "SEARCH_PLACE",
+    "entities": {
+      "place_or_query": "محطة وقود"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003353",
+    "text": "يلا دورلي على كافيه قريب هلا",
+    "normalized_text": "يلا دورلي علي كافيه قريب",
+    "intent": "SEARCH_PLACE",
+    "entities": {
+      "place_or_query": "كافيه قريب"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003354",
+    "text": "خليني ابحث عن كافيه قريب هسه",
+    "normalized_text": "ابحث عن كافيه قريب الآن",
+    "intent": "SEARCH_PLACE",
+    "entities": {
+      "place_or_query": "كافيه قريب"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003429",
+    "text": "افتح الاعدادات، اذا يمديك",
+    "normalized_text": "افتح الاعدادات، اذا يمديك",
+    "intent": "OPEN_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "polite"
+    ]
+  },
+  {
+    "id": "utt_003430",
+    "text": "رجاء روح للاعدادات لو سمحت",
+    "normalized_text": "روح للاعدادات لو سمحت",
+    "intent": "OPEN_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003431",
+    "text": "اعدادات الجهاز، ارجوك",
+    "normalized_text": "اعدادات الجهاز، ارجوك",
+    "intent": "OPEN_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "polite"
+    ]
+  },
+  {
+    "id": "utt_003432",
+    "text": "زين افتح الاعدادات بس",
+    "normalized_text": "زين افتح الاعدادات",
+    "intent": "OPEN_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003433",
+    "text": "يلا ضبط الجهاز خلص",
+    "normalized_text": "يلا ضبط الجهاز خلص",
+    "intent": "OPEN_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003434",
+    "text": "زين اعدادات الجهاز هلا",
+    "normalized_text": "زين اعدادات الجهاز",
+    "intent": "OPEN_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003435",
+    "text": "لو سمحت، تگدر روح للاعدادات؟",
+    "normalized_text": "لو سمحت، روح للاعدادات؟",
+    "intent": "OPEN_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "polite",
+      "question"
+    ]
+  },
+  {
+    "id": "utt_003436",
+    "text": "يلا روح للاعدادات لو سمحت",
+    "normalized_text": "يلا روح للاعدادات لو سمحت",
+    "intent": "OPEN_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003511",
+    "text": "يلا اعدادات البطارية هلا",
+    "normalized_text": "يلا اعدادات البطاريه",
+    "intent": "OPEN_BATTERY_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003512",
+    "text": "يلا حالة البطارية هسه",
+    "normalized_text": "يلا حاله البطاريه الآن",
+    "intent": "OPEN_BATTERY_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003513",
+    "text": "زين خيارات البطارية خلص",
+    "normalized_text": "زين خيارات البطاريه خلص",
+    "intent": "OPEN_BATTERY_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003514",
+    "text": "زين خيارات البطارية الحين",
+    "normalized_text": "زين خيارات البطاريه الآن",
+    "intent": "OPEN_BATTERY_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003515",
+    "text": "زين شوفلي البطارية لو سمحت",
+    "normalized_text": "زين شوفلي البطاريه لو سمحت",
+    "intent": "OPEN_BATTERY_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003516",
+    "text": "زين افتح البطارية خلص",
+    "normalized_text": "زين افتح البطاريه خلص",
+    "intent": "OPEN_BATTERY_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003517",
+    "text": "ريدك افتح البطارية لو سمحت",
+    "normalized_text": "افتح البطاريه لو سمحت",
+    "intent": "OPEN_BATTERY_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003518",
+    "text": "افتح البطارية بيه",
+    "normalized_text": "افتح البطاريه بيه",
+    "intent": "OPEN_BATTERY_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003593",
+    "text": "هلا خيارات الموقع لو سمحت",
+    "normalized_text": "خيارات الموقع لو سمحت",
+    "intent": "OPEN_LOCATION_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003594",
+    "text": "لو سمحت، تكدر افتحلي خدمة الموقع؟",
+    "normalized_text": "لو سمحت، افتحلي خدمه الموقع؟",
+    "intent": "OPEN_LOCATION_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "polite",
+      "question"
+    ]
+  },
+  {
+    "id": "utt_003595",
+    "text": "زين فعل تحديد الموقع خلص",
+    "normalized_text": "زين فعل تحديد الموقع خلص",
+    "intent": "OPEN_LOCATION_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003596",
+    "text": "زين افتح الموقع",
+    "normalized_text": "زين افتح الموقع",
+    "intent": "OPEN_LOCATION_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003597",
+    "text": "يلا شغل الجي بي اس الحين",
+    "normalized_text": "يلا شغل الجي بي اس الآن",
+    "intent": "OPEN_LOCATION_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003598",
+    "text": "ارجوك، تگدر خيارات الموقع؟",
+    "normalized_text": "ارجوك، خيارات الموقع؟",
+    "intent": "OPEN_LOCATION_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "polite",
+      "question"
+    ]
+  },
+  {
+    "id": "utt_003599",
+    "text": "ريدك افتح الموقع لو سمحت",
+    "normalized_text": "افتح الموقع لو سمحت",
+    "intent": "OPEN_LOCATION_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003600",
+    "text": "اذا يمديك، شغل اعدادات الموقع",
+    "normalized_text": "اذا يمديك، شغل اعدادات الموقع",
+    "intent": "OPEN_LOCATION_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "polite"
+    ]
+  },
+  {
+    "id": "utt_003675",
+    "text": "رجاء ذكرني اصحى الساعة خمسة العصر الحين",
+    "normalized_text": "ذكرني اصحي الساعه خمسه العصر الآن",
+    "intent": "SET_ALARM",
+    "entities": {
+      "time": "الساعة خمسة العصر"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003676",
+    "text": "ارجوك، تكدر سويلي منبه الساعة سبعة الصبح خاص تذكير مهم؟",
+    "normalized_text": "ارجوك، سويلي منبه الساعه سبعه الصبح خاص تذكير مهم؟",
+    "intent": "SET_ALARM",
+    "entities": {
+      "time": "الساعة سبعة الصبح",
+      "optional_label": "تذكير مهم"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "entity_required",
+      "iraqi",
+      "natural",
+      "polite",
+      "question"
+    ]
+  },
+  {
+    "id": "utt_003677",
+    "text": "رجاء حط منبه الساعة تسعة بالليل خاص منبه الجامعة بيه",
+    "normalized_text": "حط منبه الساعه تسعه بالليل خاص منبه الجامعه بيه",
+    "intent": "SET_ALARM",
+    "entities": {
+      "time": "الساعة تسعة بالليل",
+      "optional_label": "منبه الجامعة"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003678",
+    "text": "يلا دز منبه الساعة خمسة العصر هلا هسه",
+    "normalized_text": "يلا دز منبه الساعه خمسه العصر الآن",
+    "intent": "SET_ALARM",
+    "entities": {
+      "time": "الساعة خمسة العصر"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003679",
+    "text": "دز منبه الساعة سبعة خاص تذكير مهم",
+    "normalized_text": "دز منبه الساعه سبعه خاص تذكير مهم",
+    "intent": "SET_ALARM",
+    "entities": {
+      "time": "الساعة سبعة",
+      "optional_label": "تذكير مهم"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "direct_command",
+      "entity_required",
+      "iraqi",
+      "natural"
+    ]
+  },
+  {
+    "id": "utt_003680",
+    "text": "دز منبه بعد نص ساعة خاص منبه الجامعة خلص",
+    "normalized_text": "دز منبه بعد نص ساعه خاص منبه الجامعه خلص",
+    "intent": "SET_ALARM",
+    "entities": {
+      "time": "بعد نص ساعة",
+      "optional_label": "منبه الجامعة"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003681",
+    "text": "خليني دز منبه بعد نص ساعة خاص منبه الجامعة بس",
+    "normalized_text": "دز منبه بعد نص ساعه خاص منبه الجامعه",
+    "intent": "SET_ALARM",
+    "entities": {
+      "time": "بعد نص ساعة",
+      "optional_label": "منبه الجامعة"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003682",
+    "text": "يلا سويلي منبه الساعة خمسة العصر خاص منبه الدوام هلا",
+    "normalized_text": "يلا سويلي منبه الساعه خمسه العصر خاص منبه الدوام",
+    "intent": "SET_ALARM",
+    "entities": {
+      "time": "الساعة خمسة العصر",
+      "optional_label": "منبه الدوام"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003757",
+    "text": "تقدر شغل الساعة؟",
+    "normalized_text": "شغل الساعه؟",
+    "intent": "OPEN_ALARM_APP",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "question"
+    ]
+  },
+  {
+    "id": "utt_003758",
+    "text": "زين افتح الساعة لو سمحت",
+    "normalized_text": "زين افتح الساعه لو سمحت",
+    "intent": "OPEN_ALARM_APP",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003759",
+    "text": "زين شوف المنبهات الحين",
+    "normalized_text": "زين شوف المنبهات الآن",
+    "intent": "OPEN_ALARM_APP",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003760",
+    "text": "يلا روح لتطبيق الساعة الحين",
+    "normalized_text": "يلا روح لتطبيق الساعه الآن",
+    "intent": "OPEN_ALARM_APP",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003761",
+    "text": "يلا افتح الساعة هسه",
+    "normalized_text": "يلا افتح الساعه الآن",
+    "intent": "OPEN_ALARM_APP",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003762",
+    "text": "يلا شغل الساعة هسه",
+    "normalized_text": "يلا شغل الساعه الآن",
+    "intent": "OPEN_ALARM_APP",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003763",
+    "text": "خشني على الساعة خلص",
+    "normalized_text": "خشني علي الساعه خلص",
+    "intent": "OPEN_ALARM_APP",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003764",
+    "text": "خليني روح للمنبهات خلص",
+    "normalized_text": "روح للمنبهات خلص",
+    "intent": "OPEN_ALARM_APP",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003839",
+    "text": "هلا سوي تايمر خمس دقايق خلص",
+    "normalized_text": "سوي تايمر خمس دقايق خلص",
+    "intent": "SET_TIMER",
+    "entities": {
+      "duration": "خمس دقايق"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003840",
+    "text": "يلا شغل مؤقت ساعة بس",
+    "normalized_text": "يلا شغل موقت ساعه",
+    "intent": "SET_TIMER",
+    "entities": {
+      "duration": "ساعة"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003841",
+    "text": "نبهني بعد ربع ساعة هلا هسه",
+    "normalized_text": "نبهني بعد ربع ساعه الآن",
+    "intent": "SET_TIMER",
+    "entities": {
+      "duration": "ربع ساعة"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003842",
+    "text": "رجاء نبهني بعد عشر دقايق خلص",
+    "normalized_text": "نبهني بعد عشر دقايق خلص",
+    "intent": "SET_TIMER",
+    "entities": {
+      "duration": "عشر دقايق"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003843",
+    "text": "لو سمحت، شغل مؤقت خمس دقايق",
+    "normalized_text": "لو سمحت، شغل موقت خمس دقايق",
+    "intent": "SET_TIMER",
+    "entities": {
+      "duration": "خمس دقايق"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "entity_required",
+      "iraqi",
+      "natural",
+      "polite"
+    ]
+  },
+  {
+    "id": "utt_003844",
+    "text": "لو سمحت، حط مؤقت عشر دقايق",
+    "normalized_text": "لو سمحت، حط موقت عشر دقايق",
+    "intent": "SET_TIMER",
+    "entities": {
+      "duration": "عشر دقايق"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "entity_required",
+      "iraqi",
+      "natural",
+      "polite"
+    ]
+  },
+  {
+    "id": "utt_003845",
+    "text": "يلا مؤقت لمدة نص ساعة لو سمحت",
+    "normalized_text": "يلا موقت لمده نص ساعه لو سمحت",
+    "intent": "SET_TIMER",
+    "entities": {
+      "duration": "نص ساعة"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003846",
+    "text": "رجاء سوي تايمر ساعة خلص",
+    "normalized_text": "سوي تايمر ساعه خلص",
+    "intent": "SET_TIMER",
+    "entities": {
+      "duration": "ساعة"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003921",
+    "text": "لو سمحت، شوفلي التقويم",
+    "normalized_text": "لو سمحت، شوفلي التقويم",
+    "intent": "OPEN_CALENDAR",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "polite"
+    ]
+  },
+  {
+    "id": "utt_003922",
+    "text": "خليني شغل التقويم خلص",
+    "normalized_text": "شغل التقويم خلص",
+    "intent": "OPEN_CALENDAR",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003923",
+    "text": "يلا شغل التقويم هلا هسه",
+    "normalized_text": "يلا شغل التقويم الآن",
+    "intent": "OPEN_CALENDAR",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003924",
+    "text": "زين افتح التقويم بيه",
+    "normalized_text": "زين افتح التقويم بيه",
+    "intent": "OPEN_CALENDAR",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003925",
+    "text": "ارجوك، وريني المواعيد",
+    "normalized_text": "ارجوك، وريني المواعيد",
+    "intent": "OPEN_CALENDAR",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "polite"
+    ]
+  },
+  {
+    "id": "utt_003926",
+    "text": "زين خشني على الكالندر هسه",
+    "normalized_text": "زين خشني علي الكالندر الآن",
+    "intent": "OPEN_CALENDAR",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003927",
+    "text": "زين شوفلي التقويم لو سمحت",
+    "normalized_text": "زين شوفلي التقويم لو سمحت",
+    "intent": "OPEN_CALENDAR",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_003928",
+    "text": "ريدك شوفلي التقويم لو سمحت",
+    "normalized_text": "شوفلي التقويم لو سمحت",
+    "intent": "OPEN_CALENDAR",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_004003",
+    "text": "حط موعد اجتماع الشغل بعد باجر بعد نص ساعة لو سمحت",
+    "normalized_text": "حط موعد اجتماع الشغل بعد باجر بعد نص ساعه لو سمحت",
+    "intent": "CREATE_CALENDAR_EVENT",
+    "entities": {
+      "title": "اجتماع الشغل",
+      "date": "بعد باجر",
+      "time": "بعد نص ساعة"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_004004",
+    "text": "رجاء حط موعد تسليم التقرير يوم الجمعة الجاية الساعة تسعة بالليل خلص",
+    "normalized_text": "حط موعد تسليم التقرير يوم الجمعه الجايه الساعه تسعه بالليل خلص",
+    "intent": "CREATE_CALENDAR_EVENT",
+    "entities": {
+      "title": "تسليم التقرير",
+      "date": "يوم الجمعة الجاية",
+      "time": "الساعة تسعة بالليل"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_004005",
+    "text": "زين سجل موعد اجتماع الشغل ٢٥ من الشهر بعد نص ساعة لو سمحت",
+    "normalized_text": "زين سجل موعد اجتماع الشغل ٢٥ من الشهر بعد نص ساعه لو سمحت",
+    "intent": "CREATE_CALENDAR_EVENT",
+    "entities": {
+      "title": "اجتماع الشغل",
+      "date": "٢٥ من الشهر",
+      "time": "بعد نص ساعة"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_004006",
+    "text": "هلا ذكرني بموعد اجتماع الشغل يوم الخميس الساعة سبعة هسه",
+    "normalized_text": "ذكرني بموعد اجتماع الشغل يوم الخميس الساعه سبعه الآن",
+    "intent": "CREATE_CALENDAR_EVENT",
+    "entities": {
+      "title": "اجتماع الشغل",
+      "date": "يوم الخميس",
+      "time": "الساعة سبعة"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_004007",
+    "text": "زين ضيف موعد تسليم التقرير يوم الخميس الساعة سبعة الصبح بيه",
+    "normalized_text": "زين ضيف موعد تسليم التقرير يوم الخميس الساعه سبعه الصبح بيه",
+    "intent": "CREATE_CALENDAR_EVENT",
+    "entities": {
+      "title": "تسليم التقرير",
+      "date": "يوم الخميس",
+      "time": "الساعة سبعة الصبح"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_004008",
+    "text": "اريد انشئ حدث اجتماع الشغل يوم الجمعة الجاية الساعة تسعة بالليل خلص",
+    "normalized_text": "انشي حدث اجتماع الشغل يوم الجمعه الجايه الساعه تسعه بالليل خلص",
+    "intent": "CREATE_CALENDAR_EVENT",
+    "entities": {
+      "title": "اجتماع الشغل",
+      "date": "يوم الجمعة الجاية",
+      "time": "الساعة تسعة بالليل"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_004009",
+    "text": "بس سوي موعد تسليم التقرير يوم الخميس الساعة تسعة بالليل",
+    "normalized_text": "سوي موعد تسليم التقرير يوم الخميس الساعه تسعه بالليل",
+    "intent": "CREATE_CALENDAR_EVENT",
+    "entities": {
+      "title": "تسليم التقرير",
+      "date": "يوم الخميس",
+      "time": "الساعة تسعة بالليل"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "direct_command",
+      "entity_required",
+      "iraqi",
+      "natural"
+    ]
+  },
+  {
+    "id": "utt_004010",
+    "text": "لو سمحت، تكدر سوي موعد اجتماع الشغل يوم الخميس الساعة سبعة؟",
+    "normalized_text": "لو سمحت، سوي موعد اجتماع الشغل يوم الخميس الساعه سبعه؟",
+    "intent": "CREATE_CALENDAR_EVENT",
+    "entities": {
+      "title": "اجتماع الشغل",
+      "date": "يوم الخميس",
+      "time": "الساعة سبعة"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "entity_required",
+      "iraqi",
+      "natural",
+      "polite",
+      "question"
+    ]
+  },
+  {
+    "id": "utt_004085",
+    "text": "افتحلي الاسماء",
+    "normalized_text": "افتحلي الاسماء",
+    "intent": "OPEN_CONTACTS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "attached_pronoun",
+      "direct_command",
+      "iraqi",
+      "natural"
+    ]
+  },
+  {
+    "id": "utt_004086",
+    "text": "زين روح لجهات الاتصال الحين",
+    "normalized_text": "زين روح لجهات الاتصال الآن",
+    "intent": "OPEN_CONTACTS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_004087",
+    "text": "لو سمحت، تگدر افتح الكونتاكت؟",
+    "normalized_text": "لو سمحت، افتح الكونتاكت؟",
+    "intent": "OPEN_CONTACTS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "polite",
+      "question"
+    ]
+  },
+  {
+    "id": "utt_004088",
+    "text": "زين افتح الكونتاكت هلا",
+    "normalized_text": "زين افتح الكونتاكت",
+    "intent": "OPEN_CONTACTS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_004089",
+    "text": "افتحلي دفتر العناوين، اذا يمديك",
+    "normalized_text": "افتحلي دفتر العناوين، اذا يمديك",
+    "intent": "OPEN_CONTACTS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "polite"
+    ]
+  },
+  {
+    "id": "utt_004090",
+    "text": "زين افتحلي دفتر العناوين هسه",
+    "normalized_text": "زين افتحلي دفتر العناوين الآن",
+    "intent": "OPEN_CONTACTS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_004091",
+    "text": "هسه روح لجهات الاتصال",
+    "normalized_text": "الآن روح لجهات الاتصال",
+    "intent": "OPEN_CONTACTS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "direct_command",
+      "iraqi",
+      "natural",
+      "time_expression"
+    ]
+  },
+  {
+    "id": "utt_004092",
+    "text": "رجاء افتح جهات الاتصال خلص",
+    "normalized_text": "افتح جهات الاتصال خلص",
+    "intent": "OPEN_CONTACTS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_004167",
+    "text": "يلا دور على اسم اخوي بس",
+    "normalized_text": "يلا دور علي اسم اخوي",
+    "intent": "FIND_CONTACT",
+    "entities": {
+      "contact": "اخوي"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_004168",
+    "text": "يلا لكيلي رقم ابوي بيه",
+    "normalized_text": "يلا لكيلي رقم ابوي بيه",
+    "intent": "FIND_CONTACT",
+    "entities": {
+      "contact": "ابوي"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_004169",
+    "text": "يلا طلع رقم سارة هلا",
+    "normalized_text": "يلا طلع رقم ساره",
+    "intent": "FIND_CONTACT",
+    "entities": {
+      "contact": "سارة"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_004170",
+    "text": "خليني ابحثلي عن علي خلص",
+    "normalized_text": "ابحثلي عن علي خلص",
+    "intent": "FIND_CONTACT",
+    "entities": {
+      "contact": "علي"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_004171",
+    "text": "لو سمحت، تگدر لكيلي رقم حيدر؟",
+    "normalized_text": "لو سمحت، لكيلي رقم حيدر؟",
+    "intent": "FIND_CONTACT",
+    "entities": {
+      "contact": "حيدر"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "entity_required",
+      "iraqi",
+      "natural",
+      "polite",
+      "question"
+    ]
+  },
+  {
+    "id": "utt_004172",
+    "text": "زين طلع رقم سارة هلا هسه",
+    "normalized_text": "زين طلع رقم ساره الآن",
+    "intent": "FIND_CONTACT",
+    "entities": {
+      "contact": "سارة"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_004173",
+    "text": "خليني دور على اسم سارة هلا",
+    "normalized_text": "دور علي اسم ساره",
+    "intent": "FIND_CONTACT",
+    "entities": {
+      "contact": "سارة"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_004174",
+    "text": "هسه دور على اسم سارة",
+    "normalized_text": "الآن دور علي اسم ساره",
+    "intent": "FIND_CONTACT",
+    "entities": {
+      "contact": "سارة"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "direct_command",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "time_expression"
+    ]
+  },
+  {
+    "id": "utt_004249",
+    "text": "ريدك سوي بحث عن اخبار العراق بس",
+    "normalized_text": "سوي بحث عن اخبار العراق",
+    "intent": "WEB_SEARCH",
+    "entities": {
+      "search_query": "اخبار العراق"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_004250",
+    "text": "يلا شوفلي احوال الطقس هلا هسه",
+    "normalized_text": "يلا شوفلي احوال الطقس الآن",
+    "intent": "WEB_SEARCH",
+    "entities": {
+      "search_query": "احوال الطقس"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_004251",
+    "text": "ابحث عن افضل مطعم بالمنطقة بيه",
+    "normalized_text": "ابحث عن افضل مطعم بالمنطقه بيه",
+    "intent": "WEB_SEARCH",
+    "entities": {
+      "search_query": "افضل مطعم بالمنطقة"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_004252",
+    "text": "اريد طلعلي معلومات عن كيفية عمل شكد لو سمحت",
+    "normalized_text": "طلعلي معلومات عن كيفيه عمل شكد لو سمحت",
+    "intent": "WEB_SEARCH",
+    "entities": {
+      "search_query": "كيفية عمل شكد"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_004253",
+    "text": "زين ابحث عن اخبار العراق",
+    "normalized_text": "زين ابحث عن اخبار العراق",
+    "intent": "WEB_SEARCH",
+    "entities": {
+      "search_query": "اخبار العراق"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_004254",
+    "text": "ممكن ابحث عن اخبار العراق؟",
+    "normalized_text": "ابحث عن اخبار العراق؟",
+    "intent": "WEB_SEARCH",
+    "entities": {
+      "search_query": "اخبار العراق"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "entity_required",
+      "iraqi",
+      "natural",
+      "polite",
+      "question"
+    ]
+  },
+  {
+    "id": "utt_004255",
+    "text": "هلا ابحثلي عن افضل مطعم بالمنطقة هسه",
+    "normalized_text": "ابحثلي عن افضل مطعم بالمنطقه الآن",
+    "intent": "WEB_SEARCH",
+    "entities": {
+      "search_query": "افضل مطعم بالمنطقة"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_004256",
+    "text": "زين دور على سعر الدولار اليوم بس",
+    "normalized_text": "زين دور علي سعر الدولار اليوم",
+    "intent": "WEB_SEARCH",
+    "entities": {
+      "search_query": "سعر الدولار اليوم"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_004331",
+    "text": "زين روح للصور لو سمحت",
+    "normalized_text": "زين روح للصور لو سمحت",
+    "intent": "OPEN_GALLERY",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_004332",
+    "text": "يلا شغل المعرض هلا هسه",
+    "normalized_text": "يلا شغل المعرض الآن",
+    "intent": "OPEN_GALLERY",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_004333",
+    "text": "لو سمحت، تكدر شغل المعرض؟",
+    "normalized_text": "لو سمحت، شغل المعرض؟",
+    "intent": "OPEN_GALLERY",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "polite",
+      "question"
+    ]
+  },
+  {
+    "id": "utt_004334",
+    "text": "يلا افتح الصور هلا هسه",
+    "normalized_text": "يلا افتح الصور الآن",
+    "intent": "OPEN_GALLERY",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_004335",
+    "text": "روح للصور، ارجوك",
+    "normalized_text": "روح للصور، ارجوك",
+    "intent": "OPEN_GALLERY",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "polite"
+    ]
+  },
+  {
+    "id": "utt_004336",
+    "text": "لو سمحت، تگدر افتح المعرض؟",
+    "normalized_text": "لو سمحت، افتح المعرض؟",
+    "intent": "OPEN_GALLERY",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "polite",
+      "question"
+    ]
+  },
+  {
+    "id": "utt_004337",
+    "text": "للصور روح",
+    "normalized_text": "للصور روح",
+    "intent": "OPEN_GALLERY",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "different_word_order",
+      "iraqi",
+      "natural"
+    ]
+  },
+  {
+    "id": "utt_004338",
+    "text": "يلا روح للصور هلا هسه",
+    "normalized_text": "يلا روح للصور الآن",
+    "intent": "OPEN_GALLERY",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_004413",
+    "text": "خشني على الملفات، ارجوك",
+    "normalized_text": "خشني علي الملفات، ارجوك",
+    "intent": "OPEN_FILES",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "polite"
+    ]
+  },
+  {
+    "id": "utt_004414",
+    "text": "يلا شوفلي ملفاتي",
+    "normalized_text": "يلا شوفلي ملفاتي",
+    "intent": "OPEN_FILES",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_004415",
+    "text": "لو سمحت، تكدر مدير الملفات؟",
+    "normalized_text": "لو سمحت، مدير الملفات؟",
+    "intent": "OPEN_FILES",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "polite",
+      "question"
+    ]
+  },
+  {
+    "id": "utt_004416",
+    "text": "زين شوفلي ملفاتي خلص",
+    "normalized_text": "زين شوفلي ملفاتي خلص",
+    "intent": "OPEN_FILES",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_004417",
+    "text": "هلا افتحلي الملفات لو سمحت",
+    "normalized_text": "افتحلي الملفات لو سمحت",
+    "intent": "OPEN_FILES",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_004418",
+    "text": "يلا افتحلي الملفات",
+    "normalized_text": "يلا افتحلي الملفات",
+    "intent": "OPEN_FILES",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_004419",
+    "text": "رجاء افتح الملفات خلص",
+    "normalized_text": "افتح الملفات خلص",
+    "intent": "OPEN_FILES",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_004420",
+    "text": "زين شوفلي ملفاتي بيه",
+    "normalized_text": "زين شوفلي ملفاتي بيه",
+    "intent": "OPEN_FILES",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_004495",
+    "text": "اذا يمديك، افتحلي اعدادات الاشعارات",
+    "normalized_text": "اذا يمديك، افتحلي اعدادات الاشعارات",
+    "intent": "OPEN_NOTIFICATION_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "polite"
+    ]
+  },
+  {
+    "id": "utt_004496",
+    "text": "ممكن ضبط الاشعارات؟",
+    "normalized_text": "ضبط الاشعارات؟",
+    "intent": "OPEN_NOTIFICATION_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "polite",
+      "question"
+    ]
+  },
+  {
+    "id": "utt_004497",
+    "text": "افتحلي اعدادات الاشعارات خلص",
+    "normalized_text": "افتحلي اعدادات الاشعارات خلص",
+    "intent": "OPEN_NOTIFICATION_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_004498",
+    "text": "ممكن افتح الاشعارات؟",
+    "normalized_text": "افتح الاشعارات؟",
+    "intent": "OPEN_NOTIFICATION_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "polite",
+      "question"
+    ]
+  },
+  {
+    "id": "utt_004499",
+    "text": "التنبيهات خيارات",
+    "normalized_text": "التنبيهات خيارات",
+    "intent": "OPEN_NOTIFICATION_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "different_word_order",
+      "iraqi",
+      "natural"
+    ]
+  },
+  {
+    "id": "utt_004500",
+    "text": "يلا افتحلي اعدادات الاشعارات الحين",
+    "normalized_text": "يلا افتحلي اعدادات الاشعارات الآن",
+    "intent": "OPEN_NOTIFICATION_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_004501",
+    "text": "خليني خيارات التنبيهات خلص",
+    "normalized_text": "خيارات التنبيهات خلص",
+    "intent": "OPEN_NOTIFICATION_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_004502",
+    "text": "التنبيهات",
+    "normalized_text": "التنبيهات",
+    "intent": "OPEN_NOTIFICATION_SETTINGS",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "short"
+    ]
+  },
+  {
+    "id": "utt_004577",
+    "text": "نبهني بإشعار لا تنسى الاجتماع بس",
+    "normalized_text": "نبهني باشعار لا تنسي الاجتماع",
+    "intent": "SHOW_NOTIFICATION",
+    "entities": {
+      "notification_text": "لا تنسى الاجتماع"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "direct_command",
+      "entity_required",
+      "iraqi",
+      "natural"
+    ]
+  },
+  {
+    "id": "utt_004578",
+    "text": "خليني اعرض إشعار اتصل بالمدير خلص",
+    "normalized_text": "اعرض اشعار اتصل بالمدير خلص",
+    "intent": "SHOW_NOTIFICATION",
+    "entities": {
+      "notification_text": "اتصل بالمدير"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_004579",
+    "text": "رجاء اعرض إشعار لا تنسى الاجتماع الحين",
+    "normalized_text": "اعرض اشعار لا تنسي الاجتماع الآن",
+    "intent": "SHOW_NOTIFICATION",
+    "entities": {
+      "notification_text": "لا تنسى الاجتماع"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_004580",
+    "text": "لو سمحت، تگدر ذكرني بإشعار خذ الدوا؟",
+    "normalized_text": "لو سمحت، ذكرني باشعار خذ الدوا؟",
+    "intent": "SHOW_NOTIFICATION",
+    "entities": {
+      "notification_text": "خذ الدوا"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "entity_required",
+      "iraqi",
+      "natural",
+      "polite",
+      "question"
+    ]
+  },
+  {
+    "id": "utt_004581",
+    "text": "يلا ذكرني بإشعار خذ الدوا بيه",
+    "normalized_text": "يلا ذكرني باشعار خذ الدوا بيه",
+    "intent": "SHOW_NOTIFICATION",
+    "entities": {
+      "notification_text": "خذ الدوا"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_004582",
+    "text": "ارجوك، تگدر سوي إشعار موعد الدوام بعد ساعة؟",
+    "normalized_text": "ارجوك، سوي اشعار موعد الدوام بعد ساعه؟",
+    "intent": "SHOW_NOTIFICATION",
+    "entities": {
+      "notification_text": "موعد الدوام بعد ساعة"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "entity_required",
+      "iraqi",
+      "natural",
+      "polite",
+      "question"
+    ]
+  },
+  {
+    "id": "utt_004583",
+    "text": "طلع إشعار موعد الدوام بعد ساعة، اذا يمديك",
+    "normalized_text": "طلع اشعار موعد الدوام بعد ساعه، اذا يمديك",
+    "intent": "SHOW_NOTIFICATION",
+    "entities": {
+      "notification_text": "موعد الدوام بعد ساعة"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "entity_required",
+      "iraqi",
+      "natural",
+      "polite"
+    ]
+  },
+  {
+    "id": "utt_004584",
+    "text": "لو سمحت، سوي إشعار لا تنسى الاجتماع",
+    "normalized_text": "لو سمحت، سوي اشعار لا تنسي الاجتماع",
+    "intent": "SHOW_NOTIFICATION",
+    "entities": {
+      "notification_text": "لا تنسى الاجتماع"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "entity_required",
+      "iraqi",
+      "natural",
+      "polite"
+    ]
+  },
+  {
+    "id": "utt_004659",
+    "text": "شغل الاختصار وضع الصباح بس",
+    "normalized_text": "شغل الاختصار وضع الصباح",
+    "intent": "RUN_SHORTCUT",
+    "entities": {
+      "shortcut_name": "وضع الصباح"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_004660",
+    "text": "اريد شغل الاختصار وضع السيارة الحين",
+    "normalized_text": "شغل الاختصار وضع السياره الآن",
+    "intent": "RUN_SHORTCUT",
+    "entities": {
+      "shortcut_name": "وضع السيارة"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_004661",
+    "text": "نفذ الاختصار وضع النوم لو سمحت",
+    "normalized_text": "نفذ الاختصار وضع النوم لو سمحت",
+    "intent": "RUN_SHORTCUT",
+    "entities": {
+      "shortcut_name": "وضع النوم"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_004662",
+    "text": "ارجوك، نفذ الخروج من البيت",
+    "normalized_text": "ارجوك، نفذ الخروج من البيت",
+    "intent": "RUN_SHORTCUT",
+    "entities": {
+      "shortcut_name": "الخروج من البيت"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "entity_required",
+      "iraqi",
+      "natural",
+      "polite"
+    ]
+  },
+  {
+    "id": "utt_004663",
+    "text": "لو سمحت، تگدر نفذ الاختصار روتين الشغل؟",
+    "normalized_text": "لو سمحت، نفذ الاختصار روتين الشغل؟",
+    "intent": "RUN_SHORTCUT",
+    "entities": {
+      "shortcut_name": "روتين الشغل"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "entity_required",
+      "iraqi",
+      "natural",
+      "polite",
+      "question"
+    ]
+  },
+  {
+    "id": "utt_004664",
+    "text": "رجاء شغللي الخروج من البيت هلا",
+    "normalized_text": "شغللي الخروج من البيت",
+    "intent": "RUN_SHORTCUT",
+    "entities": {
+      "shortcut_name": "الخروج من البيت"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_004665",
+    "text": "اريد نفذلي روتين الشغل هلا هسه",
+    "normalized_text": "نفذلي روتين الشغل الآن",
+    "intent": "RUN_SHORTCUT",
+    "entities": {
+      "shortcut_name": "روتين الشغل"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_004666",
+    "text": "زين نفذ الاختصار وضع الصباح هلا هسه",
+    "normalized_text": "زين نفذ الاختصار وضع الصباح الآن",
+    "intent": "RUN_SHORTCUT",
+    "entities": {
+      "shortcut_name": "وضع الصباح"
+    },
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "entity_required",
+      "iraqi",
+      "natural",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_004741",
+    "text": "بطل نفذها بيه",
+    "normalized_text": "بطل نفذها بيه",
+    "intent": "STOP_EXECUTION",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "short",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_004742",
+    "text": "تكدر لا تسوي؟",
+    "normalized_text": "لا تسوي؟",
+    "intent": "STOP_EXECUTION",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "question",
+      "short"
+    ]
+  },
+  {
+    "id": "utt_004743",
+    "text": "خلص كفاية خلص",
+    "normalized_text": "خلص كفايه خلص",
+    "intent": "STOP_EXECUTION",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "short",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_004744",
+    "text": "خلص بطلها خلص",
+    "normalized_text": "خلص بطلها خلص",
+    "intent": "STOP_EXECUTION",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "short",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_004745",
+    "text": "هسه الغيه",
+    "normalized_text": "الآن الغيه",
+    "intent": "STOP_EXECUTION",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "short"
+    ]
+  },
+  {
+    "id": "utt_004746",
+    "text": "هسه بطل نفذها",
+    "normalized_text": "الآن بطل نفذها",
+    "intent": "STOP_EXECUTION",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "short"
+    ]
+  },
+  {
+    "id": "utt_004747",
+    "text": "هسه لا تسوي",
+    "normalized_text": "الآن لا تسوي",
+    "intent": "STOP_EXECUTION",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "short"
+    ]
+  },
+  {
+    "id": "utt_004748",
+    "text": "سكرها هسه لو سمحت",
+    "normalized_text": "سكرها الآن لو سمحت",
+    "intent": "STOP_EXECUTION",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "short",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_004823",
+    "text": "رجع سويها مرة ثانية لو سمحت",
+    "normalized_text": "رجع سويها مره ثانيه لو سمحت",
+    "intent": "REPEAT_LAST",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "short",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_004824",
+    "text": "عيدلي نفس الأمر هسه",
+    "normalized_text": "عيدلي نفس الامر الآن",
+    "intent": "REPEAT_LAST",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "short"
+    ]
+  },
+  {
+    "id": "utt_004825",
+    "text": "رجع سويها مرة ثانية خلص",
+    "normalized_text": "رجع سويها مره ثانيه خلص",
+    "intent": "REPEAT_LAST",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "short",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_004826",
+    "text": "كررها خلص",
+    "normalized_text": "كررها خلص",
+    "intent": "REPEAT_LAST",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "short",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_004827",
+    "text": "كرر خلص",
+    "normalized_text": "كرر خلص",
+    "intent": "REPEAT_LAST",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "short",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_004828",
+    "text": "سوي نفس الشي خلص",
+    "normalized_text": "سوي نفس الشي خلص",
+    "intent": "REPEAT_LAST",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "short",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_004829",
+    "text": "تگدر كرر اللي سويته؟",
+    "normalized_text": "كرر اللي سويته؟",
+    "intent": "REPEAT_LAST",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "question",
+      "short"
+    ]
+  },
+  {
+    "id": "utt_004830",
+    "text": "تكدر كرر الأمر الأخير؟",
+    "normalized_text": "كرر الامر الاخير؟",
+    "intent": "REPEAT_LAST",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "question",
+      "short"
+    ]
+  },
+  {
+    "id": "utt_004905",
+    "text": "زين بيه",
+    "normalized_text": "زين بيه",
+    "intent": "CONFIRM",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "short",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_004906",
+    "text": "زين خلص خلص",
+    "normalized_text": "زين خلص خلص",
+    "intent": "CONFIRM",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "short",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_004907",
+    "text": "هسه اكيد",
+    "normalized_text": "الآن اكيد",
+    "intent": "CONFIRM",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "short"
+    ]
+  },
+  {
+    "id": "utt_004908",
+    "text": "اوكي لو سمحت",
+    "normalized_text": "اوكي لو سمحت",
+    "intent": "CONFIRM",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "short",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_004909",
+    "text": "اكيد بيه",
+    "normalized_text": "اكيد بيه",
+    "intent": "CONFIRM",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "short",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_004910",
+    "text": "زين الحين",
+    "normalized_text": "زين الآن",
+    "intent": "CONFIRM",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "short",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_004911",
+    "text": "اي نعم خلص",
+    "normalized_text": "اي نعم خلص",
+    "intent": "CONFIRM",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "short",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_004912",
+    "text": "تگدر ابشر؟",
+    "normalized_text": "ابشر؟",
+    "intent": "CONFIRM",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "question",
+      "short"
+    ]
+  },
+  {
+    "id": "utt_004987",
+    "text": "لا ابد لو سمحت",
+    "normalized_text": "لا ابد لو سمحت",
+    "intent": "CANCEL",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "short",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_004988",
+    "text": "تكدر إلغاء؟",
+    "normalized_text": "الغاء؟",
+    "intent": "CANCEL",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "iraqi",
+      "natural",
+      "question",
+      "short"
+    ]
+  },
+  {
+    "id": "utt_004989",
+    "text": "هسه خله هسه",
+    "normalized_text": "الآن خله الآن",
+    "intent": "CANCEL",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "short"
+    ]
+  },
+  {
+    "id": "utt_004990",
+    "text": "خله هسه هلا هسه",
+    "normalized_text": "خله الآن الآن",
+    "intent": "CANCEL",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "short",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_004991",
+    "text": "الغ لو سمحت",
+    "normalized_text": "الغ لو سمحت",
+    "intent": "CANCEL",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "short",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_004992",
+    "text": "هسه الغ",
+    "normalized_text": "الآن الغ",
+    "intent": "CANCEL",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "short"
+    ]
+  },
+  {
+    "id": "utt_004993",
+    "text": "لا تسويها بيه",
+    "normalized_text": "لا تسويها بيه",
+    "intent": "CANCEL",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "short",
+      "with_filler"
+    ]
+  },
+  {
+    "id": "utt_004994",
+    "text": "متريد بيه",
+    "normalized_text": "متريد بيه",
+    "intent": "CANCEL",
+    "entities": {},
+    "dialect": "iraqi",
+    "generation_tags": [
+      "colloquial",
+      "iraqi",
+      "natural",
+      "short",
+      "with_filler"
+    ]
+  }
+]

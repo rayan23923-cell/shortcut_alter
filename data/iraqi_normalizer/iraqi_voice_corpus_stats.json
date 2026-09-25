@@ -1,0 +1,21 @@
+{
+  "total_intents": 61,
+  "total_utterances": 5002,
+  "min_per_intent": 82,
+  "max_per_intent": 82,
+  "unique_utterances": 5002,
+  "unique_normalized_utterances": 5002,
+  "duplicate_count": 0,
+  "normalized_duplicate_count": 0,
+  "cross_intent_collision_count": 0,
+  "ambiguous_candidate_count": 7,
+  "rejected_count": 7,
+  "split_sizes": {
+    "train": 4026,
+    "validation": 488,
+    "test": 488
+  },
+  "schema_validation_errors": 0,
+  "utterance_record_validation_errors": 0,
+  "validation_status": "PASS"
+}
