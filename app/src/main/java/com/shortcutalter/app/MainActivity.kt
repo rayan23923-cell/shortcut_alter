@@ -14,7 +14,9 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shortcutalter.app.ui.nav.ShortcutAlterNavGraph
 import com.shortcutalter.app.ui.theme.ShortcutAlterTheme
 import com.shortcutalter.app.widget.HeadlessUserInteraction
@@ -195,7 +197,8 @@ class MainActivity : ComponentActivity() {
         }
 
         setContent {
-            ShortcutAlterTheme {
+            val themeMode by container.themeStore.mode.collectAsStateWithLifecycle()
+            ShortcutAlterTheme(mode = themeMode) {
                 Surface(modifier = Modifier.fillMaxSize()) {
                     ShortcutAlterNavGraph(container)
                 }

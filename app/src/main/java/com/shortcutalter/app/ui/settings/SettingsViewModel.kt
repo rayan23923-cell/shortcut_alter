@@ -9,8 +9,10 @@ import androidx.lifecycle.viewModelScope
 import com.shortcutalter.app.trigger.AiSettingsStore
 import com.shortcutalter.app.trigger.FloatingButtonStore
 import com.shortcutalter.app.trigger.HeadsetButtonStore
+import com.shortcutalter.app.trigger.AppThemeMode
 import com.shortcutalter.app.trigger.QuickRunStore
 import com.shortcutalter.app.trigger.ShakeTriggerStore
+import com.shortcutalter.app.trigger.ThemeStore
 import com.shortcutalter.app.trigger.TtsStore
 import com.shortcutalter.app.trigger.TtsVoiceGender
 import com.shortcutalter.app.trigger.VoiceBorderStore
@@ -37,6 +39,7 @@ class SettingsViewModel(
     private val onOpenRingerAccessSettings: () -> Unit,
     private val aiSettingsStore: AiSettingsStore,
     private val voiceLanguageStore: VoiceLanguageStore,
+    private val themeStore: ThemeStore,
 ) : ViewModel() {
     var floatingButtonEnabled by mutableStateOf(floatingButtonStore.enabled)
         private set
@@ -72,6 +75,10 @@ class SettingsViewModel(
     /** Phase 7 of docs/SMART_AI_PLAN.md — which registered voice-language/dialect packs
      * (see [VoiceLanguageRegistry]) are considered when matching a spoken/typed command. */
     var enabledVoicePacks by mutableStateOf(voiceLanguageStore.enabledCodes)
+        private set
+
+    /** Deferred UI redesign gap — manual light/dark/auto override, backed by [ThemeStore]. */
+    var themeMode by mutableStateOf(themeStore.mode.value)
         private set
 
     /** No request-and-result flow exists for this either (special, Settings-only
@@ -178,6 +185,11 @@ class SettingsViewModel(
         enabledVoicePacks = updated
     }
 
+    fun chooseThemeMode(mode: AppThemeMode) {
+        themeStore.setMode(mode)
+        themeMode = mode
+    }
+
     class Factory(
         private val floatingButtonStore: FloatingButtonStore,
         private val voiceBorderStore: VoiceBorderStore,
@@ -196,6 +208,7 @@ class SettingsViewModel(
         private val onOpenRingerAccessSettings: () -> Unit,
         private val aiSettingsStore: AiSettingsStore,
         private val voiceLanguageStore: VoiceLanguageStore,
+        private val themeStore: ThemeStore,
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T =
@@ -217,6 +230,7 @@ class SettingsViewModel(
                 onOpenRingerAccessSettings,
                 aiSettingsStore,
                 voiceLanguageStore,
+                themeStore,
             ) as T
     }
 }

@@ -39,6 +39,7 @@ import com.shortcutalter.app.trigger.ShakeTriggerStore
 import com.shortcutalter.app.trigger.TtsStore
 import com.shortcutalter.app.trigger.TtsVoiceGender
 import com.shortcutalter.app.trigger.VoiceBorderStore
+import com.shortcutalter.app.trigger.AppThemeMode
 import com.shortcutalter.app.trigger.VoiceBorderStyle
 import com.shortcutalter.app.voice.VoiceLanguageRegistry
 import kotlin.math.round
@@ -179,6 +180,23 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
                         selected = pack.code in viewModel.enabledVoicePacks,
                         onClick = { viewModel.toggleVoicePack(pack.code, pack.code !in viewModel.enabledVoicePacks) },
                         label = { Text(pack.displayName) },
+                    )
+                }
+            }
+
+            SectionHeader("Appearance")
+
+            ListItem(
+                headlineContent = { Text("Theme") },
+                supportingContent = { Text("Follow the system setting, or force light/dark mode.") },
+            )
+            LazyRow(modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 8.dp)) {
+                items(AppThemeMode.entries) { mode ->
+                    FilterChip(
+                        modifier = Modifier.padding(end = 8.dp),
+                        selected = viewModel.themeMode == mode,
+                        onClick = { viewModel.chooseThemeMode(mode) },
+                        label = { Text(mode.label) },
                     )
                 }
             }

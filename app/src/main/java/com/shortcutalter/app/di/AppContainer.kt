@@ -40,6 +40,7 @@ import com.shortcutalter.app.trigger.ShakeDetectorService
 import com.shortcutalter.app.trigger.ShakeTriggerStore
 import com.shortcutalter.app.trigger.TimeTriggerRepository
 import com.shortcutalter.app.trigger.TimeTriggerScheduler
+import com.shortcutalter.app.trigger.ThemeStore
 import com.shortcutalter.app.trigger.TtsStore
 import com.shortcutalter.app.trigger.VoiceBorderStore
 import com.shortcutalter.app.trigger.VoiceLanguageStore
@@ -131,6 +132,8 @@ class AppContainer(context: Context) {
     val voiceLanguageStore = VoiceLanguageStore(context)
 
     val onboardingStore = OnboardingStore(context)
+
+    val themeStore = ThemeStore(context)
 
     val ttsStore = TtsStore(context)
 

@@ -6,6 +6,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import com.shortcutalter.app.trigger.AppThemeMode
 
 /**
  * UI Redesign Phase أ (docs/UI_REDESIGN_PLAN.md) — a tuned Material3 color scheme matching
@@ -28,6 +29,11 @@ private val DarkColors = darkColorScheme(
 )
 
 @Composable
-fun ShortcutAlterTheme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = if (isSystemInDarkTheme()) DarkColors else LightColors, content = content)
+fun ShortcutAlterTheme(mode: AppThemeMode = AppThemeMode.AUTO, content: @Composable () -> Unit) {
+    val darkTheme = when (mode) {
+        AppThemeMode.AUTO -> isSystemInDarkTheme()
+        AppThemeMode.LIGHT -> false
+        AppThemeMode.DARK -> true
+    }
+    MaterialTheme(colorScheme = if (darkTheme) DarkColors else LightColors, content = content)
 }
