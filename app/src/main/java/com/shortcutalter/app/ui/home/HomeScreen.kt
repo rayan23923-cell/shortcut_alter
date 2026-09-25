@@ -32,11 +32,10 @@ import com.shortcutalter.core.model.Shortcut
 /**
  * UI Redesign Phase د (docs/UI_REDESIGN_PLAN.md) — the dashboard tab: a "press and talk"
  * hero card, a quick-access grid, and a real "Recent Commands" list backed by
- * [com.shortcutalter.app.data.RecentRunsStore]. "Quick shortcuts" is still the first
- * [QUICK_ACCESS_LIMIT] shortcuts in the library, not a real pinned/most-used set — that
- * needs a new `Shortcut.pinned` field that doesn't exist yet (documented gap, not a silent
- * shortcut: this shows real shortcuts doing real work, just not yet the "smart" subset the
- * mockup implies).
+ * [com.shortcutalter.app.data.RecentRunsStore]. "Quick Shortcuts" now ranks by real run
+ * count ([com.shortcutalter.app.data.RecentRunsStore.runCounts]) — the most-used shortcuts
+ * first, falling back to library order to fill the remaining slots for shortcuts that have
+ * never been run yet (so a new user's list isn't empty).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -47,7 +46,10 @@ fun HomeScreen(
 ) {
     val shortcuts by viewModel.shortcuts.collectAsStateWithLifecycle()
     val recentRuns by viewModel.recentRuns.collectAsStateWithLifecycle(initialValue = emptyList())
-    val quickAccess = shortcuts.take(QUICK_ACCESS_LIMIT)
+    val runCounts by viewModel.runCounts.collectAsStateWithLifecycle(initialValue = emptyMap())
+    val quickAccess = shortcuts
+        .sortedByDescending { runCounts[it.id] ?: 0 }
+        .take(QUICK_ACCESS_LIMIT)
     val recentEntries = recentRuns.mapNotNull { run ->
         shortcuts.find { it.id == run.shortcutId }?.let { it to run.ranAt }
     }

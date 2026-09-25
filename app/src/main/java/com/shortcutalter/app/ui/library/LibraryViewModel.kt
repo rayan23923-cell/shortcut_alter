@@ -60,6 +60,7 @@ class LibraryViewModel(
     val shortcuts: StateFlow<List<Shortcut>> = repository.shortcuts
     val triggers: StateFlow<List<TimeTrigger>> = timeTriggerRepository.triggers
     val recentRuns = recentRunsStore.recentRuns
+    val runCounts = recentRunsStore.runCounts
 
     var chargerConnectedShortcutId by mutableStateOf(chargerEventStore.connectedShortcutId())
         private set
