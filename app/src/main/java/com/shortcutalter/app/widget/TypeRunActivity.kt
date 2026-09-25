@@ -11,9 +11,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.lifecycleScope
+import com.shortcutalter.app.R
 import com.shortcutalter.app.trigger.QuickRunExecutor
-import com.shortcutalter.app.trigger.QuickRunOutcome
+import com.shortcutalter.app.trigger.notificationText
 import com.shortcutalter.app.ui.theme.ShortcutAlterTheme
 import kotlinx.coroutines.launch
 
@@ -42,13 +44,13 @@ class TypeRunActivity : ComponentActivity() {
                 var running by remember { mutableStateOf(false) }
                 AlertDialog(
                     onDismissRequest = { if (!running) finish() },
-                    title = { Text("Run a shortcut") },
+                    title = { Text(stringResource(R.string.quickrun_dialog_title)) },
                     text = {
                         OutlinedTextField(
                             value = text,
                             onValueChange = { text = it },
                             singleLine = true,
-                            label = { Text("Shortcut name") },
+                            label = { Text(stringResource(R.string.quickrun_dialog_label)) },
                             enabled = !running,
                         )
                     },
@@ -63,25 +65,18 @@ class TypeRunActivity : ComponentActivity() {
                                 running = true
                                 lifecycleScope.launch {
                                     val outcome = QuickRunExecutor.execute(this@TypeRunActivity, text)
-                                    // Mirrors QuickRunReceiver's own notification text exactly, so the
-                                    // always-on Quick Run notification reads the same regardless of
-                                    // whether this run started from typing, voice, or the notification's
-                                    // own reply — SmartHandled posts nothing, same as there.
-                                    val message = when (outcome) {
-                                        is QuickRunOutcome.Ran -> "Ran \"${outcome.shortcut.name}\""
-                                        is QuickRunOutcome.QueuedForUnlock ->
-                                            "Will run \"${outcome.shortcut.name}\" once you unlock"
-                                        QuickRunOutcome.SmartHandled -> null
-                                        QuickRunOutcome.NoMatch -> "No single shortcut matches \"$text\""
-                                        is QuickRunOutcome.Blocked -> outcome.message
-                                    }
+                                    // Mirrors QuickRunReceiver's own notification text exactly (both go
+                                    // through the shared QuickRunOutcomeText.kt) — the always-on Quick Run
+                                    // notification reads the same regardless of whether this run started
+                                    // from typing, voice, or the notification's own reply.
+                                    val message = outcome.notificationText(this@TypeRunActivity, text)
                                     if (message != null) QuickRunNotification.post(this@TypeRunActivity, message)
                                     finish()
                                 }
                             },
-                        ) { Text("Run") }
+                        ) { Text(stringResource(R.string.common_run)) }
                     },
-                    dismissButton = { TextButton(enabled = !running, onClick = { finish() }) { Text("Cancel") } },
+                    dismissButton = { TextButton(enabled = !running, onClick = { finish() }) { Text(stringResource(R.string.common_cancel)) } },
                 )
             }
         }

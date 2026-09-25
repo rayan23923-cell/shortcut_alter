@@ -95,6 +95,39 @@
     <string name="voice_listening">جارٍ الاستماع…</string>
     <string name="voice_speak_now">تحدّث الآن بوضوح</string>
 
+    <string name="messages_title">الرسائل</string>
+    <string name="messages_add_rule">إضافة قاعدة</string>
+    <string name="messages_empty">اضغط + لتشغيل اختصار كلما وصل إشعار مطابق\n(واتساب، رسائل نصية، إنستغرام — أي تطبيق) — حتى مع قفل الشاشة.</string>
+    <string name="messages_deleted_shortcut">(اختصار محذوف)</string>
+    <string name="messages_rule_app">التطبيق: %1$s</string>
+    <string name="messages_rule_contains">يحتوي: \"%1$s\"</string>
+    <string name="messages_rule_every_notification">كل إشعار</string>
+    <string name="messages_dialog_title_add">تشغيل اختصار عند إشعار</string>
+    <string name="messages_dialog_title_edit">تعديل القاعدة</string>
+    <string name="messages_dialog_desc">يعمل تلقائياً عند وصول إشعار مطابق — حتى مع قفل الشاشة. يحتاج \"صلاحية الوصول للإشعارات\"، وهي صلاحية خاصة تُمنَح من الإعدادات، لا حوار وقت التشغيل.</string>
+    <string name="messages_access_not_granted">صلاحية الوصول للإشعارات لم تُمنَح بعد.</string>
+    <string name="messages_create_shortcut_first">أنشئ اختصاراً أولاً.</string>
+    <string name="messages_shortcut_label">الاختصار</string>
+    <string name="messages_app_package_label">حزمة التطبيق (اختياري، مثل com.whatsapp)</string>
+    <string name="messages_contains_text_label">يحتوي على نص (اختياري)</string>
+    <string name="messages_no_filter_warning">بدون فلتر، يعمل هذا مع كل إشعار بالجهاز.</string>
+
+    <string name="widgets_title">الودجت</string>
+    <string name="widgets_my_widgets">ودجتاتي</string>
+    <string name="widgets_add_a_widget">إضافة ودجت</string>
+    <string name="widgets_count_one">ودجت واحد</string>
+    <string name="widgets_count_other">%1$d ودجت</string>
+    <string name="widgets_add">إضافة</string>
+    <string name="widgets_add_failed">تعذّرت إضافة \"%1$s\"</string>
+    <string name="widgets_add_failed_title">تعذّرت إضافة الودجت</string>
+    <string name="widgets_unavailable">هذا الودجت لم يعد متاحاً</string>
+
+    <string name="quickrun_ran">تم تشغيل \"%1$s\"</string>
+    <string name="quickrun_queued">سيتم تشغيل \"%1$s\" بعد فتح القفل</string>
+    <string name="quickrun_no_match">لا يوجد اختصار واحد يطابق \"%1$s\"</string>
+    <string name="quickrun_dialog_title">تشغيل اختصار</string>
+    <string name="quickrun_dialog_label">اسم الاختصار</string>
+
     <string name="detail_title">تفاصيل الاختصار</string>
     <string name="detail_deleted">تم حذف هذا الاختصار</string>
     <string name="detail_actions_header">الإجراءات</string>

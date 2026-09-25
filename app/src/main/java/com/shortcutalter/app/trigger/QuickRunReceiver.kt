@@ -25,16 +25,8 @@ class QuickRunReceiver : BroadcastReceiver() {
         val pendingResult = goAsync()
         CoroutineScope(Dispatchers.Default).launch {
             try {
-                when (val outcome = QuickRunExecutor.execute(context, query)) {
-                    is QuickRunOutcome.Ran -> QuickRunNotification.post(context, "Ran \"${outcome.shortcut.name}\"")
-                    is QuickRunOutcome.QueuedForUnlock ->
-                        QuickRunNotification.post(context, "Will run \"${outcome.shortcut.name}\" once you unlock")
-                    // SmartCommand already gave its own feedback (the ephemeral shortcut's
-                    // "Show Result" step, or its own "unlock first" notice) — nothing more to post.
-                    QuickRunOutcome.SmartHandled -> {}
-                    QuickRunOutcome.NoMatch -> QuickRunNotification.post(context, "No single shortcut matches \"$query\"")
-                    is QuickRunOutcome.Blocked -> QuickRunNotification.post(context, outcome.message)
-                }
+                val outcome = QuickRunExecutor.execute(context, query)
+                outcome.notificationText(context, query)?.let { QuickRunNotification.post(context, it) }
             } finally {
                 pendingResult.finish()
             }

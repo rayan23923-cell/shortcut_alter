@@ -103,6 +103,44 @@
     <string name="voice_listening">Listening…</string>
     <string name="voice_speak_now">Speak now clearly</string>
 
+    <!-- i18n: MessagesScreen chrome. -->
+    <string name="messages_title">Messages</string>
+    <string name="messages_add_rule">Add rule</string>
+    <string name="messages_empty">Tap + to run a shortcut whenever a matching notification arrives\n(WhatsApp, SMS, Instagram — any app) — even while the screen is locked.</string>
+    <string name="messages_deleted_shortcut">(deleted shortcut)</string>
+    <string name="messages_rule_app">app: %1$s</string>
+    <string name="messages_rule_contains">contains: \"%1$s\"</string>
+    <string name="messages_rule_every_notification">Every notification</string>
+    <string name="messages_dialog_title_add">Run a shortcut on notification</string>
+    <string name="messages_dialog_title_edit">Edit rule</string>
+    <string name="messages_dialog_desc">Runs automatically when a matching notification arrives — even while the screen is locked. Needs \"Notification access\", a special permission granted from Settings, not a runtime dialog.</string>
+    <string name="messages_access_not_granted">Notification access isn\'t granted yet.</string>
+    <string name="messages_create_shortcut_first">Create a shortcut first.</string>
+    <string name="messages_shortcut_label">Shortcut</string>
+    <string name="messages_app_package_label">App package (optional, e.g. com.whatsapp)</string>
+    <string name="messages_contains_text_label">Contains text (optional)</string>
+    <string name="messages_no_filter_warning">With no filter, this fires on every notification on the device.</string>
+
+    <!-- i18n: WidgetsScreen chrome. -->
+    <string name="widgets_title">Widgets</string>
+    <string name="widgets_my_widgets">My Widgets</string>
+    <string name="widgets_add_a_widget">Add a Widget</string>
+    <string name="widgets_count_one">1 widget</string>
+    <string name="widgets_count_other">%1$d widgets</string>
+    <string name="widgets_add">Add</string>
+    <string name="widgets_add_failed">Couldn\'t add \"%1$s\"</string>
+    <string name="widgets_add_failed_title">Couldn\'t add widget</string>
+    <string name="widgets_unavailable">This widget is no longer available</string>
+
+    <!-- i18n: QuickRunOutcome notification/dialog text, shared by QuickRunReceiver's
+         notification and TypeRunActivity's dialog (kept byte-for-byte identical between the
+         two on purpose — see QuickRunOutcomeText.kt). -->
+    <string name="quickrun_ran">Ran \"%1$s\"</string>
+    <string name="quickrun_queued">Will run \"%1$s\" once you unlock</string>
+    <string name="quickrun_no_match">No single shortcut matches \"%1$s\"</string>
+    <string name="quickrun_dialog_title">Run a shortcut</string>
+    <string name="quickrun_dialog_label">Shortcut name</string>
+
     <!-- i18n: ShortcutDetailScreen chrome. -->
     <string name="detail_title">Shortcut Details</string>
     <string name="detail_deleted">This shortcut was deleted</string>

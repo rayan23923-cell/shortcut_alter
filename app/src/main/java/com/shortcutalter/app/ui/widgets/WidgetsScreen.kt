@@ -15,9 +15,11 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.shortcutalter.app.R
 import com.shortcutalter.app.widget.host.HostedWidget
 import com.shortcutalter.app.widget.host.HostedWidgetStore
 import com.shortcutalter.app.widget.host.WidgetHostController
@@ -57,15 +59,15 @@ fun WidgetsScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Widgets") },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
+                title = { Text(stringResource(R.string.widgets_title)) },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.action_back)) } },
             )
         },
     ) { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding)) {
             if (hosted.isNotEmpty()) {
                 item {
-                    Text("My Widgets", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(16.dp, 12.dp, 16.dp, 4.dp))
+                    Text(stringResource(R.string.widgets_my_widgets), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(16.dp, 12.dp, 16.dp, 4.dp))
                 }
                 items(hosted, key = { it.appWidgetId }) { widget ->
                     HostedWidgetRow(
@@ -80,15 +82,20 @@ fun WidgetsScreen(
             }
 
             item {
-                Text("Add a Widget", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(16.dp, 12.dp, 16.dp, 4.dp))
+                Text(stringResource(R.string.widgets_add_a_widget), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(16.dp, 12.dp, 16.dp, 4.dp))
             }
 
             grouped.forEach { (packageName, appProviders) ->
                 val expanded = expandedPackage == packageName
                 item(key = "app_$packageName") {
+                    val countLabel = if (appProviders.size == 1) {
+                        stringResource(R.string.widgets_count_one)
+                    } else {
+                        stringResource(R.string.widgets_count_other, appProviders.size)
+                    }
                     ListItem(
                         headlineContent = { Text(appLabel(packageName)) },
-                        supportingContent = { Text("${appProviders.size} widget${if (appProviders.size == 1) "" else "s"}") },
+                        supportingContent = { Text(countLabel) },
                         trailingContent = { Icon(if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null) },
                         modifier = Modifier.clickable { expandedPackage = if (expanded) null else packageName },
                     )
@@ -96,6 +103,7 @@ fun WidgetsScreen(
                 if (expanded) {
                     items(appProviders, key = { "${packageName}_${it.provider.className}" }) { provider ->
                         val label = provider.loadLabel(packageManager).toString()
+                        val addFailedMessage = stringResource(R.string.widgets_add_failed, label)
                         ListItem(
                             headlineContent = { Text(label) },
                             trailingContent = {
@@ -105,10 +113,10 @@ fun WidgetsScreen(
                                         if (appWidgetId != null) {
                                             store.add(HostedWidget(appWidgetId, packageName, label))
                                         } else {
-                                            addError = "Couldn't add \"$label\""
+                                            addError = addFailedMessage
                                         }
                                     }
-                                }) { Icon(Icons.Default.Add, "Add") }
+                                }) { Icon(Icons.Default.Add, stringResource(R.string.widgets_add)) }
                             },
                             modifier = Modifier.padding(start = 16.dp),
                         )
@@ -121,9 +129,9 @@ fun WidgetsScreen(
     addError?.let { message ->
         AlertDialog(
             onDismissRequest = { addError = null },
-            title = { Text("Couldn't add widget") },
+            title = { Text(stringResource(R.string.widgets_add_failed_title)) },
             text = { Text(message) },
-            confirmButton = { TextButton(onClick = { addError = null }) { Text("OK") } },
+            confirmButton = { TextButton(onClick = { addError = null }) { Text(stringResource(R.string.common_ok)) } },
         )
     }
 }
@@ -134,7 +142,7 @@ private fun HostedWidgetRow(controller: WidgetHostController, widget: HostedWidg
     Column(Modifier.fillMaxWidth().padding(16.dp, 8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             Text(widget.label, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-            IconButton(onClick = onRemove) { Icon(Icons.Default.Delete, "Remove") }
+            IconButton(onClick = onRemove) { Icon(Icons.Default.Delete, stringResource(R.string.common_remove)) }
         }
         if (providerInfo != null) {
             AndroidView(
@@ -142,7 +150,7 @@ private fun HostedWidgetRow(controller: WidgetHostController, widget: HostedWidg
                 factory = { ctx -> controller.host.createView(ctx, widget.appWidgetId, providerInfo) },
             )
         } else {
-            Text("This widget is no longer available", style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(R.string.widgets_unavailable), style = MaterialTheme.typography.bodySmall)
         }
     }
 }
