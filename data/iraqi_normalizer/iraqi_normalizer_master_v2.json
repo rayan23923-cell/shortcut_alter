@@ -431,6 +431,80 @@
         "لا"
       ],
       "aliases": {}
+    },
+    "ringer_mode": {
+      "type": "unknown",
+      "values": [
+        "صامت",
+        "اهتزاز",
+        "عادي",
+        "الوضع الصامت",
+        "وضع الاهتزاز"
+      ],
+      "aliases": {
+        "صامت": [
+          "سايلنت"
+        ],
+        "اهتزاز": [
+          "فايبريشن"
+        ]
+      }
+    },
+    "language": {
+      "type": "unknown",
+      "values": [
+        "انكليزي",
+        "عربي",
+        "فرنسي",
+        "تركي",
+        "كردي"
+      ],
+      "aliases": {
+        "انكليزي": [
+          "الانكليزية",
+          "الانجليزي"
+        ]
+      }
+    },
+    "qr_content": {
+      "type": "unknown",
+      "values": [
+        "رابط الموقع",
+        "رقم الواتساب",
+        "عنوان الوايفاي",
+        "نص ترحيبي"
+      ],
+      "aliases": {}
+    },
+    "math_expression": {
+      "type": "unknown",
+      "values": [
+        "خمسة زائد ثلاثة",
+        "عشرين ضرب اثنين",
+        "مية تقسيم اربعة",
+        "سبعة ناقص اثنين"
+      ],
+      "aliases": {}
+    },
+    "note_text": {
+      "type": "message_text",
+      "values": [
+        "اشتري خبز وحليب",
+        "اتصل بالمحاسب باجر",
+        "جدد الاشتراك",
+        "خذ الدوا الساعة تسعة"
+      ],
+      "aliases": {}
+    },
+    "task_text": {
+      "type": "message_text",
+      "values": [
+        "سلم التقرير",
+        "راجع الايميلات",
+        "اتصل بالعميل",
+        "اشتري هدية"
+      ],
+      "aliases": {}
     }
   },
   "intent_catalog": [
@@ -816,7 +890,11 @@
         "optional": []
       },
       "priority": 3,
-      "safety": "none"
+      "safety": "none",
+      "conflicts_with": [
+        "SET_DND",
+        "SET_RINGER_MODE"
+      ]
     },
     {
       "id": "UNMUTE",
@@ -1678,7 +1756,11 @@
         "optional": []
       },
       "priority": 3,
-      "safety": "none"
+      "safety": "none",
+      "conflicts_with": [
+        "MUTE",
+        "SET_RINGER_MODE"
+      ]
     },
     {
       "id": "DISABLE_DND",
@@ -1777,7 +1859,11 @@
         "optional": []
       },
       "priority": 3,
-      "safety": "none"
+      "safety": "none",
+      "conflicts_with": [
+        "GET_DIRECTIONS_LINK",
+        "GET_MAPS_LINK"
+      ]
     },
     {
       "id": "SEARCH_PLACE",
@@ -1881,7 +1967,10 @@
         "optional": []
       },
       "priority": 2,
-      "safety": "none"
+      "safety": "none",
+      "conflicts_with": [
+        "GET_BATTERY_LEVEL"
+      ]
     },
     {
       "id": "OPEN_LOCATION_SETTINGS",
@@ -2497,6 +2586,1028 @@
       ],
       "entities": {
         "required": [],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "id": "ADD_NOTE",
+      "category": "productivity",
+      "name_ar": "الملاحظات",
+      "canonical": "سوي ملاحظة",
+      "patterns": [
+        "سوي ملاحظة",
+        "ضيف ملاحظة",
+        "اكتب ملاحظة",
+        "حط ملاحظة",
+        "سجل ملاحظة",
+        "اكتبلي ملاحظة",
+        "ذكرني بملاحظة",
+        "ضيفلي ملاحظة"
+      ],
+      "generation_templates": [
+        "سوي ملاحظة {note_text}",
+        "ضيف ملاحظة {note_text}",
+        "اكتب ملاحظة {note_text}",
+        "حط ملاحظة {note_text}",
+        "سجل ملاحظة {note_text}",
+        "اكتبلي ملاحظة {note_text}",
+        "تكدر سوي ملاحظة {note_text}؟",
+        "تكدر ضيف ملاحظة {note_text}؟",
+        "تكدر اكتب ملاحظة {note_text}؟"
+      ],
+      "entities": {
+        "required": [
+          "note_text"
+        ],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "none"
+    },
+    {
+      "id": "ADD_TASK",
+      "category": "productivity",
+      "name_ar": "المهام",
+      "canonical": "ضيف مهمة",
+      "patterns": [
+        "ضيف مهمة",
+        "سوي مهمة",
+        "حط مهمة",
+        "اضافة مهمة",
+        "سجل مهمة",
+        "ضيفلي مهمة",
+        "اكتب مهمة",
+        "ذكرني بمهمة"
+      ],
+      "generation_templates": [
+        "ضيف مهمة {task_text}",
+        "سوي مهمة {task_text}",
+        "حط مهمة {task_text}",
+        "اضافة مهمة {task_text}",
+        "سجل مهمة {task_text}",
+        "ضيفلي مهمة {task_text}",
+        "تكدر ضيف مهمة {task_text}؟",
+        "تكدر سوي مهمة {task_text}؟",
+        "تكدر حط مهمة {task_text}؟"
+      ],
+      "entities": {
+        "required": [
+          "task_text"
+        ],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "none"
+    },
+    {
+      "id": "ADD_CONTACT_FAVORITE",
+      "category": "calendar_contacts",
+      "name_ar": "المفضلة",
+      "canonical": "ضيف للمفضلة",
+      "patterns": [
+        "ضيف للمفضلة",
+        "حط بالمفضلة",
+        "اضفه للمفضلة",
+        "ضيفلي للمفضلة",
+        "سوي مفضل",
+        "خله من المفضلة"
+      ],
+      "generation_templates": [
+        "ضيف للمفضلة {contact}",
+        "حط بالمفضلة {contact}",
+        "اضفه للمفضلة {contact}",
+        "ضيفلي للمفضلة {contact}",
+        "سوي مفضل {contact}",
+        "خله من المفضلة {contact}",
+        "تكدر ضيف للمفضلة {contact}؟",
+        "تكدر حط بالمفضلة {contact}؟",
+        "تكدر اضفه للمفضلة {contact}؟"
+      ],
+      "entities": {
+        "required": [
+          "contact"
+        ],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "id": "BLOCK_NUMBER",
+      "category": "calls",
+      "name_ar": "حظر رقم",
+      "canonical": "احظر الرقم",
+      "patterns": [
+        "احظر الرقم",
+        "احجب الرقم",
+        "سد الرقم",
+        "بلوك الرقم",
+        "امنع الرقم",
+        "حظرلي الرقم"
+      ],
+      "generation_templates": [
+        "احظر الرقم {phone_number}",
+        "احجب الرقم {phone_number}",
+        "سد الرقم {phone_number}",
+        "بلوك الرقم {phone_number}",
+        "امنع الرقم {phone_number}",
+        "حظرلي الرقم {phone_number}",
+        "تكدر احظر الرقم {phone_number}؟",
+        "تكدر احجب الرقم {phone_number}؟",
+        "تكدر سد الرقم {phone_number}؟"
+      ],
+      "entities": {
+        "required": [
+          "phone_number"
+        ],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "confirmation_recommended"
+    },
+    {
+      "id": "UNBLOCK_NUMBER",
+      "category": "calls",
+      "name_ar": "إلغاء حظر رقم",
+      "canonical": "الغ حظر الرقم",
+      "patterns": [
+        "الغ حظر الرقم",
+        "فك حظر الرقم",
+        "شيل الحظر عن الرقم",
+        "الغيلي الحظر",
+        "فكلي الحظر عن الرقم"
+      ],
+      "generation_templates": [
+        "الغ حظر الرقم {phone_number}",
+        "فك حظر الرقم {phone_number}",
+        "شيل الحظر عن الرقم {phone_number}",
+        "الغيلي الحظر {phone_number}",
+        "فكلي الحظر عن الرقم {phone_number}",
+        "تكدر الغ حظر الرقم {phone_number}؟",
+        "تكدر فك حظر الرقم {phone_number}؟",
+        "تكدر شيل الحظر عن الرقم {phone_number}؟"
+      ],
+      "entities": {
+        "required": [
+          "phone_number"
+        ],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "id": "GET_BATTERY_LEVEL",
+      "category": "settings",
+      "name_ar": "نسبة البطارية",
+      "canonical": "كم نسبة البطارية",
+      "patterns": [
+        "كم نسبة البطارية",
+        "شكد البطارية",
+        "قوللي نسبة البطارية",
+        "كم باقي بالبطارية",
+        "شكد شاحن الموبايل"
+      ],
+      "generation_templates": [
+        "كم نسبة البطارية",
+        "شكد البطارية",
+        "قوللي نسبة البطارية",
+        "كم باقي بالبطارية",
+        "شكد شاحن الموبايل",
+        "تكدر كم نسبة البطارية؟",
+        "تكدر شكد البطارية؟",
+        "تكدر قوللي نسبة البطارية؟"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "none",
+      "conflicts_with": [
+        "OPEN_BATTERY_SETTINGS"
+      ]
+    },
+    {
+      "id": "CHECK_IS_CHARGING",
+      "category": "settings",
+      "name_ar": "حالة الشحن",
+      "canonical": "هل الموبايل يشحن",
+      "patterns": [
+        "هل الموبايل يشحن",
+        "الموبايل يشحن لو لا",
+        "اشوف يشحن لو لا",
+        "قوللي اذا يشحن",
+        "هل جهازي بالشحن"
+      ],
+      "generation_templates": [
+        "هل الموبايل يشحن",
+        "الموبايل يشحن لو لا",
+        "اشوف يشحن لو لا",
+        "قوللي اذا يشحن",
+        "هل جهازي بالشحن",
+        "تكدر هل الموبايل يشحن؟",
+        "تكدر الموبايل يشحن لو لا؟",
+        "تكدر اشوف يشحن لو لا؟"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "id": "COPY_TO_CLIPBOARD",
+      "category": "web_files_notifications",
+      "name_ar": "نسخ للحافظة",
+      "canonical": "انسخ النص",
+      "patterns": [
+        "انسخ النص",
+        "انسخلي هذا",
+        "خله بالكليبورد",
+        "سوي نسخ للنص",
+        "انسخ هذا الكلام"
+      ],
+      "generation_templates": [
+        "انسخ النص",
+        "انسخلي هذا",
+        "خله بالكليبورد",
+        "سوي نسخ للنص",
+        "انسخ هذا الكلام",
+        "تكدر انسخ النص؟",
+        "تكدر انسخلي هذا؟",
+        "تكدر خله بالكليبورد؟"
+      ],
+      "entities": {
+        "required": [],
+        "optional": [
+          "message_text"
+        ]
+      },
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "id": "GET_CLIPBOARD",
+      "category": "web_files_notifications",
+      "name_ar": "محتوى الحافظة",
+      "canonical": "شنو بالكليبورد",
+      "patterns": [
+        "شنو بالكليبورد",
+        "جيب الي نسخته",
+        "الصق الي بالكليبورد",
+        "شنو الي منسوخ",
+        "طلعلي الكليبورد"
+      ],
+      "generation_templates": [
+        "شنو بالكليبورد",
+        "جيب الي نسخته",
+        "الصق الي بالكليبورد",
+        "شنو الي منسوخ",
+        "طلعلي الكليبورد",
+        "تكدر شنو بالكليبورد؟",
+        "تكدر جيب الي نسخته؟",
+        "تكدر الصق الي بالكليبورد؟"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "id": "VIBRATE_DEVICE",
+      "category": "settings",
+      "name_ar": "اهتزاز",
+      "canonical": "خلي الموبايل يهتز",
+      "patterns": [
+        "خلي الموبايل يهتز",
+        "هز الموبايل",
+        "سوي اهتزاز",
+        "فعل الاهتزاز",
+        "اهتز الجهاز"
+      ],
+      "generation_templates": [
+        "خلي الموبايل يهتز",
+        "هز الموبايل",
+        "سوي اهتزاز",
+        "فعل الاهتزاز",
+        "اهتز الجهاز",
+        "تكدر خلي الموبايل يهتز؟",
+        "تكدر هز الموبايل؟",
+        "تكدر سوي اهتزاز؟"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 1,
+      "safety": "none"
+    },
+    {
+      "id": "TAKE_SCREENSHOT",
+      "category": "web_files_notifications",
+      "name_ar": "لقطة شاشة",
+      "canonical": "خذ لقطة شاشة",
+      "patterns": [
+        "خذ لقطة شاشة",
+        "خذلي سكرين شوت",
+        "صور الشاشة",
+        "التقط سكرين شوت",
+        "سكرين شوت هسه"
+      ],
+      "generation_templates": [
+        "خذ لقطة شاشة",
+        "خذلي سكرين شوت",
+        "صور الشاشة",
+        "التقط سكرين شوت",
+        "سكرين شوت هسه",
+        "تكدر خذ لقطة شاشة؟",
+        "تكدر خذلي سكرين شوت؟",
+        "تكدر صور الشاشة؟"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "id": "SET_RINGER_MODE",
+      "category": "volume",
+      "name_ar": "وضع الرنة",
+      "canonical": "خلي الرنة",
+      "patterns": [
+        "خلي الرنة على",
+        "حول وضع الرنة الى",
+        "خلي الموبايل على",
+        "اضبط وضع الرنة على",
+        "غير وضع الصوت الى"
+      ],
+      "generation_templates": [
+        "خلي الرنة على {ringer_mode}",
+        "حول وضع الرنة الى {ringer_mode}",
+        "خلي الموبايل على {ringer_mode}",
+        "اضبط وضع الرنة على {ringer_mode}",
+        "غير وضع الصوت الى {ringer_mode}",
+        "تكدر خلي الرنة على {ringer_mode}؟",
+        "تكدر حول وضع الرنة الى {ringer_mode}؟",
+        "تكدر خلي الموبايل على {ringer_mode}؟"
+      ],
+      "entities": {
+        "required": [
+          "ringer_mode"
+        ],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "none",
+      "conflicts_with": [
+        "MUTE",
+        "SET_DND"
+      ]
+    },
+    {
+      "id": "RECORD_VOICE_NOTE",
+      "category": "web_files_notifications",
+      "name_ar": "تسجيل صوتي",
+      "canonical": "سجل ملاحظة صوتية",
+      "patterns": [
+        "سجل صوت",
+        "سجللي ملاحظة صوتية",
+        "ابدأ تسجيل صوتي",
+        "سجل مذكرة صوتية",
+        "سويلي تسجيل صوت"
+      ],
+      "generation_templates": [
+        "سجل صوت",
+        "سجللي ملاحظة صوتية",
+        "ابدأ تسجيل صوتي",
+        "سجل مذكرة صوتية",
+        "سويلي تسجيل صوت",
+        "تكدر سجل صوت؟",
+        "تكدر سجللي ملاحظة صوتية؟",
+        "تكدر ابدأ تسجيل صوتي؟"
+      ],
+      "entities": {
+        "required": [],
+        "optional": [
+          "duration"
+        ]
+      },
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "id": "SPEAK_TEXT",
+      "category": "web_files_notifications",
+      "name_ar": "نطق النص",
+      "canonical": "اقرا هذا النص",
+      "patterns": [
+        "اقرا هذا النص",
+        "اقرالي",
+        "انطق هذا الكلام",
+        "اقراها بصوت عالي",
+        "خلي الموبايل يحجي هذا"
+      ],
+      "generation_templates": [
+        "اقرا هذا النص {message_text}",
+        "اقرالي {message_text}",
+        "انطق هذا الكلام {message_text}",
+        "اقراها بصوت عالي {message_text}",
+        "خلي الموبايل يحجي هذا {message_text}",
+        "تكدر اقرا هذا النص {message_text}؟",
+        "تكدر اقرالي {message_text}؟",
+        "تكدر انطق هذا الكلام {message_text}؟"
+      ],
+      "entities": {
+        "required": [
+          "message_text"
+        ],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "id": "SCAN_BARCODE",
+      "category": "web_files_notifications",
+      "name_ar": "مسح باركود",
+      "canonical": "امسح الباركود",
+      "patterns": [
+        "امسح الباركود",
+        "اسكن الباركود",
+        "امسحلي الكيو ار",
+        "اقرا الباركود",
+        "سوي سكان للكود"
+      ],
+      "generation_templates": [
+        "امسح الباركود",
+        "اسكن الباركود",
+        "امسحلي الكيو ار",
+        "اقرا الباركود",
+        "سوي سكان للكود",
+        "تكدر امسح الباركود؟",
+        "تكدر اسكن الباركود؟",
+        "تكدر امسحلي الكيو ار؟"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "none",
+      "conflicts_with": [
+        "RECOGNIZE_TEXT_OCR"
+      ]
+    },
+    {
+      "id": "GENERATE_QR_CODE",
+      "category": "web_files_notifications",
+      "name_ar": "توليد كيو ار",
+      "canonical": "سوي كود كيو ار",
+      "patterns": [
+        "سوي كود كيو ار",
+        "اعمل كيو ار كود",
+        "ولدلي كود كيو ار",
+        "حول هذا لكيو ار",
+        "اصنع باركود لهذا"
+      ],
+      "generation_templates": [
+        "سوي كود كيو ار {qr_content}",
+        "اعمل كيو ار كود {qr_content}",
+        "ولدلي كود كيو ار {qr_content}",
+        "حول هذا لكيو ار {qr_content}",
+        "اصنع باركود لهذا {qr_content}",
+        "تكدر سوي كود كيو ار {qr_content}؟",
+        "تكدر اعمل كيو ار كود {qr_content}؟",
+        "تكدر ولدلي كود كيو ار {qr_content}؟"
+      ],
+      "entities": {
+        "required": [
+          "qr_content"
+        ],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "id": "RECOGNIZE_TEXT_OCR",
+      "category": "web_files_notifications",
+      "name_ar": "استخراج نص من صورة",
+      "canonical": "اقرا النص من الصورة",
+      "patterns": [
+        "اقرا النص من الصورة",
+        "طلع النص من الصورة",
+        "استخرج الكتابة من الصورة",
+        "حول الصورة لنص",
+        "اقرالي الكتابة بالصورة"
+      ],
+      "generation_templates": [
+        "اقرا النص من الصورة",
+        "طلع النص من الصورة",
+        "استخرج الكتابة من الصورة",
+        "حول الصورة لنص",
+        "اقرالي الكتابة بالصورة",
+        "تكدر اقرا النص من الصورة؟",
+        "تكدر طلع النص من الصورة؟",
+        "تكدر استخرج الكتابة من الصورة؟"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "none",
+      "conflicts_with": [
+        "SCAN_BARCODE"
+      ]
+    },
+    {
+      "id": "PICK_PHOTO",
+      "category": "web_files_notifications",
+      "name_ar": "اختيار صورة",
+      "canonical": "اختار صورة",
+      "patterns": [
+        "اختار صورة",
+        "اختارلي صورة من المعرض",
+        "جيب صورة من المعرض",
+        "دور على صورة بالمعرض",
+        "انتقيلي صورة"
+      ],
+      "generation_templates": [
+        "اختار صورة",
+        "اختارلي صورة من المعرض",
+        "جيب صورة من المعرض",
+        "دور على صورة بالمعرض",
+        "انتقيلي صورة",
+        "تكدر اختار صورة؟",
+        "تكدر اختارلي صورة من المعرض؟",
+        "تكدر جيب صورة من المعرض؟"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "id": "SAVE_TO_GALLERY",
+      "category": "web_files_notifications",
+      "name_ar": "حفظ بالمعرض",
+      "canonical": "حفظ الصورة بالمعرض",
+      "patterns": [
+        "حفظ الصورة بالمعرض",
+        "خزن الصورة",
+        "حط الصورة بالمعرض",
+        "احفظلي الصورة",
+        "سيف الصورة"
+      ],
+      "generation_templates": [
+        "حفظ الصورة بالمعرض",
+        "خزن الصورة",
+        "حط الصورة بالمعرض",
+        "احفظلي الصورة",
+        "سيف الصورة",
+        "تكدر حفظ الصورة بالمعرض؟",
+        "تكدر خزن الصورة؟",
+        "تكدر حط الصورة بالمعرض؟"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "id": "DESCRIBE_IMAGE",
+      "category": "web_files_notifications",
+      "name_ar": "وصف صورة",
+      "canonical": "وصفلي هذي الصورة",
+      "patterns": [
+        "وصفلي هذي الصورة",
+        "شنو بالصورة",
+        "قوللي شنو موجود بالصورة",
+        "حللي هذي الصورة",
+        "اشرحلي الصورة"
+      ],
+      "generation_templates": [
+        "وصفلي هذي الصورة",
+        "شنو بالصورة",
+        "قوللي شنو موجود بالصورة",
+        "حللي هذي الصورة",
+        "اشرحلي الصورة",
+        "تكدر وصفلي هذي الصورة؟",
+        "تكدر شنو بالصورة؟",
+        "تكدر قوللي شنو موجود بالصورة؟"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "id": "TRANSLATE_TEXT",
+      "category": "web_files_notifications",
+      "name_ar": "ترجمة نص",
+      "canonical": "ترجم هذا النص",
+      "patterns": [
+        "ترجم هذا النص",
+        "ترجملي هذا الكلام",
+        "سوي ترجمة لهذا",
+        "حول لي هذا الكلام",
+        "ترجملي هذا"
+      ],
+      "generation_templates": [
+        "ترجم هذا النص {message_text}",
+        "ترجملي هذا الكلام {message_text}",
+        "سوي ترجمة لهذا {message_text}",
+        "حول لي هذا الكلام {message_text}",
+        "ترجملي هذا {message_text}",
+        "تكدر ترجم هذا النص {message_text}؟",
+        "تكدر ترجملي هذا الكلام {message_text}؟",
+        "تكدر سوي ترجمة لهذا {message_text}؟"
+      ],
+      "entities": {
+        "required": [
+          "message_text"
+        ],
+        "optional": [
+          "language"
+        ]
+      },
+      "priority": 3,
+      "safety": "none"
+    },
+    {
+      "id": "GET_CURRENT_WEATHER",
+      "category": "web_files_notifications",
+      "name_ar": "الطقس الحالي",
+      "canonical": "شلون الجو اليوم",
+      "patterns": [
+        "شلون الجو اليوم",
+        "كم درجة الحرارة",
+        "شنو حالة الطقس",
+        "جيبلي حالة الجو",
+        "قوللي كم الحرارة هسه"
+      ],
+      "generation_templates": [
+        "شلون الجو اليوم",
+        "كم درجة الحرارة",
+        "شنو حالة الطقس",
+        "جيبلي حالة الجو",
+        "قوللي كم الحرارة هسه",
+        "تكدر شلون الجو اليوم؟",
+        "تكدر كم درجة الحرارة؟",
+        "تكدر شنو حالة الطقس؟"
+      ],
+      "entities": {
+        "required": [],
+        "optional": [
+          "place"
+        ]
+      },
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "id": "GET_WEATHER_FORECAST",
+      "category": "web_files_notifications",
+      "name_ar": "توقعات الطقس",
+      "canonical": "شلون بيكون الجو باجر",
+      "patterns": [
+        "شلون بيكون الجو باجر",
+        "توقعات الطقس",
+        "جيبلي توقع الجو",
+        "شنو حالة الجو الجاية",
+        "كيف بيكون الطقس بعد يومين"
+      ],
+      "generation_templates": [
+        "شلون بيكون الجو باجر",
+        "توقعات الطقس",
+        "جيبلي توقع الجو",
+        "شنو حالة الجو الجاية",
+        "كيف بيكون الطقس بعد يومين",
+        "تكدر شلون بيكون الجو باجر؟",
+        "تكدر توقعات الطقس؟",
+        "تكدر جيبلي توقع الجو؟"
+      ],
+      "entities": {
+        "required": [],
+        "optional": [
+          "place"
+        ]
+      },
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "id": "GET_CURRENT_LOCATION",
+      "category": "maps",
+      "name_ar": "الموقع الحالي",
+      "canonical": "وين موقعي هسه",
+      "patterns": [
+        "وين موقعي هسه",
+        "جيبلي موقعي الحالي",
+        "شنو احداثياتي هسه",
+        "حدد موقعي الحالي",
+        "وين انا هسه"
+      ],
+      "generation_templates": [
+        "وين موقعي هسه",
+        "جيبلي موقعي الحالي",
+        "شنو احداثياتي هسه",
+        "حدد موقعي الحالي",
+        "وين انا هسه",
+        "تكدر وين موقعي هسه؟",
+        "تكدر جيبلي موقعي الحالي؟",
+        "تكدر شنو احداثياتي هسه؟"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "id": "GET_ADDRESS_FROM_LOCATION",
+      "category": "maps",
+      "name_ar": "العنوان من الموقع",
+      "canonical": "شنو عنوان هذا الموقع",
+      "patterns": [
+        "شنو عنوان هذا الموقع",
+        "طلعلي العنوان من الموقع",
+        "حول الموقع لعنوان",
+        "شنو اسم هذا المكان بالضبط"
+      ],
+      "generation_templates": [
+        "شنو عنوان هذا الموقع",
+        "طلعلي العنوان من الموقع",
+        "حول الموقع لعنوان",
+        "شنو اسم هذا المكان بالضبط",
+        "تكدر شنو عنوان هذا الموقع؟",
+        "تكدر طلعلي العنوان من الموقع؟",
+        "تكدر حول الموقع لعنوان؟"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "id": "GET_MAPS_LINK",
+      "category": "maps",
+      "name_ar": "رابط خرائط",
+      "canonical": "سوي رابط خرائط",
+      "patterns": [
+        "سوي رابط خرائط لـ",
+        "اعمل لينك خرائط لـ",
+        "جيبلي رابط الموقع على الخرائط لـ",
+        "حول هذا المكان لرابط"
+      ],
+      "generation_templates": [
+        "سوي رابط خرائط ل{place}",
+        "اعمل لينك خرائط ل{place}",
+        "جيبلي رابط الموقع على الخرائط ل{place}",
+        "حول هذا المكان لرابط {place}",
+        "تكدر سوي رابط خرائط ل{place}؟",
+        "تكدر اعمل لينك خرائط ل{place}؟",
+        "تكدر جيبلي رابط الموقع على الخرائط ل{place}؟"
+      ],
+      "entities": {
+        "required": [
+          "place"
+        ],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "none",
+      "conflicts_with": [
+        "GET_DIRECTIONS_LINK",
+        "NAVIGATE_TO_PLACE"
+      ]
+    },
+    {
+      "id": "GET_DIRECTIONS_LINK",
+      "category": "maps",
+      "name_ar": "رابط اتجاهات",
+      "canonical": "سوي رابط اتجاهات",
+      "patterns": [
+        "سوي رابط اتجاهات لـ",
+        "اعمل لينك اتجاهات لـ",
+        "جيبلي رابط الطريق لـ",
+        "سوي مسار الى"
+      ],
+      "generation_templates": [
+        "سوي رابط اتجاهات ل{place}",
+        "اعمل لينك اتجاهات ل{place}",
+        "جيبلي رابط الطريق ل{place}",
+        "سوي مسار الى {place}",
+        "تكدر سوي رابط اتجاهات ل{place}؟",
+        "تكدر اعمل لينك اتجاهات ل{place}؟",
+        "تكدر جيبلي رابط الطريق ل{place}؟"
+      ],
+      "entities": {
+        "required": [
+          "place"
+        ],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "none",
+      "conflicts_with": [
+        "GET_MAPS_LINK",
+        "NAVIGATE_TO_PLACE"
+      ]
+    },
+    {
+      "id": "FIND_CALENDAR_EVENTS",
+      "category": "calendar_contacts",
+      "name_ar": "البحث عن مواعيد",
+      "canonical": "شنو مواعيدي",
+      "patterns": [
+        "شنو مواعيدي اليوم",
+        "عندي شنو مواعيد",
+        "دور على مواعيدي",
+        "وريني مواعيد اليوم",
+        "شنو عندي بالتقويم"
+      ],
+      "generation_templates": [
+        "شنو مواعيدي اليوم",
+        "عندي شنو مواعيد",
+        "دور على مواعيدي",
+        "وريني مواعيد اليوم",
+        "شنو عندي بالتقويم",
+        "تكدر شنو مواعيدي اليوم؟",
+        "تكدر عندي شنو مواعيد؟",
+        "تكدر دور على مواعيدي؟"
+      ],
+      "entities": {
+        "required": [],
+        "optional": [
+          "date"
+        ]
+      },
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "id": "SEND_EMAIL",
+      "category": "messaging",
+      "name_ar": "إرسال ايميل",
+      "canonical": "ارسل ايميل",
+      "patterns": [
+        "ارسل ايميل لـ",
+        "دز ايميل لـ",
+        "ابعث بريد الكتروني لـ",
+        "اكتب ايميل لـ"
+      ],
+      "generation_templates": [
+        "ارسل ايميل لـ {contact} بعنوان {title} ومضمونها {message_text}",
+        "دز ايميل لـ {contact} بعنوان {title} ومضمونها {message_text}",
+        "ابعث بريد الكتروني لـ {contact} بعنوان {title} ومضمونها {message_text}",
+        "اكتب ايميل لـ {contact} بعنوان {title} ومضمونها {message_text}",
+        "تكدر ارسل ايميل لـ {contact} بعنوان {title} ومضمونها {message_text}؟",
+        "تكدر دز ايميل لـ {contact} بعنوان {title} ومضمونها {message_text}؟",
+        "تكدر ابعث بريد الكتروني لـ {contact} بعنوان {title} ومضمونها {message_text}؟"
+      ],
+      "entities": {
+        "required": [
+          "contact",
+          "title",
+          "message_text"
+        ],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "confirmation_recommended"
+    },
+    {
+      "id": "SHARE_CONTENT",
+      "category": "web_files_notifications",
+      "name_ar": "مشاركة",
+      "canonical": "شارك هذا",
+      "patterns": [
+        "شارك هذا",
+        "شيرلي هذا",
+        "سوي مشاركة لهذا",
+        "ارسل هذا لتطبيق ثاني",
+        "شير هذا الملف"
+      ],
+      "generation_templates": [
+        "شارك هذا",
+        "شيرلي هذا",
+        "سوي مشاركة لهذا",
+        "ارسل هذا لتطبيق ثاني",
+        "شير هذا الملف",
+        "تكدر شارك هذا؟",
+        "تكدر شيرلي هذا؟",
+        "تكدر سوي مشاركة لهذا؟"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "id": "GET_URL_CONTENTS",
+      "category": "web_files_notifications",
+      "name_ar": "محتوى رابط",
+      "canonical": "جيب محتوى الرابط",
+      "patterns": [
+        "جيب محتوى الرابط",
+        "طلعلي محتوى الموقع",
+        "اقرا محتوى الرابط",
+        "حمل محتوى الصفحة"
+      ],
+      "generation_templates": [
+        "جيب محتوى الرابط {url}",
+        "طلعلي محتوى الموقع {url}",
+        "اقرا محتوى الرابط {url}",
+        "حمل محتوى الصفحة {url}",
+        "تكدر جيب محتوى الرابط {url}؟",
+        "تكدر طلعلي محتوى الموقع {url}؟",
+        "تكدر اقرا محتوى الرابط {url}؟"
+      ],
+      "entities": {
+        "required": [
+          "url"
+        ],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "id": "MAKE_PDF",
+      "category": "web_files_notifications",
+      "name_ar": "إنشاء PDF",
+      "canonical": "حول هذا لملف PDF",
+      "patterns": [
+        "حول هذا لملف PDF",
+        "اعمل PDF من هذا",
+        "سوي ملف بي دي اف",
+        "حولها لبي دي اف"
+      ],
+      "generation_templates": [
+        "حول هذا لملف PDF",
+        "اعمل PDF من هذا",
+        "سوي ملف بي دي اف",
+        "حولها لبي دي اف",
+        "تكدر حول هذا لملف PDF؟",
+        "تكدر اعمل PDF من هذا؟",
+        "تكدر سوي ملف بي دي اف؟"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "id": "CALCULATE_MATH",
+      "category": "utility",
+      "name_ar": "حساب",
+      "canonical": "احسبلي",
+      "patterns": [
+        "احسبلي",
+        "سويلي حساب",
+        "كم يساوي",
+        "احسب",
+        "طلعلي نتيجة",
+        "حلها حسابيًا"
+      ],
+      "generation_templates": [
+        "احسبلي {math_expression}",
+        "سويلي حساب {math_expression}",
+        "كم يساوي {math_expression}",
+        "احسب {math_expression}",
+        "طلعلي نتيجة {math_expression}",
+        "حلها حسابيًا {math_expression}",
+        "تكدر احسبلي {math_expression}؟",
+        "تكدر سويلي حساب {math_expression}؟",
+        "تكدر كم يساوي {math_expression}؟"
+      ],
+      "entities": {
+        "required": [
+          "math_expression"
+        ],
         "optional": []
       },
       "priority": 2,

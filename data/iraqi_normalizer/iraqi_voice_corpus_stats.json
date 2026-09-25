@@ -1,19 +1,19 @@
 {
-  "total_intents": 61,
-  "total_utterances": 5002,
+  "total_intents": 94,
+  "total_utterances": 7708,
   "min_per_intent": 82,
   "max_per_intent": 82,
-  "unique_utterances": 5002,
-  "unique_normalized_utterances": 5002,
+  "unique_utterances": 7708,
+  "unique_normalized_utterances": 7708,
   "duplicate_count": 0,
   "normalized_duplicate_count": 0,
   "cross_intent_collision_count": 0,
   "ambiguous_candidate_count": 7,
   "rejected_count": 7,
   "split_sizes": {
-    "train": 4026,
-    "validation": 488,
-    "test": 488
+    "train": 6204,
+    "validation": 752,
+    "test": 752
   },
   "schema_validation_errors": 0,
   "utterance_record_validation_errors": 0,
