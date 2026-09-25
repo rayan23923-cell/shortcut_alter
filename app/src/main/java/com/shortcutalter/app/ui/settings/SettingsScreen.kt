@@ -13,10 +13,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -38,6 +40,8 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.shortcutalter.app.R
 import com.shortcutalter.app.i18n.localizedLabel
+import com.shortcutalter.app.speech.SpeechEngineKind
+import com.shortcutalter.app.speech.VoskModelCatalog
 import com.shortcutalter.app.trigger.QuickRunStore
 import com.shortcutalter.app.trigger.ShakeTriggerStore
 import com.shortcutalter.app.trigger.TtsStore
@@ -171,6 +175,85 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
                         onClick = { viewModel.toggleVoicePack(pack.code, pack.code !in viewModel.enabledVoicePacks) },
                         label = { Text(pack.displayName) },
                     )
+                }
+            }
+
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.settings_speech_engine_title)) },
+                supportingContent = { Text(stringResource(R.string.settings_speech_engine_desc)) },
+            )
+            LazyRow(modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 8.dp)) {
+                items(listOf(SpeechEngineKind.SYSTEM, SpeechEngineKind.VOSK_OFFLINE)) { kind ->
+                    FilterChip(
+                        modifier = Modifier.padding(end = 8.dp),
+                        selected = viewModel.speechEngineKind == kind,
+                        onClick = { viewModel.chooseSpeechEngine(kind) },
+                        label = {
+                            Text(
+                                stringResource(
+                                    if (kind == SpeechEngineKind.SYSTEM) R.string.speech_engine_system
+                                    else R.string.speech_engine_vosk_offline,
+                                ),
+                            )
+                        },
+                    )
+                }
+            }
+
+            if (viewModel.speechEngineKind == SpeechEngineKind.VOSK_OFFLINE) {
+                ListItem(
+                    headlineContent = { Text(stringResource(R.string.settings_vosk_language_title)) },
+                    supportingContent = { Text(stringResource(R.string.settings_vosk_language_desc)) },
+                )
+                LazyRow(modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp)) {
+                    items(VoskModelCatalog.models) { model ->
+                        FilterChip(
+                            modifier = Modifier.padding(end = 8.dp),
+                            selected = viewModel.voskLanguageCode == model.languageCode,
+                            onClick = { viewModel.chooseVoskLanguage(model.languageCode) },
+                            label = { Text(model.displayName) },
+                        )
+                    }
+                }
+                VoskModelCatalog.byLanguageCode(viewModel.voskLanguageCode)?.let { model ->
+                    val state = viewModel.voskModelStates[model.languageCode]
+                    Column(modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 8.dp)) {
+                        when {
+                            state?.isDownloading == true -> {
+                                LinearProgressIndicator(
+                                    progress = { state.progress },
+                                    modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
+                                )
+                                Text(stringResource(R.string.vosk_model_downloading), style = MaterialTheme.typography.bodySmall)
+                            }
+                            state?.isDownloaded == true -> {
+                                Row {
+                                    Text(
+                                        stringResource(R.string.vosk_model_downloaded),
+                                        modifier = Modifier.padding(top = 12.dp, end = 8.dp),
+                                    )
+                                    TextButton(onClick = { viewModel.deleteVoskModel(model) }) {
+                                        Text(stringResource(R.string.vosk_model_delete))
+                                    }
+                                }
+                            }
+                            else -> {
+                                Row {
+                                    Button(onClick = { viewModel.downloadVoskModel(model) }) {
+                                        Text(stringResource(R.string.vosk_model_download))
+                                    }
+                                    Text(
+                                        stringResource(R.string.vosk_model_size_hint, model.approxSizeMb),
+                                        modifier = Modifier.padding(start = 8.dp, top = 12.dp),
+                                        style = MaterialTheme.typography.bodySmall,
+                                    )
+                                }
+                            }
+                        }
+                        state?.error?.let {
+                            Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
                 }
             }
 

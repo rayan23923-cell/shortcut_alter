@@ -22,6 +22,7 @@ import com.shortcutalter.app.platform.PhotoCapture
 import com.shortcutalter.app.platform.PhotoPicker
 import com.shortcutalter.app.platform.PlatformActionRegistry
 import com.shortcutalter.app.platform.permissions.PermissionGate
+import com.shortcutalter.app.speech.SpeechEngineStore
 import com.shortcutalter.app.trigger.AiSettingsStore
 import com.shortcutalter.app.trigger.AirplaneModeTriggerStore
 import com.shortcutalter.app.trigger.BluetoothEventStore
@@ -65,6 +66,11 @@ import java.io.File
  * a second build variant or a scoped (per-screen) dependency shows up.
  */
 class AppContainer(context: Context) {
+    /** Safe to retain past any single Activity's lifetime, unlike [context] itself —
+     * needed by [SettingsViewModel.Factory] for the offline-speech-model calls
+     * ([VoskModelManager]) it makes directly rather than through a dedicated store. */
+    val appContext: Context = context.applicationContext
+
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     val permissionGate = PermissionGate(
@@ -130,6 +136,8 @@ class AppContainer(context: Context) {
     val voiceBorderStore = VoiceBorderStore(context)
 
     val voiceLanguageStore = VoiceLanguageStore(context)
+
+    val speechEngineStore = SpeechEngineStore(context)
 
     val onboardingStore = OnboardingStore(context)
 

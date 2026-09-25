@@ -197,6 +197,8 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
             composable(Routes.SETTINGS) {
                 val settingsViewModel: SettingsViewModel = viewModel(
                     factory = SettingsViewModel.Factory(
+                        container.appContext,
+                        container.speechEngineStore,
                         container.floatingButtonStore,
                         container.voiceBorderStore,
                         container.shakeTriggerStore,

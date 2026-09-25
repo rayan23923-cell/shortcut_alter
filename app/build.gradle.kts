@@ -71,6 +71,15 @@ dependencies {
     implementation(libs.mlkit.language.id)
     implementation(libs.androidx.security.crypto)
 
+    // Offline speech recognition (Vosk, see app/.../speech/) — the JNA `@aar` artifact
+    // is spelled out with its exact coordinate string (matching alphacep's own official
+    // demo app) rather than through the version catalog, because the `@aar` packaging
+    // suffix is a Gradle short-hand notation the catalog's plain `module = "g:a"` form
+    // can't express; vosk-android needs its native bindings resolved as an AAR, not the
+    // plain (non-Android) jna jar Gradle would otherwise pick.
+    implementation(libs.vosk.android)
+    implementation("net.java.dev.jna:jna:5.18.1@aar")
+
     testImplementation(kotlin("test"))
     testImplementation(libs.kotlinx.coroutines.test)
     androidTestImplementation(platform(libs.compose.bom))

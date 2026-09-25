@@ -106,6 +106,7 @@
          Arabic/English setting like the rest of the app's UI chrome. -->
     <string name="voice_needs_mic">Needs microphone access to listen</string>
     <string name="voice_no_recognizer">No speech recognizer available on this device</string>
+    <string name="voice_offline_model_missing">Offline speech model isn\'t downloaded yet — go to Settings to download it, or switch back to the system recognizer</string>
     <string name="voice_listening">Listening…</string>
     <string name="voice_speak_now">Speak now clearly</string>
 
@@ -252,6 +253,18 @@
     <string name="settings_headset_desc">Hold the headset\'s play/pause or hook button to run a shortcut by voice, the same as long-pressing the floating button. Only catches the button reliably when nothing else is actively playing audio.</string>
     <string name="settings_voice_packs_title">Voice command language packs</string>
     <string name="settings_voice_packs_desc">Which languages/dialects a typed or spoken shortcut name is matched against.</string>
+
+    <string name="settings_speech_engine_title">Speech recognition</string>
+    <string name="settings_speech_engine_desc">How your voice is turned into text when you use a voice command.</string>
+    <string name="speech_engine_system">System (may need internet)</string>
+    <string name="speech_engine_vosk_offline">Local — works offline</string>
+    <string name="settings_vosk_language_title">Offline model language</string>
+    <string name="settings_vosk_language_desc">Download a small speech model once to recognize this language with no internet connection.</string>
+    <string name="vosk_model_size_hint">~%1$d MB</string>
+    <string name="vosk_model_download">Download</string>
+    <string name="vosk_model_delete">Delete</string>
+    <string name="vosk_model_downloaded">Downloaded</string>
+    <string name="vosk_model_downloading">Downloading…</string>
     <string name="settings_theme_title">Theme</string>
     <string name="settings_theme_desc">Follow the system setting, or force light/dark mode.</string>
     <string name="settings_floating_button_title">Floating shortcut button</string>

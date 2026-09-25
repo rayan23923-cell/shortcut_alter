@@ -1,11 +1,8 @@
 package com.shortcutalter.app.widget
 
 import android.Manifest
-import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
-import android.speech.RecognitionListener
-import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -49,6 +46,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import com.shortcutalter.app.R
+import com.shortcutalter.app.speech.SpeechErrorKind
+import com.shortcutalter.app.speech.SpeechEngineKind
+import com.shortcutalter.app.speech.SpeechEngineStore
+import com.shortcutalter.app.speech.SpeechSession
+import com.shortcutalter.app.speech.SpeechSessionListener
+import com.shortcutalter.app.speech.SystemSpeechSession
+import com.shortcutalter.app.speech.VoskModelCatalog
+import com.shortcutalter.app.speech.VoskModelManager
+import com.shortcutalter.app.speech.VoskSpeechSession
 import com.shortcutalter.app.trigger.QuickRunExecutor
 import com.shortcutalter.app.trigger.QuickRunOutcome
 import com.shortcutalter.app.trigger.VoiceBorderStore
@@ -69,10 +75,11 @@ import java.util.Locale
  * notification path) does the actual matching and running/queuing.
  */
 class VoiceRunActivity : ComponentActivity() {
-    private var recognizer: SpeechRecognizer? = null
+    private var session: SpeechSession? = null
     private var level by mutableFloatStateOf(0f)
     private var heardText by mutableStateOf("")
     private val feedback by lazy { VoiceFeedback(this) }
+    private val speechEngineStore by lazy { SpeechEngineStore(this) }
 
     private val requestMic = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) {
@@ -85,10 +92,22 @@ class VoiceRunActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (!SpeechRecognizer.isRecognitionAvailable(this)) {
+        // Only the system engine depends on Android's own recognizer service being present
+        // at all — Vosk brings its own model, so that check would wrongly block offline
+        // mode on a device/ROM with no Google/system recognizer installed.
+        val usingSystemEngine = speechEngineStore.engineKind == SpeechEngineKind.SYSTEM
+        if (usingSystemEngine && !SpeechRecognizer.isRecognitionAvailable(this)) {
             Toast.makeText(this, getString(R.string.voice_no_recognizer), Toast.LENGTH_SHORT).show()
             finish()
             return
+        }
+        if (!usingSystemEngine) {
+            val model = VoskModelCatalog.byLanguageCode(speechEngineStore.voskLanguageCode)
+            if (model == null || !VoskModelManager.isDownloaded(this, model)) {
+                Toast.makeText(this, getString(R.string.voice_offline_model_missing), Toast.LENGTH_LONG).show()
+                finish()
+                return
+            }
         }
         val borderStore = VoiceBorderStore(this)
         setContent {
@@ -109,68 +128,57 @@ class VoiceRunActivity : ComponentActivity() {
         }
     }
 
-    private fun startListening() {
-        val r = SpeechRecognizer.createSpeechRecognizer(this)
-        recognizer = r
-        r.setRecognitionListener(object : RecognitionListener {
-            override fun onReadyForSpeech(params: Bundle?) {}
-            override fun onBeginningOfSpeech() {}
-
-            override fun onRmsChanged(rmsdB: Float) {
-                // SpeechRecognizer's own indicator level, not a calibrated scale — roughly
-                // -2 (near-silence) to 10+ (loud) in practice on real devices/mics.
-                level = (rmsdB / 10f).coerceIn(0f, 1f)
+    /** Builds whichever [SpeechSession] Settings has selected (see [SpeechEngineStore])
+     * and starts it — the engine choice is read fresh here rather than cached in
+     * `onCreate`, so a session always reflects whatever was picked most recently. */
+    private fun startListening() = lifecycleScope.launch {
+        val engineKind = speechEngineStore.engineKind
+        val newSession = if (engineKind == SpeechEngineKind.SYSTEM) {
+            SystemSpeechSession(this@VoiceRunActivity)
+        } else {
+            val model = VoskModelCatalog.byLanguageCode(speechEngineStore.voskLanguageCode)
+                ?: VoskModelCatalog.models.first()
+            VoskSpeechSession(this@VoiceRunActivity, model)
+        }
+        session = newSession
+        newSession.start(object : SpeechSessionListener {
+            override fun onPartialText(text: String) {
+                heardText = text
             }
 
-            override fun onBufferReceived(buffer: ByteArray?) {}
-
-            override fun onEndOfSpeech() {
-                level = 0f
+            override fun onFinalText(text: String) {
+                // Android's SpeechRecognizer auto-stops itself once it delivers a final
+                // result, but Vosk's SpeechService keeps the mic open (it's built for
+                // continuous listening) — stopped explicitly here so it doesn't keep
+                // capturing audio through the "resolve the match, speak the outcome"
+                // phase that follows, for both engines alike.
+                session?.stop()
+                heardText = text
+                resolveAndFinish(text)
             }
 
-            override fun onError(error: Int) {
+            override fun onLevelChanged(level: Float) {
+                this@VoiceRunActivity.level = level
+            }
+
+            override fun onError(kind: SpeechErrorKind, detail: String?) {
+                session?.stop()
                 // Detects language from whatever was heard before the error, if anything
                 // (e.g. speech started then a network blip cut it off) — falls back to the
                 // device's own language for a "nothing was heard at all" error, which is the
                 // best guess available with no spoken text to go by.
                 val locale = if (heardText.isNotBlank()) VoiceMessages.detectLanguage(heardText) else Locale.getDefault()
-                finishWithFeedback(errorMessage(error, locale), locale)
+                finishWithFeedback(errorMessage(kind, locale), locale)
             }
-
-            override fun onPartialResults(partialResults: Bundle?) {
-                partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()?.let {
-                    heardText = it
-                }
-            }
-
-            override fun onResults(results: Bundle?) {
-                val text = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()
-                if (text.isNullOrBlank()) {
-                    val locale = Locale.getDefault()
-                    finishWithFeedback(VoiceMessages.didNotCatch(locale), locale)
-                    return
-                }
-                heardText = text
-                resolveAndFinish(text)
-            }
-
-            override fun onEvent(eventType: Int, params: Bundle?) {}
         })
-        r.startListening(
-            Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
-                putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale.getDefault())
-                putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
-            },
-        )
     }
 
-    private fun errorMessage(error: Int, locale: Locale): String = when (error) {
-        SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> VoiceMessages.didNotCatch(locale)
-        SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> VoiceMessages.networkError(locale)
-        SpeechRecognizer.ERROR_AUDIO -> VoiceMessages.microphoneError(locale)
-        SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> VoiceMessages.needsMicPermission(locale)
-        else -> VoiceMessages.recognitionError(locale)
+    private fun errorMessage(kind: SpeechErrorKind, locale: Locale): String = when (kind) {
+        SpeechErrorKind.NO_MATCH -> VoiceMessages.didNotCatch(locale)
+        SpeechErrorKind.NETWORK -> VoiceMessages.networkError(locale)
+        SpeechErrorKind.AUDIO -> VoiceMessages.microphoneError(locale)
+        SpeechErrorKind.PERMISSION -> VoiceMessages.needsMicPermission(locale)
+        SpeechErrorKind.OTHER -> VoiceMessages.recognitionError(locale)
     }
 
     /** Holds the raw transcription on screen briefly before switching to the resolved
@@ -207,7 +215,7 @@ class VoiceRunActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
-        recognizer?.destroy()
+        session?.release()
         feedback.release()
         super.onDestroy()
     }
