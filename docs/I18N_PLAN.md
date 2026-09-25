@@ -34,13 +34,19 @@ Android) — لا وصول لموارد `strings.xml` هناك إطلاقاً. �
 | بنية `strings.xml`/`values-ar` لكل الإجراءات (~92 نوعاً: عنوان+وصف) | ✅ |
 | بنية `strings.xml`/`values-ar` لأسماء الفئات (`ActionCategory`، 10) | ✅ |
 | `ActionCatalogLocalization.kt` (خرائط + دوال امتداد) | ✅ |
-| `ActionPickerScreen` مربوطة بالكامل (بحث، فئات، عناوين، أوصاف، شريط الأدوات) | ✅ |
-| بقية الشاشات المستهلكة لـ`.title`/`.description` (`EditorScreen`،
-  `StepParamSheet`، `LibraryScreen` إن وُجد، `ShortcutDetailScreen`) | ⏳ قيد التنفيذ |
+| كل الشاشات المستهلكة لـ`.title`/`.description`: `ActionPickerScreen`،
+  `EditorScreen`، `StepParamSheet`، `ShortcutDetailScreen` | ✅ |
+| نصوص واجهة الشاشات الرئيسية: Home، Library، More، Settings، Onboarding،
+  ShortcutDetail، Editor، StepParamSheet (غير تسميات المعاملات)،
+  VoiceRunActivity، Messages، Widgets، TypeRunActivity/QuickRunReceiver
+  (نص إشعار التشغيل السريع، وُحِّد بدالة مشتركة واحدة بدل نسختين) | ✅ |
 | تسميات المعاملات (`ParamSpec.label`) والخيارات (`choices`) لكل الـ92
   إجراءً | ❌ لم تبدأ — حجم إضافي كبير (كل معامل/خيار بكل إجراء) |
-| نصوص واجهة كل شاشة أخرى (Home/Library/Settings/More/Onboarding/Detail/
-  Editor/VoiceRun/Messages/Widgets...) | ⏳ قيد التنفيذ، شاشة بشاشة |
+| شاشات/خدمات أقل ظهوراً لم تُترجَم بعد: `IconPickerDialog`، `RunHost`/
+  `ResultBanner`، اسم قناة الإشعارات بـ`NotificationActions`، أنشطة
+  الودجت المضيفة (`WidgetConfigActivity`/`TilePickerActivity`/
+  `RunShortcutActivity`)، `FloatingButtonService`، `QuickRunNotification`
+  (عناوين/أزرار الإشعار الثابت)، `VoiceNoteRecordingService` | ❌ لم تبدأ |
 | تبديل لغة فعلي بالتطبيق (مستقل عن لغة نظام الجهاز) | ❌ لم يُطلب صراحة —
   الافتراض الحالي: يتبع لغة نظام Android (`values-ar` تُطبَّق تلقائياً
   لو لغة الجهاز عربية) |

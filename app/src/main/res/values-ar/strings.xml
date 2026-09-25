@@ -128,6 +128,11 @@
     <string name="quickrun_dialog_title">تشغيل اختصار</string>
     <string name="quickrun_dialog_label">اسم الاختصار</string>
 
+    <string name="run_choose_default">اختيار</string>
+    <string name="run_yes">نعم</string>
+    <string name="run_result">النتيجة</string>
+    <string name="run_dismiss">إغلاق</string>
+
     <string name="detail_title">تفاصيل الاختصار</string>
     <string name="detail_deleted">تم حذف هذا الاختصار</string>
     <string name="detail_actions_header">الإجراءات</string>

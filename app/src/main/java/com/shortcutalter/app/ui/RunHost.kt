@@ -8,9 +8,11 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import coil.compose.rememberAsyncImagePainter
+import com.shortcutalter.app.R
 import com.shortcutalter.core.engine.UserInteraction
 import com.shortcutalter.core.engine.Value
 import kotlinx.coroutines.channels.Channel
@@ -69,7 +71,7 @@ fun RunPromptHost(interaction: ComposeUserInteraction) {
                     Spacer(Modifier.height(12.dp))
                     ValueContent(prompt.value)
                     Spacer(Modifier.height(20.dp))
-                    Button(onClick = { prompt.ack.trySend(Unit) }, modifier = Modifier.align(Alignment.End)) { Text("OK") }
+                    Button(onClick = { prompt.ack.trySend(Unit) }, modifier = Modifier.align(Alignment.End)) { Text(stringResource(R.string.common_ok)) }
                 }
             }
         }
@@ -80,14 +82,14 @@ fun RunPromptHost(interaction: ComposeUserInteraction) {
                 onDismissRequest = { prompt.reply.trySend(null) },
                 title = { Text(prompt.prompt) },
                 text = { OutlinedTextField(value = text, onValueChange = { text = it }, singleLine = true) },
-                confirmButton = { TextButton(onClick = { prompt.reply.trySend(text) }) { Text("OK") } },
-                dismissButton = { TextButton(onClick = { prompt.reply.trySend(null) }) { Text("Cancel") } },
+                confirmButton = { TextButton(onClick = { prompt.reply.trySend(text) }) { Text(stringResource(R.string.common_ok)) } },
+                dismissButton = { TextButton(onClick = { prompt.reply.trySend(null) }) { Text(stringResource(R.string.common_cancel)) } },
             )
         }
 
         is PendingPrompt.Choose -> AlertDialog(
             onDismissRequest = { prompt.reply.trySend(null) },
-            title = { Text(prompt.prompt.ifBlank { "Choose" }) },
+            title = { Text(prompt.prompt.ifBlank { stringResource(R.string.run_choose_default) }) },
             text = {
                 Column {
                     prompt.items.forEachIndexed { i, item ->
@@ -96,15 +98,15 @@ fun RunPromptHost(interaction: ComposeUserInteraction) {
                 }
             },
             confirmButton = {},
-            dismissButton = { TextButton(onClick = { prompt.reply.trySend(null) }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { prompt.reply.trySend(null) }) { Text(stringResource(R.string.common_cancel)) } },
         )
 
         is PendingPrompt.Confirm -> AlertDialog(
             onDismissRequest = { prompt.reply.trySend(false) },
             title = { Text(prompt.title) },
             text = { Text(prompt.detail) },
-            confirmButton = { TextButton(onClick = { prompt.reply.trySend(true) }) { Text("Yes") } },
-            dismissButton = { TextButton(onClick = { prompt.reply.trySend(false) }) { Text("Cancel") } },
+            confirmButton = { TextButton(onClick = { prompt.reply.trySend(true) }) { Text(stringResource(R.string.run_yes)) } },
+            dismissButton = { TextButton(onClick = { prompt.reply.trySend(false) }) { Text(stringResource(R.string.common_cancel)) } },
         )
     }
 }
@@ -132,9 +134,9 @@ private fun ValueContent(value: Value) {
 fun RunResultDialog(value: Value, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Result") },
+        title = { Text(stringResource(R.string.run_result)) },
         text = { ValueContent(value) },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("OK") } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_ok)) } },
     )
 }
 
@@ -150,11 +152,11 @@ fun ResultBanner(value: Value, onDismiss: () -> Unit, modifier: Modifier = Modif
     ElevatedCard(modifier = modifier) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.Top) {
             Column(Modifier.weight(1f)) {
-                Text("Result", style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.run_result), style = MaterialTheme.typography.labelLarge)
                 Spacer(Modifier.height(4.dp))
                 ValueContent(value)
             }
-            IconButton(onClick = onDismiss) { Icon(Icons.Default.Close, "Dismiss") }
+            IconButton(onClick = onDismiss) { Icon(Icons.Default.Close, stringResource(R.string.run_dismiss)) }
         }
     }
 }

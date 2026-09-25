@@ -141,6 +141,12 @@
     <string name="quickrun_dialog_title">Run a shortcut</string>
     <string name="quickrun_dialog_label">Shortcut name</string>
 
+    <!-- i18n: RunHost.kt chrome (run-time prompt dialogs + result banner/dialog). -->
+    <string name="run_choose_default">Choose</string>
+    <string name="run_yes">Yes</string>
+    <string name="run_result">Result</string>
+    <string name="run_dismiss">Dismiss</string>
+
     <!-- i18n: ShortcutDetailScreen chrome. -->
     <string name="detail_title">Shortcut Details</string>
     <string name="detail_deleted">This shortcut was deleted</string>
