@@ -15,7 +15,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.shortcutalter.app.R
+import com.shortcutalter.app.i18n.localizedDescription
+import com.shortcutalter.app.i18n.localizedTitle
 import com.shortcutalter.core.engine.ActionRegistry
 import com.shortcutalter.core.model.ActionCategory
 import com.shortcutalter.core.model.ActionDefinition
@@ -28,6 +33,7 @@ fun ActionPickerScreen(
     onPick: (ActionDefinition) -> Unit,
     onBack: () -> Unit,
 ) {
+    val context = LocalContext.current
     var query by remember { mutableStateOf("") }
     // Only categories with at least one registered action get a tab, same idea as iOS
     // Shortcuts' app/category filter row in its own "Add Action" search sheet.
@@ -39,16 +45,20 @@ fun ActionPickerScreen(
     val byCategory = remember(selectedCategory, registry) {
         selectedCategory?.let { cat -> registry.catalog.filter { it.category == cat } } ?: registry.catalog
     }
-    val results = remember(query, byCategory) {
+    val results = remember(query, byCategory, context) {
         val q = query.trim()
-        if (q.isEmpty()) null else byCategory.filter { it.title.contains(q, true) || it.description.contains(q, true) }
+        if (q.isEmpty()) null else byCategory.filter {
+            it.localizedTitle(context).contains(q, true) || it.localizedDescription(context).contains(q, true)
+        }
     }
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Add Action") },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
+                title = { Text(stringResource(R.string.picker_title)) },
+                navigationIcon = {
+                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.action_back)) }
+                },
             )
         },
     ) { padding ->
@@ -56,7 +66,7 @@ fun ActionPickerScreen(
             OutlinedTextField(
                 value = query,
                 onValueChange = { query = it },
-                placeholder = { Text("Search actions") },
+                placeholder = { Text(stringResource(R.string.picker_search_placeholder)) },
                 leadingIcon = { Icon(Icons.Default.Search, null) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth().padding(16.dp, 8.dp),
@@ -72,7 +82,7 @@ fun ActionPickerScreen(
                 if (searching) {
                     val matches = results.orEmpty()
                     if (matches.isEmpty()) {
-                        item { Text("No actions match \"$query\"", modifier = Modifier.padding(16.dp)) }
+                        item { Text(stringResource(R.string.picker_no_matches, query), modifier = Modifier.padding(16.dp)) }
                     } else {
                         items(matches) { action -> ActionRow(action) { onPick(action) } }
                     }
@@ -82,7 +92,7 @@ fun ActionPickerScreen(
                     if (recent.isNotEmpty()) {
                         item {
                             Text(
-                                "Recent",
+                                stringResource(R.string.picker_recent),
                                 style = MaterialTheme.typography.labelLarge,
                                 modifier = Modifier.padding(16.dp, 12.dp, 16.dp, 4.dp),
                             )
@@ -92,7 +102,7 @@ fun ActionPickerScreen(
                     registry.catalog.groupBy { it.category }.forEach { (category, actions) ->
                         item {
                             Text(
-                                category.title,
+                                category.localizedTitle(context),
                                 style = MaterialTheme.typography.labelLarge,
                                 modifier = Modifier.padding(16.dp, 12.dp, 16.dp, 4.dp),
                             )
@@ -117,7 +127,7 @@ private fun TipFooter() {
         Icon(Icons.Default.Lightbulb, null, tint = MaterialTheme.colorScheme.primary)
         Spacer(Modifier.width(12.dp))
         Text(
-            "You can add more than one action to build a complete shortcut",
+            stringResource(R.string.picker_tip_footer),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -132,10 +142,12 @@ private fun CategoryTabs(
     selected: ActionCategory?,
     onSelect: (ActionCategory?) -> Unit,
 ) {
+    val context = LocalContext.current
+    val allLabel = stringResource(R.string.picker_category_all)
     LazyRowChips(
         items = listOf(null) + categories,
         selected = selected,
-        label = { it?.title ?: "All" },
+        label = { it?.localizedTitle(context) ?: allLabel },
         onSelect = onSelect,
     )
 }
@@ -158,9 +170,10 @@ private fun <T> LazyRowChips(items: List<T>, selected: T, label: (T) -> String, 
 
 @Composable
 private fun ActionRow(action: ActionDefinition, onClick: () -> Unit) {
+    val context = LocalContext.current
     ListItem(
-        headlineContent = { Text(action.title) },
-        supportingContent = { Text(action.description) },
+        headlineContent = { Text(action.localizedTitle(context)) },
+        supportingContent = { Text(action.localizedDescription(context)) },
         modifier = Modifier.clickable(onClick = onClick),
     )
 }
