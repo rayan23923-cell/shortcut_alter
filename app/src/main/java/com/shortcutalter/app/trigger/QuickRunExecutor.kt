@@ -3,6 +3,7 @@ package com.shortcutalter.app.trigger
 import android.app.KeyguardManager
 import android.content.Context
 import com.shortcutalter.app.ShortcutAlterApp
+import com.shortcutalter.app.nlu.IraqiIntentCommand
 import com.shortcutalter.app.widget.HeadlessUserInteraction
 import com.shortcutalter.core.engine.Value
 
@@ -13,8 +14,11 @@ import com.shortcutalter.core.engine.Value
  * unlocked or queues it for [UnlockPendingRunReceiver] if locked, exactly like the app's own
  * "never run anything sight-unseen on a locked screen" rule already required. When nothing
  * in the library matches, [SmartCommand] gets a turn (arithmetic, "call so-and-so"...), then
- * — only if that also finds nothing — [com.shortcutalter.app.ai.AiCommandFallback] (Phase 8
- * of docs/SMART_AI_PLAN.md) gets a last try at resolving dialect speech no registered
+ * [com.shortcutalter.app.nlu.IraqiIntentCommand] (Phase 11 of docs/SMART_AI_PLAN.md — the
+ * ~94-intent Iraqi Arabic catalog built in `data/iraqi_normalizer/`, e.g. "افتح الكاميرا"/
+ * "سويلي منبه الساعة تسعة الصبح") gets the next turn, then — only if that also finds nothing
+ * — [com.shortcutalter.app.ai.AiCommandFallback] (Phase 8 of docs/SMART_AI_PLAN.md) gets a
+ * last try at resolving dialect speech no registered
  * [com.shortcutalter.app.voice.VoiceLanguagePack] covers, before this gives up as
  * [QuickRunOutcome.NoMatch] — same fallback order [QuickRunReceiver] used before this was
  * pulled out of it, so the voice UI can react to the actual [QuickRunOutcome] instead of
@@ -35,6 +39,7 @@ object QuickRunExecutor {
 
         val shortcut = QuickRunMatcher.match(query, shortcuts, fuzzySensitivity, enabledPacks) ?: run {
             if (SmartCommand.tryHandle(context, query)) return QuickRunOutcome.SmartHandled
+            if (IraqiIntentCommand.tryHandle(context, query)) return QuickRunOutcome.SmartHandled
             val aiMatchedName = container.aiCommandFallback.resolve(query, shortcuts.map { it.name })
             shortcuts.firstOrNull { it.name.equals(aiMatchedName, ignoreCase = true) }
         } ?: return QuickRunOutcome.NoMatch

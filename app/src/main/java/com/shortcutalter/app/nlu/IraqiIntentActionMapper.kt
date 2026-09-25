@@ -1,0 +1,137 @@
+package com.shortcutalter.app.nlu
+
+import com.shortcutalter.core.model.ActionStep
+
+/**
+ * Maps a matched [IraqiIntent] id + its leftover entity text (from
+ * [IraqiIntentMatcher.Match]) to the concrete [ActionStep]s that carry it out — reusing
+ * exactly the same platform actions (and whatever permission/confirmation handling they
+ * already have) every other shortcut step goes through, via
+ * [com.shortcutalter.app.trigger.runEphemeralShortcut].
+ *
+ * Deliberately covers a curated subset of the full ~94-intent catalog in
+ * `data/iraqi_normalizer/`, not all of it. Left unmapped (returns `null`, so
+ * [IraqiIntentCommand] falls through exactly as if the query hadn't matched anything):
+ * - Intents needing more than one entity slot with no reliable connector to split the
+ *   remainder text on (`SEND_EMAIL`, `CREATE_CALENDAR_EVENT`, `FIND_CALENDAR_EVENTS`,
+ *   `SEND_SMS`/`COMPOSE_SMS`/`WHATSAPP_MESSAGE`/`TELEGRAM_MESSAGE`).
+ * - The various `OPEN_*_SETTINGS` screen-openers — this app has no generic "open this one
+ *   specific system settings screen" action, only the two Quick Settings panels below.
+ * - Meta/control intents tied to voice-session state, not a runnable step on their own
+ *   (`CONFIRM`, `CANCEL`, `REPEAT_LAST`, `STOP_EXECUTION`).
+ * - A handful needing a source (image/text) this app has no way to invent from a bare voice
+ *   command (`SAVE_TO_GALLERY`, `MAKE_PDF`, `SHARE_CONTENT`, `GET_ADDRESS_FROM_LOCATION`).
+ *
+ * A query matching one of those is still classified correctly by [IraqiIntentMatcher] — it
+ * just isn't auto-executed, so there is no regression risk from leaving it unmapped.
+ */
+object IraqiIntentActionMapper {
+    fun buildSteps(intentId: String, entityText: String): List<ActionStep>? {
+        val e = entityText.trim()
+        // Local counter, not shared object state — each call builds one independent
+        // ephemeral shortcut's step list, and ids only need to be unique within it.
+        var nextId = 1
+        fun step(type: String, vararg params: Pair<String, String>) =
+            ActionStep(id = (nextId++).toString(), type = type, params = params.toMap())
+        fun showResult() = step("interaction.show_result", "text" to INPUT)
+
+        return when (intentId) {
+            "OPEN_APP" -> requireText(e) { listOf(step("apps.open_app", "name" to it)) }
+            "OPEN_URL" -> requireText(e) { listOf(step("web.open_url", "url" to it)) }
+            "OPEN_BROWSER" -> listOf(step("web.open_url", "url" to "https://www.google.com"))
+            "OPEN_CAMERA", "TAKE_PHOTO" -> listOf(step("device.take_photo"))
+
+            "SET_VOLUME" -> IraqiEntityParsers.parsePercent(e)?.let {
+                listOf(step("device.set_volume", "percent" to it.toString()))
+            }
+            "MUTE" -> listOf(step("device.set_volume", "percent" to "0"))
+            "UNMUTE" -> listOf(step("device.set_volume", "percent" to "50"))
+            "SET_BRIGHTNESS" -> IraqiEntityParsers.parsePercent(e)?.let {
+                listOf(step("device.set_brightness", "percent" to it.toString()))
+            }
+
+            "SET_FLASHLIGHT_ON" -> listOf(step("device.torch", "on" to "On"))
+            "SET_FLASHLIGHT_OFF" -> listOf(step("device.torch", "on" to "Off"))
+
+            "OPEN_WIFI_SETTINGS" -> listOf(step("device.wifi_panel"))
+            "OPEN_BLUETOOTH_SETTINGS", "REQUEST_BLUETOOTH_ENABLE" -> listOf(step("device.bluetooth_panel"))
+
+            "DIAL_CONTACT", "CALL_CONTACT" -> requireText(e) {
+                listOf(
+                    step("communication.get_contact", "name" to it),
+                    step("communication.call", "number" to INPUT),
+                )
+            }
+            "DIAL_NUMBER" -> requireText(e) { listOf(step("communication.call", "number" to it)) }
+            "FIND_CONTACT" -> requireText(e) {
+                listOf(step("communication.get_contact", "name" to it), showResult())
+            }
+            "ADD_CONTACT_FAVORITE" -> requireText(e) { listOf(step("communication.add_favorite", "name" to it)) }
+            "BLOCK_NUMBER" -> requireText(e) { listOf(step("communication.block_number", "number" to it)) }
+            "UNBLOCK_NUMBER" -> requireText(e) { listOf(step("communication.unblock_number", "number" to it)) }
+
+            "WEB_SEARCH" -> requireText(e) { listOf(step("web.open_url", "url" to IraqiEntityParsers.googleSearchUrl(it))) }
+            "SEARCH_PLACE" -> requireText(e) {
+                listOf(step("location.maps_link", "query" to it), step("web.open_url", "url" to INPUT))
+            }
+            "NAVIGATE_TO_PLACE" -> requireText(e) {
+                listOf(step("device.run_intent", "data_uri" to "google.navigation:q=${IraqiEntityParsers.urlEncode(it)}"))
+            }
+            "OPEN_MAP" -> listOf(step("device.run_intent", "data_uri" to "geo:0,0?q=${IraqiEntityParsers.urlEncode(e)}"))
+            "GET_MAPS_LINK" -> requireText(e) {
+                listOf(step("location.maps_link", "query" to it), step("web.open_url", "url" to INPUT))
+            }
+            "GET_DIRECTIONS_LINK" -> requireText(e) {
+                listOf(step("location.directions_link", "destination" to it), step("web.open_url", "url" to INPUT))
+            }
+
+            "RUN_SHORTCUT" -> requireText(e) { listOf(step("scripting.run_shortcut", "shortcut" to it)) }
+
+            "ADD_NOTE" -> requireText(e) { listOf(step("notes.add", "text" to it)) }
+            "ADD_TASK" -> requireText(e) { listOf(step("tasks.add", "text" to it)) }
+            "SHOW_NOTIFICATION" -> requireText(e) { listOf(step("interaction.notify", "text" to it)) }
+
+            "GET_BATTERY_LEVEL" -> listOf(step("device.battery_level"), showResult())
+            "CHECK_IS_CHARGING" -> listOf(step("device.is_charging"), showResult())
+            "GET_CURRENT_LOCATION" -> listOf(step("device.get_location"), showResult())
+            "GET_CLIPBOARD" -> listOf(step("device.paste"), showResult())
+
+            "COPY_TO_CLIPBOARD" -> requireText(e) { listOf(step("device.copy", "text" to it)) }
+            "VIBRATE_DEVICE" -> listOf(step("device.vibrate", "milliseconds" to "300"))
+            "TAKE_SCREENSHOT" -> listOf(step("device.take_screenshot"))
+
+            "SET_RINGER_MODE" -> listOf(step("device.set_ringer_mode", "mode" to IraqiEntityParsers.mapRingerMode(e)))
+
+            "SPEAK_TEXT" -> requireText(e) { listOf(step("media.speak_text", "text" to it)) }
+            "GENERATE_QR_CODE" -> requireText(e) { listOf(step("media.generate_qr_code", "text" to it)) }
+            "SCAN_BARCODE" -> listOf(step("device.take_photo"), step("media.scan_barcode", "image" to INPUT))
+            "RECOGNIZE_TEXT_OCR" -> listOf(step("device.take_photo"), step("media.recognize_text", "image" to INPUT))
+            "DESCRIBE_IMAGE" -> listOf(
+                step("device.take_photo"),
+                step("vision.describe_image", "image" to INPUT),
+                showResult(),
+            )
+            "PICK_PHOTO" -> listOf(step("media.pick_photo"))
+
+            "TRANSLATE_TEXT" -> requireText(e) { listOf(step("text.translate", "text" to it), showResult()) }
+            "GET_URL_CONTENTS" -> requireText(e) { listOf(step("web.get_contents", "url" to it), showResult()) }
+
+            "CALCULATE_MATH" -> IraqiEntityParsers.parseArabicMathExpression(e)?.let {
+                listOf(step("math.calculate", "expression" to it), showResult())
+            }
+            "SET_TIMER" -> IraqiEntityParsers.parseDurationSeconds(e)?.let {
+                listOf(step("device.set_timer", "seconds" to it.toString()))
+            }
+            "SET_ALARM" -> IraqiEntityParsers.parseAlarmTime(e)?.let { (hour, minute) ->
+                listOf(step("device.set_alarm", "hour" to hour.toString(), "minute" to minute.toString()))
+            }
+
+            else -> null
+        }
+    }
+
+    private const val INPUT = "{{input}}"
+
+    private inline fun requireText(text: String, build: (String) -> List<ActionStep>?): List<ActionStep>? =
+        if (text.isBlank()) null else build(text)
+}

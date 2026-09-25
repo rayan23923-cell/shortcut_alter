@@ -1,14 +1,8 @@
 package com.shortcutalter.app.trigger
 
-import android.app.KeyguardManager
 import android.content.Context
-import com.shortcutalter.app.ShortcutAlterApp
-import com.shortcutalter.app.widget.HeadlessUserInteraction
-import com.shortcutalter.app.widget.QuickRunNotification
 import com.shortcutalter.core.engine.MathEvaluator
-import com.shortcutalter.core.engine.Value
 import com.shortcutalter.core.model.ActionStep
-import com.shortcutalter.core.model.Shortcut
 
 /**
  * A handful of commands answered directly, without needing a saved shortcut at all —
@@ -167,14 +161,6 @@ object SmartCommand {
         return null
     }
 
-    private suspend fun runEphemeral(context: Context, actions: List<ActionStep>) {
-        val keyguard = context.getSystemService(KeyguardManager::class.java)
-        if (keyguard?.isKeyguardLocked == true) {
-            QuickRunNotification.post(context, "Unlock your phone first to run this")
-            return
-        }
-        val shortcut = Shortcut(id = "smart-command", name = "Smart Command", actions = actions)
-        val container = (context.applicationContext as ShortcutAlterApp).container
-        container.runner.run(shortcut, HeadlessUserInteraction(context), Value.Empty)
-    }
+    private suspend fun runEphemeral(context: Context, actions: List<ActionStep>) =
+        runEphemeralShortcut(context, "Smart Command", actions)
 }
