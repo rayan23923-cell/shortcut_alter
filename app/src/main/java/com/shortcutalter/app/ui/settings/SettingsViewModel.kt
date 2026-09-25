@@ -105,11 +105,11 @@ class SettingsViewModel(
      * needed once it's downloaded). */
     var speechEngineKind by mutableStateOf(speechEngineStore.engineKind)
         private set
-    var voskLanguageCode by mutableStateOf(speechEngineStore.voskLanguageCode)
+    var voskModelId by mutableStateOf(speechEngineStore.voskModelId)
         private set
     var voskModelStates by mutableStateOf(
         VoskModelCatalog.models.associate { model ->
-            model.languageCode to VoskModelUiState(isDownloaded = VoskModelManager.isDownloaded(appContext, model))
+            model.id to VoskModelUiState(isDownloaded = VoskModelManager.isDownloaded(appContext, model))
         },
     )
         private set
@@ -228,27 +228,27 @@ class SettingsViewModel(
         speechEngineKind = kind
     }
 
-    fun chooseVoskLanguage(code: String) {
-        speechEngineStore.voskLanguageCode = code
-        voskLanguageCode = code
+    fun chooseVoskModel(id: String) {
+        speechEngineStore.voskModelId = id
+        voskModelId = id
     }
 
     /** No-ops if [model] is already downloading — [VoiceRunActivity] itself checks
      * [VoskModelManager.isDownloaded] before ever starting a listening session, so a
      * half-downloaded model is never picked up mid-download. */
     fun downloadVoskModel(model: VoskModelInfo) {
-        if (voskModelStates[model.languageCode]?.isDownloading == true) return
-        setVoskState(model.languageCode) { it.copy(isDownloading = true, progress = 0f, error = null) }
+        if (voskModelStates[model.id]?.isDownloading == true) return
+        setVoskState(model.id) { it.copy(isDownloading = true, progress = 0f, error = null) }
         viewModelScope.launch {
             try {
                 withContext(Dispatchers.IO) {
                     VoskModelManager.download(appContext, model) { progress ->
-                        setVoskState(model.languageCode) { it.copy(progress = progress) }
+                        setVoskState(model.id) { it.copy(progress = progress) }
                     }
                 }
-                setVoskState(model.languageCode) { it.copy(isDownloading = false, progress = 1f, isDownloaded = true) }
+                setVoskState(model.id) { it.copy(isDownloading = false, progress = 1f, isDownloaded = true) }
             } catch (e: Exception) {
-                setVoskState(model.languageCode) {
+                setVoskState(model.id) {
                     it.copy(isDownloading = false, progress = 0f, error = e.message ?: "Download failed")
                 }
             }
@@ -257,12 +257,12 @@ class SettingsViewModel(
 
     fun deleteVoskModel(model: VoskModelInfo) {
         VoskModelManager.delete(appContext, model)
-        setVoskState(model.languageCode) { it.copy(isDownloaded = false, progress = 0f, error = null) }
+        setVoskState(model.id) { it.copy(isDownloaded = false, progress = 0f, error = null) }
     }
 
-    private fun setVoskState(languageCode: String, update: (VoskModelUiState) -> VoskModelUiState) {
-        val current = voskModelStates[languageCode] ?: VoskModelUiState(isDownloaded = false)
-        voskModelStates = voskModelStates + (languageCode to update(current))
+    private fun setVoskState(modelId: String, update: (VoskModelUiState) -> VoskModelUiState) {
+        val current = voskModelStates[modelId] ?: VoskModelUiState(isDownloaded = false)
+        voskModelStates = voskModelStates + (modelId to update(current))
     }
 
     class Factory(

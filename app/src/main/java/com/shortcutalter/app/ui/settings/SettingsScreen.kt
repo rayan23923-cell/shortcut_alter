@@ -209,15 +209,18 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
                     items(VoskModelCatalog.models) { model ->
                         FilterChip(
                             modifier = Modifier.padding(end = 8.dp),
-                            selected = viewModel.voskLanguageCode == model.languageCode,
-                            onClick = { viewModel.chooseVoskLanguage(model.languageCode) },
+                            selected = viewModel.voskModelId == model.id,
+                            onClick = { viewModel.chooseVoskModel(model.id) },
                             label = { Text(model.displayName) },
                         )
                     }
                 }
-                VoskModelCatalog.byLanguageCode(viewModel.voskLanguageCode)?.let { model ->
-                    val state = viewModel.voskModelStates[model.languageCode]
+                VoskModelCatalog.byId(viewModel.voskModelId)?.let { model ->
+                    val state = viewModel.voskModelStates[model.id]
                     Column(modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 8.dp)) {
+                        model.qualityNote?.let {
+                            Text(it, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(bottom = 4.dp))
+                        }
                         when {
                             state?.isDownloading == true -> {
                                 LinearProgressIndicator(

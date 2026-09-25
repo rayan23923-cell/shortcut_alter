@@ -18,24 +18,24 @@ class SpeechEngineStore(context: Context) {
             prefs.edit().putString(KEY_ENGINE, value.id).apply()
         }
 
-    /** Which downloaded [VoskModelCatalog] model to use when [engineKind] is
-     * [SpeechEngineKind.VOSK_OFFLINE]. Defaults to the device's own language if that
-     * language has a catalog entry, else the first (English). */
-    var voskLanguageCode: String
-        get() = prefs.getString(KEY_VOSK_LANGUAGE, null)
-            ?: defaultLanguageCode()
+    /** Which [VoskModelCatalog] model ([VoskModelInfo.id], not just a language — Arabic has
+     * more than one) to use when [engineKind] is [SpeechEngineKind.VOSK_OFFLINE]. Defaults to
+     * the device's own language's first catalog entry if one exists, else English. */
+    var voskModelId: String
+        get() = prefs.getString(KEY_VOSK_MODEL_ID, null)
+            ?: defaultModelId()
         set(value) {
-            prefs.edit().putString(KEY_VOSK_LANGUAGE, value).apply()
+            prefs.edit().putString(KEY_VOSK_MODEL_ID, value).apply()
         }
 
-    private fun defaultLanguageCode(): String {
+    private fun defaultModelId(): String {
         val deviceLanguage = java.util.Locale.getDefault().language
-        return VoskModelCatalog.byLanguageCode(deviceLanguage)?.languageCode
-            ?: VoskModelCatalog.models.first().languageCode
+        return VoskModelCatalog.defaultForLanguageCode(deviceLanguage)?.id
+            ?: VoskModelCatalog.models.first().id
     }
 
     private companion object {
         const val KEY_ENGINE = "engine_kind"
-        const val KEY_VOSK_LANGUAGE = "vosk_language_code"
+        const val KEY_VOSK_MODEL_ID = "vosk_model_id"
     }
 }

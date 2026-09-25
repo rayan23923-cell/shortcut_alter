@@ -102,7 +102,7 @@ class VoiceRunActivity : ComponentActivity() {
             return
         }
         if (!usingSystemEngine) {
-            val model = VoskModelCatalog.byLanguageCode(speechEngineStore.voskLanguageCode)
+            val model = VoskModelCatalog.byId(speechEngineStore.voskModelId)
             if (model == null || !VoskModelManager.isDownloaded(this, model)) {
                 Toast.makeText(this, getString(R.string.voice_offline_model_missing), Toast.LENGTH_LONG).show()
                 finish()
@@ -136,7 +136,7 @@ class VoiceRunActivity : ComponentActivity() {
         val newSession = if (engineKind == SpeechEngineKind.SYSTEM) {
             SystemSpeechSession(this@VoiceRunActivity)
         } else {
-            val model = VoskModelCatalog.byLanguageCode(speechEngineStore.voskLanguageCode)
+            val model = VoskModelCatalog.byId(speechEngineStore.voskModelId)
                 ?: VoskModelCatalog.models.first()
             VoskSpeechSession(this@VoiceRunActivity, model)
         }
