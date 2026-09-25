@@ -89,6 +89,19 @@
     <string name="editor_drag_to_reorder">Drag to reorder</string>
     <string name="editor_move_up">Move up</string>
     <string name="editor_move_down">Move down</string>
+    <string name="editor_param_uses_previous">Uses the previous step\'s result</string>
+    <string name="editor_param_type_instead">Type a value instead</string>
+    <string name="editor_param_use_previous">Use the previous step\'s result</string>
+    <string name="editor_param_done">Done</string>
+
+    <!-- i18n: VoiceRunActivity chrome — the outcome text itself (VoiceMessages.kt) already
+         detects and matches the spoken command's own language; these are the fixed screen
+         labels shown before any speech is recognized, so they follow the device's own
+         Arabic/English setting like the rest of the app's UI chrome. -->
+    <string name="voice_needs_mic">Needs microphone access to listen</string>
+    <string name="voice_no_recognizer">No speech recognizer available on this device</string>
+    <string name="voice_listening">Listening…</string>
+    <string name="voice_speak_now">Speak now clearly</string>
 
     <!-- i18n: ShortcutDetailScreen chrome. -->
     <string name="detail_title">Shortcut Details</string>

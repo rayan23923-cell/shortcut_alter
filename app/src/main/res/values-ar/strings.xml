@@ -85,6 +85,15 @@
     <string name="editor_drag_to_reorder">اسحب لإعادة الترتيب</string>
     <string name="editor_move_up">تحريك لأعلى</string>
     <string name="editor_move_down">تحريك لأسفل</string>
+    <string name="editor_param_uses_previous">يستخدم نتيجة الخطوة السابقة</string>
+    <string name="editor_param_type_instead">اكتب قيمة بدلاً من ذلك</string>
+    <string name="editor_param_use_previous">استخدام نتيجة الخطوة السابقة</string>
+    <string name="editor_param_done">تم</string>
+
+    <string name="voice_needs_mic">يحتاج إلى إذن الميكروفون للاستماع</string>
+    <string name="voice_no_recognizer">لا يوجد نظام تعرّف على الصوت متاح بهذا الجهاز</string>
+    <string name="voice_listening">جارٍ الاستماع…</string>
+    <string name="voice_speak_now">تحدّث الآن بوضوح</string>
 
     <string name="detail_title">تفاصيل الاختصار</string>
     <string name="detail_deleted">تم حذف هذا الاختصار</string>

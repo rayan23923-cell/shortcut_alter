@@ -10,7 +10,9 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.shortcutalter.app.R
 import com.shortcutalter.app.i18n.localizedDescription
 import com.shortcutalter.app.i18n.localizedTitle
 import com.shortcutalter.core.model.ActionDefinition
@@ -67,10 +69,10 @@ fun StepParamSheet(
                             value = "",
                             onValueChange = { value = it },
                             label = { Text(spec.label) },
-                            placeholder = { Text("Uses the previous step's result") },
+                            placeholder = { Text(stringResource(R.string.editor_param_uses_previous)) },
                             trailingIcon = {
                                 IconButton(onClick = { value = "" }) {
-                                    Icon(Icons.Default.Close, contentDescription = "Type a value instead")
+                                    Icon(Icons.Default.Close, contentDescription = stringResource(R.string.editor_param_type_instead))
                                 }
                             },
                             singleLine = spec.kind != ParamKind.MULTILINE,
@@ -85,7 +87,7 @@ fun StepParamSheet(
                             trailingIcon = if (spec.default == INPUT_TOKEN) {
                                 {
                                     IconButton(onClick = { value = INPUT_TOKEN }) {
-                                        Icon(Icons.Default.Undo, contentDescription = "Use the previous step's result")
+                                        Icon(Icons.Default.Undo, contentDescription = stringResource(R.string.editor_param_use_previous))
                                     }
                                 }
                             } else {
@@ -103,7 +105,7 @@ fun StepParamSheet(
             Button(
                 onClick = { onSave(values.mapValues { it.value.value }) },
                 modifier = Modifier.align(androidx.compose.ui.Alignment.End),
-            ) { Text("Done") }
+            ) { Text(stringResource(R.string.editor_param_done)) }
             Spacer(Modifier.height(8.dp))
         }
     }

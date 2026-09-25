@@ -45,8 +45,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
+import com.shortcutalter.app.R
 import com.shortcutalter.app.trigger.QuickRunExecutor
 import com.shortcutalter.app.trigger.QuickRunOutcome
 import com.shortcutalter.app.trigger.VoiceBorderStore
@@ -76,7 +78,7 @@ class VoiceRunActivity : ComponentActivity() {
         if (granted) {
             startListening()
         } else {
-            Toast.makeText(this, "Needs microphone access to listen", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.voice_needs_mic), Toast.LENGTH_SHORT).show()
             finish()
         }
     }
@@ -84,7 +86,7 @@ class VoiceRunActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (!SpeechRecognizer.isRecognitionAvailable(this)) {
-            Toast.makeText(this, "No speech recognizer available on this device", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.voice_no_recognizer), Toast.LENGTH_SHORT).show()
             finish()
             return
         }
@@ -235,9 +237,9 @@ private fun ListeningOverlay(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             if (heardText.isBlank()) {
-                Text("Listening…", color = Color.White, style = MaterialTheme.typography.headlineSmall)
+                Text(stringResource(R.string.voice_listening), color = Color.White, style = MaterialTheme.typography.headlineSmall)
                 Text(
-                    "Speak now clearly",
+                    stringResource(R.string.voice_speak_now),
                     color = Color(0xFFB4B2FF),
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.padding(top = 8.dp),
@@ -260,7 +262,7 @@ private fun ListeningOverlay(
             modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 48.dp),
         ) {
             Icon(Icons.Default.Close, null, modifier = Modifier.padding(end = 8.dp))
-            Text("Cancel")
+            Text(stringResource(R.string.common_cancel))
         }
     }
 }
