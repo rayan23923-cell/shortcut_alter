@@ -24,7 +24,13 @@ import java.net.UnknownHostException
  * alongside Anthropic rather than replacing it.
  */
 object GeminiClient {
-    const val DEFAULT_MODEL = "gemini-2.5-flash"
+    // "gemini-2.5-flash" (this constant's original value) now returns HTTP 404 — Google
+    // moved it to the legacy/access-limited tier as newer model generations shipped, the
+    // exact way a hardcoded version number here goes stale over and over. "gemini-flash-latest"
+    // is Google's own documented alias for this reason: it always resolves to whichever
+    // flash model Google currently recommends, hot-swapped on their end, so this app never
+    // has to chase a moving model name again.
+    const val DEFAULT_MODEL = "gemini-flash-latest"
     private const val API_BASE = "https://generativelanguage.googleapis.com/v1beta/models"
 
     class GeminiException(message: String) : Exception(message)
