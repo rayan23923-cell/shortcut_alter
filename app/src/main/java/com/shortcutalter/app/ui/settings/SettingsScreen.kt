@@ -1,5 +1,6 @@
 package com.shortcutalter.app.ui.settings
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -57,7 +58,7 @@ import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
+fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit, onOpenVoiceCommandsCatalog: () -> Unit) {
     val context = LocalContext.current
     Scaffold(
         topBar = {
@@ -69,6 +70,12 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
     ) { padding ->
         Column(modifier = Modifier.padding(padding).verticalScroll(rememberScrollState())) {
             SectionHeader(stringResource(R.string.settings_section_voice_language))
+
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.voice_catalog_title)) },
+                supportingContent = { Text(stringResource(R.string.settings_voice_catalog_desc)) },
+                modifier = Modifier.clickable(onClick = onOpenVoiceCommandsCatalog),
+            )
 
             ListItem(
                 headlineContent = { Text(stringResource(R.string.settings_border_style_title)) },

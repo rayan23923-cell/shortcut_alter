@@ -42,6 +42,7 @@ import com.shortcutalter.app.ui.onboarding.OnboardingScreen
 import com.shortcutalter.app.ui.picker.ActionPickerScreen
 import com.shortcutalter.app.ui.settings.SettingsScreen
 import com.shortcutalter.app.ui.settings.SettingsViewModel
+import com.shortcutalter.app.ui.voice.VoiceCommandsCatalogScreen
 import com.shortcutalter.app.ui.widgets.WidgetsScreen
 import com.shortcutalter.app.widget.VoiceRunActivity
 import kotlinx.coroutines.launch
@@ -57,6 +58,7 @@ private object Routes {
     const val WIDGETS = "widgets"
     const val MESSAGES = "messages"
     const val SETTINGS = "settings"
+    const val VOICE_COMMANDS_CATALOG = "voice_commands_catalog"
     fun editor(id: String) = "editor/$id"
     fun picker(id: String) = "editor/$id/picker"
     fun detail(id: String) = "detail/$id"
@@ -221,7 +223,15 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
                         container.permissionGate,
                     ),
                 )
-                SettingsScreen(viewModel = settingsViewModel, onBack = { navController.popBackStack() })
+                SettingsScreen(
+                    viewModel = settingsViewModel,
+                    onBack = { navController.popBackStack() },
+                    onOpenVoiceCommandsCatalog = { navController.navigate(Routes.VOICE_COMMANDS_CATALOG) },
+                )
+            }
+
+            composable(Routes.VOICE_COMMANDS_CATALOG) {
+                VoiceCommandsCatalogScreen(onBack = { navController.popBackStack() })
             }
 
             composable(Routes.DETAIL) { backStackEntry ->

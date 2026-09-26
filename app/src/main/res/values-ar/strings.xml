@@ -201,6 +201,12 @@
     <string name="settings_section_voice_language">الصوت واللغة</string>
     <string name="settings_section_appearance">المظهر</string>
     <string name="settings_section_general">عام</string>
+    <string name="voice_catalog_title">الأوامر الصوتية المدعومة</string>
+    <string name="settings_voice_catalog_desc">تصفّح كل أمر معروف وصيغه بمختلف اللهجة العراقية.</string>
+    <string name="voice_catalog_search_label">ابحث بالأوامر أو الصيغ</string>
+    <string name="voice_catalog_count">يعرض %1$d من أصل %2$d أمر</string>
+    <string name="voice_catalog_pattern_count">%1$s · %2$d صيغة</string>
+
     <string name="settings_border_style_title">نمط حدود الاستماع</string>
     <string name="settings_border_style_desc">لون الحلقة التي تظهر حول حافة الشاشة أثناء الاستماع.</string>
     <string name="settings_border_width_title">سُمك حدود الاستماع</string>

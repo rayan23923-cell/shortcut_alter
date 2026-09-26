@@ -21,6 +21,11 @@ class IraqiIntentMatcher private constructor(config: IraqiNormalizerConfig) {
     private val tokenRules = config.normalization.tokenRules.sortedByDescending { it.priority }
     private val fillers = config.normalization.fillers.toHashSet()
 
+    /** The raw catalog, exposed read-only for [com.shortcutalter.app.ui.voice.VoiceCommandsCatalogScreen]
+     * — a browsable "what can I say" list, separate from [match]'s own compiled/normalized
+     * pattern index above (that one's shaped for matching speed, not for display). */
+    val intents: List<IraqiIntent> = config.intentCatalog
+
     /** Pattern tokens are normalized once here at load time, not per incoming query — the
      * catalog is static for the app's whole lifetime, so re-normalizing ~700 fixed pattern
      * strings on every single voice command would be pure waste. */

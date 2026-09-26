@@ -232,6 +232,12 @@
     <string name="settings_section_voice_language">Voice &amp; Language</string>
     <string name="settings_section_appearance">Appearance</string>
     <string name="settings_section_general">General</string>
+    <string name="voice_catalog_title">Supported voice commands</string>
+    <string name="settings_voice_catalog_desc">Browse every recognized command and its Iraqi-dialect phrasings.</string>
+    <string name="voice_catalog_search_label">Search commands or phrasings</string>
+    <string name="voice_catalog_count">Showing %1$d of %2$d commands</string>
+    <string name="voice_catalog_pattern_count">%1$s · %2$d phrasings</string>
+
     <string name="settings_border_style_title">Listening border style</string>
     <string name="settings_border_style_desc">The color of the ring shown around the screen edge while listening.</string>
     <string name="settings_border_width_title">Listening border width</string>
