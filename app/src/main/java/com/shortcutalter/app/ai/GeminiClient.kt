@@ -24,6 +24,15 @@ import java.net.UnknownHostException
  * alongside Anthropic rather than replacing it.
  */
 object GeminiClient {
+    // Gemini's real response carries plenty of fields this app never reads (usageMetadata,
+    // modelVersion, each candidate's finishReason/safetyRatings/role, ...) — the default
+    // Json() throws on any key a data class doesn't declare, so every real response failed
+    // to parse here even on a fully successful request, surfacing as "Gemini returned
+    // something this app couldn't read". ignoreUnknownKeys lets this stay the minimal
+    // "only the fields we use" shape below without choking on everything else Gemini sends.
+    private val JSON = Json { ignoreUnknownKeys = true }
+
+
     // "gemini-2.5-flash" (this constant's original value) now returns HTTP 404 — Google
     // moved it to the legacy/access-limited tier as newer model generations shipped, the
     // exact way a hardcoded version number here goes stale over and over. "gemini-flash-latest"
@@ -120,7 +129,7 @@ object GeminiClient {
                     )
                 }
                 val parsed = try {
-                    Json.decodeFromString(GeminiResponse.serializer(), text)
+                    JSON.decodeFromString(GeminiResponse.serializer(), text)
                 } catch (e: Exception) {
                     throw GeminiException("Gemini returned something this app couldn't read")
                 }

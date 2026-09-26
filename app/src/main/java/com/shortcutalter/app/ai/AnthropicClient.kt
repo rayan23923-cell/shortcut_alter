@@ -22,6 +22,11 @@ import java.net.UnknownHostException
 object AnthropicClient {
     const val DEFAULT_MODEL = "claude-sonnet-5"
     private const val API_URL = "https://api.anthropic.com/v1/messages"
+    // Same reasoning as GeminiClient's JSON: Anthropic's real response carries fields this
+    // app never reads (id, type, role, model, stop_reason, stop_sequence, usage, ...) — the
+    // default Json() throws on any key a data class doesn't declare, which would fail to
+    // parse every real response the exact same way, just not yet hit in practice.
+    private val JSON = Json { ignoreUnknownKeys = true }
 
     class AnthropicException(message: String) : Exception(message)
 
@@ -96,7 +101,7 @@ object AnthropicClient {
                 )
             }
             val parsed = try {
-                Json.decodeFromString(AnthropicResponse.serializer(), text)
+                JSON.decodeFromString(AnthropicResponse.serializer(), text)
             } catch (e: Exception) {
                 throw AnthropicException("Anthropic returned something this app couldn't read")
             }
