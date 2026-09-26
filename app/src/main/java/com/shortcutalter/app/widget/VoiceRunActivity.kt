@@ -82,6 +82,17 @@ class VoiceRunActivity : ComponentActivity() {
     private var level by mutableFloatStateOf(0f)
     private var heardText by mutableStateOf("")
     private var isListening by mutableStateOf(false)
+    // Guards against a second onFinalText/onError callback after the first one already
+    // resolved and started tearing the session down. Needed for two real, observed cases:
+    // (1) Vosk's SpeechService can call onResult() more than once for one utterance (its
+    // own doc comment already notes this); each call used to re-run resolveAndFinish, i.e.
+    // re-execute the matched shortcut a second time. (2) session?.stop() doesn't cancel a
+    // callback the engine already had in flight — a trailing onError (e.g. from the mic
+    // closing) could still land *after* onFinalText's success message had already been
+    // shown/spoken, overwriting it with an error the user never actually hit. @Volatile
+    // since WhisperSpeechSession's callbacks arrive from its own IO-dispatcher coroutine,
+    // not the main thread the other two engines use.
+    @Volatile private var resultHandled = false
     private val feedback by lazy { VoiceFeedback(this) }
     private val speechEngineStore by lazy { SpeechEngineStore(this) }
 
@@ -166,6 +177,8 @@ class VoiceRunActivity : ComponentActivity() {
             }
 
             override fun onFinalText(text: String) {
+                if (resultHandled) return
+                resultHandled = true
                 // Android's SpeechRecognizer auto-stops itself once it delivers a final
                 // result, but Vosk's SpeechService keeps the mic open (it's built for
                 // continuous listening) — stopped explicitly here so it doesn't keep
@@ -181,6 +194,8 @@ class VoiceRunActivity : ComponentActivity() {
             }
 
             override fun onError(kind: SpeechErrorKind, detail: String?) {
+                if (resultHandled) return
+                resultHandled = true
                 session?.stop()
                 // Detects language from whatever was heard before the error, if anything
                 // (e.g. speech started then a network blip cut it off) — falls back to the
