@@ -85,3 +85,8 @@ for.
   day-name/language-name vocabulary behind voice matching, per language pack
   (Arabic and English shipped; Iraqi dialect and English slang are drafts for
   Phase 7, data only, not yet wired into any code).
+- [docs/VOICE_COMMANDS_CATALOG.md](docs/VOICE_COMMANDS_CATALOG.md) — 162 more
+  Iraqi voice intents (emergencies/disasters with Iraq's 911/104/122/115,
+  calls, messaging, email, notes, phone modes, full voice control, popular Iraqi
+  apps) in the master catalog's schema, plus a 6,463-utterance corpus. Data only,
+  not yet wired into any code.

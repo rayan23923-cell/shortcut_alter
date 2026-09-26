@@ -12,19 +12,37 @@ data class VoskModelInfo(
     val id: String,
     val languageCode: String,
     val displayName: String,
-    val downloadUrl: String,
+    /** Where [VoskModelManager.download] fetches the model's .zip from. Exactly one of this
+     * and [bundledAsset] is set. */
+    val downloadUrl: String? = null,
     val approxSizeMb: Int,
     val folderName: String,
     /** Shown in Settings under this model's chip — honest about acoustic-model/dialect
      * coverage instead of presenting every language as equal quality. Null for models with
      * nothing unusual to flag (e.g. English, well-covered by its small model). */
     val qualityNote: String? = null,
-)
+    /** Path under the APK's `assets/` of a model .zip shipped inside the app itself, for
+     * models with no public download URL. "Downloading" it unpacks that asset instead of
+     * using the network, through the same extraction as downloaded models. */
+    val bundledAsset: String? = null,
+    /** Shown in Settings but never auto-selected as a language's default model. */
+    val experimental: Boolean = false,
+) {
+    init {
+        require((downloadUrl == null) != (bundledAsset == null)) {
+            "VoskModelInfo $id needs exactly one of downloadUrl or bundledAsset"
+        }
+    }
+}
 
 object VoskModelCatalog {
     /**
-     * Arabic has no offline Vosk model trained on Iraqi speech specifically — every option
-     * below is Modern Standard Arabic or another dialect's acoustic model. Two are listed on
+     * Arabic has no public offline Vosk model trained on Iraqi speech — the downloadable
+     * options below are Modern Standard Arabic or another dialect's acoustic model. The
+     * bundled "ar-iq-experimental" entry is this project's own Iraqi model (see its
+     * qualityNote and app/src/main/assets/vosk/README.md), trained so far on synthetic speech
+     * only. It's listed right after English so its chip is visible without scrolling the
+     * Settings row, and marked [VoskModelInfo.experimental] so it's never the default. Two are listed on
      * purpose (small vs. more accurate) so a user who prioritizes Arabic/Iraqi recognition
      * quality over download size has that choice, rather than this app silently picking one
      * for them. Whichever one transcribes the audio, the *text* it produces still goes
@@ -42,6 +60,18 @@ object VoskModelCatalog {
             downloadUrl = "https://alphacephei.com/vosk/models/vosk-model-small-en-us-0.15.zip",
             approxSizeMb = 40,
             folderName = "vosk-model-small-en-us-0.15",
+        ),
+        VoskModelInfo(
+            id = "ar-iq-experimental",
+            languageCode = "ar",
+            displayName = "العراقية — تجريبي",
+            approxSizeMb = 19,
+            folderName = "vosk-model-iraqi-synthetic",
+            bundledAsset = "vosk/vosk-model-iraqi-synthetic.zip",
+            experimental = true,
+            qualityNote = "مضمَّن بالتطبيق، لا يحتاج إنترنت. مبني للهجة العراقية ويعرف أوامر " +
+                "التطبيق ونحو 51 ألف كلمة عراقية، لكنه تجريبي: دُرِّب على كلام مُصطنع فقط، " +
+                "فدقته مع أصوات الناس الحقيقية ضعيفة حتى يُعاد تدريبه على تسجيلات بشرية.",
         ),
         VoskModelInfo(
             id = "ar-small-tn",
@@ -68,5 +98,6 @@ object VoskModelCatalog {
 
     fun byId(id: String): VoskModelInfo? = models.find { it.id == id }
 
-    fun defaultForLanguageCode(code: String): VoskModelInfo? = models.find { it.languageCode == code }
+    fun defaultForLanguageCode(code: String): VoskModelInfo? =
+        models.find { it.languageCode == code && !it.experimental }
 }
