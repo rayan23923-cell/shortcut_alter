@@ -1,0 +1,4745 @@
+{
+  "schema_version": "3.0.0-extension",
+  "name": "iraqi_arabic_voice_command_catalog_extension",
+  "language": "ar",
+  "dialect": "iraqi",
+  "purpose": "توسعة لأوامر Shortcut Alter الصوتية: طوارئ وكوارث، مكالمات، رسائل، بريد، ملاحظات، أوضاع الهاتف، التحكم الصوتي، تطبيقات عراقية شائعة. بيانات فقط، غير مربوطة بكود التطبيق.",
+  "base_catalog": "app/src/main/assets/iraqi_normalizer_master.json",
+  "emergency_numbers": {
+    "unified": {
+      "number": "911",
+      "name_ar": "رقم الطوارئ الموحد",
+      "note": "استحدثته وزارة الداخلية بقرار مجلس الأمن الوطني رقم 1 لسنة 2024 لتوحيد أرقام الطوارئ"
+    },
+    "police": {
+      "number": "104",
+      "name_ar": "الشرطة / النجدة"
+    },
+    "ambulance": {
+      "number": "122",
+      "name_ar": "الإسعاف"
+    },
+    "civil_defense": {
+      "number": "115",
+      "name_ar": "الدفاع المدني والإطفاء"
+    },
+    "sources": [
+      "https://pmo.iq/?article=2933",
+      "https://alsabaah.iq/108341-.html",
+      "https://964media.com/498719/",
+      "https://allemergencynum.com/iraq/",
+      "https://www.fuel-prices.eu/emergency-numbers/iraq/"
+    ],
+    "verified_on": "2026-09-26"
+  },
+  "safety_levels": {
+    "none": "ينفّذ مباشرة",
+    "confirmation_recommended": "يُفضَّل سؤال المستخدم قبل التنفيذ (اتصال، إرسال رسالة)",
+    "confirmation_required": "يجب التأكيد دائماً (تحويل فلوس، حذف بيانات)",
+    "emergency_countdown": "اتصال طوارئ: عدّ تنازلي قصير قابل للإلغاء (~5 ثوانٍ) بدل سؤال نعم/لا، حتى لا يتعطل نداء حقيقي ولا يُتصل بـ911 بسبب كلمة سُمعت خطأً"
+  },
+  "entities": {
+    "emergency_service": {
+      "type": "emergency_service",
+      "values": [
+        "الطوارئ",
+        "الشرطة",
+        "الاسعاف",
+        "الدفاع المدني",
+        "الاطفائية",
+        "النجدة"
+      ],
+      "number_map": {
+        "الطوارئ": "911",
+        "الشرطة": "104",
+        "النجدة": "104",
+        "الاسعاف": "122",
+        "الدفاع المدني": "115",
+        "الاطفائية": "115"
+      }
+    },
+    "first_aid_topic": {
+      "type": "first_aid_topic",
+      "values": [
+        "الحروق",
+        "النزيف",
+        "الاختناق",
+        "الكسور",
+        "ضربة الشمس",
+        "لدغة العقرب",
+        "الغرق",
+        "الصعقة الكهربائية",
+        "الاغماء",
+        "التسمم",
+        "الجلطة",
+        "النوبة القلبية"
+      ]
+    },
+    "item": {
+      "type": "shopping_item",
+      "values": [
+        "طماطة",
+        "خبز",
+        "صمون",
+        "حليب",
+        "بيض",
+        "تمن",
+        "دجاج",
+        "شكر",
+        "چاي",
+        "لبن",
+        "خيار",
+        "بطاطة",
+        "غاز"
+      ]
+    },
+    "amount": {
+      "type": "money",
+      "values": [
+        "خمسين الف",
+        "مية الف",
+        "عشرة الاف",
+        "خمسة وعشرين الف",
+        "مية دولار",
+        "ربع مليون"
+      ]
+    },
+    "surah": {
+      "type": "surah",
+      "values": [
+        "الفاتحة",
+        "البقرة",
+        "الكهف",
+        "يس",
+        "الرحمن",
+        "الواقعة",
+        "الملك"
+      ]
+    },
+    "prayer": {
+      "type": "prayer",
+      "values": [
+        "الفجر",
+        "الظهر",
+        "العصر",
+        "المغرب",
+        "العشاء"
+      ]
+    },
+    "label": {
+      "type": "ui_label",
+      "values": [
+        "ارسال",
+        "موافق",
+        "التالي",
+        "رجوع",
+        "حفظ",
+        "الغاء",
+        "تم"
+      ]
+    },
+    "app": {
+      "type": "app",
+      "extra_values": [
+        "ماسنجر",
+        "سناب شات",
+        "اكس",
+        "فايبر",
+        "ايمو",
+        "سگنل",
+        "زوم",
+        "جيميل",
+        "اوتلوك",
+        "ويز",
+        "كريم",
+        "بلي",
+        "طلبات",
+        "توترز",
+        "لزو",
+        "زين كاش",
+        "اسيا حوالة",
+        "فاست باي",
+        "كي كارد",
+        "نتفلكس",
+        "شاهد",
+        "انغامي",
+        "ساوند كلاود",
+        "ببجي",
+        "فري فاير",
+        "القران",
+        "مواقيت الصلاة",
+        "الحاسبة",
+        "الكاميرا",
+        "المعرض",
+        "الملفات",
+        "الاعدادات",
+        "المتجر",
+        "الساعة",
+        "التقويم",
+        "الملاحظات",
+        "المسجل",
+        "الراديو",
+        "ترجمة كوكل",
+        "كوكل لنس"
+      ],
+      "extra_aliases": {
+        "سناب شات": [
+          "سناب"
+        ],
+        "اكس": [
+          "تويتر"
+        ],
+        "المتجر": [
+          "بلي ستور",
+          "جوجل بلي"
+        ],
+        "كريم": [
+          "careem"
+        ],
+        "بلي": [
+          "baly"
+        ],
+        "زين كاش": [
+          "زين كاش"
+        ]
+      }
+    },
+    "contact": {
+      "type": "contact",
+      "extra_values": [
+        "اهلي",
+        "عائلتي",
+        "رفيجي",
+        "جارنا",
+        "الدكتور"
+      ]
+    }
+  },
+  "existing_intent_additions": {
+    "EMERGENCY_SOS": [
+      "دخيلكم",
+      "الحگوني",
+      "انقذوني",
+      "اني بخطر",
+      "ساعدوني بسرعة",
+      "دخيل الله",
+      "النجدة",
+      "يا ناس الحگوني",
+      "اني بورطة",
+      "ابي مساعدة هسه"
+    ],
+    "OPEN_APP": [
+      "شغل البرنامج",
+      "افتحلي البرنامج",
+      "طلعلي التطبيق",
+      "دخلني للتطبيق"
+    ],
+    "SET_RINGER_MODE": [
+      "خليه صامت",
+      "سكت الموبايل",
+      "طفي الرنة",
+      "رجع الرنة",
+      "خليه هزاز",
+      "حطه على الهزاز",
+      "بس هزة بدون صوت"
+    ],
+    "ADD_NOTE": [
+      "سجل عندك",
+      "دون هاي",
+      "اكتبها بالملاحظات",
+      "احفظ هاي الفكرة"
+    ],
+    "SEND_EMAIL": [
+      "دز ايميل",
+      "ابعث بريد",
+      "اكتب ايميل"
+    ],
+    "TAKE_SCREENSHOT": [
+      "صور الشاشة",
+      "سكرين شوت",
+      "خذ لقطة للشاشة"
+    ],
+    "SEARCH_PLACE": [
+      "وين اقرب مستشفى",
+      "دورلي على مستشفى قريب",
+      "اقرب مركز صحي",
+      "صيدلية خافرة",
+      "دورلي صيدلية فاتحة",
+      "وين اقرب مركز شرطة",
+      "وين المخفر",
+      "وين اقرب بانزينخانة",
+      "اقرب كازية",
+      "البانزين خلص وين اقرب محطة"
+    ],
+    "CANCEL": [
+      "بطل تسمع",
+      "لا تسمع",
+      "خلاص بطل",
+      "طفي المايك"
+    ],
+    "OPEN_WIFI_SETTINGS": [
+      "شغل الواي فاي",
+      "طفي الواي فاي",
+      "سد الوايفاي",
+      "شغل الوايرلس",
+      "طفي الوايرلس"
+    ],
+    "OPEN_LOCATION_SETTINGS": [
+      "شغل الموقع",
+      "طفي الموقع",
+      "افتح اللوكيشن",
+      "سد اللوكيشن"
+    ],
+    "SET_BRIGHTNESS": [
+      "علي الاضاءة",
+      "نزل الاضاءة",
+      "الشاشة ظلمة",
+      "الشاشة كلش ضوية",
+      "ضوي الشاشة",
+      "وطي الاضاءة"
+    ]
+  },
+  "intent_catalog": [
+    {
+      "id": "CALL_EMERGENCY_911",
+      "category": "safety",
+      "name_ar": "اتصال برقم الطوارئ الموحد 911",
+      "canonical": "اتصل بتسعة واحد واحد",
+      "patterns": [
+        "اتصل بتسعة واحد واحد",
+        "دگ تسعة واحد واحد",
+        "اتصل بالرقم الموحد",
+        "دگ على الرقم الموحد",
+        "اتصل بالطوارئ الموحد",
+        "حولني للرقم الموحد",
+        "اتصل بتسع مية واحد وعشر"
+      ],
+      "generation_templates": [
+        "اتصل بتسعة واحد واحد",
+        "دگ تسعة واحد واحد",
+        "اتصل بالرقم الموحد",
+        "دگ على الرقم الموحد",
+        "اتصل بالطوارئ الموحد",
+        "حولني للرقم الموحد",
+        "اتصل بتسع مية واحد وعشر"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 5,
+      "safety": "emergency_countdown",
+      "android": "ACTION_CALL tel:911 (CALL_PHONE)",
+      "negative_examples": [
+        "شنو رقم الطوارئ",
+        "احفظ رقم الطوارئ",
+        "اتصل بالطوارئ"
+      ],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "CALL_POLICE",
+      "category": "safety",
+      "name_ar": "اتصال بالشرطة 104",
+      "canonical": "اتصل بالشرطة",
+      "patterns": [
+        "اتصل بالشرطة",
+        "دگ على الشرطة",
+        "اتصل بالشرطة بسرعة",
+        "اتصل بمية واربعة",
+        "جيبلي الشرطة",
+        "اريد الشرطة",
+        "اتصل بالنجدة والشرطة",
+        "بلغ الشرطة",
+        "خابر الشرطة"
+      ],
+      "generation_templates": [
+        "اتصل بالشرطة",
+        "دگ على الشرطة",
+        "اتصل بالشرطة بسرعة",
+        "اتصل بمية واربعة",
+        "جيبلي الشرطة",
+        "اريد الشرطة",
+        "اتصل بالنجدة والشرطة",
+        "بلغ الشرطة",
+        "خابر الشرطة"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 5,
+      "safety": "emergency_countdown",
+      "android": "ACTION_CALL tel:104 (or 911)",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "CALL_AMBULANCE",
+      "category": "safety",
+      "name_ar": "اتصال بالإسعاف 122",
+      "canonical": "اتصل بالاسعاف",
+      "patterns": [
+        "اتصل بالاسعاف",
+        "دگ على الاسعاف",
+        "اطلب اسعاف",
+        "جيبولي اسعاف",
+        "اريد سيارة اسعاف",
+        "اتصل بمية واثنين وعشرين",
+        "اتصل بالاسعاف بسرعة",
+        "اكو واحد يحتاج اسعاف",
+        "خابر الاسعاف"
+      ],
+      "generation_templates": [
+        "اتصل بالاسعاف",
+        "دگ على الاسعاف",
+        "اطلب اسعاف",
+        "جيبولي اسعاف",
+        "اريد سيارة اسعاف",
+        "اتصل بمية واثنين وعشرين",
+        "اتصل بالاسعاف بسرعة",
+        "اكو واحد يحتاج اسعاف",
+        "خابر الاسعاف"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 5,
+      "safety": "emergency_countdown",
+      "android": "ACTION_CALL tel:122 (or 911)",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "CALL_CIVIL_DEFENSE",
+      "category": "safety",
+      "name_ar": "اتصال بالدفاع المدني والإطفاء 115",
+      "canonical": "اتصل بالدفاع المدني",
+      "patterns": [
+        "اتصل بالدفاع المدني",
+        "اتصل بالاطفائية",
+        "دگ على الاطفائية",
+        "اتصل بالمطافي",
+        "اطلب الدفاع المدني",
+        "اتصل بمية وخمسطعش",
+        "جيبولي الاطفائية",
+        "خابر الدفاع المدني"
+      ],
+      "generation_templates": [
+        "اتصل بالدفاع المدني",
+        "اتصل بالاطفائية",
+        "دگ على الاطفائية",
+        "اتصل بالمطافي",
+        "اطلب الدفاع المدني",
+        "اتصل بمية وخمسطعش",
+        "جيبولي الاطفائية",
+        "خابر الدفاع المدني"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 5,
+      "safety": "emergency_countdown",
+      "android": "ACTION_CALL tel:115 (or 911)",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "REPORT_FIRE",
+      "category": "safety",
+      "name_ar": "الإبلاغ عن حريق",
+      "canonical": "اكو حريق",
+      "patterns": [
+        "اكو حريق",
+        "صار حريق",
+        "البيت دا يحترگ",
+        "اكو نار",
+        "اكو دخان هواية",
+        "حريق بالبيت",
+        "حريق بالسيارة",
+        "النار شابة",
+        "الحگونا اكو حريق",
+        "دا يحترگ المطبخ"
+      ],
+      "generation_templates": [
+        "اكو حريق",
+        "صار حريق",
+        "البيت دا يحترگ",
+        "اكو نار",
+        "اكو دخان هواية",
+        "حريق بالبيت",
+        "حريق بالسيارة",
+        "النار شابة",
+        "الحگونا اكو حريق",
+        "دا يحترگ المطبخ"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 5,
+      "safety": "emergency_countdown",
+      "android": "countdown -> ACTION_CALL tel:115, then offer SHARE_LIVE_LOCATION + fire safety guide",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "REPORT_CAR_ACCIDENT",
+      "category": "safety",
+      "name_ar": "الإبلاغ عن حادث سير",
+      "canonical": "صار حادث",
+      "patterns": [
+        "صار حادث",
+        "صار حادث سيارة",
+        "اكو حادث بالطريق",
+        "صدمتني سيارة",
+        "انقلبت سيارة",
+        "اكو جرحى بحادث",
+        "صار تصادم",
+        "دهسوا واحد"
+      ],
+      "generation_templates": [
+        "صار حادث",
+        "صار حادث سيارة",
+        "اكو حادث بالطريق",
+        "صدمتني سيارة",
+        "انقلبت سيارة",
+        "اكو جرحى بحادث",
+        "صار تصادم",
+        "دهسوا واحد"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 5,
+      "safety": "emergency_countdown",
+      "android": "countdown -> ACTION_CALL tel:911, share location; offer first aid guide",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "MEDICAL_EMERGENCY",
+      "category": "safety",
+      "name_ar": "حالة طبية طارئة",
+      "canonical": "واحد اغمى عليه",
+      "patterns": [
+        "واحد اغمى عليه",
+        "اغمى عليه",
+        "واحد وگع وما يتنفس",
+        "نوبة قلبية",
+        "جلطة",
+        "ما دا يتنفس",
+        "اكو نزيف قوي",
+        "واحد دا يختنگ",
+        "تشنج",
+        "سكر نازل",
+        "ضغطه نازل",
+        "ولادة مستعجلة"
+      ],
+      "generation_templates": [
+        "واحد اغمى عليه",
+        "اغمى عليه",
+        "واحد وگع وما يتنفس",
+        "نوبة قلبية",
+        "جلطة",
+        "ما دا يتنفس",
+        "اكو نزيف قوي",
+        "واحد دا يختنگ",
+        "تشنج",
+        "سكر نازل",
+        "ضغطه نازل",
+        "ولادة مستعجلة"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 5,
+      "safety": "emergency_countdown",
+      "android": "countdown -> ACTION_CALL tel:122; show matching FIRST_AID_GUIDE",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "REPORT_DROWNING",
+      "category": "safety",
+      "name_ar": "حالة غرق",
+      "canonical": "واحد غرگان",
+      "patterns": [
+        "واحد غرگان",
+        "اكو واحد دا يغرگ",
+        "جاهل غرگ",
+        "غرگ بالشط",
+        "غرگ بالمسبح",
+        "الحگوا واحد بالماي"
+      ],
+      "generation_templates": [
+        "واحد غرگان",
+        "اكو واحد دا يغرگ",
+        "جاهل غرگ",
+        "غرگ بالشط",
+        "غرگ بالمسبح",
+        "الحگوا واحد بالماي"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 5,
+      "safety": "emergency_countdown",
+      "android": "countdown -> ACTION_CALL tel:115",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "REPORT_ELECTRIC_SHOCK",
+      "category": "safety",
+      "name_ar": "صعقة كهربائية",
+      "canonical": "واحد انكهرب",
+      "patterns": [
+        "واحد انكهرب",
+        "صعقة كهربا",
+        "مسكته الكهربا",
+        "انكهرب من الواير",
+        "ضربته الكهربا"
+      ],
+      "generation_templates": [
+        "واحد انكهرب",
+        "صعقة كهربا",
+        "مسكته الكهربا",
+        "انكهرب من الواير",
+        "ضربته الكهربا"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 5,
+      "safety": "emergency_countdown",
+      "android": "guide first (do not touch, cut power), then countdown -> tel:122",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "REPORT_GAS_LEAK",
+      "category": "safety",
+      "name_ar": "تسرب غاز",
+      "canonical": "اكو ريحة غاز",
+      "patterns": [
+        "اكو ريحة غاز",
+        "الغاز دا يطلع",
+        "تسريب غاز",
+        "القنينة دا تسرب",
+        "ريحة غاز بالمطبخ"
+      ],
+      "generation_templates": [
+        "اكو ريحة غاز",
+        "الغاز دا يطلع",
+        "تسريب غاز",
+        "القنينة دا تسرب",
+        "ريحة غاز بالمطبخ"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 5,
+      "safety": "none",
+      "android": "show guide immediately (no sparks, don't switch lights, ventilate, leave), offer tel:115",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "REPORT_POISONING",
+      "category": "safety",
+      "name_ar": "حالة تسمم",
+      "canonical": "صار تسمم",
+      "patterns": [
+        "صار تسمم",
+        "واحد تسمم",
+        "جاهل شرب شي",
+        "بلع دوا هواية",
+        "تسمم اكل",
+        "لدغته عگربة",
+        "عضته حية"
+      ],
+      "generation_templates": [
+        "صار تسمم",
+        "واحد تسمم",
+        "جاهل شرب شي",
+        "بلع دوا هواية",
+        "تسمم اكل",
+        "لدغته عگربة",
+        "عضته حية"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 5,
+      "safety": "emergency_countdown",
+      "android": "countdown -> tel:122; show guide",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "REPORT_LOST_CHILD",
+      "category": "safety",
+      "name_ar": "طفل مفقود",
+      "canonical": "ابني ضايع",
+      "patterns": [
+        "ابني ضايع",
+        "بنتي ضايعة",
+        "جاهل ضايع",
+        "ضاع الجاهل",
+        "ما لگيت ابني",
+        "طفل مفقود"
+      ],
+      "generation_templates": [
+        "ابني ضايع",
+        "بنتي ضايعة",
+        "جاهل ضايع",
+        "ضاع الجاهل",
+        "ما لگيت ابني",
+        "طفل مفقود"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 5,
+      "safety": "emergency_countdown",
+      "android": "countdown -> tel:104/911; open recent photos to share description",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "REPORT_SECURITY_INCIDENT",
+      "category": "safety",
+      "name_ar": "حادث أمني (إطلاق نار / انفجار)",
+      "canonical": "اكو اطلاق نار",
+      "patterns": [
+        "اكو اطلاق نار",
+        "اكو رمي",
+        "صار انفجار",
+        "اكو تفجير",
+        "سمعت انفجار",
+        "اكو هجوم",
+        "اكو عبوة",
+        "دا يرمون"
+      ],
+      "generation_templates": [
+        "اكو اطلاق نار",
+        "اكو رمي",
+        "صار انفجار",
+        "اكو تفجير",
+        "سمعت انفجار",
+        "اكو هجوم",
+        "اكو عبوة",
+        "دا يرمون"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 5,
+      "safety": "emergency_countdown",
+      "android": "show 'take cover' guide first, then countdown -> tel:911; share location",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "REPORT_ROBBERY",
+      "category": "safety",
+      "name_ar": "سرقة أو تهديد",
+      "canonical": "دا يسرگوني",
+      "patterns": [
+        "دا يسرگوني",
+        "انسرگت",
+        "اكو حرامي بالبيت",
+        "واحد دا يلاحگني",
+        "دا يهددني",
+        "اكو واحد غريب بالبيت",
+        "سلبوني"
+      ],
+      "generation_templates": [
+        "دا يسرگوني",
+        "انسرگت",
+        "اكو حرامي بالبيت",
+        "واحد دا يلاحگني",
+        "دا يهددني",
+        "اكو واحد غريب بالبيت",
+        "سلبوني"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 5,
+      "safety": "emergency_countdown",
+      "android": "countdown -> tel:104/911; EMERGENCY_RECORD",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "SHARE_LIVE_LOCATION",
+      "category": "safety",
+      "name_ar": "مشاركة الموقع المباشر",
+      "canonical": "دز موقعي",
+      "patterns": [
+        "دز موقعي",
+        "شارك موقعي",
+        "ارسل لوكيشني",
+        "دز اللوكيشن مالتي"
+      ],
+      "generation_templates": [
+        "دز موقعي ل{contact}",
+        "شارك موقعي ويا {contact}",
+        "ارسل لوكيشني ل{contact}",
+        "دز اللوكيشن مالتي ل{contact}",
+        "خلي {contact} يشوف موقعي"
+      ],
+      "entities": {
+        "required": [
+          "contact"
+        ],
+        "optional": []
+      },
+      "priority": 4,
+      "safety": "confirmation_recommended",
+      "android": "FusedLocation + ACTION_SEND geo/maps link (or WhatsApp live location)",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "SEND_IM_SAFE",
+      "category": "safety",
+      "name_ar": "إرسال رسالة 'أنا بخير' للأهل",
+      "canonical": "دز اني بخير",
+      "patterns": [
+        "دز اني بخير",
+        "طمن اهلي",
+        "گول لاهلي اني بخير",
+        "دز لعائلتي اني زين",
+        "طمنهم علي",
+        "ارسل رسالة اني سالم"
+      ],
+      "generation_templates": [
+        "دز اني بخير",
+        "طمن اهلي",
+        "گول لاهلي اني بخير",
+        "دز لعائلتي اني زين",
+        "طمنهم علي",
+        "ارسل رسالة اني سالم"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 4,
+      "safety": "confirmation_recommended",
+      "android": "pre-filled message to favorites/emergency contacts via ACTION_SENDTO",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "CALL_ICE_CONTACT",
+      "category": "safety",
+      "name_ar": "الاتصال بجهة طوارئ شخصية",
+      "canonical": "اتصل باهلي",
+      "patterns": [
+        "اتصل باهلي",
+        "اتصل بجهة الطوارئ مالتي",
+        "دگ على عائلتي",
+        "اتصل بالشخص اللي بالطوارئ",
+        "اتصل بولي امري"
+      ],
+      "generation_templates": [
+        "اتصل باهلي",
+        "اتصل بجهة الطوارئ مالتي",
+        "دگ على عائلتي",
+        "اتصل بالشخص اللي بالطوارئ",
+        "اتصل بولي امري"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 4,
+      "safety": "confirmation_recommended",
+      "android": "EmergencySettingsStore number -> ACTION_CALL",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "SOUND_SIREN",
+      "category": "safety",
+      "name_ar": "صفارة إنذار عالية",
+      "canonical": "شغل صفارة",
+      "patterns": [
+        "شغل صفارة",
+        "سوي صوت عالي",
+        "شغل الانذار",
+        "شغل صفارة الطوارئ",
+        "خلي الموبايل يصيح",
+        "صوت انذار"
+      ],
+      "generation_templates": [
+        "شغل صفارة",
+        "سوي صوت عالي",
+        "شغل الانذار",
+        "شغل صفارة الطوارئ",
+        "خلي الموبايل يصيح",
+        "صوت انذار"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 4,
+      "safety": "none",
+      "android": "max STREAM_ALARM volume + looping siren tone; stop on any key",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "FLASHLIGHT_SOS",
+      "category": "safety",
+      "name_ar": "إشارة استغاثة بالفلاش",
+      "canonical": "سوي اشارة بالفلاش",
+      "patterns": [
+        "سوي اشارة بالفلاش",
+        "فلاش اس او اس",
+        "خلي الفلاش يرمش",
+        "اشارة استغاثة بالضوه",
+        "ضوه طوارئ"
+      ],
+      "generation_templates": [
+        "سوي اشارة بالفلاش",
+        "فلاش اس او اس",
+        "خلي الفلاش يرمش",
+        "اشارة استغاثة بالضوه",
+        "ضوه طوارئ"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 4,
+      "safety": "none",
+      "android": "CameraManager torch blinking SOS pattern (··· --- ···)",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "EMERGENCY_RECORD",
+      "category": "safety",
+      "name_ar": "تسجيل طارئ (صوت/فيديو)",
+      "canonical": "سجل اللي دا يصير",
+      "patterns": [
+        "سجل اللي دا يصير",
+        "سجل صوت بسرعة",
+        "صور فيديو بسرعة",
+        "سجل بالسر",
+        "وثق اللي دا يصير"
+      ],
+      "generation_templates": [
+        "سجل اللي دا يصير",
+        "سجل صوت بسرعة",
+        "صور فيديو بسرعة",
+        "سجل بالسر",
+        "وثق اللي دا يصير"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 4,
+      "safety": "none",
+      "android": "MediaRecorder foreground service; save + offer share",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "SHOW_MEDICAL_ID",
+      "category": "safety",
+      "name_ar": "عرض المعلومات الطبية",
+      "canonical": "طلع معلوماتي الطبية",
+      "patterns": [
+        "طلع معلوماتي الطبية",
+        "شنو فصيلة دمي",
+        "اعرض الحساسية مالتي",
+        "معلومات الطوارئ الطبية",
+        "طلع بطاقتي الطبية"
+      ],
+      "generation_templates": [
+        "طلع معلوماتي الطبية",
+        "شنو فصيلة دمي",
+        "اعرض الحساسية مالتي",
+        "معلومات الطوارئ الطبية",
+        "طلع بطاقتي الطبية"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 4,
+      "safety": "none",
+      "android": "app-stored medical card (blood type, allergies, meds, ICE)",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "FIRST_AID_GUIDE",
+      "category": "safety",
+      "name_ar": "إرشادات الإسعاف الأولي",
+      "canonical": "شلون اسوي اسعاف اولي",
+      "patterns": [
+        "شلون اسوي اسعاف اولي",
+        "اسعافات اولية",
+        "شسوي بحالة طوارئ"
+      ],
+      "generation_templates": [
+        "شلون اسعف {first_aid_topic}",
+        "شسوي ب{first_aid_topic}",
+        "اسعاف اولي ل{first_aid_topic}",
+        "علمني شلون اتصرف ب{first_aid_topic}",
+        "اقرالي تعليمات {first_aid_topic}"
+      ],
+      "entities": {
+        "required": [],
+        "optional": [
+          "first_aid_topic"
+        ]
+      },
+      "priority": 4,
+      "safety": "none",
+      "android": "bundled offline guides (work without internet)",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "FIND_SAFE_PLACE",
+      "category": "safety",
+      "name_ar": "أقرب مكان آمن",
+      "canonical": "وين اقرب مكان امن",
+      "patterns": [
+        "وين اقرب مكان امن",
+        "اريد ملجأ",
+        "وين اروح بالطوارئ",
+        "اقرب مكان احتمي بيه"
+      ],
+      "generation_templates": [
+        "وين اقرب مكان امن",
+        "اريد ملجأ",
+        "وين اروح بالطوارئ",
+        "اقرب مكان احتمي بيه"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 4,
+      "safety": "none",
+      "android": "Maps search; offline guide",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "GUIDE_EARTHQUAKE",
+      "category": "safety",
+      "name_ar": "إرشادات الزلزال",
+      "canonical": "صار زلزال شسوي",
+      "patterns": [
+        "صار زلزال شسوي",
+        "اكو هزة ارضية",
+        "الگاع دا تهتز",
+        "زلزال",
+        "شسوي بالزلزال"
+      ],
+      "generation_templates": [
+        "صار زلزال شسوي",
+        "اكو هزة ارضية",
+        "الگاع دا تهتز",
+        "زلزال",
+        "شسوي بالزلزال"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 5,
+      "safety": "none",
+      "android": "offline guide: drop, cover, hold; after: gas, exits",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "GUIDE_FLOOD",
+      "category": "safety",
+      "name_ar": "إرشادات الفيضان والسيول",
+      "canonical": "اكو سيول",
+      "patterns": [
+        "اكو سيول",
+        "فيضان",
+        "الشارع غرگ بالماي",
+        "المطر هواية والماي دا يدخل",
+        "غرگت المنطقة",
+        "شسوي بالفيضان"
+      ],
+      "generation_templates": [
+        "اكو سيول",
+        "فيضان",
+        "الشارع غرگ بالماي",
+        "المطر هواية والماي دا يدخل",
+        "غرگت المنطقة",
+        "شسوي بالفيضان"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 5,
+      "safety": "none",
+      "android": "offline guide + FIND_SAFE_PLACE + tel:115",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "GUIDE_SANDSTORM",
+      "category": "safety",
+      "name_ar": "إرشادات العاصفة الترابية",
+      "canonical": "اكو عجاج",
+      "patterns": [
+        "اكو عجاج",
+        "عاصفة ترابية",
+        "اكو طوز",
+        "الغبار هواية",
+        "شسوي بالعجاج",
+        "ضيج نفس من الغبار"
+      ],
+      "generation_templates": [
+        "اكو عجاج",
+        "عاصفة ترابية",
+        "اكو طوز",
+        "الغبار هواية",
+        "شسوي بالعجاج",
+        "ضيج نفس من الغبار"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 4,
+      "safety": "none",
+      "android": "offline guide (stay in, masks, asthma) + dust forecast",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "GUIDE_HEATWAVE",
+      "category": "safety",
+      "name_ar": "إرشادات الحر الشديد وضربة الشمس",
+      "canonical": "ضربة شمس",
+      "patterns": [
+        "ضربة شمس",
+        "الحر كلش شديد",
+        "واحد ضربته شمس",
+        "شسوي بالحر",
+        "درجة الحرارة عالية هواية"
+      ],
+      "generation_templates": [
+        "ضربة شمس",
+        "الحر كلش شديد",
+        "واحد ضربته شمس",
+        "شسوي بالحر",
+        "درجة الحرارة عالية هواية"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 4,
+      "safety": "none",
+      "android": "offline guide (hydration, shade, cooling) + tel:122 if severe",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "GUIDE_FIRE_ESCAPE",
+      "category": "safety",
+      "name_ar": "إرشادات الهروب من الحريق",
+      "canonical": "شلون اطلع من الحريق",
+      "patterns": [
+        "شلون اطلع من الحريق",
+        "شسوي اذا اكو حريق",
+        "الدخان مالي البيت",
+        "اطلع لو اضل"
+      ],
+      "generation_templates": [
+        "شلون اطلع من الحريق",
+        "شسوي اذا اكو حريق",
+        "الدخان مالي البيت",
+        "اطلع لو اضل"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 5,
+      "safety": "none",
+      "android": "offline guide (stay low, don't use lift) + tel:115",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "POWER_OUTAGE_MODE",
+      "category": "safety",
+      "name_ar": "وضع انقطاع الكهرباء",
+      "canonical": "انقطعت الكهربا",
+      "patterns": [
+        "انقطعت الكهربا",
+        "الوطنية طافية",
+        "ماكو كهربا",
+        "طفت الكهربا",
+        "المولدة طافية"
+      ],
+      "generation_templates": [
+        "انقطعت الكهربا",
+        "الوطنية طافية",
+        "ماكو كهربا",
+        "طفت الكهربا",
+        "المولدة طافية"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "none",
+      "android": "suggest battery saver + dim screen + flashlight toggle",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "OPEN_EMERGENCY_ALERTS",
+      "category": "safety",
+      "name_ar": "تنبيهات الطوارئ الحكومية",
+      "canonical": "افتح تنبيهات الطوارئ",
+      "patterns": [
+        "افتح تنبيهات الطوارئ",
+        "شغل تنبيهات الطوارئ",
+        "اكو تحذيرات",
+        "التنبيهات العاجلة"
+      ],
+      "generation_templates": [
+        "افتح تنبيهات الطوارئ",
+        "شغل تنبيهات الطوارئ",
+        "اكو تحذيرات",
+        "التنبيهات العاجلة"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "none",
+      "android": "Settings: Wireless emergency alerts (cell broadcast)",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "ANSWER_CALL",
+      "category": "calls",
+      "name_ar": "الرد على المكالمة",
+      "canonical": "رد على المكالمة",
+      "patterns": [
+        "رد",
+        "رد على المكالمة",
+        "جاوب",
+        "اگبل المكالمة",
+        "افتح الخط",
+        "رد عليه"
+      ],
+      "generation_templates": [
+        "رد",
+        "رد على المكالمة",
+        "جاوب",
+        "اگبل المكالمة",
+        "افتح الخط",
+        "رد عليه"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 4,
+      "safety": "none",
+      "android": "TelecomManager.acceptRingingCall (ANSWER_PHONE_CALLS)",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "REJECT_CALL",
+      "category": "calls",
+      "name_ar": "رفض المكالمة",
+      "canonical": "ارفض المكالمة",
+      "patterns": [
+        "ارفض المكالمة",
+        "اغلگ الخط",
+        "لا ترد",
+        "سكته",
+        "ارفضه",
+        "مو فاضي"
+      ],
+      "generation_templates": [
+        "ارفض المكالمة",
+        "اغلگ الخط",
+        "لا ترد",
+        "سكته",
+        "ارفضه",
+        "مو فاضي"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 4,
+      "safety": "none",
+      "android": "TelecomManager.endCall (ANSWER_PHONE_CALLS)",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "END_CALL",
+      "category": "calls",
+      "name_ar": "إنهاء المكالمة",
+      "canonical": "سد الخط",
+      "patterns": [
+        "سد الخط",
+        "اغلگ المكالمة",
+        "انهي المكالمة",
+        "سكر الخط",
+        "خلص المكالمة"
+      ],
+      "generation_templates": [
+        "سد الخط",
+        "اغلگ المكالمة",
+        "انهي المكالمة",
+        "سكر الخط",
+        "خلص المكالمة"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 4,
+      "safety": "none",
+      "android": "TelecomManager.endCall",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "REDIAL_LAST",
+      "category": "calls",
+      "name_ar": "إعادة الاتصال بآخر رقم",
+      "canonical": "اتصل باخر رقم",
+      "patterns": [
+        "اتصل باخر رقم",
+        "عيد الاتصال",
+        "رجع الاتصال",
+        "دگ اخر رقم",
+        "اتصل بآخر واحد اتصلت بيه"
+      ],
+      "generation_templates": [
+        "اتصل باخر رقم",
+        "عيد الاتصال",
+        "رجع الاتصال",
+        "دگ اخر رقم",
+        "اتصل بآخر واحد اتصلت بيه"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "confirmation_recommended",
+      "android": "CallLog last outgoing -> ACTION_CALL",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "CALL_BACK_MISSED",
+      "category": "calls",
+      "name_ar": "معاودة الاتصال بمكالمة فائتة",
+      "canonical": "اتصل باللي اتصل بي",
+      "patterns": [
+        "اتصل باللي اتصل بي",
+        "رد على المكالمة الفايتة",
+        "منو اتصل بي اتصل بيه",
+        "رجعله الاتصال"
+      ],
+      "generation_templates": [
+        "اتصل باللي اتصل بي",
+        "رد على المكالمة الفايتة",
+        "منو اتصل بي اتصل بيه",
+        "رجعله الاتصال"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "confirmation_recommended",
+      "android": "CallLog last missed -> ACTION_CALL (READ_CALL_LOG)",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "SHOW_CALL_LOG",
+      "category": "calls",
+      "name_ar": "عرض سجل المكالمات",
+      "canonical": "منو اتصل بي",
+      "patterns": [
+        "منو اتصل بي",
+        "سجل المكالمات",
+        "المكالمات الفايتة",
+        "منو دگلي",
+        "افتح سجل الاتصالات"
+      ],
+      "generation_templates": [
+        "منو اتصل بي",
+        "سجل المكالمات",
+        "المكالمات الفايتة",
+        "منو دگلي",
+        "افتح سجل الاتصالات"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "none",
+      "android": "CallLog.Calls content URI / dialer",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "SPEAKERPHONE_ON",
+      "category": "calls",
+      "name_ar": "تشغيل مكبر الصوت",
+      "canonical": "شغل السبيكر",
+      "patterns": [
+        "شغل السبيكر",
+        "افتح السماعة الخارجية",
+        "حطه سبيكر",
+        "سماعة خارجية",
+        "علي صوت المكالمة"
+      ],
+      "generation_templates": [
+        "شغل السبيكر",
+        "افتح السماعة الخارجية",
+        "حطه سبيكر",
+        "سماعة خارجية",
+        "علي صوت المكالمة"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "none",
+      "android": "InCallService / AudioManager.setSpeakerphoneOn",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "SPEAKERPHONE_OFF",
+      "category": "calls",
+      "name_ar": "إيقاف مكبر الصوت",
+      "canonical": "طفي السبيكر",
+      "patterns": [
+        "طفي السبيكر",
+        "سد السماعة الخارجية",
+        "رجعه عادي",
+        "شيل السبيكر"
+      ],
+      "generation_templates": [
+        "طفي السبيكر",
+        "سد السماعة الخارجية",
+        "رجعه عادي",
+        "شيل السبيكر"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "none",
+      "android": "AudioManager",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "MUTE_CALL_MIC",
+      "category": "calls",
+      "name_ar": "كتم المايكروفون أثناء المكالمة",
+      "canonical": "اكتم المايك",
+      "patterns": [
+        "اكتم المايك",
+        "سكت المايك",
+        "لا يسمعني",
+        "سد المايكروفون",
+        "فك المايك"
+      ],
+      "generation_templates": [
+        "اكتم المايك",
+        "سكت المايك",
+        "لا يسمعني",
+        "سد المايكروفون",
+        "فك المايك"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "none",
+      "android": "AudioManager.setMicrophoneMute",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "WHATSAPP_CALL",
+      "category": "calls",
+      "name_ar": "مكالمة واتساب",
+      "canonical": "اتصل بالواتساب",
+      "patterns": [
+        "اتصل بالواتساب",
+        "مكالمة واتساب",
+        "دگ واتساب"
+      ],
+      "generation_templates": [
+        "اتصل ب{contact} بالواتساب",
+        "دگ واتساب على {contact}",
+        "سوي مكالمة واتساب ل{contact}",
+        "اتصل واتس ب{contact}"
+      ],
+      "entities": {
+        "required": [
+          "contact"
+        ],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "confirmation_recommended",
+      "android": "WhatsApp call deep link (contact data row)",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "VIDEO_CALL",
+      "category": "calls",
+      "name_ar": "مكالمة فيديو",
+      "canonical": "اتصل فيديو",
+      "patterns": [
+        "اتصل فيديو",
+        "مكالمة فيديو",
+        "اتصال مرئي"
+      ],
+      "generation_templates": [
+        "اتصل فيديو ب{contact}",
+        "سوي مكالمة فيديو ويا {contact}",
+        "دگ فيديو على {contact}",
+        "اتصال مرئي ب{contact}"
+      ],
+      "entities": {
+        "required": [
+          "contact"
+        ],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "confirmation_recommended",
+      "android": "WhatsApp/Duo video intent",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "CHECK_BALANCE",
+      "category": "calls",
+      "name_ar": "معرفة الرصيد",
+      "canonical": "شكد رصيدي",
+      "patterns": [
+        "شكد رصيدي",
+        "شوفلي الرصيد",
+        "باقي رصيد",
+        "رصيدي خلص",
+        "شكد باقي عندي رصيد"
+      ],
+      "generation_templates": [
+        "شكد رصيدي",
+        "شوفلي الرصيد",
+        "باقي رصيد",
+        "رصيدي خلص",
+        "شكد باقي عندي رصيد"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "none",
+      "android": "carrier USSD via TelephonyManager.sendUssdRequest (code per SIM operator)",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "RECHARGE_BALANCE",
+      "category": "calls",
+      "name_ar": "تعبئة رصيد",
+      "canonical": "اشحن رصيد",
+      "patterns": [
+        "اشحن رصيد",
+        "عبي رصيد",
+        "اشحن كارت",
+        "اريد اعبي كارت",
+        "تعبئة رصيد"
+      ],
+      "generation_templates": [
+        "اشحن رصيد",
+        "عبي رصيد",
+        "اشحن كارت",
+        "اريد اعبي كارت",
+        "تعبئة رصيد"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "confirmation_recommended",
+      "android": "open dialer with operator recharge code (user types card digits)",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "CHECK_INTERNET_PACKAGE",
+      "category": "calls",
+      "name_ar": "معرفة باقة الإنترنت",
+      "canonical": "شكد باقي نت",
+      "patterns": [
+        "شكد باقي نت",
+        "شكد باقي من الباقة",
+        "الباقة خلصت",
+        "شوفلي الانترنت شكد باقي"
+      ],
+      "generation_templates": [
+        "شكد باقي نت",
+        "شكد باقي من الباقة",
+        "الباقة خلصت",
+        "شوفلي الانترنت شكد باقي"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "none",
+      "android": "carrier USSD / operator app",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "READ_LAST_MESSAGE",
+      "category": "messaging",
+      "name_ar": "قراءة آخر رسالة",
+      "canonical": "اقرالي اخر رسالة",
+      "patterns": [
+        "اقرالي اخر رسالة",
+        "شنو اخر مسج",
+        "منو دزلي",
+        "اقرا الرسالة",
+        "شنو گالولي"
+      ],
+      "generation_templates": [
+        "اقرالي اخر رسالة",
+        "شنو اخر مسج",
+        "منو دزلي",
+        "اقرا الرسالة",
+        "شنو گالولي"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "none",
+      "android": "NotificationListenerService (existing notification trigger) + TTS",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "READ_UNREAD_MESSAGES",
+      "category": "messaging",
+      "name_ar": "قراءة الرسائل غير المقروءة",
+      "canonical": "اقرالي الرسائل الجديدة",
+      "patterns": [
+        "اقرالي الرسائل الجديدة",
+        "اكو رسايل جديدة",
+        "شكو رسايل",
+        "اقرالي المسجات",
+        "اقرالي رسايل الواتساب"
+      ],
+      "generation_templates": [
+        "اقرالي الرسائل الجديدة",
+        "اكو رسايل جديدة",
+        "شكو رسايل",
+        "اقرالي المسجات",
+        "اقرالي رسايل الواتساب"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "none",
+      "android": "NotificationListenerService + TTS",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "REPLY_LAST_MESSAGE",
+      "category": "messaging",
+      "name_ar": "الرد على آخر رسالة",
+      "canonical": "رد عليه",
+      "patterns": [
+        "رد على الرسالة",
+        "جاوبه"
+      ],
+      "generation_templates": [
+        "رد عليه {message_text}",
+        "گوله {message_text}",
+        "رد على اخر رسالة {message_text}",
+        "جاوبه {message_text}"
+      ],
+      "entities": {
+        "required": [
+          "message_text"
+        ],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "confirmation_recommended",
+      "android": "Notification RemoteInput reply action",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "SEND_VOICE_NOTE",
+      "category": "messaging",
+      "name_ar": "إرسال بصمة صوتية",
+      "canonical": "دز بصمة",
+      "patterns": [
+        "دز بصمة",
+        "سجل بصمة",
+        "ارسل رسالة صوتية"
+      ],
+      "generation_templates": [
+        "دز بصمة ل{contact}",
+        "سجل بصمة ل{contact}",
+        "ارسل رسالة صوتية ل{contact}",
+        "ابعث فويس ل{contact}"
+      ],
+      "entities": {
+        "required": [
+          "contact"
+        ],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "confirmation_recommended",
+      "android": "record then ACTION_SEND audio/* to WhatsApp",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "SEND_LAST_PHOTO",
+      "category": "messaging",
+      "name_ar": "إرسال آخر صورة",
+      "canonical": "دز اخر صورة",
+      "patterns": [
+        "دز اخر صورة",
+        "ارسل الصورة",
+        "شارك اخر صورة"
+      ],
+      "generation_templates": [
+        "دز اخر صورة ل{contact}",
+        "ارسل الصورة ل{contact}",
+        "شارك اخر صورة ويا {contact}",
+        "دز الصورة الاخيرة ل{contact}"
+      ],
+      "entities": {
+        "required": [
+          "contact"
+        ],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "confirmation_recommended",
+      "android": "MediaStore latest image -> ACTION_SEND",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "MESSENGER_MESSAGE",
+      "category": "messaging",
+      "name_ar": "رسالة ماسنجر",
+      "canonical": "دز بالماسنجر",
+      "patterns": [
+        "دز بالماسنجر",
+        "رسالة ماسنجر"
+      ],
+      "generation_templates": [
+        "دز ل{contact} بالماسنجر {message_text}",
+        "ارسل ماسنجر ل{contact} {message_text}"
+      ],
+      "entities": {
+        "required": [
+          "contact",
+          "message_text"
+        ],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "confirmation_recommended",
+      "android": "Messenger share intent",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "VIBER_MESSAGE",
+      "category": "messaging",
+      "name_ar": "رسالة فايبر",
+      "canonical": "دز بالفايبر",
+      "patterns": [
+        "دز بالفايبر",
+        "رسالة فايبر"
+      ],
+      "generation_templates": [
+        "دز ل{contact} بالفايبر {message_text}",
+        "ارسل فايبر ل{contact} {message_text}"
+      ],
+      "entities": {
+        "required": [
+          "contact",
+          "message_text"
+        ],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "confirmation_recommended",
+      "android": "Viber share intent",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "INSTAGRAM_MESSAGE",
+      "category": "messaging",
+      "name_ar": "رسالة انستغرام",
+      "canonical": "دز بالانستا",
+      "patterns": [
+        "دز بالانستا",
+        "رسالة انستا",
+        "دايركت انستا"
+      ],
+      "generation_templates": [
+        "دز ل{contact} بالانستا {message_text}",
+        "ارسل دايركت ل{contact} {message_text}"
+      ],
+      "entities": {
+        "required": [
+          "contact",
+          "message_text"
+        ],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "confirmation_recommended",
+      "android": "Instagram direct share intent",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "SCHEDULE_MESSAGE",
+      "category": "messaging",
+      "name_ar": "جدولة رسالة",
+      "canonical": "دز رسالة بوقت",
+      "patterns": [
+        "جدول رسالة",
+        "دز الرسالة بعدين"
+      ],
+      "generation_templates": [
+        "دز رسالة ل{contact} {time} تگول {message_text}",
+        "ذكرني ادز ل{contact} {time}",
+        "جدول رسالة ل{contact} {time}"
+      ],
+      "entities": {
+        "required": [
+          "contact",
+          "time"
+        ],
+        "optional": [
+          "message_text"
+        ]
+      },
+      "priority": 2,
+      "safety": "confirmation_recommended",
+      "android": "WorkManager/AlarmManager -> composer at time",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "OPEN_CHAT",
+      "category": "messaging",
+      "name_ar": "فتح محادثة",
+      "canonical": "افتح المحادثة",
+      "patterns": [
+        "افتح المحادثة",
+        "افتح الجات"
+      ],
+      "generation_templates": [
+        "افتح محادثة {contact}",
+        "افتح جات {contact} بالواتساب",
+        "وديني لمحادثة {contact}",
+        "طلعلي رسايل {contact}"
+      ],
+      "entities": {
+        "required": [
+          "contact"
+        ],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "none",
+      "android": "WhatsApp/Telegram chat deep link",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "OPEN_EMAIL_APP",
+      "category": "email",
+      "name_ar": "فتح البريد",
+      "canonical": "افتح الايميل",
+      "patterns": [
+        "افتح الايميل",
+        "افتح الجيميل",
+        "افتح البريد",
+        "وديني للايميل",
+        "طلعلي الايميلات"
+      ],
+      "generation_templates": [
+        "افتح الايميل",
+        "افتح الجيميل",
+        "افتح البريد",
+        "وديني للايميل",
+        "طلعلي الايميلات"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "none",
+      "android": "Intent.makeMainSelectorActivity(CATEGORY_APP_EMAIL)",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "CHECK_NEW_EMAIL",
+      "category": "email",
+      "name_ar": "فحص الإيميلات الجديدة",
+      "canonical": "اكو ايميلات جديدة",
+      "patterns": [
+        "اكو ايميلات جديدة",
+        "شكو ايميلات",
+        "وصلني ايميل",
+        "شوف البريد"
+      ],
+      "generation_templates": [
+        "اكو ايميلات جديدة",
+        "شكو ايميلات",
+        "وصلني ايميل",
+        "شوف البريد"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "none",
+      "android": "Gmail API / notification listener",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "READ_LATEST_EMAIL",
+      "category": "email",
+      "name_ar": "قراءة آخر إيميل",
+      "canonical": "اقرالي اخر ايميل",
+      "patterns": [
+        "اقرالي اخر ايميل",
+        "منو دزلي ايميل",
+        "شنو اخر ايميل",
+        "اقرا الايميل"
+      ],
+      "generation_templates": [
+        "اقرالي اخر ايميل",
+        "منو دزلي ايميل",
+        "شنو اخر ايميل",
+        "اقرا الايميل"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "none",
+      "android": "notification listener + TTS",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "SEARCH_EMAIL",
+      "category": "email",
+      "name_ar": "البحث في البريد",
+      "canonical": "دور بالايميل",
+      "patterns": [
+        "دور بالايميل",
+        "فتش بالبريد"
+      ],
+      "generation_templates": [
+        "دور بالايميل على {search_query}",
+        "فتش بالبريد عن {search_query}",
+        "طلعلي ايميلات {contact}"
+      ],
+      "entities": {
+        "required": [],
+        "optional": [
+          "search_query",
+          "contact"
+        ]
+      },
+      "priority": 2,
+      "safety": "none",
+      "android": "Gmail search deep link",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "REPLY_EMAIL",
+      "category": "email",
+      "name_ar": "الرد على إيميل",
+      "canonical": "رد على الايميل",
+      "patterns": [
+        "رد على الايميل"
+      ],
+      "generation_templates": [
+        "رد على الايميل {message_text}",
+        "جاوب الايميل {message_text}"
+      ],
+      "entities": {
+        "required": [
+          "message_text"
+        ],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "confirmation_recommended",
+      "android": "ACTION_SENDTO mailto with Re:",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "FORWARD_EMAIL",
+      "category": "email",
+      "name_ar": "إعادة توجيه إيميل",
+      "canonical": "حول الايميل",
+      "patterns": [
+        "حول الايميل",
+        "فوروارد الايميل"
+      ],
+      "generation_templates": [
+        "حول الايميل ل{contact}",
+        "دز الايميل ل{contact}",
+        "فوروارد ل{contact}"
+      ],
+      "entities": {
+        "required": [
+          "contact"
+        ],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "confirmation_recommended",
+      "android": "mail app compose (Fwd:)",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "EMAIL_ATTACH_PHOTO",
+      "category": "email",
+      "name_ar": "إرسال صورة بالإيميل",
+      "canonical": "دز الصورة بالايميل",
+      "patterns": [
+        "دز الصورة بالايميل"
+      ],
+      "generation_templates": [
+        "دز الصورة بالايميل ل{contact}",
+        "ارسل اخر صورة ايميل ل{contact}"
+      ],
+      "entities": {
+        "required": [
+          "contact"
+        ],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "confirmation_recommended",
+      "android": "ACTION_SEND image + EXTRA_EMAIL",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "READ_NOTES",
+      "category": "productivity",
+      "name_ar": "قراءة الملاحظات",
+      "canonical": "اقرالي ملاحظاتي",
+      "patterns": [
+        "اقرالي ملاحظاتي",
+        "شنو كاتب بالملاحظات",
+        "طلعلي الملاحظات",
+        "اخر ملاحظة"
+      ],
+      "generation_templates": [
+        "اقرالي ملاحظاتي",
+        "شنو كاتب بالملاحظات",
+        "طلعلي الملاحظات",
+        "اخر ملاحظة"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "none",
+      "android": "app notes store + TTS",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "SEARCH_NOTES",
+      "category": "productivity",
+      "name_ar": "البحث في الملاحظات",
+      "canonical": "دور بالملاحظات",
+      "patterns": [
+        "دور بالملاحظات"
+      ],
+      "generation_templates": [
+        "دور بالملاحظات على {search_query}",
+        "فتش ملاحظاتي عن {search_query}"
+      ],
+      "entities": {
+        "required": [
+          "search_query"
+        ],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "none",
+      "android": "app notes store",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "APPEND_TO_NOTE",
+      "category": "productivity",
+      "name_ar": "إضافة لآخر ملاحظة",
+      "canonical": "ضيف للملاحظة",
+      "patterns": [
+        "ضيف للملاحظة"
+      ],
+      "generation_templates": [
+        "ضيف للملاحظة {note_text}",
+        "زيد على الملاحظة {note_text}",
+        "كمل الملاحظة {note_text}"
+      ],
+      "entities": {
+        "required": [
+          "note_text"
+        ],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "none",
+      "android": "app notes store",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "DELETE_LAST_NOTE",
+      "category": "productivity",
+      "name_ar": "حذف آخر ملاحظة",
+      "canonical": "امسح اخر ملاحظة",
+      "patterns": [
+        "امسح اخر ملاحظة",
+        "احذف الملاحظة",
+        "شيل اخر ملاحظة"
+      ],
+      "generation_templates": [
+        "امسح اخر ملاحظة",
+        "احذف الملاحظة",
+        "شيل اخر ملاحظة"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "confirmation_required",
+      "android": "app notes store",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "ADD_TO_SHOPPING_LIST",
+      "category": "productivity",
+      "name_ar": "إضافة لقائمة المسواگ",
+      "canonical": "ضيف للمسواگ",
+      "patterns": [
+        "ضيف للمسواگ",
+        "ضيف لقائمة المشتريات"
+      ],
+      "generation_templates": [
+        "ضيف {item} للمسواگ",
+        "حط {item} بقائمة المشتريات",
+        "اكتب {item} بالمسواگ",
+        "لا تنسيني {item}",
+        "نحتاج {item}"
+      ],
+      "entities": {
+        "required": [
+          "item"
+        ],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "none",
+      "android": "app list store (shopping)",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "READ_SHOPPING_LIST",
+      "category": "productivity",
+      "name_ar": "قراءة قائمة المسواگ",
+      "canonical": "شنو بالمسواگ",
+      "patterns": [
+        "شنو بالمسواگ",
+        "اقرالي قائمة المشتريات",
+        "شنو نحتاج نشتري",
+        "طلعلي المسواگ"
+      ],
+      "generation_templates": [
+        "شنو بالمسواگ",
+        "اقرالي قائمة المشتريات",
+        "شنو نحتاج نشتري",
+        "طلعلي المسواگ"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "none",
+      "android": "app list store + TTS",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "CLEAR_SHOPPING_LIST",
+      "category": "productivity",
+      "name_ar": "مسح قائمة المسواگ",
+      "canonical": "امسح المسواگ",
+      "patterns": [
+        "امسح المسواگ",
+        "صفر قائمة المشتريات",
+        "خلصنا المسواگ"
+      ],
+      "generation_templates": [
+        "امسح المسواگ",
+        "صفر قائمة المشتريات",
+        "خلصنا المسواگ"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "confirmation_required",
+      "android": "app list store",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "READ_TASKS",
+      "category": "productivity",
+      "name_ar": "قراءة المهام",
+      "canonical": "شنو مهامي",
+      "patterns": [
+        "شنو مهامي",
+        "شنو عندي اليوم",
+        "اقرالي المهام",
+        "شنو باقي علي"
+      ],
+      "generation_templates": [
+        "شنو مهامي",
+        "شنو عندي اليوم",
+        "اقرالي المهام",
+        "شنو باقي علي"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "none",
+      "android": "app tasks store + calendar",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "COMPLETE_TASK",
+      "category": "productivity",
+      "name_ar": "إنهاء مهمة",
+      "canonical": "خلصت المهمة",
+      "patterns": [
+        "خلصت المهمة"
+      ],
+      "generation_templates": [
+        "خلصت {task_text}",
+        "اشر على {task_text} خالصة",
+        "خلص مهمة {task_text}"
+      ],
+      "entities": {
+        "required": [
+          "task_text"
+        ],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "none",
+      "android": "app tasks store",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "SET_REMINDER",
+      "category": "productivity",
+      "name_ar": "تذكير",
+      "canonical": "ذكرني",
+      "patterns": [
+        "ذكرني",
+        "سويلي تذكير"
+      ],
+      "generation_templates": [
+        "ذكرني {note_text} {time}",
+        "ذكرني {time} {note_text}",
+        "سويلي تذكير {note_text} {time}",
+        "نبهني {time} {note_text}"
+      ],
+      "entities": {
+        "required": [
+          "note_text"
+        ],
+        "optional": [
+          "time",
+          "date"
+        ]
+      },
+      "priority": 4,
+      "safety": "none",
+      "android": "AlarmManager + notification (existing SHOW_NOTIFICATION)",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "SET_LOCATION_REMINDER",
+      "category": "productivity",
+      "name_ar": "تذكير عند الوصول لمكان",
+      "canonical": "ذكرني من اوصل",
+      "patterns": [
+        "ذكرني من اوصل"
+      ],
+      "generation_templates": [
+        "ذكرني من اوصل {place} {note_text}",
+        "من اوصل {place} ذكرني {note_text}"
+      ],
+      "entities": {
+        "required": [
+          "place",
+          "note_text"
+        ],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "none",
+      "android": "Geofencing API (ACCESS_BACKGROUND_LOCATION)",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "LIST_REMINDERS",
+      "category": "productivity",
+      "name_ar": "عرض التذكيرات",
+      "canonical": "شنو تذكيراتي",
+      "patterns": [
+        "شنو تذكيراتي",
+        "طلعلي التذكيرات",
+        "عندي تذكيرات"
+      ],
+      "generation_templates": [
+        "شنو تذكيراتي",
+        "طلعلي التذكيرات",
+        "عندي تذكيرات"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "none",
+      "android": "app reminder store",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "CANCEL_REMINDER",
+      "category": "productivity",
+      "name_ar": "إلغاء تذكير",
+      "canonical": "الغي التذكير",
+      "patterns": [
+        "الغي التذكير",
+        "شيل التذكير",
+        "ما اريد التذكير"
+      ],
+      "generation_templates": [
+        "الغي التذكير",
+        "شيل التذكير",
+        "ما اريد التذكير"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "confirmation_recommended",
+      "android": "app reminder store",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "PLAY_LAST_RECORDING",
+      "category": "productivity",
+      "name_ar": "تشغيل آخر تسجيل",
+      "canonical": "شغل اخر تسجيل",
+      "patterns": [
+        "شغل اخر تسجيل",
+        "سمعني التسجيل",
+        "شغل البصمة الاخيرة"
+      ],
+      "generation_templates": [
+        "شغل اخر تسجيل",
+        "سمعني التسجيل",
+        "شغل البصمة الاخيرة"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "none",
+      "android": "MediaPlayer on last voice note",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "STOP_RECORDING",
+      "category": "productivity",
+      "name_ar": "إيقاف التسجيل",
+      "canonical": "وگف التسجيل",
+      "patterns": [
+        "وگف التسجيل",
+        "بطل تسجيل",
+        "خلص التسجيل",
+        "احفظ التسجيل"
+      ],
+      "generation_templates": [
+        "وگف التسجيل",
+        "بطل تسجيل",
+        "خلص التسجيل",
+        "احفظ التسجيل"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "none",
+      "android": "MediaRecorder.stop",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "CANCEL_ALARM",
+      "category": "alarms",
+      "name_ar": "إلغاء منبه",
+      "canonical": "الغي المنبه",
+      "patterns": [
+        "الغي المنبه",
+        "شيل المنبه",
+        "طفي المنبهات",
+        "ما اريد منبه باچر"
+      ],
+      "generation_templates": [
+        "الغي المنبه",
+        "شيل المنبه",
+        "طفي المنبهات",
+        "ما اريد منبه باچر"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "confirmation_recommended",
+      "android": "AlarmClock.ACTION_DISMISS_ALARM",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "SNOOZE_ALARM",
+      "category": "alarms",
+      "name_ar": "تأجيل المنبه",
+      "canonical": "اجل المنبه",
+      "patterns": [
+        "اجل المنبه",
+        "غفوة",
+        "خليه يرن بعد شوية",
+        "اجله خمس دقايق",
+        "بعد شوية صحيني"
+      ],
+      "generation_templates": [
+        "اجل المنبه",
+        "غفوة",
+        "خليه يرن بعد شوية",
+        "اجله خمس دقايق",
+        "بعد شوية صحيني"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "none",
+      "android": "AlarmClock.ACTION_SNOOZE_ALARM",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "LIST_ALARMS",
+      "category": "alarms",
+      "name_ar": "عرض المنبهات",
+      "canonical": "شنو المنبهات",
+      "patterns": [
+        "شنو المنبهات",
+        "طلعلي المنبهات",
+        "شوكت منبهي",
+        "اكو منبه باچر"
+      ],
+      "generation_templates": [
+        "شنو المنبهات",
+        "طلعلي المنبهات",
+        "شوكت منبهي",
+        "اكو منبه باچر"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "none",
+      "android": "AlarmClock.ACTION_SHOW_ALARMS",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "CANCEL_TIMER",
+      "category": "alarms",
+      "name_ar": "إلغاء المؤقت",
+      "canonical": "الغي المؤقت",
+      "patterns": [
+        "الغي المؤقت",
+        "وگف المؤقت",
+        "شيل التايمر"
+      ],
+      "generation_templates": [
+        "الغي المؤقت",
+        "وگف المؤقت",
+        "شيل التايمر"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "none",
+      "android": "AlarmClock.ACTION_DISMISS_TIMER",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "START_STOPWATCH",
+      "category": "alarms",
+      "name_ar": "تشغيل ساعة الإيقاف",
+      "canonical": "شغل ساعة الايقاف",
+      "patterns": [
+        "شغل ساعة الايقاف",
+        "ابدي عداد الوقت",
+        "شغل الكرونو",
+        "احسب الوقت"
+      ],
+      "generation_templates": [
+        "شغل ساعة الايقاف",
+        "ابدي عداد الوقت",
+        "شغل الكرونو",
+        "احسب الوقت"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "none",
+      "android": "AlarmClock.ACTION_SHOW_TIMERS / in-app",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "STOP_STOPWATCH",
+      "category": "alarms",
+      "name_ar": "إيقاف ساعة الإيقاف",
+      "canonical": "وگف ساعة الايقاف",
+      "patterns": [
+        "وگف ساعة الايقاف",
+        "وگف العداد",
+        "شكد صار الوقت"
+      ],
+      "generation_templates": [
+        "وگف ساعة الايقاف",
+        "وگف العداد",
+        "شكد صار الوقت"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "none",
+      "android": "in-app stopwatch",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "SET_PRAYER_ALARM",
+      "category": "alarms",
+      "name_ar": "منبه صلاة",
+      "canonical": "صحيني للصلاة",
+      "patterns": [
+        "صحيني للصلاة",
+        "صحيني لصلاة الفجر"
+      ],
+      "generation_templates": [
+        "صحيني لصلاة {prayer}",
+        "نبهني لصلاة {prayer}",
+        "منبه ل{prayer}"
+      ],
+      "entities": {
+        "required": [],
+        "optional": [
+          "prayer"
+        ]
+      },
+      "priority": 3,
+      "safety": "none",
+      "android": "prayer-times calc (location) + AlarmClock.ACTION_SET_ALARM",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "GET_CURRENT_DATE",
+      "category": "alarms",
+      "name_ar": "التاريخ اليوم",
+      "canonical": "شكد التاريخ",
+      "patterns": [
+        "شكد التاريخ",
+        "شنو تاريخ اليوم",
+        "اليوم شنو",
+        "اي يوم اليوم",
+        "شكد بالشهر"
+      ],
+      "generation_templates": [
+        "شكد التاريخ",
+        "شنو تاريخ اليوم",
+        "اليوم شنو",
+        "اي يوم اليوم",
+        "شكد بالشهر"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "none",
+      "android": "java.time + TTS",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "GET_HIJRI_DATE",
+      "category": "alarms",
+      "name_ar": "التاريخ الهجري",
+      "canonical": "شنو التاريخ الهجري",
+      "patterns": [
+        "شنو التاريخ الهجري",
+        "شكد بالهجري",
+        "اي شهر هجري",
+        "شوكت رمضان"
+      ],
+      "generation_templates": [
+        "شنو التاريخ الهجري",
+        "شكد بالهجري",
+        "اي شهر هجري",
+        "شوكت رمضان"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "none",
+      "android": "android.icu.util.IslamicCalendar",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "SET_MEDIA_VOLUME",
+      "category": "volume",
+      "name_ar": "صوت الوسائط",
+      "canonical": "علي صوت الاغاني",
+      "patterns": [
+        "علي صوت الاغاني",
+        "وطي صوت الفيديو"
+      ],
+      "generation_templates": [
+        "خلي صوت الاغاني {percent}",
+        "صوت الميديا {percent}",
+        "صوت الفيديوات {percent}"
+      ],
+      "entities": {
+        "required": [],
+        "optional": [
+          "percent"
+        ]
+      },
+      "priority": 2,
+      "safety": "none",
+      "android": "AudioManager STREAM_MUSIC",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "SET_RING_VOLUME",
+      "category": "volume",
+      "name_ar": "صوت الرنين",
+      "canonical": "علي صوت الرنة",
+      "patterns": [
+        "علي صوت الرنة",
+        "وطي صوت الرنين",
+        "صوت الرنة واطي"
+      ],
+      "generation_templates": [
+        "خلي صوت الرنة {percent}",
+        "صوت الرنين {percent}"
+      ],
+      "entities": {
+        "required": [],
+        "optional": [
+          "percent"
+        ]
+      },
+      "priority": 2,
+      "safety": "none",
+      "android": "AudioManager STREAM_RING",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "SET_ALARM_VOLUME",
+      "category": "volume",
+      "name_ar": "صوت المنبه",
+      "canonical": "علي صوت المنبه",
+      "patterns": [
+        "علي صوت المنبه",
+        "وطي صوت المنبه"
+      ],
+      "generation_templates": [
+        "خلي صوت المنبه {percent}"
+      ],
+      "entities": {
+        "required": [],
+        "optional": [
+          "percent"
+        ]
+      },
+      "priority": 2,
+      "safety": "none",
+      "android": "AudioManager STREAM_ALARM",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "MAX_VOLUME",
+      "category": "volume",
+      "name_ar": "أعلى صوت",
+      "canonical": "علي الصوت للاخير",
+      "patterns": [
+        "علي الصوت للاخير",
+        "اعلى صوت",
+        "الصوت فول",
+        "صوت كامل",
+        "خلي الصوت على الاخير"
+      ],
+      "generation_templates": [
+        "علي الصوت للاخير",
+        "اعلى صوت",
+        "الصوت فول",
+        "صوت كامل",
+        "خلي الصوت على الاخير"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "none",
+      "android": "AudioManager max",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "AIRPLANE_MODE_ON",
+      "category": "phone_modes",
+      "name_ar": "تشغيل وضع الطيران",
+      "canonical": "شغل وضع الطيران",
+      "patterns": [
+        "شغل وضع الطيران",
+        "حطه طيران",
+        "فعل وضع الطيران",
+        "وضع الطيارة"
+      ],
+      "generation_templates": [
+        "شغل وضع الطيران",
+        "حطه طيران",
+        "فعل وضع الطيران",
+        "وضع الطيارة"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "none",
+      "android": "Settings.ACTION_AIRPLANE_MODE_SETTINGS (no direct toggle)",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "AIRPLANE_MODE_OFF",
+      "category": "phone_modes",
+      "name_ar": "إيقاف وضع الطيران",
+      "canonical": "طفي وضع الطيران",
+      "patterns": [
+        "طفي وضع الطيران",
+        "شيل وضع الطيران",
+        "الغ وضع الطيارة"
+      ],
+      "generation_templates": [
+        "طفي وضع الطيران",
+        "شيل وضع الطيران",
+        "الغ وضع الطيارة"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "none",
+      "android": "Settings.ACTION_AIRPLANE_MODE_SETTINGS (no direct toggle)",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "BATTERY_SAVER_ON",
+      "category": "phone_modes",
+      "name_ar": "تشغيل توفير البطارية",
+      "canonical": "شغل توفير البطارية",
+      "patterns": [
+        "شغل توفير البطارية",
+        "وفر البطارية",
+        "خلي البطارية تصمد",
+        "وضع التوفير"
+      ],
+      "generation_templates": [
+        "شغل توفير البطارية",
+        "وفر البطارية",
+        "خلي البطارية تصمد",
+        "وضع التوفير"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "none",
+      "android": "Settings.ACTION_BATTERY_SAVER_SETTINGS",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "BATTERY_SAVER_OFF",
+      "category": "phone_modes",
+      "name_ar": "إيقاف توفير البطارية",
+      "canonical": "طفي توفير البطارية",
+      "patterns": [
+        "طفي توفير البطارية",
+        "شيل وضع التوفير"
+      ],
+      "generation_templates": [
+        "طفي توفير البطارية",
+        "شيل وضع التوفير"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "none",
+      "android": "Settings.ACTION_BATTERY_SAVER_SETTINGS",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "DARK_MODE_ON",
+      "category": "phone_modes",
+      "name_ar": "تشغيل الوضع الليلي",
+      "canonical": "شغل الوضع الليلي",
+      "patterns": [
+        "شغل الوضع الليلي",
+        "خلي الشاشة سودة",
+        "الوضع الداكن",
+        "دارك مود"
+      ],
+      "generation_templates": [
+        "شغل الوضع الليلي",
+        "خلي الشاشة سودة",
+        "الوضع الداكن",
+        "دارك مود"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "none",
+      "android": "UiModeManager / display settings",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "DARK_MODE_OFF",
+      "category": "phone_modes",
+      "name_ar": "إيقاف الوضع الليلي",
+      "canonical": "طفي الوضع الليلي",
+      "patterns": [
+        "طفي الوضع الليلي",
+        "رجع الشاشة بيضة",
+        "شيل الدارك مود"
+      ],
+      "generation_templates": [
+        "طفي الوضع الليلي",
+        "رجع الشاشة بيضة",
+        "شيل الدارك مود"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "none",
+      "android": "UiModeManager / display settings",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "MOBILE_DATA_ON",
+      "category": "phone_modes",
+      "name_ar": "تشغيل بيانات الهاتف",
+      "canonical": "شغل النت",
+      "patterns": [
+        "شغل النت",
+        "شغل البيانات",
+        "افتح الداتا",
+        "شغل انترنت الشريحة"
+      ],
+      "generation_templates": [
+        "شغل النت",
+        "شغل البيانات",
+        "افتح الداتا",
+        "شغل انترنت الشريحة"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "none",
+      "android": "Settings.Panel.ACTION_INTERNET_CONNECTIVITY",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "MOBILE_DATA_OFF",
+      "category": "phone_modes",
+      "name_ar": "إيقاف بيانات الهاتف",
+      "canonical": "طفي النت",
+      "patterns": [
+        "طفي النت",
+        "سد البيانات",
+        "طفي الداتا"
+      ],
+      "generation_templates": [
+        "طفي النت",
+        "سد البيانات",
+        "طفي الداتا"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "none",
+      "android": "Settings.Panel.ACTION_INTERNET_CONNECTIVITY",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "HOTSPOT_ON",
+      "category": "phone_modes",
+      "name_ar": "تشغيل نقطة الاتصال",
+      "canonical": "شغل الهوت سبوت",
+      "patterns": [
+        "شغل الهوت سبوت",
+        "شارك النت",
+        "افتح نقطة اتصال",
+        "نطي نت للموبايل الثاني"
+      ],
+      "generation_templates": [
+        "شغل الهوت سبوت",
+        "شارك النت",
+        "افتح نقطة اتصال",
+        "نطي نت للموبايل الثاني"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "none",
+      "android": "tethering settings (no direct toggle)",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "HOTSPOT_OFF",
+      "category": "phone_modes",
+      "name_ar": "إيقاف نقطة الاتصال",
+      "canonical": "طفي الهوت سبوت",
+      "patterns": [
+        "طفي الهوت سبوت",
+        "وگف مشاركة النت"
+      ],
+      "generation_templates": [
+        "طفي الهوت سبوت",
+        "وگف مشاركة النت"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "none",
+      "android": "tethering settings (no direct toggle)",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "AUTO_ROTATE_ON",
+      "category": "phone_modes",
+      "name_ar": "تشغيل التدوير التلقائي",
+      "canonical": "شغل تدوير الشاشة",
+      "patterns": [
+        "شغل تدوير الشاشة",
+        "خلي الشاشة تدور"
+      ],
+      "generation_templates": [
+        "شغل تدوير الشاشة",
+        "خلي الشاشة تدور"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "none",
+      "android": "Settings.System.ACCELEROMETER_ROTATION (WRITE_SETTINGS)",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "AUTO_ROTATE_OFF",
+      "category": "phone_modes",
+      "name_ar": "إيقاف التدوير التلقائي",
+      "canonical": "طفي تدوير الشاشة",
+      "patterns": [
+        "طفي تدوير الشاشة",
+        "ثبت الشاشة"
+      ],
+      "generation_templates": [
+        "طفي تدوير الشاشة",
+        "ثبت الشاشة"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "none",
+      "android": "Settings.System.ACCELEROMETER_ROTATION (WRITE_SETTINGS)",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "NIGHT_LIGHT_ON",
+      "category": "phone_modes",
+      "name_ar": "تشغيل راحة العين",
+      "canonical": "شغل راحة العين",
+      "patterns": [
+        "شغل راحة العين",
+        "شغل الضوء الازرق",
+        "خلي الشاشة صفرة"
+      ],
+      "generation_templates": [
+        "شغل راحة العين",
+        "شغل الضوء الازرق",
+        "خلي الشاشة صفرة"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "none",
+      "android": "display settings (night light)",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "NIGHT_LIGHT_OFF",
+      "category": "phone_modes",
+      "name_ar": "إيقاف راحة العين",
+      "canonical": "طفي راحة العين",
+      "patterns": [
+        "طفي راحة العين",
+        "شيل فلتر الضوء"
+      ],
+      "generation_templates": [
+        "طفي راحة العين",
+        "شيل فلتر الضوء"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "none",
+      "android": "display settings (night light)",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "DATA_SAVER_ON",
+      "category": "phone_modes",
+      "name_ar": "تشغيل توفير البيانات",
+      "canonical": "شغل توفير النت",
+      "patterns": [
+        "شغل توفير النت",
+        "وفر النت",
+        "خفف صرف النت"
+      ],
+      "generation_templates": [
+        "شغل توفير النت",
+        "وفر النت",
+        "خفف صرف النت"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "none",
+      "android": "Settings.ACTION_IGNORE_BACKGROUND_DATA_RESTRICTIONS_SETTINGS",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "DATA_SAVER_OFF",
+      "category": "phone_modes",
+      "name_ar": "إيقاف توفير البيانات",
+      "canonical": "طفي توفير النت",
+      "patterns": [
+        "طفي توفير النت"
+      ],
+      "generation_templates": [
+        "طفي توفير النت"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "none",
+      "android": "Settings.ACTION_IGNORE_BACKGROUND_DATA_RESTRICTIONS_SETTINGS",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "NFC_ON",
+      "category": "phone_modes",
+      "name_ar": "تشغيل NFC",
+      "canonical": "شغل ان اف سي",
+      "patterns": [
+        "شغل ان اف سي",
+        "افتح الدفع باللمس"
+      ],
+      "generation_templates": [
+        "شغل ان اف سي",
+        "افتح الدفع باللمس"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "none",
+      "android": "Settings.ACTION_NFC_SETTINGS",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "NFC_OFF",
+      "category": "phone_modes",
+      "name_ar": "إيقاف NFC",
+      "canonical": "طفي ان اف سي",
+      "patterns": [
+        "طفي ان اف سي"
+      ],
+      "generation_templates": [
+        "طفي ان اف سي"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "none",
+      "android": "Settings.ACTION_NFC_SETTINGS",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "DRIVING_MODE",
+      "category": "phone_modes",
+      "name_ar": "وضع السياقة",
+      "canonical": "وضع السياقة",
+      "patterns": [
+        "وضع السياقة",
+        "اني دا اسوگ",
+        "شغل وضع السيارة",
+        "اني بالسيارة",
+        "وضع القيادة"
+      ],
+      "generation_templates": [
+        "وضع السياقة",
+        "اني دا اسوگ",
+        "شغل وضع السيارة",
+        "اني بالسيارة",
+        "وضع القيادة"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "none",
+      "android": "DND + auto-reply + read-aloud notifications (RUN_SHORTCUT 'وضع السيارة')",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "SLEEP_MODE",
+      "category": "phone_modes",
+      "name_ar": "وضع النوم",
+      "canonical": "وضع النوم",
+      "patterns": [
+        "وضع النوم",
+        "رايح انام",
+        "شغل وضع النوم",
+        "تصبح على خير",
+        "خلي الموبايل ينام"
+      ],
+      "generation_templates": [
+        "وضع النوم",
+        "رايح انام",
+        "شغل وضع النوم",
+        "تصبح على خير",
+        "خلي الموبايل ينام"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "none",
+      "android": "DND + dark + alarm check (RUN_SHORTCUT 'وضع النوم')",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "GAME_MODE",
+      "category": "phone_modes",
+      "name_ar": "وضع الألعاب",
+      "canonical": "وضع الالعاب",
+      "patterns": [
+        "وضع الالعاب",
+        "دا العب",
+        "شغل وضع البوبجي",
+        "لا تزعجني دا العب"
+      ],
+      "generation_templates": [
+        "وضع الالعاب",
+        "دا العب",
+        "شغل وضع البوبجي",
+        "لا تزعجني دا العب"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "none",
+      "android": "DND + performance profile (vendor)",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "LOCK_SCREEN",
+      "category": "phone_modes",
+      "name_ar": "قفل الشاشة",
+      "canonical": "اقفل الشاشة",
+      "patterns": [
+        "اقفل الشاشة",
+        "سد الشاشة",
+        "طفي الشاشة",
+        "قفل الموبايل"
+      ],
+      "generation_templates": [
+        "اقفل الشاشة",
+        "سد الشاشة",
+        "طفي الشاشة",
+        "قفل الموبايل"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "none",
+      "android": "AccessibilityService.GLOBAL_ACTION_LOCK_SCREEN (API 28+)",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "POWER_MENU",
+      "category": "phone_modes",
+      "name_ar": "قائمة التشغيل (إعادة تشغيل/إطفاء)",
+      "canonical": "طلعلي قائمة الاطفاء",
+      "patterns": [
+        "طلعلي قائمة الاطفاء",
+        "طفي الموبايل",
+        "سوي ريستارت",
+        "اعادة تشغيل"
+      ],
+      "generation_templates": [
+        "طلعلي قائمة الاطفاء",
+        "طفي الموبايل",
+        "سوي ريستارت",
+        "اعادة تشغيل"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "none",
+      "android": "AccessibilityService.GLOBAL_ACTION_POWER_DIALOG (apps cannot power off directly)",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "SCREEN_RECORDING",
+      "category": "phone_modes",
+      "name_ar": "تسجيل الشاشة",
+      "canonical": "سجل الشاشة",
+      "patterns": [
+        "سجل الشاشة",
+        "صور الشاشة فيديو",
+        "ابدي تسجيل الشاشة",
+        "وگف تسجيل الشاشة"
+      ],
+      "generation_templates": [
+        "سجل الشاشة",
+        "صور الشاشة فيديو",
+        "ابدي تسجيل الشاشة",
+        "وگف تسجيل الشاشة"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "none",
+      "android": "MediaProjection (user consent each time)",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "SCREEN_TIMEOUT",
+      "category": "phone_modes",
+      "name_ar": "مدة انطفاء الشاشة",
+      "canonical": "خلي الشاشة ما تطفي",
+      "patterns": [
+        "خلي الشاشة ما تطفي",
+        "الشاشة تطفي بسرعة",
+        "طول وقت الشاشة"
+      ],
+      "generation_templates": [
+        "خلي الشاشة ما تطفي",
+        "الشاشة تطفي بسرعة",
+        "طول وقت الشاشة"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "none",
+      "android": "Settings.System.SCREEN_OFF_TIMEOUT",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "BLUETOOTH_OFF",
+      "category": "phone_modes",
+      "name_ar": "إيقاف البلوتوث",
+      "canonical": "طفي البلوتوث",
+      "patterns": [
+        "طفي البلوتوث",
+        "سد البلوتوث",
+        "بطل البلوتوث"
+      ],
+      "generation_templates": [
+        "طفي البلوتوث",
+        "سد البلوتوث",
+        "بطل البلوتوث"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "none",
+      "android": "Bluetooth settings panel (apps cannot disable Bluetooth directly on Android 13+)",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "AUTO_BRIGHTNESS",
+      "category": "display",
+      "name_ar": "السطوع التلقائي",
+      "canonical": "خلي الاضاءة تلقائي",
+      "patterns": [
+        "خلي الاضاءة تلقائي",
+        "سطوع تلقائي",
+        "الاضاءة اوتوماتيك"
+      ],
+      "generation_templates": [
+        "خلي الاضاءة تلقائي",
+        "سطوع تلقائي",
+        "الاضاءة اوتوماتيك"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "none",
+      "android": "SCREEN_BRIGHTNESS_MODE_AUTOMATIC",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "FONT_SIZE_UP",
+      "category": "display",
+      "name_ar": "تكبير الخط",
+      "canonical": "كبر الخط",
+      "patterns": [
+        "كبر الخط",
+        "الكتابة زغيرة",
+        "خلي الخط كبير",
+        "كبر الكتابة"
+      ],
+      "generation_templates": [
+        "كبر الخط",
+        "الكتابة زغيرة",
+        "خلي الخط كبير",
+        "كبر الكتابة"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "none",
+      "android": "Settings.System.FONT_SCALE (WRITE_SETTINGS)",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "GET_STORAGE",
+      "category": "device_info",
+      "name_ar": "المساحة المتبقية",
+      "canonical": "شكد باقي مساحة",
+      "patterns": [
+        "شكد باقي مساحة",
+        "الذاكرة مليانة",
+        "شكد المساحة",
+        "اكو مكان للصور"
+      ],
+      "generation_templates": [
+        "شكد باقي مساحة",
+        "الذاكرة مليانة",
+        "شكد المساحة",
+        "اكو مكان للصور"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "none",
+      "android": "StorageStatsManager",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "GET_DATA_USAGE",
+      "category": "device_info",
+      "name_ar": "استهلاك الإنترنت",
+      "canonical": "شكد صرفت نت",
+      "patterns": [
+        "شكد صرفت نت",
+        "استهلاك البيانات",
+        "منو ياكل النت",
+        "شكد استهلكت"
+      ],
+      "generation_templates": [
+        "شكد صرفت نت",
+        "استهلاك البيانات",
+        "منو ياكل النت",
+        "شكد استهلكت"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "none",
+      "android": "NetworkStatsManager",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "GET_WIFI_NAME",
+      "category": "device_info",
+      "name_ar": "الشبكة المتصلة",
+      "canonical": "على يا شبكة متصل",
+      "patterns": [
+        "على يا شبكة متصل",
+        "شنو اسم الوايفاي",
+        "متصل بالنت لو لا",
+        "اكو انترنت"
+      ],
+      "generation_templates": [
+        "على يا شبكة متصل",
+        "شنو اسم الوايفاي",
+        "متصل بالنت لو لا",
+        "اكو انترنت"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "none",
+      "android": "ConnectivityManager",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "GET_SIGNAL",
+      "category": "device_info",
+      "name_ar": "قوة الإشارة",
+      "canonical": "شلون التغطية",
+      "patterns": [
+        "شلون التغطية",
+        "اكو شبكة",
+        "الابراج ضعيفة",
+        "شكد الشبكة"
+      ],
+      "generation_templates": [
+        "شلون التغطية",
+        "اكو شبكة",
+        "الابراج ضعيفة",
+        "شكد الشبكة"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "none",
+      "android": "TelephonyManager.getSignalStrength",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "CLEAN_PHONE",
+      "category": "device_info",
+      "name_ar": "تنظيف الهاتف",
+      "canonical": "نظف الموبايل",
+      "patterns": [
+        "نظف الموبايل",
+        "الموبايل ثگيل",
+        "امسح الكاش",
+        "فضي مساحة"
+      ],
+      "generation_templates": [
+        "نظف الموبايل",
+        "الموبايل ثگيل",
+        "امسح الكاش",
+        "فضي مساحة"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "none",
+      "android": "open storage settings (apps cannot clear others' cache)",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "GO_BACK",
+      "category": "accessibility",
+      "name_ar": "رجوع",
+      "canonical": "ارجع",
+      "patterns": [
+        "ارجع",
+        "رجوع",
+        "ارجع ورا",
+        "رجعني"
+      ],
+      "generation_templates": [
+        "ارجع",
+        "رجوع",
+        "ارجع ورا",
+        "رجعني"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "none",
+      "android": "AccessibilityService: GLOBAL_ACTION_BACK",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "GO_HOME",
+      "category": "accessibility",
+      "name_ar": "الشاشة الرئيسية",
+      "canonical": "الشاشة الرئيسية",
+      "patterns": [
+        "الشاشة الرئيسية",
+        "روح للرئيسية",
+        "طلعني برا",
+        "الهوم"
+      ],
+      "generation_templates": [
+        "الشاشة الرئيسية",
+        "روح للرئيسية",
+        "طلعني برا",
+        "الهوم"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "none",
+      "android": "AccessibilityService: GLOBAL_ACTION_HOME",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "OPEN_RECENTS",
+      "category": "accessibility",
+      "name_ar": "التطبيقات الأخيرة",
+      "canonical": "التطبيقات المفتوحة",
+      "patterns": [
+        "التطبيقات المفتوحة",
+        "طلعلي البرامج المفتوحة",
+        "اخر التطبيقات"
+      ],
+      "generation_templates": [
+        "التطبيقات المفتوحة",
+        "طلعلي البرامج المفتوحة",
+        "اخر التطبيقات"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "none",
+      "android": "AccessibilityService: GLOBAL_ACTION_RECENTS",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "OPEN_NOTIFICATIONS",
+      "category": "accessibility",
+      "name_ar": "لوحة الإشعارات",
+      "canonical": "نزل الاشعارات",
+      "patterns": [
+        "نزل الاشعارات",
+        "طلعلي الاشعارات",
+        "نزل الستارة"
+      ],
+      "generation_templates": [
+        "نزل الاشعارات",
+        "طلعلي الاشعارات",
+        "نزل الستارة"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "none",
+      "android": "AccessibilityService: GLOBAL_ACTION_NOTIFICATIONS",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "OPEN_QUICK_SETTINGS",
+      "category": "accessibility",
+      "name_ar": "الإعدادات السريعة",
+      "canonical": "افتح الاعدادات السريعة",
+      "patterns": [
+        "افتح الاعدادات السريعة",
+        "نزل الستارة كلها"
+      ],
+      "generation_templates": [
+        "افتح الاعدادات السريعة",
+        "نزل الستارة كلها"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "none",
+      "android": "AccessibilityService: GLOBAL_ACTION_QUICK_SETTINGS",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "SCROLL_DOWN",
+      "category": "accessibility",
+      "name_ar": "تمرير للأسفل",
+      "canonical": "نزل",
+      "patterns": [
+        "نزل",
+        "نزل جوه",
+        "انزل",
+        "كمل لجوه"
+      ],
+      "generation_templates": [
+        "نزل",
+        "نزل جوه",
+        "انزل",
+        "كمل لجوه"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "none",
+      "android": "AccessibilityService: ACTION_SCROLL_FORWARD",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "SCROLL_UP",
+      "category": "accessibility",
+      "name_ar": "تمرير للأعلى",
+      "canonical": "صعد",
+      "patterns": [
+        "صعد",
+        "اصعد",
+        "طلع لفوگ",
+        "ارجع لفوگ"
+      ],
+      "generation_templates": [
+        "صعد",
+        "اصعد",
+        "طلع لفوگ",
+        "ارجع لفوگ"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "none",
+      "android": "AccessibilityService: ACTION_SCROLL_BACKWARD",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "READ_SCREEN",
+      "category": "accessibility",
+      "name_ar": "قراءة الشاشة",
+      "canonical": "اقرالي الشاشة",
+      "patterns": [
+        "اقرالي الشاشة",
+        "شنو مكتوب",
+        "اقرا اللي بالشاشة"
+      ],
+      "generation_templates": [
+        "اقرالي الشاشة",
+        "شنو مكتوب",
+        "اقرا اللي بالشاشة"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "none",
+      "android": "AccessibilityService: AccessibilityNodeInfo text + TTS",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "READ_NOTIFICATIONS",
+      "category": "accessibility",
+      "name_ar": "قراءة الإشعارات",
+      "canonical": "اقرالي الاشعارات",
+      "patterns": [
+        "اقرالي الاشعارات",
+        "شنو الاشعارات",
+        "شكو اشعارات"
+      ],
+      "generation_templates": [
+        "اقرالي الاشعارات",
+        "شنو الاشعارات",
+        "شكو اشعارات"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "none",
+      "android": "AccessibilityService: NotificationListenerService + TTS",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "CLEAR_NOTIFICATIONS",
+      "category": "accessibility",
+      "name_ar": "مسح الإشعارات",
+      "canonical": "امسح الاشعارات",
+      "patterns": [
+        "امسح الاشعارات",
+        "شيل الاشعارات",
+        "نظف الاشعارات"
+      ],
+      "generation_templates": [
+        "امسح الاشعارات",
+        "شيل الاشعارات",
+        "نظف الاشعارات"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "none",
+      "android": "AccessibilityService: NotificationListenerService.cancelAll",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "CLOSE_APP",
+      "category": "accessibility",
+      "name_ar": "إغلاق التطبيق",
+      "canonical": "سد التطبيق",
+      "patterns": [
+        "سد التطبيق",
+        "اغلگ البرنامج",
+        "طلع من التطبيق",
+        "سكر هذا"
+      ],
+      "generation_templates": [
+        "سد التطبيق",
+        "اغلگ البرنامج",
+        "طلع من التطبيق",
+        "سكر هذا"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "none",
+      "android": "AccessibilityService: GLOBAL_ACTION_BACK/HOME (no force-stop)",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "SPLIT_SCREEN",
+      "category": "accessibility",
+      "name_ar": "تقسيم الشاشة",
+      "canonical": "قسم الشاشة",
+      "patterns": [
+        "قسم الشاشة",
+        "شاشتين",
+        "تقسيم الشاشة"
+      ],
+      "generation_templates": [
+        "قسم الشاشة",
+        "شاشتين",
+        "تقسيم الشاشة"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "none",
+      "android": "AccessibilityService: GLOBAL_ACTION_TOGGLE_SPLIT_SCREEN",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "ZOOM_IN",
+      "category": "accessibility",
+      "name_ar": "تكبير",
+      "canonical": "كبر",
+      "patterns": [
+        "كبر",
+        "زوم",
+        "قرب"
+      ],
+      "generation_templates": [
+        "كبر",
+        "زوم",
+        "قرب"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "none",
+      "android": "AccessibilityService: magnification / pinch gesture",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "ZOOM_OUT",
+      "category": "accessibility",
+      "name_ar": "تصغير",
+      "canonical": "صغر",
+      "patterns": [
+        "صغر",
+        "بعد الزوم",
+        "رجع الحجم"
+      ],
+      "generation_templates": [
+        "صغر",
+        "بعد الزوم",
+        "رجع الحجم"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "none",
+      "android": "AccessibilityService: magnification",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "VOICE_TYPING",
+      "category": "accessibility",
+      "name_ar": "الكتابة بالصوت",
+      "canonical": "اكتب بصوتي",
+      "patterns": [
+        "اكتب بصوتي",
+        "الكتابة الصوتية",
+        "اني اگول وانت اكتب"
+      ],
+      "generation_templates": [
+        "اكتب بصوتي",
+        "الكتابة الصوتية",
+        "اني اگول وانت اكتب"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "none",
+      "android": "AccessibilityService: RecognizerIntent / IME",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "TYPE_TEXT",
+      "category": "accessibility",
+      "name_ar": "كتابة نص في الحقل",
+      "canonical": "اكتب",
+      "patterns": [
+        "اكتب"
+      ],
+      "generation_templates": [
+        "اكتب {message_text}",
+        "اكتبلي {message_text}",
+        "طبع {message_text}"
+      ],
+      "entities": {
+        "required": [
+          "message_text"
+        ],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "none",
+      "android": "AccessibilityNodeInfo ACTION_SET_TEXT",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "TAP_BUTTON",
+      "category": "accessibility",
+      "name_ar": "الضغط على زر",
+      "canonical": "دوس على",
+      "patterns": [
+        "دوس",
+        "اضغط"
+      ],
+      "generation_templates": [
+        "دوس على {label}",
+        "اضغط {label}",
+        "اختار {label}",
+        "دوس زر {label}"
+      ],
+      "entities": {
+        "required": [
+          "label"
+        ],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "none",
+      "android": "find node by text -> ACTION_CLICK",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "YOUTUBE_SEARCH",
+      "category": "apps",
+      "name_ar": "بحث في يوتيوب",
+      "canonical": "دورلي بيوتيوب",
+      "patterns": [
+        "دورلي بيوتيوب"
+      ],
+      "generation_templates": [
+        "دورلي بيوتيوب على {media_query}",
+        "شغل {media_query} باليوتيوب",
+        "فتش باليوتيوب {media_query}"
+      ],
+      "entities": {
+        "required": [
+          "media_query"
+        ],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "none",
+      "android": "vnd.youtube search intent",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "BOOK_RIDE",
+      "category": "apps",
+      "name_ar": "طلب تكسي (كريم / بلي)",
+      "canonical": "اطلبلي تكسي",
+      "patterns": [
+        "اطلبلي تكسي",
+        "اطلبلي كريم",
+        "اطلبلي بلي",
+        "اريد سيارة توصلني"
+      ],
+      "generation_templates": [
+        "اطلبلي تكسي ل{place}",
+        "اطلبلي كريم ل{place}",
+        "اطلبلي بلي ل{place}",
+        "وصلني ل{place} بتكسي"
+      ],
+      "entities": {
+        "required": [],
+        "optional": [
+          "place"
+        ]
+      },
+      "priority": 3,
+      "safety": "confirmation_recommended",
+      "android": "Careem / Baly app deep link",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "ORDER_FOOD",
+      "category": "apps",
+      "name_ar": "طلب أكل (طلبات / توترز / لزو)",
+      "canonical": "اطلبلي اكل",
+      "patterns": [
+        "اطلبلي اكل",
+        "افتح طلبات",
+        "افتح توترز",
+        "افتح لزو",
+        "جوعان اطلبلي",
+        "اريد اطلب اكل"
+      ],
+      "generation_templates": [
+        "اطلبلي اكل",
+        "افتح طلبات",
+        "افتح توترز",
+        "افتح لزو",
+        "جوعان اطلبلي",
+        "اريد اطلب اكل"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "confirmation_recommended",
+      "android": "Talabat / Toters / Lezzoo app",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "SEND_MONEY_WALLET",
+      "category": "finance",
+      "name_ar": "تحويل فلوس بالمحفظة",
+      "canonical": "حول فلوس",
+      "patterns": [
+        "حول فلوس",
+        "دز فلوس",
+        "ارسل رصيد"
+      ],
+      "generation_templates": [
+        "حول {amount} ل{contact}",
+        "دز {amount} ل{contact} بزين كاش",
+        "ارسل {amount} ل{contact}"
+      ],
+      "entities": {
+        "required": [
+          "amount",
+          "contact"
+        ],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "confirmation_required",
+      "android": "open wallet app (ZainCash / AsiaHawala / FastPay / Qi) only; never auto-confirm",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "CHECK_WALLET_BALANCE",
+      "category": "finance",
+      "name_ar": "رصيد المحفظة",
+      "canonical": "شكد عندي بالمحفظة",
+      "patterns": [
+        "شكد عندي بالمحفظة",
+        "رصيد زين كاش",
+        "شكد بالكارت",
+        "شكد براتبي"
+      ],
+      "generation_templates": [
+        "شكد عندي بالمحفظة",
+        "رصيد زين كاش",
+        "شكد بالكارت",
+        "شكد براتبي"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "none",
+      "android": "open wallet app",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "GET_EXCHANGE_RATE",
+      "category": "finance",
+      "name_ar": "سعر الصرف",
+      "canonical": "شكد الدولار",
+      "patterns": [
+        "شكد الدولار",
+        "سعر الدولار اليوم",
+        "شكد صرف الدولار",
+        "الدولار نزل لو صعد",
+        "بورصة الدولار"
+      ],
+      "generation_templates": [
+        "شكد الدولار",
+        "سعر الدولار اليوم",
+        "شكد صرف الدولار",
+        "الدولار نزل لو صعد",
+        "بورصة الدولار"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "none",
+      "android": "exchange-rate API / web search",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "CONVERT_CURRENCY",
+      "category": "finance",
+      "name_ar": "تحويل عملة",
+      "canonical": "حول الدولار للدينار",
+      "patterns": [
+        "حول الدولار للدينار",
+        "شكد يطلع بالدينار"
+      ],
+      "generation_templates": [
+        "حول {amount} للدينار",
+        "شكد {amount} بالدينار",
+        "{amount} شكد تسوى بالدولار"
+      ],
+      "entities": {
+        "required": [
+          "amount"
+        ],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "none",
+      "android": "exchange-rate API + CALCULATE_MATH",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "PLAY_QURAN",
+      "category": "religion",
+      "name_ar": "تشغيل القرآن",
+      "canonical": "شغل القران",
+      "patterns": [
+        "شغل القران",
+        "شغل سورة"
+      ],
+      "generation_templates": [
+        "شغل سورة {surah}",
+        "اقرالي سورة {surah}",
+        "شغل القران سورة {surah}"
+      ],
+      "entities": {
+        "required": [],
+        "optional": [
+          "surah"
+        ]
+      },
+      "priority": 3,
+      "safety": "none",
+      "android": "Quran app / audio stream",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "GET_PRAYER_TIMES",
+      "category": "religion",
+      "name_ar": "مواقيت الصلاة",
+      "canonical": "شوكت الاذان",
+      "patterns": [
+        "شوكت الاذان",
+        "اوقات الصلاة",
+        "شوكت صلاة المغرب",
+        "باقي شكد على الاذان"
+      ],
+      "generation_templates": [
+        "شوكت صلاة {prayer}",
+        "شكد باقي على {prayer}"
+      ],
+      "entities": {
+        "required": [],
+        "optional": [
+          "prayer"
+        ]
+      },
+      "priority": 3,
+      "safety": "none",
+      "android": "prayer-times calc from location (offline)",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "QIBLA_DIRECTION",
+      "category": "religion",
+      "name_ar": "اتجاه القبلة",
+      "canonical": "وين القبلة",
+      "patterns": [
+        "وين القبلة",
+        "اتجاه القبلة",
+        "طلعلي القبلة",
+        "بوصلة القبلة"
+      ],
+      "generation_templates": [
+        "وين القبلة",
+        "اتجاه القبلة",
+        "طلعلي القبلة",
+        "بوصلة القبلة"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 3,
+      "safety": "none",
+      "android": "SensorManager compass + Mecca bearing",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "READ_NEWS",
+      "category": "info",
+      "name_ar": "قراءة الأخبار",
+      "canonical": "اقرالي الاخبار",
+      "patterns": [
+        "اقرالي الاخبار",
+        "شنو الاخبار اليوم",
+        "اخبار العراق",
+        "اكو اخبار عاجلة",
+        "اخر الاخبار"
+      ],
+      "generation_templates": [
+        "اقرالي الاخبار",
+        "شنو الاخبار اليوم",
+        "اخبار العراق",
+        "اكو اخبار عاجلة",
+        "اخر الاخبار"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "none",
+      "android": "RSS/news API + TTS",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "PLAY_RADIO",
+      "category": "media",
+      "name_ar": "تشغيل الراديو",
+      "canonical": "شغل الراديو",
+      "patterns": [
+        "شغل الراديو",
+        "شغل اذاعة",
+        "اسمع راديو"
+      ],
+      "generation_templates": [
+        "شغل الراديو",
+        "شغل اذاعة",
+        "اسمع راديو"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "none",
+      "android": "internet radio stream",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "GET_AIR_QUALITY",
+      "category": "info",
+      "name_ar": "جودة الهواء والغبار",
+      "canonical": "اكو عجاج باچر",
+      "patterns": [
+        "اكو عجاج باچر",
+        "شلون الهوا",
+        "الغبار اليوم",
+        "جودة الهوا"
+      ],
+      "generation_templates": [
+        "اكو عجاج باچر",
+        "شلون الهوا",
+        "الغبار اليوم",
+        "جودة الهوا"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "none",
+      "android": "weather/AQI API",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "TRAFFIC_STATUS",
+      "category": "maps",
+      "name_ar": "حالة الزحام",
+      "canonical": "شلون الزحمة",
+      "patterns": [
+        "شلون الزحمة",
+        "اكو زحمة بالطريق",
+        "الطريق مزدحم",
+        "شكد اوصل"
+      ],
+      "generation_templates": [
+        "شلون الزحمة ل{place}",
+        "شكد اوصل ل{place}"
+      ],
+      "entities": {
+        "required": [],
+        "optional": [
+          "place"
+        ]
+      },
+      "priority": 3,
+      "safety": "none",
+      "android": "Maps traffic layer / directions ETA",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "SAVE_PARKING",
+      "category": "maps",
+      "name_ar": "حفظ مكان السيارة",
+      "canonical": "احفظ مكان السيارة",
+      "patterns": [
+        "احفظ مكان السيارة",
+        "وين وگفت السيارة",
+        "تذكر وين صفيت",
+        "صفيت هنا"
+      ],
+      "generation_templates": [
+        "احفظ مكان السيارة",
+        "وين وگفت السيارة",
+        "تذكر وين صفيت",
+        "صفيت هنا"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "none",
+      "android": "store current location",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "FIND_PARKED_CAR",
+      "category": "maps",
+      "name_ar": "العثور على السيارة",
+      "canonical": "وين السيارة",
+      "patterns": [
+        "وين السيارة",
+        "وديني للسيارة",
+        "وين صفيت",
+        "نسيت وين السيارة"
+      ],
+      "generation_templates": [
+        "وين السيارة",
+        "وديني للسيارة",
+        "وين صفيت",
+        "نسيت وين السيارة"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "none",
+      "android": "navigate to saved location",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "SHARE_ETA",
+      "category": "maps",
+      "name_ar": "مشاركة وقت الوصول",
+      "canonical": "گول لهم شوكت اوصل",
+      "patterns": [
+        "دز وقت وصولي"
+      ],
+      "generation_templates": [
+        "گول ل{contact} شوكت اوصل",
+        "دز وقت وصولي ل{contact}",
+        "خبر {contact} اني بالطريق"
+      ],
+      "entities": {
+        "required": [
+          "contact"
+        ],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "confirmation_recommended",
+      "android": "Maps ETA + ACTION_SENDTO",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "TIMER_PHOTO",
+      "category": "camera",
+      "name_ar": "تصوير بمؤقت",
+      "canonical": "صورني بعد شوية",
+      "patterns": [
+        "صورني بعد شوية",
+        "صورة بعد عشر ثواني",
+        "شغل مؤقت الكاميرا",
+        "صورة جماعية بمؤقت"
+      ],
+      "generation_templates": [
+        "صورني بعد شوية",
+        "صورة بعد عشر ثواني",
+        "شغل مؤقت الكاميرا",
+        "صورة جماعية بمؤقت"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "none",
+      "android": "camera intent + timer (vendor extra) / CameraX in-app",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "SHARE_LAST_VIDEO",
+      "category": "camera",
+      "name_ar": "إرسال آخر فيديو",
+      "canonical": "دز اخر فيديو",
+      "patterns": [
+        "دز اخر فيديو"
+      ],
+      "generation_templates": [
+        "دز اخر فيديو ل{contact}",
+        "شارك الفيديو ويا {contact}"
+      ],
+      "entities": {
+        "required": [
+          "contact"
+        ],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "confirmation_recommended",
+      "android": "MediaStore latest video -> ACTION_SEND",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "DELETE_LAST_PHOTO",
+      "category": "camera",
+      "name_ar": "حذف آخر صورة",
+      "canonical": "امسح اخر صورة",
+      "patterns": [
+        "امسح اخر صورة",
+        "احذف الصورة",
+        "شيل الصورة الاخيرة"
+      ],
+      "generation_templates": [
+        "امسح اخر صورة",
+        "احذف الصورة",
+        "شيل الصورة الاخيرة"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "confirmation_required",
+      "android": "MediaStore.createDeleteRequest (system confirmation)",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "SHUFFLE_MEDIA",
+      "category": "media",
+      "name_ar": "تشغيل عشوائي",
+      "canonical": "شغل عشوائي",
+      "patterns": [
+        "شغل عشوائي",
+        "خلط الاغاني",
+        "شفل"
+      ],
+      "generation_templates": [
+        "شغل عشوائي",
+        "خلط الاغاني",
+        "شفل"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "none",
+      "android": "MediaController transport controls",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "REPEAT_MEDIA",
+      "category": "media",
+      "name_ar": "تكرار",
+      "canonical": "عيد الاغنية",
+      "patterns": [
+        "عيد الاغنية",
+        "خليها تتكرر",
+        "كرر الاغنية"
+      ],
+      "generation_templates": [
+        "عيد الاغنية",
+        "خليها تتكرر",
+        "كرر الاغنية"
+      ],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "priority": 2,
+      "safety": "none",
+      "android": "MediaController repeat mode",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    },
+    {
+      "id": "SLEEP_TIMER_MEDIA",
+      "category": "media",
+      "name_ar": "إيقاف الوسائط بعد مدة",
+      "canonical": "طفي الاغاني بعد شوية",
+      "patterns": [
+        "طفي الاغاني بعد شوية"
+      ],
+      "generation_templates": [
+        "طفي الاغاني بعد {duration}",
+        "وگف الموسيقى بعد {duration}",
+        "نيمني بالاغاني {duration}"
+      ],
+      "entities": {
+        "required": [],
+        "optional": [
+          "duration"
+        ]
+      },
+      "priority": 2,
+      "safety": "none",
+      "android": "timer -> MediaController pause",
+      "negative_examples": [],
+      "status": "data_only_not_wired"
+    }
+  ]
+}
