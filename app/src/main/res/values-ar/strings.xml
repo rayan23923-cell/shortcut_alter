@@ -248,8 +248,13 @@
     <string name="settings_open_settings">فتح الإعدادات</string>
     <string name="settings_ringer_title">صلاحية الرنين</string>
     <string name="settings_ringer_desc">تتيح لإجراء \"ضبط وضع الرنين\" التبديل بين صامت/اهتزاز/عادي.</string>
-    <string name="settings_ai_key_title">مفتاح Anthropic API</string>
-    <string name="settings_ai_key_desc">مطلوب لميزة \"إنشاء بالذكاء الاصطناعي\" بشاشة الاختصارات. لا يوجد خادم لهذا التطبيق، فنص طلبك يُرسَل مباشرة لـAnthropic باستخدام هذا المفتاح، على حساب استخدامك الخاص لـ API.</string>
+    <string name="settings_ai_provider_title">مزوّد الذكاء الاصطناعي</string>
+    <string name="settings_ai_provider_anthropic">Anthropic</string>
+    <string name="settings_ai_provider_gemini">جوجل Gemini (مجاني)</string>
+    <string name="settings_ai_provider_anthropic_desc">استخدام مدفوع — تحتاج طريقة دفع مضافة لحساب Anthropic.</string>
+    <string name="settings_ai_provider_gemini_desc">مجاني — أنشئ مفتاحاً من aistudio.google.com/apikey بحساب جوجل فقط، بلا أي طريقة دفع.</string>
+    <string name="settings_ai_key_title">مفتاح API</string>
+    <string name="settings_ai_key_desc">مطلوب لميزة \"إنشاء بالذكاء الاصطناعي\" بشاشة الاختصارات (وميزتي التعرّف على اللهجة ووصف الصور). لا يوجد خادم لهذا التطبيق، فنص طلبك يُرسَل مباشرة للمزوّد أعلاه باستخدام هذا المفتاح، على حساب استخدامك الخاص.</string>
     <string name="settings_ai_key_label_new">مفتاح جديد (اتركه فارغاً للإبقاء على الحالي)</string>
     <string name="settings_ai_key_label">مفتاح API</string>
     <string name="settings_save">حفظ</string>

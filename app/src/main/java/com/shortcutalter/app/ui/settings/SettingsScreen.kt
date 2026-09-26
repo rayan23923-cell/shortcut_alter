@@ -43,6 +43,7 @@ import com.shortcutalter.app.i18n.localizedLabel
 import com.shortcutalter.app.speech.SpeechEngineKind
 import com.shortcutalter.app.speech.VoskModelCatalog
 import com.shortcutalter.app.speech.WhisperModelCatalog
+import com.shortcutalter.app.trigger.AiProvider
 import com.shortcutalter.app.trigger.QuickRunStore
 import com.shortcutalter.app.trigger.ShakeTriggerStore
 import com.shortcutalter.app.trigger.TtsStore
@@ -322,10 +323,39 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
             )
 
             ListItem(
+                headlineContent = { Text(stringResource(R.string.settings_ai_provider_title)) },
+                supportingContent = {
+                    Text(
+                        stringResource(
+                            if (viewModel.aiProvider == AiProvider.GEMINI) R.string.settings_ai_provider_gemini_desc
+                            else R.string.settings_ai_provider_anthropic_desc,
+                        ),
+                    )
+                },
+            )
+            LazyRow(modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 8.dp)) {
+                items(AiProvider.entries) { provider ->
+                    FilterChip(
+                        modifier = Modifier.padding(end = 8.dp),
+                        selected = viewModel.aiProvider == provider,
+                        onClick = { viewModel.chooseAiProvider(provider) },
+                        label = {
+                            Text(
+                                stringResource(
+                                    if (provider == AiProvider.GEMINI) R.string.settings_ai_provider_gemini
+                                    else R.string.settings_ai_provider_anthropic,
+                                ),
+                            )
+                        },
+                    )
+                }
+            }
+
+            ListItem(
                 headlineContent = { Text(stringResource(R.string.settings_ai_key_title)) },
                 supportingContent = { Text(stringResource(R.string.settings_ai_key_desc)) },
             )
-            var apiKeyInput by remember { mutableStateOf("") }
+            var apiKeyInput by remember(viewModel.aiProvider) { mutableStateOf("") }
             Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
                 OutlinedTextField(
                     value = apiKeyInput,

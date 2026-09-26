@@ -12,24 +12,25 @@ import kotlinx.coroutines.withContext
  * language model that already saw the sentence just needs to be asked which of the user's
  * *real* shortcuts it means.
  *
- * Reuses the exact same "bring your own Anthropic key" setup as [AiShortcutGenerator]
- * (Phase 3) — no new settings field, no new infrastructure. The reply is validated against
- * the real shortcut name list before [resolve] ever returns non-null, the same "never trust
- * a hallucinated identifier" rule [AiShortcutGenerator] applies to action types: a name the
- * model invents or paraphrases is treated exactly like "no match", never run blindly.
+ * Reuses the exact same "bring your own API key" setup as [AiShortcutGenerator] (Phase 3,
+ * whichever [com.shortcutalter.app.trigger.AiProvider] is configured — Phase 15 added a
+ * second, free-tier one) — no new settings field, no new infrastructure. The reply is
+ * validated against the real shortcut name list before [resolve] ever returns non-null, the
+ * same "never trust a hallucinated identifier" rule [AiShortcutGenerator] applies to action
+ * types: a name the model invents or paraphrases is treated exactly like "no match", never
+ * run blindly.
  *
  * Silently returns `null` (same as "no match") whenever no API key is set or the network
  * call fails — this is an optional enhancement layer, not a required one, so a user who
- * never configured Phase 3's key sees no behavior change and no error from this at all.
+ * never configured an API key sees no behavior change and no error from this at all.
  */
 class AiCommandFallback(private val settingsStore: AiSettingsStore) {
     suspend fun resolve(query: String, shortcutNames: List<String>): String? = withContext(Dispatchers.IO) {
-        val apiKey = settingsStore.apiKey
-        if (apiKey.isBlank() || shortcutNames.isEmpty() || query.isBlank()) return@withContext null
+        if (shortcutNames.isEmpty() || query.isBlank()) return@withContext null
 
         val reply = try {
-            AnthropicClient.sendMessage(apiKey, systemPrompt(shortcutNames), query, maxTokens = 64)
-        } catch (e: AnthropicClient.AnthropicException) {
+            AiRouter.sendMessage(settingsStore, systemPrompt(shortcutNames), query, maxTokens = 64)
+        } catch (e: AiRouter.AiRouterException) {
             return@withContext null
         }.trim()
 

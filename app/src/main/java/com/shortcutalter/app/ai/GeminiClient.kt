@@ -1,0 +1,129 @@
+package com.shortcutalter.app.ai
+
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonArray
+import kotlinx.serialization.json.putJsonObject
+import java.io.IOException
+import java.net.HttpURLConnection
+import java.net.SocketTimeoutException
+import java.net.URL
+import java.net.UnknownHostException
+
+/**
+ * Thin, shared wrapper around Google's Gemini `generateContent` REST API — the free-tier
+ * [com.shortcutalter.app.trigger.AiProvider] alternative to [AnthropicClient], routed to by
+ * [AiRouter] exactly the same way. Mirrors [AnthropicClient]'s own structure (request
+ * building, blocking HTTP call, typed exception, response parsing) deliberately, so the two
+ * providers stay interchangeable behind [AiRouter] with no special-casing per feature.
+ *
+ * A Gemini API key is free to generate at https://aistudio.google.com/apikey — no payment
+ * method needed, unlike Anthropic's — which is the whole reason this provider exists
+ * alongside Anthropic rather than replacing it.
+ */
+object GeminiClient {
+    const val DEFAULT_MODEL = "gemini-2.5-flash"
+    private const val API_BASE = "https://generativelanguage.googleapis.com/v1beta/models"
+
+    class GeminiException(message: String) : Exception(message)
+
+    /** Blocking — callers run this on `Dispatchers.IO` themselves (same convention as
+     * [AnthropicClient.sendMessage]). Returns the first candidate's first text part; throws
+     * [GeminiException] with a message that's already safe to show the user. */
+    fun sendMessage(apiKey: String, system: String, userMessage: String, maxTokens: Int, model: String = DEFAULT_MODEL): String {
+        val requestBody = buildJsonObject {
+            putJsonObject("systemInstruction") {
+                putJsonArray("parts") { add(buildJsonObject { put("text", system) }) }
+            }
+            putJsonArray("contents") {
+                add(buildJsonObject { putJsonArray("parts") { add(buildJsonObject { put("text", userMessage) }) } })
+            }
+            putJsonObject("generationConfig") { put("maxOutputTokens", maxTokens) }
+        }.toString()
+        return send(apiKey, model, requestBody)
+    }
+
+    /** Same request/response handling as [sendMessage], but with a base64-encoded image
+     * alongside the text prompt in the one content entry's parts — Gemini's `inlineData`
+     * vision input shape, used by `VisionActions`' `vision.describe_image`. */
+    fun sendVisionMessage(
+        apiKey: String,
+        prompt: String,
+        imageBase64: String,
+        mediaType: String,
+        maxTokens: Int,
+        model: String = DEFAULT_MODEL,
+    ): String {
+        val requestBody = buildJsonObject {
+            putJsonArray("contents") {
+                add(
+                    buildJsonObject {
+                        putJsonArray("parts") {
+                            add(buildJsonObject { put("text", prompt) })
+                            add(buildJsonObject { putJsonObject("inlineData") { put("mimeType", mediaType); put("data", imageBase64) } })
+                        }
+                    },
+                )
+            }
+            putJsonObject("generationConfig") { put("maxOutputTokens", maxTokens) }
+        }.toString()
+        return send(apiKey, model, requestBody)
+    }
+
+    private fun send(apiKey: String, model: String, requestBody: String): String {
+        val connection = URL("$API_BASE/$model:generateContent").openConnection() as HttpURLConnection
+        try {
+            connection.requestMethod = "POST"
+            connection.connectTimeout = 30_000
+            connection.readTimeout = 30_000
+            connection.doOutput = true
+            connection.setRequestProperty("content-type", "application/json")
+            connection.setRequestProperty("x-goog-api-key", apiKey)
+            connection.outputStream.use { it.write(requestBody.toByteArray()) }
+
+            val ok = connection.responseCode in 200..299
+            val text = (if (ok) connection.inputStream else connection.errorStream)
+                ?.bufferedReader()?.use { it.readText() }.orEmpty()
+            if (!ok) {
+                throw GeminiException(
+                    // Gemini rejects a bad/missing key with 400 (INVALID_ARGUMENT) or 403
+                    // (PERMISSION_DENIED), not Anthropic's 401 — both mean the same thing
+                    // from this app's point of view: the configured key isn't usable.
+                    if (connection.responseCode == 400 || connection.responseCode == 403) {
+                        "That Gemini API key was rejected — check it in Settings"
+                    } else {
+                        "Gemini request failed (HTTP ${connection.responseCode})"
+                    },
+                )
+            }
+            val parsed = try {
+                Json.decodeFromString(GeminiResponse.serializer(), text)
+            } catch (e: Exception) {
+                throw GeminiException("Gemini returned something this app couldn't read")
+            }
+            return parsed.candidates.firstOrNull()?.content?.parts?.firstOrNull()?.text.orEmpty()
+        } catch (e: UnknownHostException) {
+            throw GeminiException("No internet connection")
+        } catch (e: SocketTimeoutException) {
+            throw GeminiException("Gemini didn't respond in time")
+        } catch (e: IOException) {
+            throw GeminiException("Couldn't reach Gemini: ${e.message}")
+        } finally {
+            connection.disconnect()
+        }
+    }
+}
+
+@Serializable
+private data class GeminiResponse(val candidates: List<GeminiCandidate> = emptyList())
+
+@Serializable
+private data class GeminiCandidate(val content: GeminiContent = GeminiContent())
+
+@Serializable
+private data class GeminiContent(val parts: List<GeminiPart> = emptyList())
+
+@Serializable
+private data class GeminiPart(val text: String = "")

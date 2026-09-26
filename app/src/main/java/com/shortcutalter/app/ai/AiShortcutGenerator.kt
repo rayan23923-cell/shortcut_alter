@@ -36,20 +36,14 @@ class AiShortcutGenerator(
     private val actionRegistry: ActionRegistry,
 ) {
     suspend fun generate(prompt: String): AiGenerateResult = withContext(Dispatchers.IO) {
-        val apiKey = settingsStore.apiKey
-        if (apiKey.isBlank()) {
-            return@withContext AiGenerateResult.Failure(
-                "Add your Anthropic API key in Settings first — this feature sends your request to Anthropic's servers using your own key.",
-            )
-        }
         if (prompt.isBlank()) return@withContext AiGenerateResult.Failure("Describe what you want the shortcut to do first")
 
         val reply = try {
-            AnthropicClient.sendMessage(apiKey, systemPrompt(), prompt, maxTokens = 2048)
-        } catch (e: AnthropicClient.AnthropicException) {
-            return@withContext AiGenerateResult.Failure(e.message ?: "Couldn't reach Anthropic")
+            AiRouter.sendMessage(settingsStore, systemPrompt(), prompt, maxTokens = 2048)
+        } catch (e: AiRouter.AiRouterException) {
+            return@withContext AiGenerateResult.Failure(e.message ?: "Couldn't reach the AI provider")
         }
-        if (reply.isBlank()) return@withContext AiGenerateResult.Failure("Anthropic didn't return a usable reply")
+        if (reply.isBlank()) return@withContext AiGenerateResult.Failure("The AI provider didn't return a usable reply")
 
         val steps = parseSteps(reply)
         if (steps.isEmpty()) {

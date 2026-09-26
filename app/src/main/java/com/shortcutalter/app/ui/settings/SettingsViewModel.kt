@@ -18,6 +18,7 @@ import com.shortcutalter.app.speech.WhisperModelInfo
 import com.shortcutalter.app.speech.WhisperModelManager
 import com.shortcutalter.app.platform.permissions.PermissionGate
 import com.shortcutalter.app.platform.permissions.PlatformCapabilities
+import com.shortcutalter.app.trigger.AiProvider
 import com.shortcutalter.app.trigger.AiSettingsStore
 import com.shortcutalter.app.trigger.EmergencySettingsStore
 import com.shortcutalter.app.trigger.FloatingButtonStore
@@ -98,8 +99,14 @@ class SettingsViewModel(
     var headsetButtonEnabled by mutableStateOf(headsetButtonStore.enabled)
         private set
 
+    /** Phase 15 of docs/SMART_AI_PLAN.md — which [AiProvider] backs "Create with AI"/the
+     * dialect fallback/image description, Anthropic (default) or the free-tier Gemini. */
+    var aiProvider by mutableStateOf(aiSettingsStore.provider)
+        private set
+
     /** Only whether a key is set is kept in Compose state — the key itself is written
-     * straight through to [AiSettingsStore]'s encrypted storage and never held here. */
+     * straight through to [AiSettingsStore]'s encrypted storage and never held here.
+     * Reflects whichever [aiProvider] is currently selected. */
     var aiApiKeySet by mutableStateOf(aiSettingsStore.hasApiKey())
         private set
 
@@ -240,15 +247,25 @@ class SettingsViewModel(
         ttsPitch = pitch
     }
 
-    /** Phase 3 of docs/SMART_AI_PLAN.md — "bring your own key" for the AI shortcut
-     * generator. A blank key is treated the same as clearing it. */
+    /** Phase 15 of docs/SMART_AI_PLAN.md — switches which provider [setAiApiKey]/
+     * [clearAiApiKey] write to and [aiApiKeySet] reflects; each provider keeps its own key
+     * (see [AiSettingsStore]'s own doc comment), so switching back and forth never loses one. */
+    fun chooseAiProvider(provider: AiProvider) {
+        aiSettingsStore.provider = provider
+        aiProvider = provider
+        aiApiKeySet = aiSettingsStore.hasApiKey()
+    }
+
+    /** Phase 3/15 of docs/SMART_AI_PLAN.md — "bring your own key" for the AI shortcut
+     * generator, written to whichever [aiProvider] is currently selected. A blank key is
+     * treated the same as clearing it. */
     fun setAiApiKey(key: String) {
-        aiSettingsStore.apiKey = key.trim()
+        aiSettingsStore.activeApiKey = key.trim()
         aiApiKeySet = key.isNotBlank()
     }
 
     fun clearAiApiKey() {
-        aiSettingsStore.apiKey = ""
+        aiSettingsStore.activeApiKey = ""
         aiApiKeySet = false
     }
 

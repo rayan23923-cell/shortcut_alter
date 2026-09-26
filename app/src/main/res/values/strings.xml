@@ -279,8 +279,13 @@
     <string name="settings_open_settings">Open Settings</string>
     <string name="settings_ringer_title">Ringer access</string>
     <string name="settings_ringer_desc">Lets the \"Set Ringer Mode\" action switch between silent/vibrate/normal.</string>
-    <string name="settings_ai_key_title">Anthropic API key</string>
-    <string name="settings_ai_key_desc">Needed for \"Create with AI\" on the shortcuts screen. There\'s no server for this app, so your request text is sent directly to Anthropic using this key, at your own API usage cost.</string>
+    <string name="settings_ai_provider_title">AI provider</string>
+    <string name="settings_ai_provider_anthropic">Anthropic</string>
+    <string name="settings_ai_provider_gemini">Google Gemini (free)</string>
+    <string name="settings_ai_provider_anthropic_desc">Paid API usage — you\'ll need a payment method on your Anthropic account.</string>
+    <string name="settings_ai_provider_gemini_desc">Free — generate a key at aistudio.google.com/apikey with just a Google account, no payment method needed.</string>
+    <string name="settings_ai_key_title">API key</string>
+    <string name="settings_ai_key_desc">Needed for \"Create with AI\" on the shortcuts screen (and the dialect fallback/image description features). There\'s no server for this app, so your request text is sent directly to the provider above using this key, at your own usage cost.</string>
     <string name="settings_ai_key_label_new">New key (leave blank to keep current)</string>
     <string name="settings_ai_key_label">API key</string>
     <string name="settings_save">Save</string>
