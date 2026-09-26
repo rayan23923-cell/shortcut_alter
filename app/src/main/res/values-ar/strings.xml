@@ -256,6 +256,19 @@
     <string name="settings_key_saved">تم حفظ مفتاح.</string>
     <string name="settings_floating_button_error_title">تعذّر تفعيل الزر العائم</string>
 
+    <string name="settings_section_emergency">الطوارئ</string>
+    <string name="settings_emergency_desc">قل \"طوارئ\" (أو \"استغاثة\"/\"نجدة\") ليتصل و/أو يرسل رسالة فورًا للجهات أدناه — بلا أي طلب تأكيد، لأن عبارة التفعيل نفسها هي التأكيد.</string>
+    <string name="settings_emergency_message_caveat">تُفتح الرسالة معبّأة مسبقًا بتطبيق الرسائل بدل إرسالها مباشرة — جوجل بلاي لا يسمح بالإرسال الصامت للرسائل إلا لتطبيق الرسائل الافتراضي بالجهاز، وهذا التطبيق ليس كذلك. اضغط إرسال مرة واحدة فقط.</string>
+    <string name="settings_emergency_number_label">رقم الطوارئ</string>
+    <string name="settings_emergency_message_label">رسالة الطوارئ</string>
+    <string name="settings_emergency_call_title">الاتصال برقم الطوارئ</string>
+    <string name="settings_emergency_message_toggle_title">إرسال رسالة لرقم الطوارئ</string>
+    <string name="settings_emergency_favorites_title">إرسال رسالة للجهات المفضلة أيضًا</string>
+    <string name="settings_emergency_favorites_desc">كل جهة اتصال مميّزة كمفضلة (نجمة) تستلم نفس الرسالة.</string>
+    <string name="settings_emergency_location_title">إرفاق موقعي الحالي</string>
+    <string name="settings_emergency_permissions_title">أذونات الطوارئ (اتصال، جهات اتصال، موقع)</string>
+    <string name="settings_emergency_grant_permissions">منح</string>
+
     <string name="enum_voice_border_rainbow">قوس قزح</string>
     <string name="enum_voice_border_purple">بنفسجي</string>
     <string name="enum_voice_border_ocean">محيطي</string>

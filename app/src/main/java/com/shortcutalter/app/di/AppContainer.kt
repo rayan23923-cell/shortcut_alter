@@ -28,6 +28,7 @@ import com.shortcutalter.app.trigger.AirplaneModeTriggerStore
 import com.shortcutalter.app.trigger.BluetoothEventStore
 import com.shortcutalter.app.trigger.BootTriggerStore
 import com.shortcutalter.app.trigger.ChargerEventStore
+import com.shortcutalter.app.trigger.EmergencySettingsStore
 import com.shortcutalter.app.trigger.FloatingButtonStore
 import com.shortcutalter.app.trigger.HeadsetButtonService
 import com.shortcutalter.app.trigger.HeadsetButtonStore
@@ -214,6 +215,8 @@ class AppContainer(context: Context) {
     val openRingerAccessSettings: () -> Unit = {
         context.startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
+
+    val emergencySettingsStore = EmergencySettingsStore(context)
 
     val noteRepository = NoteRepository(File(context.filesDir, "notes.json"))
 

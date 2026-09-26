@@ -29,6 +29,11 @@ import com.shortcutalter.core.model.ActionStep
  *
  * A query matching one of those is still classified correctly by [IraqiIntentMatcher] — it
  * just isn't auto-executed, so there is no regression risk from leaving it unmapped.
+ *
+ * `EMERGENCY_SOS` never reaches [buildSteps] at all — [IraqiIntentCommand] intercepts it
+ * before calling this and runs [EmergencySosExecutor] directly instead, since it needs to
+ * skip the sensitive-step confirmation this mapper's `ActionStep`s would otherwise go
+ * through (see [EmergencySosExecutor]'s own doc comment for exactly why).
  */
 object IraqiIntentActionMapper {
     fun buildSteps(intentId: String, entityText: String): List<ActionStep>? {

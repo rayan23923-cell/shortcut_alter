@@ -287,6 +287,19 @@
     <string name="settings_key_saved">A key is saved.</string>
     <string name="settings_floating_button_error_title">Couldn\'t turn on the floating button</string>
 
+    <string name="settings_section_emergency">Emergency</string>
+    <string name="settings_emergency_desc">Say \"طوارئ\" (or \"SOS\") to call and/or message the contacts below immediately — no confirmation prompt, since the trigger phrase itself is the confirmation.</string>
+    <string name="settings_emergency_message_caveat">The message opens pre-filled in your Messages app rather than sending silently — Google Play only allows silent SMS sending for an app\'s default SMS handler, which this app isn\'t. One tap to actually send.</string>
+    <string name="settings_emergency_number_label">Emergency number</string>
+    <string name="settings_emergency_message_label">Emergency message</string>
+    <string name="settings_emergency_call_title">Call the emergency number</string>
+    <string name="settings_emergency_message_toggle_title">Message the emergency number</string>
+    <string name="settings_emergency_favorites_title">Also message favorite contacts</string>
+    <string name="settings_emergency_favorites_desc">Every contact marked as a favorite (star) gets the same message.</string>
+    <string name="settings_emergency_location_title">Include my current location</string>
+    <string name="settings_emergency_permissions_title">Emergency permissions (call, contacts, location)</string>
+    <string name="settings_emergency_grant_permissions">Grant</string>
+
     <!-- i18n: small setting enum labels (VoiceBorderStyle/TtsVoiceGender/AppThemeMode). -->
     <string name="enum_voice_border_rainbow">Rainbow</string>
     <string name="enum_voice_border_purple">Purple</string>

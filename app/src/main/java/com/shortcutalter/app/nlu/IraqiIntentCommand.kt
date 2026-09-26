@@ -1,7 +1,9 @@
 package com.shortcutalter.app.nlu
 
 import android.content.Context
+import com.shortcutalter.app.trigger.EmergencySettingsStore
 import com.shortcutalter.app.trigger.runEphemeralShortcut
+import com.shortcutalter.app.widget.QuickRunNotification
 
 /**
  * Bridges [IraqiIntentMatcher]/[IraqiIntentActionMapper] into
@@ -16,8 +18,42 @@ object IraqiIntentCommand {
      * stop, rather than falling through to the AI fallback or "no match". */
     suspend fun tryHandle(context: Context, query: String): Boolean {
         val match = IraqiIntentMatcher.load(context).match(query) ?: return false
+
+        // EMERGENCY_SOS deliberately never goes through IraqiIntentActionMapper/
+        // runEphemeralShortcut like every other intent here — see EmergencySosExecutor's
+        // own doc comment for exactly why (sensitive-step confirmation must not gate an
+        // emergency trigger, and the headless interaction that'd otherwise handle it
+        // always declines a sensitive step by design).
+        if (match.intent.id == "EMERGENCY_SOS") {
+            val result = EmergencySosExecutor.run(context, EmergencySettingsStore(context))
+            QuickRunNotification.post(context, emergencyResultMessage(result))
+            return true
+        }
+
         val steps = IraqiIntentActionMapper.buildSteps(match.intent.id, match.remainder) ?: return false
         runEphemeralShortcut(context, "Iraqi Voice Command", steps)
         return true
+    }
+
+    /** A truthful status, not a canned "done" — the one intent in this catalog where the
+     * user genuinely needs to know whether help was actually reached, not just that
+     * "something happened" (which is all [com.shortcutalter.app.trigger.QuickRunOutcome.SmartHandled]'s
+     * own spoken feedback conveys for every other intent). `internal`, not `private`, purely
+     * so this pure formatting logic is unit-testable without a [Context][android.content.Context]. */
+    internal fun emergencyResultMessage(result: EmergencySosExecutor.Result): String {
+        if (result.nothingConfigured) {
+            return "لم يتم إعداد رقم طوارئ أو تفعيل تنبيه الجهات المفضلة بعد — افتح الإعدادات > الطوارئ لتهيئتها أولاً."
+        }
+        val parts = mutableListOf<String>()
+        if (result.called) parts += "تم الاتصال بجهة الطوارئ"
+        if (result.messagedCount > 0) {
+            val locationNote = if (result.locationIncluded) " مع موقعك الحالي" else ""
+            parts += "فُتحت رسالة طوارئ$locationNote لِـ${result.messagedCount} ${if (result.messagedCount == 1) "جهة" else "جهات"} — اضغط إرسال لتأكيدها"
+        }
+        return if (parts.isEmpty()) {
+            "تعذّر تنفيذ إجراءات الطوارئ — تحقّق من أذونات الاتصال والرسائل والموقع بالإعدادات."
+        } else {
+            parts.joinToString("، ") + "."
+        }
     }
 }

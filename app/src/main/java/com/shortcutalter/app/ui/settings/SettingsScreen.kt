@@ -349,6 +349,9 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
                     TextButton(onClick = viewModel::clearAiApiKey) { Text(stringResource(R.string.common_remove)) }
                 }
             }
+
+            SectionHeader(stringResource(R.string.settings_section_emergency))
+            EmergencySection(viewModel)
         }
     }
 
@@ -366,6 +369,73 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
  * sub-screen: grouping every existing setting under "Voice & Language"/"General" headers
  * matches the mockup's visual organization without the risk of restructuring navigation or
  * moving state around sub-screens for ~15 real settings accumulated across Phases 1-8. */
+/** Phase 14 of docs/SMART_AI_PLAN.md — Emergency SOS setup: the number to call/message, the
+ * message text, which of the four capabilities are on, and a way to grant the runtime
+ * permissions they need up front (rather than mid-emergency, when a permission dialog would
+ * just be one more thing standing in the way). */
+@Composable
+private fun EmergencySection(viewModel: SettingsViewModel) {
+    ListItem(
+        headlineContent = { Text(stringResource(R.string.settings_emergency_desc)) },
+        supportingContent = { Text(stringResource(R.string.settings_emergency_message_caveat)) },
+    )
+
+    var numberInput by remember(viewModel.emergencyNumber) { mutableStateOf(viewModel.emergencyNumber) }
+    OutlinedTextField(
+        value = numberInput,
+        onValueChange = { numberInput = it; viewModel.changeEmergencyNumber(it) },
+        label = { Text(stringResource(R.string.settings_emergency_number_label)) },
+        singleLine = true,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+    )
+
+    var messageInput by remember(viewModel.emergencyMessage) { mutableStateOf(viewModel.emergencyMessage) }
+    OutlinedTextField(
+        value = messageInput,
+        onValueChange = { messageInput = it; viewModel.changeEmergencyMessage(it) },
+        label = { Text(stringResource(R.string.settings_emergency_message_label)) },
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+    )
+
+    ListItem(
+        headlineContent = { Text(stringResource(R.string.settings_emergency_call_title)) },
+        trailingContent = { Switch(checked = viewModel.emergencyCallEnabled, onCheckedChange = viewModel::toggleEmergencyCall) },
+    )
+    ListItem(
+        headlineContent = { Text(stringResource(R.string.settings_emergency_message_toggle_title)) },
+        trailingContent = { Switch(checked = viewModel.emergencyMessageEnabled, onCheckedChange = viewModel::toggleEmergencyMessageEnabled) },
+    )
+    ListItem(
+        headlineContent = { Text(stringResource(R.string.settings_emergency_favorites_title)) },
+        supportingContent = { Text(stringResource(R.string.settings_emergency_favorites_desc)) },
+        trailingContent = {
+            Switch(checked = viewModel.emergencyNotifyFavoritesEnabled, onCheckedChange = viewModel::toggleEmergencyNotifyFavorites)
+        },
+    )
+    ListItem(
+        headlineContent = { Text(stringResource(R.string.settings_emergency_location_title)) },
+        trailingContent = {
+            Switch(checked = viewModel.emergencyIncludeLocationEnabled, onCheckedChange = viewModel::toggleEmergencyIncludeLocation)
+        },
+    )
+
+    ListItem(
+        headlineContent = { Text(stringResource(R.string.settings_emergency_permissions_title)) },
+        supportingContent = {
+            if (!viewModel.emergencyPermissionsGranted) {
+                Text(
+                    stringResource(R.string.settings_not_enabled_yet),
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+        },
+        trailingContent = {
+            TextButton(onClick = viewModel::grantEmergencyPermissions) { Text(stringResource(R.string.settings_emergency_grant_permissions)) }
+        },
+    )
+}
+
 /** The qualityNote/progress/download-or-delete block shared by the Vosk and Whisper model
  * pickers above — same shape ([OfflineModelUiState]) for both, just a different catalog. */
 @Composable

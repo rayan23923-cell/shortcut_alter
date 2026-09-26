@@ -16,7 +16,10 @@ import com.shortcutalter.app.speech.VoskModelManager
 import com.shortcutalter.app.speech.WhisperModelCatalog
 import com.shortcutalter.app.speech.WhisperModelInfo
 import com.shortcutalter.app.speech.WhisperModelManager
+import com.shortcutalter.app.platform.permissions.PermissionGate
+import com.shortcutalter.app.platform.permissions.PlatformCapabilities
 import com.shortcutalter.app.trigger.AiSettingsStore
+import com.shortcutalter.app.trigger.EmergencySettingsStore
 import com.shortcutalter.app.trigger.FloatingButtonStore
 import com.shortcutalter.app.trigger.HeadsetButtonStore
 import com.shortcutalter.app.trigger.AppThemeMode
@@ -29,6 +32,7 @@ import com.shortcutalter.app.trigger.VoiceBorderStore
 import com.shortcutalter.app.trigger.VoiceBorderStyle
 import com.shortcutalter.app.trigger.VoiceLanguageStore
 import com.shortcutalter.app.voice.VoiceLanguageRegistry
+import com.shortcutalter.core.engine.ShortcutException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -65,6 +69,8 @@ class SettingsViewModel(
     private val aiSettingsStore: AiSettingsStore,
     private val voiceLanguageStore: VoiceLanguageStore,
     private val themeStore: ThemeStore,
+    private val emergencySettingsStore: EmergencySettingsStore,
+    private val permissionGate: PermissionGate,
 ) : ViewModel() {
     var floatingButtonEnabled by mutableStateOf(floatingButtonStore.enabled)
         private set
@@ -127,6 +133,25 @@ class SettingsViewModel(
             model.id to OfflineModelUiState(isDownloaded = WhisperModelManager.isDownloaded(appContext, model))
         },
     )
+        private set
+
+    /** Phase 14 of docs/SMART_AI_PLAN.md — Emergency SOS: who
+     * [com.shortcutalter.app.nlu.EmergencySosExecutor] calls/messages, and what it sends.
+     * Blank/off by default — see [EmergencySettingsStore]'s own doc comment on why this
+     * feature ships with nothing pre-configured. */
+    var emergencyNumber by mutableStateOf(emergencySettingsStore.emergencyNumber)
+        private set
+    var emergencyMessage by mutableStateOf(emergencySettingsStore.message)
+        private set
+    var emergencyCallEnabled by mutableStateOf(emergencySettingsStore.callEnabled)
+        private set
+    var emergencyMessageEnabled by mutableStateOf(emergencySettingsStore.messageEnabled)
+        private set
+    var emergencyNotifyFavoritesEnabled by mutableStateOf(emergencySettingsStore.notifyFavoritesEnabled)
+        private set
+    var emergencyIncludeLocationEnabled by mutableStateOf(emergencySettingsStore.includeLocationEnabled)
+        private set
+    var emergencyPermissionsGranted by mutableStateOf(checkEmergencyPermissionsGranted())
         private set
 
     /** No request-and-result flow exists for this either (special, Settings-only
@@ -320,6 +345,65 @@ class SettingsViewModel(
         whisperModelStates = whisperModelStates + (modelId to update(current))
     }
 
+    fun changeEmergencyNumber(number: String) {
+        emergencySettingsStore.emergencyNumber = number
+        emergencyNumber = number
+    }
+
+    fun changeEmergencyMessage(message: String) {
+        emergencySettingsStore.message = message
+        emergencyMessage = message
+    }
+
+    fun toggleEmergencyCall(enabled: Boolean) {
+        emergencySettingsStore.callEnabled = enabled
+        emergencyCallEnabled = enabled
+    }
+
+    fun toggleEmergencyMessageEnabled(enabled: Boolean) {
+        emergencySettingsStore.messageEnabled = enabled
+        emergencyMessageEnabled = enabled
+    }
+
+    fun toggleEmergencyNotifyFavorites(enabled: Boolean) {
+        emergencySettingsStore.notifyFavoritesEnabled = enabled
+        emergencyNotifyFavoritesEnabled = enabled
+    }
+
+    fun toggleEmergencyIncludeLocation(enabled: Boolean) {
+        emergencySettingsStore.includeLocationEnabled = enabled
+        emergencyIncludeLocationEnabled = enabled
+    }
+
+    /** Requests every runtime permission an enabled Emergency SOS capability needs —
+     * `CALL_PHONE`/`READ_CONTACTS`/`ACCESS_FINE_LOCATION` — reusing the exact
+     * `PlatformCapability` entries `communication.call`/`communication.get_contact`/
+     * `device.get_location` already declare for the identical permissions, rather than
+     * inventing separate "emergency.*" capabilities for the same three permissions. Each is
+     * requested independently so one denial doesn't stop the others from being asked. */
+    fun grantEmergencyPermissions() = viewModelScope.launch {
+        for (actionType in EMERGENCY_PERMISSION_ACTION_TYPES) {
+            try {
+                permissionGate.ensure(actionType)
+            } catch (e: ShortcutException) {
+                // Reflected in emergencyPermissionsGranted below, not re-thrown — the user
+                // sees which permissions are still missing rather than a crash.
+            }
+        }
+        emergencyPermissionsGranted = checkEmergencyPermissionsGranted()
+    }
+
+    private fun checkEmergencyPermissionsGranted(): Boolean =
+        EMERGENCY_PERMISSION_ACTION_TYPES.all { actionType ->
+            val permission = PlatformCapabilities.requiredBy(actionType)?.permission
+            permission == null || permissionGate.isGranted(permission)
+        }
+
+    private companion object {
+        val EMERGENCY_PERMISSION_ACTION_TYPES =
+            listOf("communication.call", "communication.get_contact", "device.get_location")
+    }
+
     class Factory(
         private val appContext: Context,
         private val speechEngineStore: SpeechEngineStore,
@@ -341,6 +425,8 @@ class SettingsViewModel(
         private val aiSettingsStore: AiSettingsStore,
         private val voiceLanguageStore: VoiceLanguageStore,
         private val themeStore: ThemeStore,
+        private val emergencySettingsStore: EmergencySettingsStore,
+        private val permissionGate: PermissionGate,
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T =
@@ -365,6 +451,8 @@ class SettingsViewModel(
                 aiSettingsStore,
                 voiceLanguageStore,
                 themeStore,
+                emergencySettingsStore,
+                permissionGate,
             ) as T
     }
 }
