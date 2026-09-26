@@ -66,6 +66,14 @@ URGENT = (["", "بسرعة ", "دخيلك ", "الحگوني "], ["", " بسرع
 SLOT = re.compile(r"\{(\w+)\}")
 
 
+LAM_AL = re.compile(r"(^|\s)لال")
+
+
+def join_lam(text: str) -> str:
+    """ل + ال is written لل in Arabic: "منبه ل{prayer}" -> "منبه للفجر", not "لالفجر"."""
+    return LAM_AL.sub(r"\1لل", text)
+
+
 def entity_values(master: dict) -> dict:
     values = {k: list(v.get("values", [])) for k, v in master["entities"].items()}
     for k, v in ENTITIES.items():
@@ -87,7 +95,7 @@ def generate(intent: dict, values: dict, rng: random.Random) -> list:
     for tpl in intent["generation_templates"]:
         for _ in range(attempts):
             ents = {s: rng.choice(values[s]) for s in SLOT.findall(tpl)}
-            base = SLOT.sub(lambda m: ents[m.group(1)], tpl)
+            base = join_lam(SLOT.sub(lambda m: ents[m.group(1)], tpl))
             p, s = rng.choice(prefixes), rng.choice(suffixes)
             tags = ["iraqi", "direct" if not (p or s) else "polite"]
             if intent["safety"] == "emergency_countdown":
