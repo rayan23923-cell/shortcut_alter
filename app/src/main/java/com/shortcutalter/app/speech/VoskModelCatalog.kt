@@ -25,6 +25,8 @@ data class VoskModelInfo(
      * models with no public download URL. "Downloading" it unpacks that asset instead of
      * using the network, through the same extraction as downloaded models. */
     val bundledAsset: String? = null,
+    /** Shown in Settings but never auto-selected as a language's default model. */
+    val experimental: Boolean = false,
 ) {
     init {
         require((downloadUrl == null) != (bundledAsset == null)) {
@@ -39,7 +41,8 @@ object VoskModelCatalog {
      * options below are Modern Standard Arabic or another dialect's acoustic model. The
      * bundled "ar-iq-experimental" entry is this project's own Iraqi model (see its
      * qualityNote and app/src/main/assets/vosk/README.md), trained so far on synthetic speech
-     * only, so it's listed last and never picked as the default. Two are listed on
+     * only. It's listed right after English so its chip is visible without scrolling the
+     * Settings row, and marked [VoskModelInfo.experimental] so it's never the default. Two are listed on
      * purpose (small vs. more accurate) so a user who prioritizes Arabic/Iraqi recognition
      * quality over download size has that choice, rather than this app silently picking one
      * for them. Whichever one transcribes the audio, the *text* it produces still goes
@@ -57,6 +60,18 @@ object VoskModelCatalog {
             downloadUrl = "https://alphacephei.com/vosk/models/vosk-model-small-en-us-0.15.zip",
             approxSizeMb = 40,
             folderName = "vosk-model-small-en-us-0.15",
+        ),
+        VoskModelInfo(
+            id = "ar-iq-experimental",
+            languageCode = "ar",
+            displayName = "العراقية — تجريبي",
+            approxSizeMb = 19,
+            folderName = "vosk-model-iraqi-synthetic",
+            bundledAsset = "vosk/vosk-model-iraqi-synthetic.zip",
+            experimental = true,
+            qualityNote = "مضمَّن بالتطبيق، لا يحتاج إنترنت. مبني للهجة العراقية ويعرف أوامر " +
+                "التطبيق ونحو 51 ألف كلمة عراقية، لكنه تجريبي: دُرِّب على كلام مُصطنع فقط، " +
+                "فدقته مع أصوات الناس الحقيقية ضعيفة حتى يُعاد تدريبه على تسجيلات بشرية.",
         ),
         VoskModelInfo(
             id = "ar-small-tn",
@@ -79,20 +94,10 @@ object VoskModelCatalog {
                 "والعبارات الرسمية من النموذج التونسي، وأكبر حجماً؛ ليس مدرَّباً على " +
                 "اللهجة العراقية تحديداً أيضاً.",
         ),
-        VoskModelInfo(
-            id = "ar-iq-experimental",
-            languageCode = "ar",
-            displayName = "العراقية — تجريبي",
-            approxSizeMb = 19,
-            folderName = "vosk-model-iraqi-synthetic",
-            bundledAsset = "vosk/vosk-model-iraqi-synthetic.zip",
-            qualityNote = "مضمَّن بالتطبيق، لا يحتاج إنترنت. مبني للهجة العراقية ويعرف أوامر " +
-                "التطبيق ونحو 51 ألف كلمة عراقية، لكنه تجريبي: دُرِّب على كلام مُصطنع فقط، " +
-                "فدقته مع أصوات الناس الحقيقية ضعيفة حتى يُعاد تدريبه على تسجيلات بشرية.",
-        ),
     )
 
     fun byId(id: String): VoskModelInfo? = models.find { it.id == id }
 
-    fun defaultForLanguageCode(code: String): VoskModelInfo? = models.find { it.languageCode == code }
+    fun defaultForLanguageCode(code: String): VoskModelInfo? =
+        models.find { it.languageCode == code && !it.experimental }
 }
