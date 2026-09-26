@@ -66,14 +66,20 @@ object VoskModelManager {
      * as bytes arrive), extracts it into place, then removes the temp file. Safe to call
      * again if a previous attempt failed partway — [isDownloaded] only reports true once
      * extraction fully succeeds, and any partial extraction from a failed attempt is wiped
-     * before retrying.
+     * before retrying. A [VoskModelInfo.bundledAsset] model is copied out of the APK's
+     * assets instead of the network, then extracted the same way.
      */
     fun download(context: Context, model: VoskModelInfo, onProgress: (Float) -> Unit) {
         modelsRoot(context).mkdirs()
         delete(context, model) // wipe any partial extraction from a previous failed attempt
         val tempZip = File(modelsRoot(context), "${model.folderName}.download.zip")
         try {
-            downloadTo(model.downloadUrl, tempZip, onProgress)
+            val asset = model.bundledAsset
+            if (asset != null) {
+                copyAsset(context, asset, tempZip, onProgress)
+            } else {
+                downloadTo(model.downloadUrl!!, tempZip, onProgress)
+            }
             extractZip(tempZip, modelsRoot(context))
             if (!isDownloaded(context, model)) {
                 throw VoskModelException(
@@ -83,6 +89,33 @@ object VoskModelManager {
             }
         } finally {
             tempZip.delete()
+        }
+    }
+
+    private fun copyAsset(context: Context, assetPath: String, dest: File, onProgress: (Float) -> Unit) {
+        // .zip assets are stored uncompressed in the APK, so openFd() can report the size;
+        // if a build ever compresses it, progress just stays indeterminate.
+        val total = try {
+            context.assets.openFd(assetPath).use { it.length }
+        } catch (e: IOException) {
+            -1L
+        }
+        try {
+            context.assets.open(assetPath).use { input ->
+                dest.outputStream().use { output ->
+                    val buffer = ByteArray(64 * 1024)
+                    var readSoFar = 0L
+                    while (true) {
+                        val read = input.read(buffer)
+                        if (read < 0) break
+                        output.write(buffer, 0, read)
+                        readSoFar += read
+                        if (total > 0) onProgress((readSoFar.toFloat() / total).coerceIn(0f, 1f))
+                    }
+                }
+            }
+        } catch (e: IOException) {
+            throw VoskModelException("Couldn't unpack the bundled model: ${e.message}")
         }
     }
 
