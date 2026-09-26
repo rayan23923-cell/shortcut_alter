@@ -39,9 +39,9 @@ object VoskModelCatalog {
     /**
      * Arabic has no public offline Vosk model trained on Iraqi speech — the downloadable
      * options below are Modern Standard Arabic or another dialect's acoustic model. The
-     * bundled "ar-iq-experimental" entry is this project's own Iraqi model (see its
-     * qualityNote and app/src/main/assets/vosk/README.md), trained so far on synthetic speech
-     * only. It's listed right after English so its chip is visible without scrolling the
+     * bundled "ar-iq-v2" entry is this project's own Iraqi model (see its
+     * qualityNote and app/src/main/assets/vosk/README.md), trained on 25 h of real Iraqi
+     * speech but still experimental. It's listed right after English so its chip is visible without scrolling the
      * Settings row, and marked [VoskModelInfo.experimental] so it's never the default. Two are listed on
      * purpose (small vs. more accurate) so a user who prioritizes Arabic/Iraqi recognition
      * quality over download size has that choice, rather than this app silently picking one
@@ -62,16 +62,16 @@ object VoskModelCatalog {
             folderName = "vosk-model-small-en-us-0.15",
         ),
         VoskModelInfo(
-            id = "ar-iq-experimental",
+            id = "ar-iq-v2",
             languageCode = "ar",
             displayName = "العراقية — تجريبي",
-            approxSizeMb = 19,
-            folderName = "vosk-model-iraqi-synthetic",
-            bundledAsset = "vosk/vosk-model-iraqi-synthetic.zip",
+            approxSizeMb = 26,
+            folderName = "vosk-model-iraqi-v2",
+            bundledAsset = "vosk/vosk-model-iraqi-v2.zip",
             experimental = true,
             qualityNote = "مضمَّن بالتطبيق، لا يحتاج إنترنت. مبني للهجة العراقية ويعرف أوامر " +
-                "التطبيق ونحو 51 ألف كلمة عراقية، لكنه تجريبي: دُرِّب على كلام مُصطنع فقط، " +
-                "فدقته مع أصوات الناس الحقيقية ضعيفة حتى يُعاد تدريبه على تسجيلات بشرية.",
+                "التطبيق ونحو 85 ألف كلمة. دُرِّب على 25 ساعة كلام عراقي حقيقي، لكنه ما زال " +
+                "تجريبياً: لم يُختبر بعد على أوامر مسجّلة بأصوات حقيقية، فقد يخطئ أحياناً.",
         ),
         VoskModelInfo(
             id = "ar-small-tn",

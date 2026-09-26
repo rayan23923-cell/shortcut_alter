@@ -1,22 +1,25 @@
 # النموذج العراقي المضمَّن (Vosk)
 
-`vosk-model-iraqi-synthetic.zip` هو النموذج `ar-iq-experimental` في
+`vosk-model-iraqi-v2.zip` هو النموذج `ar-iq-v2` في
 `VoskModelCatalog`. يُضمَّن داخل التطبيق لأنه لا يوجد رابط تنزيل عام له.
 
 - **المصدر**: المستودع `rayan23923-cell/Vosk_iraqialiases`، الملف
-  `models/vosk-model-iraqi-synthetic.zip` (الـcommit ‏`da3a0ee`، ‏sha256
-  `1faf7df5d0078b31676308d00efaa044798554349f3e645eec4065e5174c7dee`). المواصفات
+  `models/vosk-model-iraqi-v2.zip` (الـcommit ‏`22a8c43`، ‏sha256
+  `7bf252bf6a36620e4c68dd61904d3b543020516a985b8392a2a9fc1f9bb92ba5`). المواصفات
   ونتائج الاختبار في `models/README.md` هناك.
-- **المحتوى**: نموذج صوتي nnet3 (TDNN)، ونحو 51 ألف كلمة عراقية تشمل أوامر هذا
-  التطبيق كلها، وشبكة بحث تدعم قوائم الأوامر (grammar).
-- **تنبيه**: دُرِّب على كلام مُصطنع (espeak-ng) فقط، ولم يُدرَّب على أصوات بشرية
-  بعد، لذلك يظهر في الإعدادات على أنه تجريبي.
+- **المحتوى**: نموذج صوتي nnet3 (TDNN)، ونحو 85 ألف كلمة تشمل أوامر هذا التطبيق
+  كلها، وشبكة بحث تدعم قوائم الأوامر (grammar).
+- **التدريب**: 25 ساعة كلام عراقي حقيقي (الجزء العراقي من Lahgtna v2)، و5.5 ساعات
+  FLEURS العربية، وأصوات مُصطنعة. نسبة خطأ الكلمات على كلام عراقي حقيقي لم يسمعه:
+  36% (الإصدار الأول المُصطنع: 99%).
+- **تنبيه**: لم يُختبر بعد على أوامر مسجّلة بأصوات حقيقية، لذلك يظهر في الإعدادات
+  على أنه تجريبي. ورخصة بيانات Lahgtna غير مذكورة، فتأكد منها قبل نشر التطبيق.
 
 ## تحديثه بعد إعادة التدريب
 
 1. في `Vosk_iraqialiases`: `python3 scripts/train_vosk.py --metadata data/metadata.tsv`
    ثم اضغط `data/vosk-model-iraqi/` كملف zip، بحيث يكون داخله مجلد واحد اسمه
-   `vosk-model-iraqi-synthetic` (يطابق `folderName` في الكتالوج).
+   `vosk-model-iraqi-v2` (يطابق `folderName` في الكتالوج).
 2. استبدل الملف هنا بالملف الجديد.
 3. غيّر `approxSizeMb` و`qualityNote` في `VoskModelCatalog.kt` إذا تغيّر الحجم أو
    الجودة.
