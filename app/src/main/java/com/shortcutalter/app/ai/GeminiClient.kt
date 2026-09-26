@@ -78,46 +78,62 @@ object GeminiClient {
         return send(apiKey, model, requestBody)
     }
 
-    private fun send(apiKey: String, model: String, requestBody: String): String {
-        val connection = URL("$API_BASE/$model:generateContent").openConnection() as HttpURLConnection
-        try {
-            connection.requestMethod = "POST"
-            connection.connectTimeout = 30_000
-            connection.readTimeout = 30_000
-            connection.doOutput = true
-            connection.setRequestProperty("content-type", "application/json")
-            connection.setRequestProperty("x-goog-api-key", apiKey)
-            connection.outputStream.use { it.write(requestBody.toByteArray()) }
+    /** 503 (model overloaded) and 429 (rate limited) are both routine, transient noise on
+     * Gemini's free tier — not a sign anything's actually wrong — so worth a couple of
+     * short retries before surfacing either as a failure, rather than making every passing
+     * bout of Google-side load look like a broken feature. */
+    private val RETRY_DELAYS_MS = longArrayOf(1_000, 2_000)
 
-            val ok = connection.responseCode in 200..299
-            val text = (if (ok) connection.inputStream else connection.errorStream)
-                ?.bufferedReader()?.use { it.readText() }.orEmpty()
-            if (!ok) {
-                throw GeminiException(
-                    // Gemini rejects a bad/missing key with 400 (INVALID_ARGUMENT) or 403
-                    // (PERMISSION_DENIED), not Anthropic's 401 — both mean the same thing
-                    // from this app's point of view: the configured key isn't usable.
-                    if (connection.responseCode == 400 || connection.responseCode == 403) {
-                        "That Gemini API key was rejected — check it in Settings"
-                    } else {
-                        "Gemini request failed (HTTP ${connection.responseCode})"
-                    },
-                )
+    private fun send(apiKey: String, model: String, requestBody: String): String {
+        var attempt = 0
+        while (true) {
+            val connection = URL("$API_BASE/$model:generateContent").openConnection() as HttpURLConnection
+            try {
+                connection.requestMethod = "POST"
+                connection.connectTimeout = 30_000
+                connection.readTimeout = 30_000
+                connection.doOutput = true
+                connection.setRequestProperty("content-type", "application/json")
+                connection.setRequestProperty("x-goog-api-key", apiKey)
+                connection.outputStream.use { it.write(requestBody.toByteArray()) }
+
+                val code = connection.responseCode
+                val ok = code in 200..299
+                val text = (if (ok) connection.inputStream else connection.errorStream)
+                    ?.bufferedReader()?.use { it.readText() }.orEmpty()
+                if (!ok) {
+                    if ((code == 503 || code == 429) && attempt < RETRY_DELAYS_MS.size) {
+                        Thread.sleep(RETRY_DELAYS_MS[attempt])
+                        attempt++
+                        continue
+                    }
+                    throw GeminiException(
+                        when (code) {
+                            // Gemini rejects a bad/missing key with 400 (INVALID_ARGUMENT) or
+                            // 403 (PERMISSION_DENIED), not Anthropic's 401 — both mean the same
+                            // thing from this app's point of view: the configured key isn't usable.
+                            400, 403 -> "That Gemini API key was rejected — check it in Settings"
+                            503 -> "Gemini is overloaded right now — try again in a moment"
+                            429 -> "Too many Gemini requests right now — try again in a moment"
+                            else -> "Gemini request failed (HTTP $code)"
+                        },
+                    )
+                }
+                val parsed = try {
+                    Json.decodeFromString(GeminiResponse.serializer(), text)
+                } catch (e: Exception) {
+                    throw GeminiException("Gemini returned something this app couldn't read")
+                }
+                return parsed.candidates.firstOrNull()?.content?.parts?.firstOrNull()?.text.orEmpty()
+            } catch (e: UnknownHostException) {
+                throw GeminiException("No internet connection")
+            } catch (e: SocketTimeoutException) {
+                throw GeminiException("Gemini didn't respond in time")
+            } catch (e: IOException) {
+                throw GeminiException("Couldn't reach Gemini: ${e.message}")
+            } finally {
+                connection.disconnect()
             }
-            val parsed = try {
-                Json.decodeFromString(GeminiResponse.serializer(), text)
-            } catch (e: Exception) {
-                throw GeminiException("Gemini returned something this app couldn't read")
-            }
-            return parsed.candidates.firstOrNull()?.content?.parts?.firstOrNull()?.text.orEmpty()
-        } catch (e: UnknownHostException) {
-            throw GeminiException("No internet connection")
-        } catch (e: SocketTimeoutException) {
-            throw GeminiException("Gemini didn't respond in time")
-        } catch (e: IOException) {
-            throw GeminiException("Couldn't reach Gemini: ${e.message}")
-        } finally {
-            connection.disconnect()
         }
     }
 }
