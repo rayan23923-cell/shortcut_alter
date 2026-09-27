@@ -113,6 +113,11 @@ class IraqiIntentActionMapperTest {
     }
 
     @Test
+    fun `power menu opens the power menu instead of rebooting directly`() {
+        assertEquals(listOf("device.power_menu"), IraqiIntentActionMapper.buildSteps("POWER_MENU", "")?.map { it.type })
+    }
+
+    @Test
     fun `list voices get volume file pick unzip and random number need no params`() {
         assertEquals(listOf("media.list_voices", "interaction.show_result"), IraqiIntentActionMapper.buildSteps("LIST_TTS_VOICES", "")?.map { it.type })
         assertEquals(listOf("device.get_volume", "interaction.show_result"), IraqiIntentActionMapper.buildSteps("GET_VOLUME_LEVEL", "")?.map { it.type })

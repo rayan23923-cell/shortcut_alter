@@ -277,6 +277,7 @@
     <string name="settings_wake_volume_access_desc">يسمح للتطبيق يلاحظ ضغطة زر الصوت عشان يوقظ الروبوت منها.</string>
     <string name="settings_wake_power_button_note">الضغط المستمر على زر القفل/الطاقة ما ممكن نستخدمه لإيقاظ الروبوت — أندرويد يحجز هذا الزر للنظام نفسه وما يوصل لأي تطبيق أبداً.</string>
     <string name="volume_wake_service_description">يسمح لتطبيق Shortcut Alter يوقظ الروبوت لما تضغط زر الصوت. ما يقرأ محتوى الشاشة.</string>
+    <string name="power_menu_service_description">تتيح لإجراء \"قائمة الطاقة\" بتطبيق Shortcut Alter فتح قائمة إعادة التشغيل/إيقاف التشغيل بالجهاز. ما يقرأ محتوى الشاشة.</string>
 
     <string name="settings_voice_packs_title">حزم لغة الأوامر الصوتية</string>
     <string name="settings_voice_packs_desc">أي اللغات/اللهجات يُطابَق معها اسم اختصار مكتوب أو منطوق.</string>
@@ -542,6 +543,8 @@
     <string name="act_device_internet_panel_desc">يفتح لوحة إعدادات بيانات الجوال / واي فاي السريعة.</string>
     <string name="act_device_airplane_mode_settings_title">إعدادات وضع الطيران</string>
     <string name="act_device_airplane_mode_settings_desc">يفتح شاشة إعدادات وضع الطيران.</string>
+    <string name="act_device_power_menu_title">قائمة الطاقة</string>
+    <string name="act_device_power_menu_desc">يفتح قائمة إعادة التشغيل / إيقاف التشغيل.</string>
     <string name="act_location_geocode_title">إحداثيات عنوان</string>
     <string name="act_location_geocode_desc">يبحث عن إحداثيات عنوان، كقاموس يحوي خط العرض/الطول/العنوان.</string>
     <string name="act_calendar_add_event_title">إضافة حدث</string>

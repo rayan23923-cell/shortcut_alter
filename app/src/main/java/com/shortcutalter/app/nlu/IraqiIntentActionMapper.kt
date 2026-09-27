@@ -99,6 +99,12 @@ object IraqiIntentActionMapper {
             // the Wi-Fi/Bluetooth panels above.
             "OPEN_NETWORK_SETTINGS", "TOGGLE_MOBILE_DATA" -> listOf(step("device.internet_panel"))
             "TOGGLE_AIRPLANE_MODE" -> listOf(step("device.airplane_mode_settings"))
+            // Actually rebooting needs a system-only permission no third-party app can
+            // hold — this opens the power menu instead (Restart/Power off), the same
+            // thing a long press of the physical power button shows, and works
+            // identically on every device since it's a plain AccessibilityService global
+            // action rather than something OEM-skin-specific.
+            "POWER_MENU" -> listOf(step("device.power_menu"))
 
             "DIAL_CONTACT", "CALL_CONTACT" -> requireText(e) {
                 listOf(

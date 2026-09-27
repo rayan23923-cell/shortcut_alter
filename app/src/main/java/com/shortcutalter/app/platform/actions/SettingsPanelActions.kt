@@ -6,6 +6,7 @@ import android.content.Intent
 import android.os.Build
 import android.provider.Settings
 import com.shortcutalter.app.platform.permissions.PermissionGate
+import com.shortcutalter.app.trigger.PowerMenuAccessibilityService
 import com.shortcutalter.core.engine.ShortcutException
 import com.shortcutalter.core.engine.actionHandler
 import com.shortcutalter.core.model.ActionCategory
@@ -93,5 +94,28 @@ class SettingsPanelActions(private val context: Context, private val permissions
         ctx.lastResult
     }
 
-    val all = listOf(openWifiPanel, openBluetoothPanel, openInternetPanel, openAirplaneModeSettings)
+    /**
+     * Opens the power menu (Restart/Power off) via
+     * [com.shortcutalter.app.trigger.PowerMenuAccessibilityService] — the closest a
+     * third-party app can get to a "restart the device" action, since actually rebooting
+     * needs a system-only permission no app from the store can hold. Works the same way
+     * on every device/OEM skin, unlike trying to auto-tap the menu's own Restart button
+     * (label/layout differ per manufacturer) — the user taps it themselves.
+     */
+    val openPowerMenu = actionHandler(
+        ActionDefinition("device.power_menu", "Power Menu", ActionCategory.DEVICE, "Opens the power menu (Restart / Power off)."),
+    ) { _, ctx ->
+        if (!PowerMenuAccessibilityService.isEnabled()) {
+            throw ShortcutException(
+                "Opening the power menu needs the \"Shortcut Alter Power Menu\" accessibility " +
+                    "service turned on — turn it on in Settings > Accessibility, then run this again.",
+            )
+        }
+        if (!PowerMenuAccessibilityService.openPowerMenu()) {
+            throw ShortcutException("Couldn't open the power menu")
+        }
+        ctx.lastResult
+    }
+
+    val all = listOf(openWifiPanel, openBluetoothPanel, openInternetPanel, openAirplaneModeSettings, openPowerMenu)
 }

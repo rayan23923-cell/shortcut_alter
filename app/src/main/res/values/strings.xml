@@ -308,6 +308,7 @@
     <string name="settings_wake_volume_access_desc">Lets the app see volume button presses so it can wake the robot from them.</string>
     <string name="settings_wake_power_button_note">A long-press of the power/lock button can\'t be used to wake the robot — Android reserves that button for the system itself and never delivers it to any app.</string>
     <string name="volume_wake_service_description">Lets Shortcut Alter wake the robot when you press a volume button. Doesn\'t read screen content.</string>
+    <string name="power_menu_service_description">Lets Shortcut Alter\'s \"Power Menu\" action open the device\'s Restart / Power off menu. Doesn\'t read screen content.</string>
 
     <string name="settings_voice_packs_title">Voice command language packs</string>
     <string name="settings_voice_packs_desc">Which languages/dialects a typed or spoken shortcut name is matched against.</string>
@@ -582,6 +583,8 @@
     <string name="act_device_internet_panel_desc">Opens the quick mobile data / Wi-Fi settings panel.</string>
     <string name="act_device_airplane_mode_settings_title">Airplane Mode Settings</string>
     <string name="act_device_airplane_mode_settings_desc">Opens the Airplane Mode settings screen.</string>
+    <string name="act_device_power_menu_title">Power Menu</string>
+    <string name="act_device_power_menu_desc">Opens the power menu (Restart / Power off).</string>
     <string name="act_location_geocode_title">Get Address from Input</string>
     <string name="act_location_geocode_desc">Looks up an address\'s coordinates, as a dictionary with lat/lng/address.</string>
     <string name="act_calendar_add_event_title">Add New Event</string>

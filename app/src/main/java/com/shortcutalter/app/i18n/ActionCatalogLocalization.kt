@@ -97,6 +97,7 @@ object ActionCatalogLocalization {
         "device.bluetooth_panel" to (R.string.act_device_bluetooth_panel_title to R.string.act_device_bluetooth_panel_desc),
         "device.internet_panel" to (R.string.act_device_internet_panel_title to R.string.act_device_internet_panel_desc),
         "device.airplane_mode_settings" to (R.string.act_device_airplane_mode_settings_title to R.string.act_device_airplane_mode_settings_desc),
+        "device.power_menu" to (R.string.act_device_power_menu_title to R.string.act_device_power_menu_desc),
         "location.geocode" to (R.string.act_location_geocode_title to R.string.act_location_geocode_desc),
         "calendar.add_event" to (R.string.act_calendar_add_event_title to R.string.act_calendar_add_event_desc),
         "calendar.find_events" to (R.string.act_calendar_find_events_title to R.string.act_calendar_find_events_desc),
