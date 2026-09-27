@@ -64,6 +64,15 @@ class FloatingButtonService : Service() {
     private val dockHandler = Handler(Looper.getMainLooper())
     private val dockRunnable = Runnable { snapToNearestEdgeAndSleep() }
 
+    // "بعد انتهاء بكم ثانية او عند عدم استخدامه يرجع الى حافة الشاشة وينام" — any time the
+    // bubble is left sitting awake in the open (expanded with no button tapped, or
+    // collapsed but not yet re-docked) for this long, it collapses (if needed) and docks
+    // itself, same as the existing after-reply auto-dock but for plain inactivity too.
+    private val idleTimeoutRunnable = Runnable {
+        if (expanded) collapse()
+        dockHandler.postDelayed(dockRunnable, ANIM_MS + 20)
+    }
+
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onCreate() {
@@ -75,6 +84,8 @@ class FloatingButtonService : Service() {
         try {
             windowManager.addView(root, params)
             running = true
+            instance = this
+            dockHandler.postDelayed(dockRunnable, IDLE_DOCK_DELAY_MS)
         } catch (e: Exception) {
             // "Display over other apps" was revoked after this was turned on (e.g. from
             // Settings directly, bypassing SettingsViewModel) — nothing to show, so stop
@@ -87,7 +98,9 @@ class FloatingButtonService : Service() {
 
     override fun onDestroy() {
         running = false
+        if (instance === this) instance = null
         dockHandler.removeCallbacks(dockRunnable)
+        dockHandler.removeCallbacks(idleTimeoutRunnable)
         // Cancelling a still-running ValueAnimator synchronously fires its onAnimationEnd
         // listener (after onAnimationCancel), which for a dock/wake animation would try to
         // mutate the bubble or show a reply. Clear the listener first so cancel() can't run
@@ -278,6 +291,7 @@ class FloatingButtonService : Service() {
                     isDragging = false
                     longPressTriggered = false
                     dockHandler.removeCallbacks(dockRunnable)
+                    dockHandler.removeCallbacks(idleTimeoutRunnable)
                     longPressHandler.postDelayed(longPressRunnable, android.view.ViewConfiguration.getLongPressTimeout().toLong())
                     true
                 }
@@ -486,6 +500,9 @@ class FloatingButtonService : Service() {
         expanded = true
         bubble.attentive = true
         refreshRecordButtonIcon()
+        dockHandler.removeCallbacks(dockRunnable)
+        dockHandler.removeCallbacks(idleTimeoutRunnable)
+        dockHandler.postDelayed(idleTimeoutRunnable, IDLE_DOCK_DELAY_MS)
         typeButton.visibility = View.VISIBLE
         sayButton.visibility = View.VISIBLE
         recordButton.visibility = View.VISIBLE
@@ -505,6 +522,12 @@ class FloatingButtonService : Service() {
         typeButton.animate().alpha(0f).setDuration(ANIM_MS).withEndAction { typeButton.visibility = View.GONE }.start()
         sayButton.animate().alpha(0f).setDuration(ANIM_MS).withEndAction { sayButton.visibility = View.GONE }.start()
         recordButton.animate().alpha(0f).setDuration(ANIM_MS).withEndAction { recordButton.visibility = View.GONE }.start()
+        // Collapsed but still sitting awake wherever it was — same "not being used" case
+        // [idleTimeoutRunnable] handles for the expanded state, just without needing to
+        // collapse first.
+        dockHandler.removeCallbacks(idleTimeoutRunnable)
+        dockHandler.removeCallbacks(dockRunnable)
+        dockHandler.postDelayed(dockRunnable, IDLE_DOCK_DELAY_MS)
     }
 
     /** Press to start a variable-duration voice note, press again to stop it (Phase 5 of
@@ -555,6 +578,8 @@ class FloatingButtonService : Service() {
         @Volatile var running: Boolean = false
             private set
 
+        @Volatile private var instance: FloatingButtonService? = null
+
         private const val ACTION_SHOW_REPLY = "com.shortcutalter.app.action.SHOW_REPLY"
         private const val EXTRA_TEXT = "text"
 
@@ -565,6 +590,21 @@ class FloatingButtonService : Service() {
                 .setAction(ACTION_SHOW_REPLY)
                 .putExtra(EXTRA_TEXT, text)
             context.startService(intent)
+        }
+
+        /** Hides the overlay window for the duration of [ScreenshotAccessibilityService]'s
+         * own screen capture — "يجب ان لايظهر الروبوت عند تصوير او لقطة الشاشة": without
+         * this, the floating robot (drawn on top of every other window) would show up
+         * inside whatever the app just captured for OCR/vision actions. No-op if the
+         * bubble isn't on screen. Always pair with [showAfterCapture]. */
+        fun hideForCapture() {
+            val svc = instance ?: return
+            if (svc::root.isInitialized) svc.root.visibility = View.GONE
+        }
+
+        fun showAfterCapture() {
+            val svc = instance ?: return
+            if (svc::root.isInitialized) svc.root.visibility = View.VISIBLE
         }
 
         private const val CHANNEL_ID = "floating_button"
@@ -594,6 +634,13 @@ class FloatingButtonService : Service() {
         /** How long after a reply bubble goes away the robot waits before dozing off at
          * the edge — long enough to not feel like it vanishes the instant it answers. */
         const val DOCK_AFTER_REPLY_DELAY_MS = 900L
+
+        /** How long the bubble can sit awake and untouched (expanded with nothing tapped,
+         * collapsed but not yet re-docked, or just freshly shown and ignored) before it
+         * gives up and docks itself at the nearest edge — "عند عدم استخدامه يرجع الى حافة
+         * الشاشة وينام". Any touch on the bubble cancels this (see the ACTION_DOWN case in
+         * [setupDragAndTap]), so it only ever fires on genuine inactivity. */
+        const val IDLE_DOCK_DELAY_MS = 8000L
 
         /** Docked (asleep) size/brightness — noticeably smaller and dimmer than
          * [IDLE_ALPHA], so it reads as tucked away rather than merely idle. */
