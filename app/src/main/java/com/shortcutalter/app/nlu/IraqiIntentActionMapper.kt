@@ -45,6 +45,21 @@ object IraqiIntentActionMapper {
             ActionStep(id = (nextId++).toString(), type = type, params = params.toMap())
         fun showResult() = step("interaction.show_result", "text" to INPUT)
 
+        // Shared by GET_CURRENT_WEATHER/GET_WEATHER_FORECAST: reads the device location
+        // ("lat,lng" as one Text), splits it, and stashes both halves in variables so the
+        // weather action can read them as two simultaneous params — a single {{input}}
+        // can only ever carry the *last* step's result.
+        fun weatherSteps(weatherActionType: String): List<ActionStep> = listOf(
+            step("device.get_location"),
+            step("text.split", "text" to INPUT, "separator" to ","),
+            step("variable.set", "name" to "voice_wx_coords", "value" to INPUT),
+            step("data.get_value", "dictionary" to "{{voice_wx_coords}}", "key" to "0"),
+            step("variable.set", "name" to "voice_wx_lat", "value" to INPUT),
+            step("data.get_value", "dictionary" to "{{voice_wx_coords}}", "key" to "1"),
+            step(weatherActionType, "latitude" to "{{voice_wx_lat}}", "longitude" to INPUT),
+            showResult(),
+        )
+
         return when (intentId) {
             "OPEN_APP" -> requireText(e) { listOf(step("apps.open_app", "name" to it)) }
             "OPEN_URL" -> requireText(e) { listOf(step("web.open_url", "url" to it)) }
@@ -159,6 +174,17 @@ object IraqiIntentActionMapper {
                     ),
                 )
             }
+
+            "RECORD_VOICE_NOTE" -> listOf(step("media.record_audio"))
+
+            "GET_CURRENT_WEATHER" -> weatherSteps("weather.current")
+            "GET_WEATHER_FORECAST" -> weatherSteps("weather.forecast")
+
+            "LIST_TTS_VOICES" -> listOf(step("media.list_voices"), showResult())
+            "GET_VOLUME_LEVEL" -> listOf(step("device.get_volume"), step("interaction.show_result", "text" to "$INPUT%"))
+            "PICK_TEXT_FILE" -> listOf(step("file.pick"), showResult())
+            "EXTRACT_ZIP_FILE" -> listOf(step("file.unzip"), showResult())
+            "GENERATE_RANDOM_NUMBER" -> listOf(step("math.random"), showResult())
 
             else -> null
         }
