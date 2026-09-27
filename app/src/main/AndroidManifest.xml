@@ -1,0 +1,392 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+        Every permission below is claimed by exactly one platform action in
+        `platform/actions/*Actions.kt` (see docs/PERMISSIONS.md, generated from
+        PlatformCapability). Do not add a permission here without registering
+        the capability that needs it — CapabilityAudit (in :app tests) fails
+        the build otherwise, and code review should reject the diff.
+    -->
+    <uses-permission android:name="android.permission.VIBRATE" /> <!-- device.vibrate -->
+    <uses-permission android:name="android.permission.CAMERA" /> <!-- device.torch -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" /> <!-- interaction.notify -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" /> <!-- communication.get_contact -->
+    <uses-permission android:name="android.permission.WRITE_CONTACTS" /> <!-- communication.add_favorite -->
+    <uses-permission android:name="android.permission.CALL_PHONE" /> <!-- communication.call -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" /> <!-- device.get_location -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" /> <!-- media.record_audio -->
+    <uses-permission android:name="android.permission.READ_CALENDAR" /> <!-- calendar.find_events -->
+    <uses-permission android:name="android.permission.WRITE_CALENDAR" /> <!-- calendar.add_event -->
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" /> <!-- device.bluetooth_panel -->
+    <!-- Normal permission, granted at install with no runtime prompt — but some OEM clock
+         apps (Honor/HarmonyOS's included) gate ACTION_SET_ALARM's own intent-filter behind
+         it, rejecting the intent with a "Permission Denial" before it ever reaches their
+         UI if the caller doesn't hold it. AOSP's stock Clock never required this. -->
+    <uses-permission android:name="com.android.alarm.permission.SET_ALARM" /> <!-- device.set_alarm -->
+
+    <!--
+        WRITE_EXTERNAL_STORAGE only matters pre-Android 10: scoped storage (API 29+)
+        lets an app insert its own media into MediaStore with no permission at all
+        (see PhotoActions.saveToGallery's SDK_INT guard), so this is capped at 28 —
+        requesting it on newer OSes would be exactly the unnecessary permission
+        docs/PERMISSIONS.md's model exists to prevent.
+    -->
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28" /> <!-- media.save_to_gallery -->
+
+    <!--
+        WRITE_SETTINGS is a *special* permission: Android grants it only through
+        Settings.ACTION_MANAGE_WRITE_SETTINGS, never a runtime dialog, so it is
+        deliberately NOT in PlatformCapabilities — see PermissionGate.ensureWriteSettings
+        and docs/PERMISSIONS.md. Still declared here (required even for special
+        permissions) and still tagged with the action that needs it, for the same
+        "every permission is traceable" reason as the ones above.
+    -->
+    <uses-permission android:name="android.permission.WRITE_SETTINGS" /> <!-- device.set_brightness -->
+
+    <!--
+        RECEIVE_BOOT_COMPLETED is a normal (install-time-granted, no runtime dialog and
+        no PermissionGate involvement) permission — needed so BootReceiver can re-arm
+        TimeTriggers after a reboot, since AlarmManager alarms don't survive one.
+    -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" /> <!-- trigger.reschedule_on_boot -->
+
+    <!--
+        NFC is a normal (install-time-granted, no runtime dialog, no PermissionGate
+        involvement) permission — needed so MainActivity can receive TAG_DISCOVERED and
+        run/register against a scanned tag (see trigger/NfcTagRepository).
+    -->
+    <uses-permission android:name="android.permission.NFC" /> <!-- trigger.nfc_tag -->
+
+    <!--
+        ACCESS_WIFI_STATE is a normal permission (install-time-granted) needed just to
+        query WifiManager at all; reading the actual connected SSID additionally needs
+        ACCESS_FINE_LOCATION, already declared above — see trigger.wifi_connect's
+        PlatformCapability entry and WifiTriggerReceiver's doc comment.
+    -->
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" /> <!-- trigger.wifi_connect -->
+
+    <!--
+        INTERNET is a normal permission (install-time-granted) needed for
+        web.get_contents' real HTTP fetch — no runtime dialog, no PermissionGate
+        involvement, same category as NFC/ACCESS_WIFI_STATE above.
+    -->
+    <uses-permission android:name="android.permission.INTERNET" /> <!-- web.get_contents -->
+
+    <!--
+        Phase 12: the shake trigger. Both are normal (install-time-granted, no
+        PermissionGate involvement) permissions required to run any foreground service
+        on API 34+ — ShakeDetectorService is one because there's no system broadcast for
+        "the device was shaken" the way there is for boot/charger/airplane-mode, so
+        something has to keep listening on the accelerometer for as long as the user has
+        a shortcut assigned to it. See ShakeDetectorService's doc comment.
+    -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" /> <!-- trigger.shake -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" /> <!-- trigger.shake -->
+
+    <!--
+        Phase 5 (docs/SMART_AI_PLAN.md): the floating button's press-to-start/press-to-stop
+        voice note (VoiceNoteRecordingService) — a real "microphone" foreground-service type
+        (unlike the specialUse ones above) since it genuinely records audio the whole time
+        it's running. Required alongside plain FOREGROUND_SERVICE on API 34+.
+    -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" /> <!-- media.record_audio -->
+
+    <!--
+        Phase 13: the floating shortcut button (Settings screen, off by default). A
+        *special* permission (same shape as WRITE_SETTINGS above) — Android grants it
+        only through Settings.ACTION_MANAGE_OVERLAY_PERMISSION, never a runtime dialog —
+        so it too is deliberately not in PlatformCapabilities (see
+        SettingsViewModel.setFloatingButtonEnabled / AppContainer.ensureOverlayPermission).
+    -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" /> <!-- trigger.floating_button -->
+
+    <uses-feature android:name="android.hardware.camera.flash" android:required="false" />
+    <uses-feature android:name="android.hardware.nfc" android:required="false" />
+
+    <!--
+        Android 11+ package-visibility filtering (see docs/PERMISSIONS.md's uses-permission
+        model, though this is a separate mechanism — no <uses-permission> involved): without
+        this, AppWidgetManager.getInstalledProviders() (widget.host.WidgetHostController)
+        would only see providers from apps already visible for other reasons, defeating the
+        point of browsing every app's widgets. This is the standard "declare by intent
+        signature" query the AppWidgetProvider contract itself uses (APPWIDGET_UPDATE), not
+        a request to see arbitrary unrelated apps.
+
+        The second <intent> (ACTION_MAIN/CATEGORY_LAUNCHER) is the same kind of declaration
+        for apps.open_app (AppLaunchActions) — it needs to see every launchable app to match
+        a typed name against one, the standard alternative to the sensitive
+        QUERY_ALL_PACKAGES permission for exactly this "see what a user could tap to open"
+        use case.
+    -->
+    <queries>
+        <intent>
+            <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+
+    <application
+        android:name=".ShortcutAlterApp"
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:usesCleartextTraffic="true"
+        android:theme="@style/Theme.ShortcutAlter">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <!-- Phase 3: the NFC tag trigger — TAG_DISCOVERED is the system's catch-all
+                 fallback for a tag no more specific installed app claims first, so this
+                 also brings MainActivity to the foreground (it can launch it from a
+                 killed process) whenever a registered or new tag is scanned. See
+                 MainActivity's handleNfcIntent() and trigger/NfcTagRepository. -->
+            <intent-filter>
+                <action android:name="android.nfc.action.TAG_DISCOVERED" />
+            </intent-filter>
+        </activity>
+
+        <!-- The system share sheet (not this app) launches this, so it must be exported —
+             same kind of deliberate exception as WidgetConfigActivity/ShortcutTileService
+             above. -->
+        <activity
+            android:name=".share.ShareReceiverActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:theme="@style/Theme.ShortcutAlter">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
+
+        <!-- Exposes files under cacheDir/shortcut_images (see res/xml/file_paths.xml) as
+             content:// URIs so a Value.Image can be shown/shared without a file:// leak. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
+        <!-- Phase 3: a home-screen widget that runs one shortcut when tapped (see
+             docs/ROADMAP.md's Automations section and widget/ package docs). -->
+        <receiver
+            android:name=".widget.ShortcutWidgetProvider"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info" />
+        </receiver>
+
+        <!-- The system (not this app) launches this to let the user pick a shortcut when
+             placing the widget, so it must be exported — like ShortcutTileService below,
+             one of the few deliberate exceptions to everything else here being internal-only. -->
+        <activity
+            android:name=".widget.WidgetConfigActivity"
+            android:exported="true"
+            android:theme="@style/Theme.ShortcutAlter">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <!-- No UI of its own — a widget tap's PendingIntent lands here just long enough
+             to run the shortcut headlessly and finish; the translucent theme keeps it
+             invisible since there is nothing for the user to see or interact with. -->
+        <activity
+            android:name=".widget.RunShortcutActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
+        <!-- Phase 3: the time trigger (see docs/ROADMAP.md's Automations section and
+             trigger/TimeTriggerScheduler's doc comment for why the alarm is inexact). -->
+        <receiver android:name=".trigger.TimeTriggerReceiver" android:exported="false" />
+
+        <receiver android:name=".trigger.BootReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Phase 3: a single Quick Settings tile that opens TilePickerActivity to run any
+             shortcut in the library (see ShortcutTileService's doc comment for why it's one
+             tile, not one per shortcut like the widget). exported="true" + the
+             BIND_QUICK_SETTINGS_TILE permission attribute is the standard, required
+             TileService pattern — only the system can bind to it, the same shape as
+             WidgetConfigActivity's exception above. -->
+        <service
+            android:name=".widget.ShortcutTileService"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <!-- Opened by ShortcutTileService.onClick() via startActivityAndCollapse() — an
+             internal-only picker over the whole library, so unlike the tile service itself
+             this is not exported. -->
+        <activity
+            android:name=".widget.TilePickerActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:theme="@style/Theme.ShortcutAlter" />
+
+        <!-- Phase 3: charger connected/disconnected (see ChargerEventStore/ChargerReceiver).
+             Both actions are exempted from Android 8+'s implicit-broadcast manifest
+             restrictions (same exemption BOOT_COMPLETED gets above), so this fires even
+             from a killed process — not verified on-device from this sandbox, though;
+             see docs/ROADMAP.md's verification caveat. -->
+        <receiver android:name=".trigger.ChargerReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.ACTION_POWER_CONNECTED" />
+                <action android:name="android.intent.action.ACTION_POWER_DISCONNECTED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Phase 12: Bluetooth device connected/disconnected (see BluetoothEventStore/
+             BluetoothReceiver). Both actions are exempted from Android 8+'s implicit-
+             broadcast manifest restrictions (same exemption BOOT_COMPLETED/charger get
+             above), so this fires even from a killed process — not verified on-device
+             from this sandbox; see docs/ROADMAP.md's verification caveat. No permission
+             needed: the receiver never reads the connected device's name/address, only
+             that a connect/disconnect happened. -->
+        <receiver android:name=".trigger.BluetoothReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.bluetooth.device.action.ACL_CONNECTED" />
+                <action android:name="android.bluetooth.device.action.ACL_DISCONNECTED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Phase 12: the shake trigger's always-on accelerometer listener (see
+             ShakeDetectorService's doc comment for why this has to be a foreground
+             service rather than a manifest-registered receiver). "specialUse" is the
+             API 34+ catch-all foreground-service type for cases (like gesture detection)
+             none of the named types (location, mediaPlayback, etc.) fit — the required
+             PROPERTY_SPECIAL_USE_FGS_SUBTYPE below is exactly this explanation. -->
+        <service
+            android:name=".trigger.ShakeDetectorService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Listens to the accelerometer to run a user-assigned shortcut on a shake gesture" />
+        </service>
+
+        <!-- Quick Run: the "type or say a shortcut's name" notification (see
+             QuickRunNotification). Only ever reached via an explicit PendingIntent
+             (a RemoteInput reply or VoiceRunActivity's handoff), never a system
+             broadcast, so unlike the receivers above this needs no intent-filter. -->
+        <receiver android:name=".trigger.QuickRunReceiver" android:exported="false" />
+
+        <!-- No UI of its own (translucent theme, same trick as RunShortcutActivity) —
+             just launches the system speech recognizer and hands the result to
+             QuickRunReceiver. Android requires an unlock before showing over a locked
+             screen, which is exactly the point (see VoiceRunActivity's doc comment). -->
+        <activity
+            android:name=".widget.VoiceRunActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
+        <!-- The "Type" half of the floating button's bubble (see VoiceRunActivity above
+             for "Say") — a small dialog over whatever app was on screen, not a full page,
+             hence the same translucent window theme. -->
+        <activity
+            android:name=".widget.TypeRunActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
+        <!-- Phase 13: the draggable floating bubble itself (see FloatingButtonService's
+             doc comment). specialUse because, like ShakeDetectorService, none of the named
+             foreground-service types fit "shows a persistent overlay view". -->
+        <service
+            android:name=".widget.FloatingButtonService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Shows a draggable floating bubble to run a shortcut by typing or saying its name" />
+        </service>
+
+        <!-- Phase 5: the floating button's press-to-start/press-to-stop voice note (see
+             VoiceNoteRecordingService's doc comment). -->
+        <service
+            android:name=".widget.VoiceNoteRecordingService"
+            android:exported="false"
+            android:foregroundServiceType="microphone" />
+
+        <!-- Long-press-the-headset-button voice trigger (see HeadsetButtonService's doc
+             comment) — specialUse for the same reason as FloatingButtonService/
+             ShakeDetectorService: it holds a MediaSession purely to catch a hardware key
+             event, it never actually plays media, so "mediaPlayback" would misdescribe it. -->
+        <service
+            android:name=".trigger.HeadsetButtonService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Holds a media session to catch a long-press of the headset button and run a shortcut by voice" />
+        </service>
+
+        <!-- The notification trigger (see NotificationTriggerService's doc comment) —
+             exported="true" + BIND_NOTIFICATION_LISTENER_SERVICE is the standard,
+             required pattern for this service type, same shape as
+             ShortcutTileService/BIND_QUICK_SETTINGS_TILE: only the system can bind to
+             it. The user must separately grant "Notification access" for this app in
+             Settings — a special permission with no runtime dialog and no
+             <uses-permission> entry, exactly like WRITE_SETTINGS. -->
+        <service
+            android:name=".trigger.NotificationTriggerService"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
+        <!-- "Take Screenshot" (see ScreenshotAccessibilityService's doc comment) — the
+             standard, required pattern for an accessibility service: only the system can
+             bind to it, and "Screenshot access" for this app must be turned on separately
+             in Settings > Accessibility, a special permission with no runtime dialog. -->
+        <service
+            android:name=".trigger.ScreenshotAccessibilityService"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/screenshot_accessibility_service" />
+        </service>
+    </application>
+</manifest>

@@ -1,9 +1,14 @@
 package com.shortcutalter.core
 
+import com.shortcutalter.core.actions.CoreActions
+import com.shortcutalter.core.engine.ActionRegistry
 import com.shortcutalter.core.engine.ControlFlow
 import com.shortcutalter.core.engine.RunResult
 import com.shortcutalter.core.engine.ShortcutRunner
 import com.shortcutalter.core.engine.Value
+import com.shortcutalter.core.engine.actionHandler
+import com.shortcutalter.core.model.ActionCategory
+import com.shortcutalter.core.model.ActionDefinition
 import kotlinx.coroutines.async
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runTest
@@ -190,5 +195,22 @@ class ShortcutRunnerTest {
             FakeInteraction(),
         ) { index, _ -> seen += index }
         assertEquals(listOf(0, 3), seen)
+    }
+
+    @Test
+    fun `a sensitive step asks for confirmation before running, and cancels the run if refused`() = runTest {
+        val sensitiveAction = actionHandler(
+            ActionDefinition(
+                "test.sensitive", "Sensitive Thing", ActionCategory.DEVICE, "A step marked sensitive for this test.",
+                sensitive = true,
+            ),
+        ) { _, _ -> Value.Text("ran") }
+        val localRunner = ShortcutRunner(ActionRegistry(CoreActions.all + listOf(sensitiveAction)))
+
+        val approved = FakeInteraction().apply { confirmAnswer = true }
+        assertEquals("ran", localRunner.run(shortcut(step("test.sensitive")), approved).output().asText())
+
+        val refused = FakeInteraction().apply { confirmAnswer = false }
+        assertIs<RunResult.Cancelled>(localRunner.run(shortcut(step("test.sensitive")), refused))
     }
 }

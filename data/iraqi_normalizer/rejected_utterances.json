@@ -1,0 +1,44 @@
+[
+  {
+    "text": "افتح كروم",
+    "reason": "كروم قد يُقصد بها فتح تطبيق كروم بعينه (OPEN_APP مع app=كروم) أو فتح المتصفح بشكل عام (OPEN_BROWSER)، والعبارة وحدها لا تحسم أي القصدين. لهذا استُبعدت قيمة app=كروم كليًا من مولّد OPEN_APP (انظر APP_VALUES_BLOCKLIST) ولم تُستخدم كبذرة في OPEN_BROWSER.",
+    "candidate_intent": "OPEN_APP/OPEN_BROWSER",
+    "problem": "ambiguity"
+  },
+  {
+    "text": "شغل كروم",
+    "reason": "نفس غموض 'افتح كروم' أعلاه مع فعل شغل بدل افتح.",
+    "candidate_intent": "OPEN_APP/OPEN_BROWSER",
+    "problem": "ambiguity"
+  },
+  {
+    "text": "وقف",
+    "reason": "كلمة وقف المجردة بلا سياق يمكن أن تعني إيقاف الوسائط مؤقتًا أو إيقاف تنفيذ الاختصار كليًا. أُبقيت 'وقف' فقط ضمن بذور PAUSE_MEDIA (بمعنى وسائط)، بينما استُبعدت من بذور STOP_EXECUTION الذي يستخدم بدلًا منها 'وقف التنفيذ' / 'خلاص وقف' الأكثر تحديدًا.",
+    "candidate_intent": "PAUSE_MEDIA/STOP_EXECUTION",
+    "problem": "ambiguity"
+  },
+  {
+    "text": "الغ",
+    "reason": "الغ المجردة قد تعني إلغاء أمر التأكيد الحالي (CANCEL) أو إيقاف تنفيذ اختصار قيد التشغيل (STOP_EXECUTION). أُبقيت فقط ضمن بذور CANCEL؛ STOP_EXECUTION يستخدم 'الغ الأمر' الأكثر تحديدًا.",
+    "candidate_intent": "CANCEL/STOP_EXECUTION",
+    "problem": "ambiguity"
+  },
+  {
+    "text": "دور على مطعم",
+    "reason": "دور على + اسم مكان قد يُقصد به البحث عن مكان فعلي على الخريطة (SEARCH_PLACE) أو بحث ويب عام عن معلومات عنه (WEB_SEARCH). لفصل القصدين تم تقييد قيم place_or_query بأسماء أماكن ملموسة (اقرب صيدلية، مطعم زين) وقيم search_query بأسئلة/معلومات (سعر الدولار، احوال الطقس) بدل ترك الكيان مفتوحًا.",
+    "candidate_intent": "SEARCH_PLACE/WEB_SEARCH",
+    "problem": "ambiguity"
+  },
+  {
+    "text": "اتصل عليه",
+    "reason": "الضمير 'عليه' في مصدر البيانات (ضمن بذور CALL_CONTACT) لا يحدد هل الاتصال بجهة اتصال محفوظة أم برقم تم ذكره سابقًا؛ أُبقي هذا المثال حصرًا ضمن CALL_CONTACT (يتطلب entity=contact) ولم يُستخدم إطلاقًا في توليد DIAL_NUMBER الذي يتطلب حصرًا phone_number صريحًا.",
+    "candidate_intent": "CALL_CONTACT/DIAL_NUMBER",
+    "problem": "ambiguity"
+  },
+  {
+    "text": "تمام",
+    "reason": "في المصدر الأصلي وردت 'سويها'/'نفذ' ضمن بذور CONFIRM و RUN_SHORTCUT معًا مما قد يخلق تشابهًا مع REPEAT_LAST. تم فصل مفردات CONFIRM (اي/نعم/تمام/زين) عن مفردات REPEAT_LAST (كرر/عيدها) تمامًا كي لا تتقاطع الصيغتان نصيًا.",
+    "candidate_intent": "CONFIRM/REPEAT_LAST",
+    "problem": "ambiguity"
+  }
+]

@@ -1,0 +1,64 @@
+package com.shortcutalter.app.nlu
+
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+
+/** [IraqiIntentActionMapper] builds plain [com.shortcutalter.core.model.ActionStep] lists —
+ * pure Kotlin, no Android dependency — so this runs as a plain JVM unit test. Covers the
+ * newly-added media/volume/time/calendar mappings; the existing curated subset (OPEN_APP,
+ * SET_ALARM, ...) already has coverage via [IraqiEntityParsersTest]/[IraqiCalendarParserTest]
+ * for the parsing they depend on. */
+class IraqiIntentActionMapperTest {
+    @Test
+    fun `play and resume both send a Play media command`() {
+        for (intentId in listOf("PLAY_MEDIA", "RESUME_MEDIA")) {
+            val steps = IraqiIntentActionMapper.buildSteps(intentId, "")
+            assertEquals(listOf("media.control"), steps?.map { it.type })
+            assertEquals("Play", steps?.single()?.params?.get("command"))
+        }
+    }
+
+    @Test
+    fun `pause next and previous send their own media command`() {
+        assertEquals("Pause", IraqiIntentActionMapper.buildSteps("PAUSE_MEDIA", "")?.single()?.params?.get("command"))
+        assertEquals("Next", IraqiIntentActionMapper.buildSteps("NEXT_MEDIA", "")?.single()?.params?.get("command"))
+        assertEquals("Previous", IraqiIntentActionMapper.buildSteps("PREVIOUS_MEDIA", "")?.single()?.params?.get("command"))
+    }
+
+    @Test
+    fun `volume up and down step the device volume instead of setting an absolute percent`() {
+        val up = IraqiIntentActionMapper.buildSteps("VOLUME_UP", "")
+        assertEquals("device.adjust_volume", up?.single()?.type)
+        assertEquals("Up", up?.single()?.params?.get("direction"))
+
+        val down = IraqiIntentActionMapper.buildSteps("VOLUME_DOWN", "")
+        assertEquals("Down", down?.single()?.params?.get("direction"))
+    }
+
+    @Test
+    fun `get current time shows the result of date-current`() {
+        val steps = IraqiIntentActionMapper.buildSteps("GET_CURRENT_TIME", "")
+        requireNotNull(steps)
+        assertEquals(listOf("date.current", "interaction.show_result"), steps.map { it.type })
+    }
+
+    @Test
+    fun `calendar event with a recognizable day maps to calendar add_event`() {
+        val steps = IraqiIntentActionMapper.buildSteps("CREATE_CALENDAR_EVENT", "اليوم اجتماع الفريق الساعه خمسه المسا")
+        requireNotNull(steps)
+        val step = steps.single()
+        assertEquals("calendar.add_event", step.type)
+        assertEquals("اجتماع الفريق", step.params["title"])
+        val today = DateTimeFormatter.ofPattern("yyyy-MM-dd").format(LocalDate.now())
+        assertEquals("$today 17:00", step.params["start"])
+        assertEquals("$today 18:00", step.params["end"])
+    }
+
+    @Test
+    fun `calendar event with no recognizable day is left unmapped`() {
+        assertNull(IraqiIntentActionMapper.buildSteps("CREATE_CALENDAR_EVENT", "اجتماع الفريق الساعه خمسه"))
+    }
+}

@@ -1,0 +1,8115 @@
+[
+ {
+  "id": "ext_000007",
+  "text": "اتصل بتسعة واحد واحد",
+  "normalized_text": "اتصل بتسعه واحد واحد",
+  "intent": "CALL_EMERGENCY_911",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "pattern"
+  ]
+ },
+ {
+  "id": "ext_000038",
+  "text": "دخيلك دگ تسعة واحد واحد بسرعة",
+  "normalized_text": "دخيلك دگ تسعه واحد واحد بسرعه",
+  "intent": "CALL_EMERGENCY_911",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "emergency",
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000003",
+  "text": "اتصل بالطوارئ الموحد",
+  "normalized_text": "اتصل بالطواري الموحد",
+  "intent": "CALL_EMERGENCY_911",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "pattern"
+  ]
+ },
+ {
+  "id": "ext_000019",
+  "text": "بسرعة دگ تسعة واحد واحد بسرعة",
+  "normalized_text": "بسرعه دگ تسعه واحد واحد بسرعه",
+  "intent": "CALL_EMERGENCY_911",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "emergency",
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000046",
+  "text": "اتصل بمية واربعة",
+  "normalized_text": "اتصل بميه واربعه",
+  "intent": "CALL_POLICE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "pattern"
+  ]
+ },
+ {
+  "id": "ext_000078",
+  "text": "الحگوني جيبلي الشرطة",
+  "normalized_text": "الحگوني جيبلي الشرطه",
+  "intent": "CALL_POLICE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "emergency",
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000066",
+  "text": "بسرعة جيبلي الشرطة بسرعة",
+  "normalized_text": "بسرعه جيبلي الشرطه بسرعه",
+  "intent": "CALL_POLICE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "emergency",
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000043",
+  "text": "اتصل بالنجدة والشرطة",
+  "normalized_text": "اتصل بالنجده والشرطه",
+  "intent": "CALL_POLICE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "pattern"
+  ]
+ },
+ {
+  "id": "ext_000120",
+  "text": "بسرعة اتصل بمية واثنين وعشرين بسرعة",
+  "normalized_text": "بسرعه اتصل بميه واثنين وعشرين بسرعه",
+  "intent": "CALL_AMBULANCE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "emergency",
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000108",
+  "text": "بسرعة اتصل بالاسعاف بسرعة",
+  "normalized_text": "بسرعه اتصل بالاسعاف بسرعه",
+  "intent": "CALL_AMBULANCE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "emergency",
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000102",
+  "text": "دخيلك اريد سيارة اسعاف",
+  "normalized_text": "دخيلك اريد سياره اسعاف",
+  "intent": "CALL_AMBULANCE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "emergency",
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000103",
+  "text": "بسرعة اتصل بمية واثنين وعشرين هسه",
+  "normalized_text": "بسرعه اتصل بميه واثنين وعشرين هسه",
+  "intent": "CALL_AMBULANCE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "emergency",
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000133",
+  "text": "دخيلك اتصل بمية وخمسطعش دخيلكم",
+  "normalized_text": "دخيلك اتصل بميه وخمسطعش دخيلكم",
+  "intent": "CALL_CIVIL_DEFENSE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "emergency",
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000136",
+  "text": "بسرعة اتصل بالدفاع المدني",
+  "normalized_text": "بسرعه اتصل بالدفاع المدني",
+  "intent": "CALL_CIVIL_DEFENSE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "emergency",
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000121",
+  "text": "خابر الدفاع المدني",
+  "normalized_text": "خابر الدفاع المدني",
+  "intent": "CALL_CIVIL_DEFENSE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "pattern"
+  ]
+ },
+ {
+  "id": "ext_000141",
+  "text": "الحگوني دگ على الاطفائية",
+  "normalized_text": "الحگوني دگ علي الاطفاييه",
+  "intent": "CALL_CIVIL_DEFENSE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "emergency",
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000199",
+  "text": "دخيلك صار حريق دخيلكم",
+  "normalized_text": "دخيلك صار حريق دخيلكم",
+  "intent": "REPORT_FIRE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "emergency",
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000182",
+  "text": "الحگوني اكو دخان هواية هسه",
+  "normalized_text": "الحگوني اكو دخان هوايه هسه",
+  "intent": "REPORT_FIRE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "emergency",
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000194",
+  "text": "الحگوني اكو دخان هواية",
+  "normalized_text": "الحگوني اكو دخان هوايه",
+  "intent": "REPORT_FIRE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "emergency",
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000173",
+  "text": "بسرعة اكو نار بسرعة",
+  "normalized_text": "بسرعه اكو نار بسرعه",
+  "intent": "REPORT_FIRE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "emergency",
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000205",
+  "text": "صدمتني سيارة",
+  "normalized_text": "صدمتني سياره",
+  "intent": "REPORT_CAR_ACCIDENT",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "pattern"
+  ]
+ },
+ {
+  "id": "ext_000222",
+  "text": "بسرعة صار حادث هسه",
+  "normalized_text": "بسرعه صار حادث هسه",
+  "intent": "REPORT_CAR_ACCIDENT",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "emergency",
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000224",
+  "text": "الحگوني صدمتني سيارة دخيلكم",
+  "normalized_text": "الحگوني صدمتني سياره دخيلكم",
+  "intent": "REPORT_CAR_ACCIDENT",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "emergency",
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000225",
+  "text": "دخيلك صار تصادم بسرعة",
+  "normalized_text": "دخيلك صار تصادم بسرعه",
+  "intent": "REPORT_CAR_ACCIDENT",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "emergency",
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000259",
+  "text": "بسرعة سكر نازل هسه",
+  "normalized_text": "بسرعه سكر نازل هسه",
+  "intent": "MEDICAL_EMERGENCY",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "emergency",
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000268",
+  "text": "بسرعة ولادة مستعجلة دخيلكم",
+  "normalized_text": "بسرعه ولاده مستعجله دخيلكم",
+  "intent": "MEDICAL_EMERGENCY",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "emergency",
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000252",
+  "text": "واحد اغمى عليه",
+  "normalized_text": "واحد اغمي عليه",
+  "intent": "MEDICAL_EMERGENCY",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "pattern"
+  ]
+ },
+ {
+  "id": "ext_000256",
+  "text": "دخيلك واحد دا يختنگ دخيلكم",
+  "normalized_text": "دخيلك واحد دا يختنگ دخيلكم",
+  "intent": "MEDICAL_EMERGENCY",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "emergency",
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000315",
+  "text": "غرگ بالشط دخيلكم",
+  "normalized_text": "غرگ بالشط دخيلكم",
+  "intent": "REPORT_DROWNING",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "emergency",
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000284",
+  "text": "جاهل غرگ",
+  "normalized_text": "جاهل غرگ",
+  "intent": "REPORT_DROWNING",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "pattern"
+  ]
+ },
+ {
+  "id": "ext_000305",
+  "text": "غرگ بالشط هسه",
+  "normalized_text": "غرگ بالشط هسه",
+  "intent": "REPORT_DROWNING",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "emergency",
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000297",
+  "text": "دخيلك غرگ بالشط دخيلكم",
+  "normalized_text": "دخيلك غرگ بالشط دخيلكم",
+  "intent": "REPORT_DROWNING",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "emergency",
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000357",
+  "text": "الحگوني واحد انكهرب هسه",
+  "normalized_text": "الحگوني واحد انكهرب هسه",
+  "intent": "REPORT_ELECTRIC_SHOCK",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "emergency",
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000324",
+  "text": "صعقة كهربا",
+  "normalized_text": "صعقه كهربا",
+  "intent": "REPORT_ELECTRIC_SHOCK",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "pattern"
+  ]
+ },
+ {
+  "id": "ext_000334",
+  "text": "واحد انكهرب دخيلكم",
+  "normalized_text": "واحد انكهرب دخيلكم",
+  "intent": "REPORT_ELECTRIC_SHOCK",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "emergency",
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000341",
+  "text": "الحگوني واحد انكهرب دخيلكم",
+  "normalized_text": "الحگوني واحد انكهرب دخيلكم",
+  "intent": "REPORT_ELECTRIC_SHOCK",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "emergency",
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000384",
+  "text": "عيني اكو ريحة غاز لو سمحت",
+  "normalized_text": "عيني اكو ريحه غاز لو سمحت",
+  "intent": "REPORT_GAS_LEAK",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000387",
+  "text": "تسريب غاز هسه",
+  "normalized_text": "تسريب غاز هسه",
+  "intent": "REPORT_GAS_LEAK",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000371",
+  "text": "بلا زحمة القنينة دا تسرب بسرعة",
+  "normalized_text": "بلا زحمه القنينه دا تسرب بسرعه",
+  "intent": "REPORT_GAS_LEAK",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000383",
+  "text": "تكدر القنينة دا تسرب هسه",
+  "normalized_text": "تكدر القنينه دا تسرب هسه",
+  "intent": "REPORT_GAS_LEAK",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000439",
+  "text": "الحگوني عضته حية بسرعة",
+  "normalized_text": "الحگوني عضته حيه بسرعه",
+  "intent": "REPORT_POISONING",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "emergency",
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000401",
+  "text": "عضته حية",
+  "normalized_text": "عضته حيه",
+  "intent": "REPORT_POISONING",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "pattern"
+  ]
+ },
+ {
+  "id": "ext_000414",
+  "text": "جاهل شرب شي هسه",
+  "normalized_text": "جاهل شرب شي هسه",
+  "intent": "REPORT_POISONING",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "emergency",
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000405",
+  "text": "جاهل شرب شي",
+  "normalized_text": "جاهل شرب شي",
+  "intent": "REPORT_POISONING",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "pattern"
+  ]
+ },
+ {
+  "id": "ext_000476",
+  "text": "بسرعة ضاع الجاهل بسرعة",
+  "normalized_text": "بسرعه ضاع الجاهل بسرعه",
+  "intent": "REPORT_LOST_CHILD",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "emergency",
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000453",
+  "text": "الحگوني ما لگيت ابني دخيلكم",
+  "normalized_text": "الحگوني ما لگيت ابني دخيلكم",
+  "intent": "REPORT_LOST_CHILD",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "emergency",
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000469",
+  "text": "ابني ضايع دخيلكم",
+  "normalized_text": "ابني ضايع دخيلكم",
+  "intent": "REPORT_LOST_CHILD",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "emergency",
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000467",
+  "text": "دخيلك ما لگيت ابني هسه",
+  "normalized_text": "دخيلك ما لگيت ابني هسه",
+  "intent": "REPORT_LOST_CHILD",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "emergency",
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000509",
+  "text": "الحگوني دا يرمون هسه",
+  "normalized_text": "الحگوني دا يرمون هسه",
+  "intent": "REPORT_SECURITY_INCIDENT",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "emergency",
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000508",
+  "text": "بسرعة اكو رمي بسرعة",
+  "normalized_text": "بسرعه اكو رمي بسرعه",
+  "intent": "REPORT_SECURITY_INCIDENT",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "emergency",
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000489",
+  "text": "دخيلك دا يرمون بسرعة",
+  "normalized_text": "دخيلك دا يرمون بسرعه",
+  "intent": "REPORT_SECURITY_INCIDENT",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "emergency",
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000515",
+  "text": "دخيلك اكو هجوم هسه",
+  "normalized_text": "دخيلك اكو هجوم هسه",
+  "intent": "REPORT_SECURITY_INCIDENT",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "emergency",
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000554",
+  "text": "دا يسرگوني دخيلكم",
+  "normalized_text": "دا يسرگوني دخيلكم",
+  "intent": "REPORT_ROBBERY",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "emergency",
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000533",
+  "text": "الحگوني اكو حرامي بالبيت بسرعة",
+  "normalized_text": "الحگوني اكو حرامي بالبيت بسرعه",
+  "intent": "REPORT_ROBBERY",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "emergency",
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000540",
+  "text": "دا يهددني بسرعة",
+  "normalized_text": "دا يهددني بسرعه",
+  "intent": "REPORT_ROBBERY",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "emergency",
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000553",
+  "text": "الحگوني انسرگت بسرعة",
+  "normalized_text": "الحگوني انسرگت بسرعه",
+  "intent": "REPORT_ROBBERY",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "emergency",
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000579",
+  "text": "لو سمحت خلي المدير يشوف موقعي لو سمحت",
+  "normalized_text": "لو سمحت خلي المدير يشوف موقعي لو سمحت",
+  "intent": "SHARE_LIVE_LOCATION",
+  "entities": {
+   "contact": "المدير"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000593",
+  "text": "بلا زحمة دز موقعي لحيدر بسرعة",
+  "normalized_text": "بلا زحمه دز موقعي لحيدر بسرعه",
+  "intent": "SHARE_LIVE_LOCATION",
+  "entities": {
+   "contact": "حيدر"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000587",
+  "text": "بلا زحمة شارك موقعي ويا محمد رحمة لوالديك",
+  "normalized_text": "بلا زحمه شارك موقعي ويا محمد رحمه لوالديك",
+  "intent": "SHARE_LIVE_LOCATION",
+  "entities": {
+   "contact": "محمد"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000573",
+  "text": "عيني دز اللوكيشن مالتي للدكتور لو سمحت",
+  "normalized_text": "عيني دز اللوكيشن مالتي للدكتور لو سمحت",
+  "intent": "SHARE_LIVE_LOCATION",
+  "entities": {
+   "contact": "الدكتور"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000607",
+  "text": "يلا طمنهم علي",
+  "normalized_text": "يلا طمنهم علي",
+  "intent": "SEND_IM_SAFE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000628",
+  "text": "يلا طمن اهلي",
+  "normalized_text": "يلا طمن اهلي",
+  "intent": "SEND_IM_SAFE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000615",
+  "text": "عيني طمنهم علي بسرعة",
+  "normalized_text": "عيني طمنهم علي بسرعه",
+  "intent": "SEND_IM_SAFE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000619",
+  "text": "دز لعائلتي اني زين رحمة لوالديك",
+  "normalized_text": "دز لعايلتي اني زين رحمه لوالديك",
+  "intent": "SEND_IM_SAFE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000651",
+  "text": "عيني اتصل باهلي",
+  "normalized_text": "عيني اتصل باهلي",
+  "intent": "CALL_ICE_CONTACT",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000672",
+  "text": "تكدر اتصل باهلي رحمة لوالديك",
+  "normalized_text": "تكدر اتصل باهلي رحمه لوالديك",
+  "intent": "CALL_ICE_CONTACT",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000664",
+  "text": "ممكن اتصل بالشخص اللي بالطوارئ لو سمحت",
+  "normalized_text": "ممكن اتصل بالشخص اللي بالطواري لو سمحت",
+  "intent": "CALL_ICE_CONTACT",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000679",
+  "text": "عيني اتصل بالشخص اللي بالطوارئ لو سمحت",
+  "normalized_text": "عيني اتصل بالشخص اللي بالطواري لو سمحت",
+  "intent": "CALL_ICE_CONTACT",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000694",
+  "text": "بلا زحمة شغل الانذار بسرعة",
+  "normalized_text": "بلا زحمه شغل الانذار بسرعه",
+  "intent": "SOUND_SIREN",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000716",
+  "text": "يلا صوت انذار",
+  "normalized_text": "يلا صوت انذار",
+  "intent": "SOUND_SIREN",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000715",
+  "text": "بلا زحمة سوي صوت عالي بسرعة",
+  "normalized_text": "بلا زحمه سوي صوت عالي بسرعه",
+  "intent": "SOUND_SIREN",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000708",
+  "text": "عيني خلي الموبايل يصيح لو سمحت",
+  "normalized_text": "عيني خلي الموبايل يصيح لو سمحت",
+  "intent": "SOUND_SIREN",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000735",
+  "text": "لو سمحت اشارة استغاثة بالضوه بسرعة",
+  "normalized_text": "لو سمحت اشاره استغاثه بالضوه بسرعه",
+  "intent": "FLASHLIGHT_SOS",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000737",
+  "text": "لو سمحت فلاش اس او اس رحمة لوالديك",
+  "normalized_text": "لو سمحت فلاش اس او اس رحمه لوالديك",
+  "intent": "FLASHLIGHT_SOS",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000721",
+  "text": "ضوه طوارئ",
+  "normalized_text": "ضوه طواري",
+  "intent": "FLASHLIGHT_SOS",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "pattern"
+  ]
+ },
+ {
+  "id": "ext_000746",
+  "text": "يلا خلي الفلاش يرمش هسه",
+  "normalized_text": "يلا خلي الفلاش يرمش هسه",
+  "intent": "FLASHLIGHT_SOS",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000771",
+  "text": "عيني سجل بالسر رحمة لوالديك",
+  "normalized_text": "عيني سجل بالسر رحمه لوالديك",
+  "intent": "EMERGENCY_RECORD",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000793",
+  "text": "يلا سجل اللي دا يصير بسرعة",
+  "normalized_text": "يلا سجل اللي دا يصير بسرعه",
+  "intent": "EMERGENCY_RECORD",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000772",
+  "text": "يلا صور فيديو بسرعة",
+  "normalized_text": "يلا صور فيديو بسرعه",
+  "intent": "EMERGENCY_RECORD",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000761",
+  "text": "وثق اللي دا يصير",
+  "normalized_text": "وثق اللي دا يصير",
+  "intent": "EMERGENCY_RECORD",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "pattern"
+  ]
+ },
+ {
+  "id": "ext_000820",
+  "text": "تكدر طلع بطاقتي الطبية رحمة لوالديك",
+  "normalized_text": "تكدر طلع بطاقتي الطبيه رحمه لوالديك",
+  "intent": "SHOW_MEDICAL_ID",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000804",
+  "text": "شنو فصيلة دمي",
+  "normalized_text": "شنو فصيله دمي",
+  "intent": "SHOW_MEDICAL_ID",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "pattern"
+  ]
+ },
+ {
+  "id": "ext_000825",
+  "text": "عيني معلومات الطوارئ الطبية",
+  "normalized_text": "عيني معلومات الطواري الطبيه",
+  "intent": "SHOW_MEDICAL_ID",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000813",
+  "text": "يلا اعرض الحساسية مالتي بسرعة",
+  "normalized_text": "يلا اعرض الحساسيه مالتي بسرعه",
+  "intent": "SHOW_MEDICAL_ID",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000851",
+  "text": "بلا زحمة شسوي بالكسور بسرعة",
+  "normalized_text": "بلا زحمه شسوي بالكسور بسرعه",
+  "intent": "FIRST_AID_GUIDE",
+  "entities": {
+   "first_aid_topic": "الكسور"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000854",
+  "text": "بلا زحمة اقرالي تعليمات ضربة الشمس لو سمحت",
+  "normalized_text": "بلا زحمه اقرالي تعليمات ضربه الشمس لو سمحت",
+  "intent": "FIRST_AID_GUIDE",
+  "entities": {
+   "first_aid_topic": "ضربة الشمس"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000847",
+  "text": "يلا شسوي بلدغة العقرب لو سمحت",
+  "normalized_text": "يلا شسوي بلدغه العقرب لو سمحت",
+  "intent": "FIRST_AID_GUIDE",
+  "entities": {
+   "first_aid_topic": "لدغة العقرب"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000870",
+  "text": "علمني شلون اتصرف بالاغماء",
+  "normalized_text": "علمني شلون اتصرف بالاغماء",
+  "intent": "FIRST_AID_GUIDE",
+  "entities": {
+   "first_aid_topic": "الاغماء"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "direct",
+   "iraqi"
+  ]
+ },
+ {
+  "id": "ext_000892",
+  "text": "بلا زحمة وين اقرب مكان امن بسرعة",
+  "normalized_text": "بلا زحمه وين اقرب مكان امن بسرعه",
+  "intent": "FIND_SAFE_PLACE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000897",
+  "text": "تكدر اقرب مكان احتمي بيه",
+  "normalized_text": "تكدر اقرب مكان احتمي بيه",
+  "intent": "FIND_SAFE_PLACE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000902",
+  "text": "عيني وين اروح بالطوارئ",
+  "normalized_text": "عيني وين اروح بالطواري",
+  "intent": "FIND_SAFE_PLACE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000909",
+  "text": "اقرب مكان احتمي بيه لو سمحت",
+  "normalized_text": "اقرب مكان احتمي بيه لو سمحت",
+  "intent": "FIND_SAFE_PLACE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000928",
+  "text": "ممكن صار زلزال شسوي لو سمحت",
+  "normalized_text": "ممكن صار زلزال شسوي لو سمحت",
+  "intent": "GUIDE_EARTHQUAKE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000953",
+  "text": "بلا زحمة الگاع دا تهتز بسرعة",
+  "normalized_text": "بلا زحمه الگاع دا تهتز بسرعه",
+  "intent": "GUIDE_EARTHQUAKE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000942",
+  "text": "ممكن شسوي بالزلزال رحمة لوالديك",
+  "normalized_text": "ممكن شسوي بالزلزال رحمه لوالديك",
+  "intent": "GUIDE_EARTHQUAKE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000933",
+  "text": "تكدر صار زلزال شسوي هسه",
+  "normalized_text": "تكدر صار زلزال شسوي هسه",
+  "intent": "GUIDE_EARTHQUAKE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000973",
+  "text": "عيني المطر هواية والماي دا يدخل لو سمحت",
+  "normalized_text": "عيني المطر هوايه والماي دا يدخل لو سمحت",
+  "intent": "GUIDE_FLOOD",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000986",
+  "text": "ممكن فيضان هسه",
+  "normalized_text": "ممكن فيضان هسه",
+  "intent": "GUIDE_FLOOD",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000967",
+  "text": "عيني اكو سيول رحمة لوالديك",
+  "normalized_text": "عيني اكو سيول رحمه لوالديك",
+  "intent": "GUIDE_FLOOD",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_000971",
+  "text": "ممكن فيضان لو سمحت",
+  "normalized_text": "ممكن فيضان لو سمحت",
+  "intent": "GUIDE_FLOOD",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001007",
+  "text": "لو سمحت ضيج نفس من الغبار بسرعة",
+  "normalized_text": "لو سمحت ضيج نفس من الغبار بسرعه",
+  "intent": "GUIDE_SANDSTORM",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001034",
+  "text": "لو سمحت اكو عجاج رحمة لوالديك",
+  "normalized_text": "لو سمحت اكو عجاج رحمه لوالديك",
+  "intent": "GUIDE_SANDSTORM",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001019",
+  "text": "عاصفة ترابية لو سمحت",
+  "normalized_text": "عاصفه ترابيه لو سمحت",
+  "intent": "GUIDE_SANDSTORM",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001015",
+  "text": "ممكن اكو عجاج بسرعة",
+  "normalized_text": "ممكن اكو عجاج بسرعه",
+  "intent": "GUIDE_SANDSTORM",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001069",
+  "text": "لو سمحت الحر كلش شديد هسه",
+  "normalized_text": "لو سمحت الحر كلش شديد هسه",
+  "intent": "GUIDE_HEATWAVE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001066",
+  "text": "بلا زحمة الحر كلش شديد لو سمحت",
+  "normalized_text": "بلا زحمه الحر كلش شديد لو سمحت",
+  "intent": "GUIDE_HEATWAVE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001063",
+  "text": "ممكن درجة الحرارة عالية هواية رحمة لوالديك",
+  "normalized_text": "ممكن درجه الحراره عاليه هوايه رحمه لوالديك",
+  "intent": "GUIDE_HEATWAVE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001057",
+  "text": "تكدر الحر كلش شديد رحمة لوالديك",
+  "normalized_text": "تكدر الحر كلش شديد رحمه لوالديك",
+  "intent": "GUIDE_HEATWAVE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001106",
+  "text": "بلا زحمة اطلع لو اضل بسرعة",
+  "normalized_text": "بلا زحمه اطلع لو اضل بسرعه",
+  "intent": "GUIDE_FIRE_ESCAPE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001092",
+  "text": "لو سمحت الدخان مالي البيت بسرعة",
+  "normalized_text": "لو سمحت الدخان مالي البيت بسرعه",
+  "intent": "GUIDE_FIRE_ESCAPE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001119",
+  "text": "تكدر شلون اطلع من الحريق",
+  "normalized_text": "تكدر شلون اطلع من الحريق",
+  "intent": "GUIDE_FIRE_ESCAPE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001098",
+  "text": "ممكن الدخان مالي البيت رحمة لوالديك",
+  "normalized_text": "ممكن الدخان مالي البيت رحمه لوالديك",
+  "intent": "GUIDE_FIRE_ESCAPE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001135",
+  "text": "لو سمحت انقطعت الكهربا بسرعة",
+  "normalized_text": "لو سمحت انقطعت الكهربا بسرعه",
+  "intent": "POWER_OUTAGE_MODE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001148",
+  "text": "انقطعت الكهربا لو سمحت",
+  "normalized_text": "انقطعت الكهربا لو سمحت",
+  "intent": "POWER_OUTAGE_MODE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001134",
+  "text": "بلا زحمة المولدة طافية لو سمحت",
+  "normalized_text": "بلا زحمه المولده طافيه لو سمحت",
+  "intent": "POWER_OUTAGE_MODE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001125",
+  "text": "انقطعت الكهربا",
+  "normalized_text": "انقطعت الكهربا",
+  "intent": "POWER_OUTAGE_MODE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "pattern"
+  ]
+ },
+ {
+  "id": "ext_001168",
+  "text": "ممكن شغل تنبيهات الطوارئ رحمة لوالديك",
+  "normalized_text": "ممكن شغل تنبيهات الطواري رحمه لوالديك",
+  "intent": "OPEN_EMERGENCY_ALERTS",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001175",
+  "text": "يلا اكو تحذيرات",
+  "normalized_text": "يلا اكو تحذيرات",
+  "intent": "OPEN_EMERGENCY_ALERTS",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001174",
+  "text": "لو سمحت افتح تنبيهات الطوارئ رحمة لوالديك",
+  "normalized_text": "لو سمحت افتح تنبيهات الطواري رحمه لوالديك",
+  "intent": "OPEN_EMERGENCY_ALERTS",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001189",
+  "text": "عيني شغل تنبيهات الطوارئ بسرعة",
+  "normalized_text": "عيني شغل تنبيهات الطواري بسرعه",
+  "intent": "OPEN_EMERGENCY_ALERTS",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001233",
+  "text": "لو سمحت رد عليه بسرعة",
+  "normalized_text": "لو سمحت رد عليه بسرعه",
+  "intent": "ANSWER_CALL",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001221",
+  "text": "بلا زحمة رد هسه",
+  "normalized_text": "بلا زحمه رد هسه",
+  "intent": "ANSWER_CALL",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001209",
+  "text": "بلا زحمة اگبل المكالمة هسه",
+  "normalized_text": "بلا زحمه اگبل المكالمه هسه",
+  "intent": "ANSWER_CALL",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001228",
+  "text": "لو سمحت اگبل المكالمة هسه",
+  "normalized_text": "لو سمحت اگبل المكالمه هسه",
+  "intent": "ANSWER_CALL",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001266",
+  "text": "بلا زحمة مو فاضي",
+  "normalized_text": "بلا زحمه مو فاضي",
+  "intent": "REJECT_CALL",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001270",
+  "text": "اغلگ الخط هسه",
+  "normalized_text": "اغلگ الخط هسه",
+  "intent": "REJECT_CALL",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001244",
+  "text": "لا ترد",
+  "normalized_text": "لا ترد",
+  "intent": "REJECT_CALL",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "pattern"
+  ]
+ },
+ {
+  "id": "ext_001257",
+  "text": "تكدر ارفض المكالمة",
+  "normalized_text": "تكدر ارفض المكالمه",
+  "intent": "REJECT_CALL",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001295",
+  "text": "ممكن سكر الخط",
+  "normalized_text": "ممكن سكر الخط",
+  "intent": "END_CALL",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001300",
+  "text": "تكدر سكر الخط هسه",
+  "normalized_text": "تكدر سكر الخط هسه",
+  "intent": "END_CALL",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001309",
+  "text": "لو سمحت سكر الخط لو سمحت",
+  "normalized_text": "لو سمحت سكر الخط لو سمحت",
+  "intent": "END_CALL",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001291",
+  "text": "بلا زحمة سد الخط لو سمحت",
+  "normalized_text": "بلا زحمه سد الخط لو سمحت",
+  "intent": "END_CALL",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001340",
+  "text": "لو سمحت عيد الاتصال رحمة لوالديك",
+  "normalized_text": "لو سمحت عيد الاتصال رحمه لوالديك",
+  "intent": "REDIAL_LAST",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001349",
+  "text": "يلا عيد الاتصال بسرعة",
+  "normalized_text": "يلا عيد الاتصال بسرعه",
+  "intent": "REDIAL_LAST",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001341",
+  "text": "بلا زحمة اتصل بآخر واحد اتصلت بيه",
+  "normalized_text": "بلا زحمه اتصل باخر واحد اتصلت بيه",
+  "intent": "REDIAL_LAST",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001360",
+  "text": "بلا زحمة رجع الاتصال هسه",
+  "normalized_text": "بلا زحمه رجع الاتصال هسه",
+  "intent": "REDIAL_LAST",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001366",
+  "text": "عيني اتصل باللي اتصل بي بسرعة",
+  "normalized_text": "عيني اتصل باللي اتصل بي بسرعه",
+  "intent": "CALL_BACK_MISSED",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001379",
+  "text": "يلا اتصل باللي اتصل بي رحمة لوالديك",
+  "normalized_text": "يلا اتصل باللي اتصل بي رحمه لوالديك",
+  "intent": "CALL_BACK_MISSED",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001382",
+  "text": "يلا رجعله الاتصال بسرعة",
+  "normalized_text": "يلا رجعله الاتصال بسرعه",
+  "intent": "CALL_BACK_MISSED",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001385",
+  "text": "اتصل باللي اتصل بي بسرعة",
+  "normalized_text": "اتصل باللي اتصل بي بسرعه",
+  "intent": "CALL_BACK_MISSED",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001410",
+  "text": "تكدر المكالمات الفايتة هسه",
+  "normalized_text": "تكدر المكالمات الفايته هسه",
+  "intent": "SHOW_CALL_LOG",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001429",
+  "text": "تكدر منو دگلي رحمة لوالديك",
+  "normalized_text": "تكدر منو دگلي رحمه لوالديك",
+  "intent": "SHOW_CALL_LOG",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001413",
+  "text": "تكدر منو اتصل بي لو سمحت",
+  "normalized_text": "تكدر منو اتصل بي لو سمحت",
+  "intent": "SHOW_CALL_LOG",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001430",
+  "text": "ممكن سجل المكالمات هسه",
+  "normalized_text": "ممكن سجل المكالمات هسه",
+  "intent": "SHOW_CALL_LOG",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001461",
+  "text": "لو سمحت سماعة خارجية بسرعة",
+  "normalized_text": "لو سمحت سماعه خارجيه بسرعه",
+  "intent": "SPEAKERPHONE_ON",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001442",
+  "text": "سماعة خارجية",
+  "normalized_text": "سماعه خارجيه",
+  "intent": "SPEAKERPHONE_ON",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "pattern"
+  ]
+ },
+ {
+  "id": "ext_001454",
+  "text": "لو سمحت سماعة خارجية",
+  "normalized_text": "لو سمحت سماعه خارجيه",
+  "intent": "SPEAKERPHONE_ON",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001463",
+  "text": "عيني حطه سبيكر لو سمحت",
+  "normalized_text": "عيني حطه سبيكر لو سمحت",
+  "intent": "SPEAKERPHONE_ON",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001516",
+  "text": "تكدر شيل السبيكر لو سمحت",
+  "normalized_text": "تكدر شيل السبيكر لو سمحت",
+  "intent": "SPEAKERPHONE_OFF",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001504",
+  "text": "لو سمحت طفي السبيكر",
+  "normalized_text": "لو سمحت طفي السبيكر",
+  "intent": "SPEAKERPHONE_OFF",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001492",
+  "text": "يلا سد السماعة الخارجية لو سمحت",
+  "normalized_text": "يلا سد السماعه الخارجيه لو سمحت",
+  "intent": "SPEAKERPHONE_OFF",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001486",
+  "text": "بلا زحمة شيل السبيكر لو سمحت",
+  "normalized_text": "بلا زحمه شيل السبيكر لو سمحت",
+  "intent": "SPEAKERPHONE_OFF",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001553",
+  "text": "تكدر سكت المايك لو سمحت",
+  "normalized_text": "تكدر سكت المايك لو سمحت",
+  "intent": "MUTE_CALL_MIC",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001529",
+  "text": "يلا اكتم المايك",
+  "normalized_text": "يلا اكتم المايك",
+  "intent": "MUTE_CALL_MIC",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001537",
+  "text": "يلا فك المايك بسرعة",
+  "normalized_text": "يلا فك المايك بسرعه",
+  "intent": "MUTE_CALL_MIC",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001521",
+  "text": "فك المايك",
+  "normalized_text": "فك المايك",
+  "intent": "MUTE_CALL_MIC",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "pattern"
+  ]
+ },
+ {
+  "id": "ext_001589",
+  "text": "سوي مكالمة واتساب لمحمد بسرعة",
+  "normalized_text": "سوي مكالمه واتساب لمحمد بسرعه",
+  "intent": "WHATSAPP_CALL",
+  "entities": {
+   "contact": "محمد"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001593",
+  "text": "سوي مكالمة واتساب للمدير هسه",
+  "normalized_text": "سوي مكالمه واتساب للمدير هسه",
+  "intent": "WHATSAPP_CALL",
+  "entities": {
+   "contact": "المدير"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001570",
+  "text": "بلا زحمة اتصل واتس بحيدر رحمة لوالديك",
+  "normalized_text": "بلا زحمه اتصل واتس بحيدر رحمه لوالديك",
+  "intent": "WHATSAPP_CALL",
+  "entities": {
+   "contact": "حيدر"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001565",
+  "text": "بلا زحمة اتصل واتس بعائلتي هسه",
+  "normalized_text": "بلا زحمه اتصل واتس بعايلتي هسه",
+  "intent": "WHATSAPP_CALL",
+  "entities": {
+   "contact": "عائلتي"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001603",
+  "text": "اتصل فيديو",
+  "normalized_text": "اتصل فيديو",
+  "intent": "VIDEO_CALL",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "pattern"
+  ]
+ },
+ {
+  "id": "ext_001611",
+  "text": "عيني دگ فيديو على اهلي رحمة لوالديك",
+  "normalized_text": "عيني دگ فيديو علي اهلي رحمه لوالديك",
+  "intent": "VIDEO_CALL",
+  "entities": {
+   "contact": "اهلي"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001626",
+  "text": "ممكن اتصال مرئي باحمد رحمة لوالديك",
+  "normalized_text": "ممكن اتصال مريي باحمد رحمه لوالديك",
+  "intent": "VIDEO_CALL",
+  "entities": {
+   "contact": "احمد"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001630",
+  "text": "ممكن اتصال مرئي بعائلتي لو سمحت",
+  "normalized_text": "ممكن اتصال مريي بعايلتي لو سمحت",
+  "intent": "VIDEO_CALL",
+  "entities": {
+   "contact": "عائلتي"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001652",
+  "text": "شوفلي الرصيد بسرعة",
+  "normalized_text": "شوفلي الرصيد بسرعه",
+  "intent": "CHECK_BALANCE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001656",
+  "text": "يلا شوفلي الرصيد هسه",
+  "normalized_text": "يلا شوفلي الرصيد هسه",
+  "intent": "CHECK_BALANCE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001679",
+  "text": "شكد باقي عندي رصيد رحمة لوالديك",
+  "normalized_text": "شكد باقي عندي رصيد رحمه لوالديك",
+  "intent": "CHECK_BALANCE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001650",
+  "text": "ممكن شكد باقي عندي رصيد لو سمحت",
+  "normalized_text": "ممكن شكد باقي عندي رصيد لو سمحت",
+  "intent": "CHECK_BALANCE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001702",
+  "text": "ممكن تعبئة رصيد",
+  "normalized_text": "ممكن تعبيه رصيد",
+  "intent": "RECHARGE_BALANCE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001695",
+  "text": "اشحن كارت بسرعة",
+  "normalized_text": "اشحن كارت بسرعه",
+  "intent": "RECHARGE_BALANCE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001692",
+  "text": "يلا اشحن رصيد",
+  "normalized_text": "يلا اشحن رصيد",
+  "intent": "RECHARGE_BALANCE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001707",
+  "text": "عيني اشحن كارت بسرعة",
+  "normalized_text": "عيني اشحن كارت بسرعه",
+  "intent": "RECHARGE_BALANCE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001751",
+  "text": "بلا زحمة شكد باقي نت",
+  "normalized_text": "بلا زحمه شكد باقي نت",
+  "intent": "CHECK_INTERNET_PACKAGE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001750",
+  "text": "شكد باقي نت لو سمحت",
+  "normalized_text": "شكد باقي نت لو سمحت",
+  "intent": "CHECK_INTERNET_PACKAGE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001757",
+  "text": "يلا الباقة خلصت",
+  "normalized_text": "يلا الباقه خلصت",
+  "intent": "CHECK_INTERNET_PACKAGE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001733",
+  "text": "يلا شكد باقي من الباقة هسه",
+  "normalized_text": "يلا شكد باقي من الباقه هسه",
+  "intent": "CHECK_INTERNET_PACKAGE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001780",
+  "text": "تكدر اقرا الرسالة",
+  "normalized_text": "تكدر اقرا الرساله",
+  "intent": "READ_LAST_MESSAGE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001794",
+  "text": "لو سمحت شنو اخر مسج لو سمحت",
+  "normalized_text": "لو سمحت شنو اخر مسج لو سمحت",
+  "intent": "READ_LAST_MESSAGE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001778",
+  "text": "يلا شنو اخر مسج هسه",
+  "normalized_text": "يلا شنو اخر مسج هسه",
+  "intent": "READ_LAST_MESSAGE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001761",
+  "text": "شنو گالولي",
+  "normalized_text": "شنو گالولي",
+  "intent": "READ_LAST_MESSAGE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "pattern"
+  ]
+ },
+ {
+  "id": "ext_001805",
+  "text": "اقرالي الرسائل الجديدة",
+  "normalized_text": "اقرالي الرسايل الجديده",
+  "intent": "READ_UNREAD_MESSAGES",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "pattern"
+  ]
+ },
+ {
+  "id": "ext_001831",
+  "text": "يلا شكو رسايل رحمة لوالديك",
+  "normalized_text": "يلا شكو رسايل رحمه لوالديك",
+  "intent": "READ_UNREAD_MESSAGES",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001824",
+  "text": "يلا اكو رسايل جديدة رحمة لوالديك",
+  "normalized_text": "يلا اكو رسايل جديده رحمه لوالديك",
+  "intent": "READ_UNREAD_MESSAGES",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001840",
+  "text": "لو سمحت اقرالي رسايل الواتساب هسه",
+  "normalized_text": "لو سمحت اقرالي رسايل الواتساب هسه",
+  "intent": "READ_UNREAD_MESSAGES",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001853",
+  "text": "رد عليه وصلت لو لا هسه",
+  "normalized_text": "رد عليه وصلت لو لا هسه",
+  "intent": "REPLY_LAST_MESSAGE",
+  "entities": {
+   "message_text": "وصلت لو لا"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001845",
+  "text": "تكدر گوله خلص الدوام وياك بسرعة",
+  "normalized_text": "تكدر گوله خلص الدوام وياك بسرعه",
+  "intent": "REPLY_LAST_MESSAGE",
+  "entities": {
+   "message_text": "خلص الدوام وياك"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001849",
+  "text": "لو سمحت رد على اخر رسالة شنو الاخبار بسرعة",
+  "normalized_text": "لو سمحت رد علي اخر رساله شنو الاخبار بسرعه",
+  "intent": "REPLY_LAST_MESSAGE",
+  "entities": {
+   "message_text": "شنو الاخبار"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001862",
+  "text": "يلا جاوبه شنو الاخبار رحمة لوالديك",
+  "normalized_text": "يلا جاوبه شنو الاخبار رحمه لوالديك",
+  "intent": "REPLY_LAST_MESSAGE",
+  "entities": {
+   "message_text": "شنو الاخبار"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001908",
+  "text": "تكدر سجل بصمة للدكتور",
+  "normalized_text": "تكدر سجل بصمه للدكتور",
+  "intent": "SEND_VOICE_NOTE",
+  "entities": {
+   "contact": "الدكتور"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001914",
+  "text": "بلا زحمة ارسل رسالة صوتية لابوي رحمة لوالديك",
+  "normalized_text": "بلا زحمه ارسل رساله صوتيه لابوي رحمه لوالديك",
+  "intent": "SEND_VOICE_NOTE",
+  "entities": {
+   "contact": "ابوي"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001919",
+  "text": "بلا زحمة دز بصمة للدكتور",
+  "normalized_text": "بلا زحمه دز بصمه للدكتور",
+  "intent": "SEND_VOICE_NOTE",
+  "entities": {
+   "contact": "الدكتور"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001890",
+  "text": "تكدر دز بصمة للمدير بسرعة",
+  "normalized_text": "تكدر دز بصمه للمدير بسرعه",
+  "intent": "SEND_VOICE_NOTE",
+  "entities": {
+   "contact": "المدير"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001939",
+  "text": "تكدر دز الصورة الاخيرة لامي بسرعة",
+  "normalized_text": "تكدر دز الصوره الاخيره لامي بسرعه",
+  "intent": "SEND_LAST_PHOTO",
+  "entities": {
+   "contact": "امي"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001949",
+  "text": "تكدر ارسل الصورة لحيدر رحمة لوالديك",
+  "normalized_text": "تكدر ارسل الصوره لحيدر رحمه لوالديك",
+  "intent": "SEND_LAST_PHOTO",
+  "entities": {
+   "contact": "حيدر"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001937",
+  "text": "عيني شارك اخر صورة ويا المدير",
+  "normalized_text": "عيني شارك اخر صوره ويا المدير",
+  "intent": "SEND_LAST_PHOTO",
+  "entities": {
+   "contact": "المدير"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001958",
+  "text": "يلا دز الصورة الاخيرة لجارنا رحمة لوالديك",
+  "normalized_text": "يلا دز الصوره الاخيره لجارنا رحمه لوالديك",
+  "intent": "SEND_LAST_PHOTO",
+  "entities": {
+   "contact": "جارنا"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001968",
+  "text": "تكدر ارسل ماسنجر لزينب شنو الاخبار رحمة لوالديك",
+  "normalized_text": "تكدر ارسل ماسنجر لزينب شنو الاخبار رحمه لوالديك",
+  "intent": "MESSENGER_MESSAGE",
+  "entities": {
+   "contact": "زينب",
+   "message_text": "شنو الاخبار"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001965",
+  "text": "بلا زحمة ارسل ماسنجر لسارة وصلت لو لا لو سمحت",
+  "normalized_text": "بلا زحمه ارسل ماسنجر لساره وصلت لو لا لو سمحت",
+  "intent": "MESSENGER_MESSAGE",
+  "entities": {
+   "contact": "سارة",
+   "message_text": "وصلت لو لا"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001993",
+  "text": "تكدر دز لزينب بالماسنجر شنو الاخبار",
+  "normalized_text": "تكدر دز لزينب بالماسنجر شنو الاخبار",
+  "intent": "MESSENGER_MESSAGE",
+  "entities": {
+   "contact": "زينب",
+   "message_text": "شنو الاخبار"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_001988",
+  "text": "بلا زحمة دز لرفيجي بالماسنجر خلص الدوام وياك لو سمحت",
+  "normalized_text": "بلا زحمه دز لرفيجي بالماسنجر خلص الدوام وياك لو سمحت",
+  "intent": "MESSENGER_MESSAGE",
+  "entities": {
+   "contact": "رفيجي",
+   "message_text": "خلص الدوام وياك"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002024",
+  "text": "لو سمحت ارسل فايبر لابوي خلص الدوام وياك لو سمحت",
+  "normalized_text": "لو سمحت ارسل فايبر لابوي خلص الدوام وياك لو سمحت",
+  "intent": "VIBER_MESSAGE",
+  "entities": {
+   "contact": "ابوي",
+   "message_text": "خلص الدوام وياك"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002032",
+  "text": "ارسل فايبر لجارنا وصلت لو لا لو سمحت",
+  "normalized_text": "ارسل فايبر لجارنا وصلت لو لا لو سمحت",
+  "intent": "VIBER_MESSAGE",
+  "entities": {
+   "contact": "جارنا",
+   "message_text": "وصلت لو لا"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002028",
+  "text": "ممكن دز لجارنا بالفايبر لا تنسى الموعد بسرعة",
+  "normalized_text": "ممكن دز لجارنا بالفايبر لا تنسي الموعد بسرعه",
+  "intent": "VIBER_MESSAGE",
+  "entities": {
+   "contact": "جارنا",
+   "message_text": "لا تنسى الموعد"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002018",
+  "text": "لو سمحت دز لسارة بالفايبر لا تنسى الموعد رحمة لوالديك",
+  "normalized_text": "لو سمحت دز لساره بالفايبر لا تنسي الموعد رحمه لوالديك",
+  "intent": "VIBER_MESSAGE",
+  "entities": {
+   "contact": "سارة",
+   "message_text": "لا تنسى الموعد"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002074",
+  "text": "ممكن ارسل دايركت لعائلتي خلص الدوام وياك لو سمحت",
+  "normalized_text": "ممكن ارسل دايركت لعايلتي خلص الدوام وياك لو سمحت",
+  "intent": "INSTAGRAM_MESSAGE",
+  "entities": {
+   "contact": "عائلتي",
+   "message_text": "خلص الدوام وياك"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002071",
+  "text": "دز لعائلتي بالانستا راح اتاخر شوي بسرعة",
+  "normalized_text": "دز لعايلتي بالانستا راح اتاخر شوي بسرعه",
+  "intent": "INSTAGRAM_MESSAGE",
+  "entities": {
+   "contact": "عائلتي",
+   "message_text": "راح اتاخر شوي"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002060",
+  "text": "يلا دز لامي بالانستا راح اتاخر شوي رحمة لوالديك",
+  "normalized_text": "يلا دز لامي بالانستا راح اتاخر شوي رحمه لوالديك",
+  "intent": "INSTAGRAM_MESSAGE",
+  "entities": {
+   "contact": "امي",
+   "message_text": "راح اتاخر شوي"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002064",
+  "text": "يلا ارسل دايركت لعلي راح اتاخر شوي هسه",
+  "normalized_text": "يلا ارسل دايركت لعلي راح اتاخر شوي هسه",
+  "intent": "INSTAGRAM_MESSAGE",
+  "entities": {
+   "contact": "علي",
+   "message_text": "راح اتاخر شوي"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002099",
+  "text": "لو سمحت ذكرني ادز لعائلتي الساعة خمسة الا خمس دقايق المسا لو سمحت",
+  "normalized_text": "لو سمحت ذكرني ادز لعايلتي الساعه خمسه الا خمس دقايق المسا لو سمحت",
+  "intent": "SCHEDULE_MESSAGE",
+  "entities": {
+   "contact": "عائلتي",
+   "time": "الساعة خمسة الا خمس دقايق المسا"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002089",
+  "text": "تكدر دز رسالة للدكتور الساعة ثمانية الصبح تگول شنو الاخبار",
+  "normalized_text": "تكدر دز رساله للدكتور الساعه ثمانيه الصبح تگول شنو الاخبار",
+  "intent": "SCHEDULE_MESSAGE",
+  "entities": {
+   "contact": "الدكتور",
+   "time": "الساعة ثمانية الصبح",
+   "message_text": "شنو الاخبار"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002092",
+  "text": "ممكن ذكرني ادز للدكتور الساعة تسعة الا خمس دقايق المسا",
+  "normalized_text": "ممكن ذكرني ادز للدكتور الساعه تسعه الا خمس دقايق المسا",
+  "intent": "SCHEDULE_MESSAGE",
+  "entities": {
+   "contact": "الدكتور",
+   "time": "الساعة تسعة الا خمس دقايق المسا"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002103",
+  "text": "لو سمحت دز رسالة لحيدر الساعة ثمانية الا ربع بالليل تگول خلص الدوام وياك بسرعة",
+  "normalized_text": "لو سمحت دز رساله لحيدر الساعه ثمانيه الا ربع بالليل تگول خلص الدوام وياك بسرعه",
+  "intent": "SCHEDULE_MESSAGE",
+  "entities": {
+   "contact": "حيدر",
+   "time": "الساعة ثمانية الا ربع بالليل",
+   "message_text": "خلص الدوام وياك"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002136",
+  "text": "لو سمحت افتح محادثة الدكتور هسه",
+  "normalized_text": "لو سمحت افتح محادثه الدكتور هسه",
+  "intent": "OPEN_CHAT",
+  "entities": {
+   "contact": "الدكتور"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002143",
+  "text": "افتح محادثة جارنا",
+  "normalized_text": "افتح محادثه جارنا",
+  "intent": "OPEN_CHAT",
+  "entities": {
+   "contact": "جارنا"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "direct",
+   "iraqi"
+  ]
+ },
+ {
+  "id": "ext_002141",
+  "text": "تكدر افتح جات جارنا بالواتساب لو سمحت",
+  "normalized_text": "تكدر افتح جات جارنا بالواتساب لو سمحت",
+  "intent": "OPEN_CHAT",
+  "entities": {
+   "contact": "جارنا"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002157",
+  "text": "تكدر طلعلي رسايل اهلي",
+  "normalized_text": "تكدر طلعلي رسايل اهلي",
+  "intent": "OPEN_CHAT",
+  "entities": {
+   "contact": "اهلي"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002173",
+  "text": "وديني للايميل لو سمحت",
+  "normalized_text": "وديني للايميل لو سمحت",
+  "intent": "OPEN_EMAIL_APP",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002164",
+  "text": "افتح الجيميل",
+  "normalized_text": "افتح الجيميل",
+  "intent": "OPEN_EMAIL_APP",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "pattern"
+  ]
+ },
+ {
+  "id": "ext_002167",
+  "text": "بلا زحمة افتح البريد",
+  "normalized_text": "بلا زحمه افتح البريد",
+  "intent": "OPEN_EMAIL_APP",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002171",
+  "text": "يلا افتح البريد رحمة لوالديك",
+  "normalized_text": "يلا افتح البريد رحمه لوالديك",
+  "intent": "OPEN_EMAIL_APP",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002202",
+  "text": "وصلني ايميل",
+  "normalized_text": "وصلني ايميل",
+  "intent": "CHECK_NEW_EMAIL",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "pattern"
+  ]
+ },
+ {
+  "id": "ext_002204",
+  "text": "اكو ايميلات جديدة",
+  "normalized_text": "اكو ايميلات جديده",
+  "intent": "CHECK_NEW_EMAIL",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "pattern"
+  ]
+ },
+ {
+  "id": "ext_002209",
+  "text": "شوف البريد لو سمحت",
+  "normalized_text": "شوف البريد لو سمحت",
+  "intent": "CHECK_NEW_EMAIL",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002213",
+  "text": "ممكن اكو ايميلات جديدة بسرعة",
+  "normalized_text": "ممكن اكو ايميلات جديده بسرعه",
+  "intent": "CHECK_NEW_EMAIL",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002262",
+  "text": "يلا اقرا الايميل بسرعة",
+  "normalized_text": "يلا اقرا الايميل بسرعه",
+  "intent": "READ_LATEST_EMAIL",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002252",
+  "text": "ممكن اقرالي اخر ايميل هسه",
+  "normalized_text": "ممكن اقرالي اخر ايميل هسه",
+  "intent": "READ_LATEST_EMAIL",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002251",
+  "text": "ممكن اقرالي اخر ايميل",
+  "normalized_text": "ممكن اقرالي اخر ايميل",
+  "intent": "READ_LATEST_EMAIL",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002254",
+  "text": "اقرالي اخر ايميل بسرعة",
+  "normalized_text": "اقرالي اخر ايميل بسرعه",
+  "intent": "READ_LATEST_EMAIL",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002308",
+  "text": "يلا فتش بالبريد عن اخبار العراق هسه",
+  "normalized_text": "يلا فتش بالبريد عن اخبار العراق هسه",
+  "intent": "SEARCH_EMAIL",
+  "entities": {
+   "search_query": "اخبار العراق"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002312",
+  "text": "عيني فتش بالبريد عن افضل مطعم بالمنطقة بسرعة",
+  "normalized_text": "عيني فتش بالبريد عن افضل مطعم بالمنطقه بسرعه",
+  "intent": "SEARCH_EMAIL",
+  "entities": {
+   "search_query": "افضل مطعم بالمنطقة"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002297",
+  "text": "تكدر فتش بالبريد عن كيفية عمل شكد هسه",
+  "normalized_text": "تكدر فتش بالبريد عن كيفيه عمل شكد هسه",
+  "intent": "SEARCH_EMAIL",
+  "entities": {
+   "search_query": "كيفية عمل شكد"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002305",
+  "text": "طلعلي ايميلات علي رحمة لوالديك",
+  "normalized_text": "طلعلي ايميلات علي رحمه لوالديك",
+  "intent": "SEARCH_EMAIL",
+  "entities": {
+   "contact": "علي"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002343",
+  "text": "ممكن جاوب الايميل وصلت لو لا رحمة لوالديك",
+  "normalized_text": "ممكن جاوب الايميل وصلت لو لا رحمه لوالديك",
+  "intent": "REPLY_EMAIL",
+  "entities": {
+   "message_text": "وصلت لو لا"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002360",
+  "text": "ممكن رد على الايميل شنو الاخبار لو سمحت",
+  "normalized_text": "ممكن رد علي الايميل شنو الاخبار لو سمحت",
+  "intent": "REPLY_EMAIL",
+  "entities": {
+   "message_text": "شنو الاخبار"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002347",
+  "text": "بلا زحمة رد على الايميل لا تنسى الموعد رحمة لوالديك",
+  "normalized_text": "بلا زحمه رد علي الايميل لا تنسي الموعد رحمه لوالديك",
+  "intent": "REPLY_EMAIL",
+  "entities": {
+   "message_text": "لا تنسى الموعد"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002327",
+  "text": "تكدر جاوب الايميل وصلت لو لا رحمة لوالديك",
+  "normalized_text": "تكدر جاوب الايميل وصلت لو لا رحمه لوالديك",
+  "intent": "REPLY_EMAIL",
+  "entities": {
+   "message_text": "وصلت لو لا"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002395",
+  "text": "يلا حول الايميل لجارنا لو سمحت",
+  "normalized_text": "يلا حول الايميل لجارنا لو سمحت",
+  "intent": "FORWARD_EMAIL",
+  "entities": {
+   "contact": "جارنا"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002384",
+  "text": "دز الايميل لعائلتي",
+  "normalized_text": "دز الايميل لعايلتي",
+  "intent": "FORWARD_EMAIL",
+  "entities": {
+   "contact": "عائلتي"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "direct",
+   "iraqi"
+  ]
+ },
+ {
+  "id": "ext_002365",
+  "text": "تكدر دز الايميل لاهلي هسه",
+  "normalized_text": "تكدر دز الايميل لاهلي هسه",
+  "intent": "FORWARD_EMAIL",
+  "entities": {
+   "contact": "اهلي"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002380",
+  "text": "عيني فوروارد لرفيجي بسرعة",
+  "normalized_text": "عيني فوروارد لرفيجي بسرعه",
+  "intent": "FORWARD_EMAIL",
+  "entities": {
+   "contact": "رفيجي"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002421",
+  "text": "بلا زحمة ارسل اخر صورة ايميل لسارة رحمة لوالديك",
+  "normalized_text": "بلا زحمه ارسل اخر صوره ايميل لساره رحمه لوالديك",
+  "intent": "EMAIL_ATTACH_PHOTO",
+  "entities": {
+   "contact": "سارة"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002437",
+  "text": "ممكن دز الصورة بالايميل لمحمد بسرعة",
+  "normalized_text": "ممكن دز الصوره بالايميل لمحمد بسرعه",
+  "intent": "EMAIL_ATTACH_PHOTO",
+  "entities": {
+   "contact": "محمد"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002419",
+  "text": "يلا ارسل اخر صورة ايميل لسارة",
+  "normalized_text": "يلا ارسل اخر صوره ايميل لساره",
+  "intent": "EMAIL_ATTACH_PHOTO",
+  "entities": {
+   "contact": "سارة"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002436",
+  "text": "لو سمحت ارسل اخر صورة ايميل لاخوي هسه",
+  "normalized_text": "لو سمحت ارسل اخر صوره ايميل لاخوي هسه",
+  "intent": "EMAIL_ATTACH_PHOTO",
+  "entities": {
+   "contact": "اخوي"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002451",
+  "text": "ممكن طلعلي الملاحظات بسرعة",
+  "normalized_text": "ممكن طلعلي الملاحظات بسرعه",
+  "intent": "READ_NOTES",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002469",
+  "text": "بلا زحمة طلعلي الملاحظات رحمة لوالديك",
+  "normalized_text": "بلا زحمه طلعلي الملاحظات رحمه لوالديك",
+  "intent": "READ_NOTES",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002449",
+  "text": "ممكن اخر ملاحظة هسه",
+  "normalized_text": "ممكن اخر ملاحظه هسه",
+  "intent": "READ_NOTES",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002446",
+  "text": "يلا اخر ملاحظة",
+  "normalized_text": "يلا اخر ملاحظه",
+  "intent": "READ_NOTES",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002496",
+  "text": "دور بالملاحظات على كيفية عمل شكد لو سمحت",
+  "normalized_text": "دور بالملاحظات علي كيفيه عمل شكد لو سمحت",
+  "intent": "SEARCH_NOTES",
+  "entities": {
+   "search_query": "كيفية عمل شكد"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002492",
+  "text": "بلا زحمة فتش ملاحظاتي عن كيفية عمل شكد بسرعة",
+  "normalized_text": "بلا زحمه فتش ملاحظاتي عن كيفيه عمل شكد بسرعه",
+  "intent": "SEARCH_NOTES",
+  "entities": {
+   "search_query": "كيفية عمل شكد"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002481",
+  "text": "دور بالملاحظات",
+  "normalized_text": "دور بالملاحظات",
+  "intent": "SEARCH_NOTES",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "pattern"
+  ]
+ },
+ {
+  "id": "ext_002502",
+  "text": "فتش ملاحظاتي عن اخبار العراق هسه",
+  "normalized_text": "فتش ملاحظاتي عن اخبار العراق هسه",
+  "intent": "SEARCH_NOTES",
+  "entities": {
+   "search_query": "اخبار العراق"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002522",
+  "text": "لو سمحت زيد على الملاحظة خذ الدوا الساعة تسعة",
+  "normalized_text": "لو سمحت زيد علي الملاحظه خذ الدوا الساعه تسعه",
+  "intent": "APPEND_TO_NOTE",
+  "entities": {
+   "note_text": "خذ الدوا الساعة تسعة"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002555",
+  "text": "عيني كمل الملاحظة اشتري خبز وحليب رحمة لوالديك",
+  "normalized_text": "عيني كمل الملاحظه اشتري خبز وحليب رحمه لوالديك",
+  "intent": "APPEND_TO_NOTE",
+  "entities": {
+   "note_text": "اشتري خبز وحليب"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002525",
+  "text": "يلا ضيف للملاحظة خذ الدوا الساعة تسعة بسرعة",
+  "normalized_text": "يلا ضيف للملاحظه خذ الدوا الساعه تسعه بسرعه",
+  "intent": "APPEND_TO_NOTE",
+  "entities": {
+   "note_text": "خذ الدوا الساعة تسعة"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002540",
+  "text": "بلا زحمة كمل الملاحظة اشتري خبز وحليب بسرعة",
+  "normalized_text": "بلا زحمه كمل الملاحظه اشتري خبز وحليب بسرعه",
+  "intent": "APPEND_TO_NOTE",
+  "entities": {
+   "note_text": "اشتري خبز وحليب"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002578",
+  "text": "يلا امسح اخر ملاحظة لو سمحت",
+  "normalized_text": "يلا امسح اخر ملاحظه لو سمحت",
+  "intent": "DELETE_LAST_NOTE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002565",
+  "text": "بلا زحمة شيل اخر ملاحظة رحمة لوالديك",
+  "normalized_text": "بلا زحمه شيل اخر ملاحظه رحمه لوالديك",
+  "intent": "DELETE_LAST_NOTE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002574",
+  "text": "ممكن احذف الملاحظة",
+  "normalized_text": "ممكن احذف الملاحظه",
+  "intent": "DELETE_LAST_NOTE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002567",
+  "text": "عيني امسح اخر ملاحظة لو سمحت",
+  "normalized_text": "عيني امسح اخر ملاحظه لو سمحت",
+  "intent": "DELETE_LAST_NOTE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002604",
+  "text": "لو سمحت اكتب شكر بالمسواگ لو سمحت",
+  "normalized_text": "لو سمحت اكتب شكر بالمسواگ لو سمحت",
+  "intent": "ADD_TO_SHOPPING_LIST",
+  "entities": {
+   "item": "شكر"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002620",
+  "text": "لو سمحت حط تمن بقائمة المشتريات رحمة لوالديك",
+  "normalized_text": "لو سمحت حط تمن بقايمه المشتريات رحمه لوالديك",
+  "intent": "ADD_TO_SHOPPING_LIST",
+  "entities": {
+   "item": "تمن"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002611",
+  "text": "لو سمحت نحتاج خبز",
+  "normalized_text": "لو سمحت نحتاج خبز",
+  "intent": "ADD_TO_SHOPPING_LIST",
+  "entities": {
+   "item": "خبز"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002607",
+  "text": "بلا زحمة اكتب تمن بالمسواگ بسرعة",
+  "normalized_text": "بلا زحمه اكتب تمن بالمسواگ بسرعه",
+  "intent": "ADD_TO_SHOPPING_LIST",
+  "entities": {
+   "item": "تمن"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002655",
+  "text": "شنو نحتاج نشتري هسه",
+  "normalized_text": "شنو نحتاج نشتري هسه",
+  "intent": "READ_SHOPPING_LIST",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002642",
+  "text": "شنو نحتاج نشتري",
+  "normalized_text": "شنو نحتاج نشتري",
+  "intent": "READ_SHOPPING_LIST",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "pattern"
+  ]
+ },
+ {
+  "id": "ext_002660",
+  "text": "يلا شنو نحتاج نشتري هسه",
+  "normalized_text": "يلا شنو نحتاج نشتري هسه",
+  "intent": "READ_SHOPPING_LIST",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002673",
+  "text": "يلا طلعلي المسواگ رحمة لوالديك",
+  "normalized_text": "يلا طلعلي المسواگ رحمه لوالديك",
+  "intent": "READ_SHOPPING_LIST",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002706",
+  "text": "عيني خلصنا المسواگ رحمة لوالديك",
+  "normalized_text": "عيني خلصنا المسواگ رحمه لوالديك",
+  "intent": "CLEAR_SHOPPING_LIST",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002698",
+  "text": "لو سمحت خلصنا المسواگ هسه",
+  "normalized_text": "لو سمحت خلصنا المسواگ هسه",
+  "intent": "CLEAR_SHOPPING_LIST",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002699",
+  "text": "يلا خلصنا المسواگ",
+  "normalized_text": "يلا خلصنا المسواگ",
+  "intent": "CLEAR_SHOPPING_LIST",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002712",
+  "text": "خلصنا المسواگ رحمة لوالديك",
+  "normalized_text": "خلصنا المسواگ رحمه لوالديك",
+  "intent": "CLEAR_SHOPPING_LIST",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002722",
+  "text": "اقرالي المهام",
+  "normalized_text": "اقرالي المهام",
+  "intent": "READ_TASKS",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "pattern"
+  ]
+ },
+ {
+  "id": "ext_002735",
+  "text": "لو سمحت شنو عندي اليوم رحمة لوالديك",
+  "normalized_text": "لو سمحت شنو عندي اليوم رحمه لوالديك",
+  "intent": "READ_TASKS",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002736",
+  "text": "لو سمحت شنو باقي علي رحمة لوالديك",
+  "normalized_text": "لو سمحت شنو باقي علي رحمه لوالديك",
+  "intent": "READ_TASKS",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002754",
+  "text": "عيني شنو باقي علي",
+  "normalized_text": "عيني شنو باقي علي",
+  "intent": "READ_TASKS",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002777",
+  "text": "بلا زحمة اشر على اشتري هدية خالصة رحمة لوالديك",
+  "normalized_text": "بلا زحمه اشر علي اشتري هديه خالصه رحمه لوالديك",
+  "intent": "COMPLETE_TASK",
+  "entities": {
+   "task_text": "اشتري هدية"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002787",
+  "text": "خلصت راجع الايميلات بسرعة",
+  "normalized_text": "خلصت راجع الايميلات بسرعه",
+  "intent": "COMPLETE_TASK",
+  "entities": {
+   "task_text": "راجع الايميلات"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002773",
+  "text": "ممكن خلص مهمة سلم التقرير",
+  "normalized_text": "ممكن خلص مهمه سلم التقرير",
+  "intent": "COMPLETE_TASK",
+  "entities": {
+   "task_text": "سلم التقرير"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002778",
+  "text": "لو سمحت اشر على راجع الايميلات خالصة بسرعة",
+  "normalized_text": "لو سمحت اشر علي راجع الايميلات خالصه بسرعه",
+  "intent": "COMPLETE_TASK",
+  "entities": {
+   "task_text": "راجع الايميلات"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002812",
+  "text": "بلا زحمة ذكرني الساعة اثنا عشر والنص بالليل اشتري خبز وحليب رحمة لوالديك",
+  "normalized_text": "بلا زحمه ذكرني الساعه اثنا عشر والنص بالليل اشتري خبز وحليب رحمه لوالديك",
+  "intent": "SET_REMINDER",
+  "entities": {
+   "time": "الساعة اثنا عشر والنص بالليل",
+   "note_text": "اشتري خبز وحليب"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002818",
+  "text": "يلا سويلي تذكير جدد الاشتراك الساعة سبعة الا ربع بالليل رحمة لوالديك",
+  "normalized_text": "يلا سويلي تذكير جدد الاشتراك الساعه سبعه الا ربع بالليل رحمه لوالديك",
+  "intent": "SET_REMINDER",
+  "entities": {
+   "note_text": "جدد الاشتراك",
+   "time": "الساعة سبعة الا ربع بالليل"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002811",
+  "text": "بلا زحمة نبهني الساعة ثلاثة الا ربع العصر اتصل بالمحاسب باجر هسه",
+  "normalized_text": "بلا زحمه نبهني الساعه ثلاثه الا ربع العصر اتصل بالمحاسب باجر هسه",
+  "intent": "SET_REMINDER",
+  "entities": {
+   "time": "الساعة ثلاثة الا ربع العصر",
+   "note_text": "اتصل بالمحاسب باجر"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002828",
+  "text": "لو سمحت سويلي تذكير جدد الاشتراك الساعة ثمانية وعشرين دقيقة المسا لو سمحت",
+  "normalized_text": "لو سمحت سويلي تذكير جدد الاشتراك الساعه ثمانيه وعشرين دقيقه المسا لو سمحت",
+  "intent": "SET_REMINDER",
+  "entities": {
+   "note_text": "جدد الاشتراك",
+   "time": "الساعة ثمانية وعشرين دقيقة المسا"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002880",
+  "text": "تكدر من اوصل الشغل ذكرني اشتري خبز وحليب هسه",
+  "normalized_text": "تكدر من اوصل الشغل ذكرني اشتري خبز وحليب هسه",
+  "intent": "SET_LOCATION_REMINDER",
+  "entities": {
+   "place": "الشغل",
+   "note_text": "اشتري خبز وحليب"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002847",
+  "text": "ذكرني من اوصل المستشفى اتصل بالمحاسب باجر رحمة لوالديك",
+  "normalized_text": "ذكرني من اوصل المستشفي اتصل بالمحاسب باجر رحمه لوالديك",
+  "intent": "SET_LOCATION_REMINDER",
+  "entities": {
+   "place": "المستشفى",
+   "note_text": "اتصل بالمحاسب باجر"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002877",
+  "text": "يلا من اوصل الجامعة ذكرني اتصل بالمحاسب باجر",
+  "normalized_text": "يلا من اوصل الجامعه ذكرني اتصل بالمحاسب باجر",
+  "intent": "SET_LOCATION_REMINDER",
+  "entities": {
+   "place": "الجامعة",
+   "note_text": "اتصل بالمحاسب باجر"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002858",
+  "text": "تكدر من اوصل بيت خالتي ذكرني اشتري خبز وحليب هسه",
+  "normalized_text": "تكدر من اوصل بيت خالتي ذكرني اشتري خبز وحليب هسه",
+  "intent": "SET_LOCATION_REMINDER",
+  "entities": {
+   "place": "بيت خالتي",
+   "note_text": "اشتري خبز وحليب"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002897",
+  "text": "عيني عندي تذكيرات",
+  "normalized_text": "عيني عندي تذكيرات",
+  "intent": "LIST_REMINDERS",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002918",
+  "text": "لو سمحت طلعلي التذكيرات لو سمحت",
+  "normalized_text": "لو سمحت طلعلي التذكيرات لو سمحت",
+  "intent": "LIST_REMINDERS",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002898",
+  "text": "بلا زحمة شنو تذكيراتي",
+  "normalized_text": "بلا زحمه شنو تذكيراتي",
+  "intent": "LIST_REMINDERS",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002912",
+  "text": "بلا زحمة شنو تذكيراتي لو سمحت",
+  "normalized_text": "بلا زحمه شنو تذكيراتي لو سمحت",
+  "intent": "LIST_REMINDERS",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002952",
+  "text": "يلا شيل التذكير",
+  "normalized_text": "يلا شيل التذكير",
+  "intent": "CANCEL_REMINDER",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002955",
+  "text": "لو سمحت شيل التذكير هسه",
+  "normalized_text": "لو سمحت شيل التذكير هسه",
+  "intent": "CANCEL_REMINDER",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002936",
+  "text": "يلا الغي التذكير هسه",
+  "normalized_text": "يلا الغي التذكير هسه",
+  "intent": "CANCEL_REMINDER",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002928",
+  "text": "ممكن شيل التذكير هسه",
+  "normalized_text": "ممكن شيل التذكير هسه",
+  "intent": "CANCEL_REMINDER",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002963",
+  "text": "شغل اخر تسجيل",
+  "normalized_text": "شغل اخر تسجيل",
+  "intent": "PLAY_LAST_RECORDING",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "pattern"
+  ]
+ },
+ {
+  "id": "ext_002979",
+  "text": "بلا زحمة شغل اخر تسجيل",
+  "normalized_text": "بلا زحمه شغل اخر تسجيل",
+  "intent": "PLAY_LAST_RECORDING",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002994",
+  "text": "لو سمحت شغل اخر تسجيل لو سمحت",
+  "normalized_text": "لو سمحت شغل اخر تسجيل لو سمحت",
+  "intent": "PLAY_LAST_RECORDING",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_002967",
+  "text": "لو سمحت سمعني التسجيل لو سمحت",
+  "normalized_text": "لو سمحت سمعني التسجيل لو سمحت",
+  "intent": "PLAY_LAST_RECORDING",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003033",
+  "text": "عيني بطل تسجيل رحمة لوالديك",
+  "normalized_text": "عيني بطل تسجيل رحمه لوالديك",
+  "intent": "STOP_RECORDING",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003036",
+  "text": "يلا بطل تسجيل لو سمحت",
+  "normalized_text": "يلا بطل تسجيل لو سمحت",
+  "intent": "STOP_RECORDING",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003021",
+  "text": "بطل تسجيل هسه",
+  "normalized_text": "بطل تسجيل هسه",
+  "intent": "STOP_RECORDING",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003016",
+  "text": "تكدر بطل تسجيل بسرعة",
+  "normalized_text": "تكدر بطل تسجيل بسرعه",
+  "intent": "STOP_RECORDING",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003075",
+  "text": "لو سمحت ما اريد منبه باچر بسرعة",
+  "normalized_text": "لو سمحت ما اريد منبه باچر بسرعه",
+  "intent": "CANCEL_ALARM",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003057",
+  "text": "ممكن طفي المنبهات",
+  "normalized_text": "ممكن طفي المنبهات",
+  "intent": "CANCEL_ALARM",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003076",
+  "text": "ممكن الغي المنبه لو سمحت",
+  "normalized_text": "ممكن الغي المنبه لو سمحت",
+  "intent": "CANCEL_ALARM",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003049",
+  "text": "ممكن ما اريد منبه باچر لو سمحت",
+  "normalized_text": "ممكن ما اريد منبه باچر لو سمحت",
+  "intent": "CANCEL_ALARM",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003120",
+  "text": "بلا زحمة اجله خمس دقايق رحمة لوالديك",
+  "normalized_text": "بلا زحمه اجله خمس دقايق رحمه لوالديك",
+  "intent": "SNOOZE_ALARM",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003115",
+  "text": "بلا زحمة اجله خمس دقايق هسه",
+  "normalized_text": "بلا زحمه اجله خمس دقايق هسه",
+  "intent": "SNOOZE_ALARM",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003114",
+  "text": "تكدر غفوة هسه",
+  "normalized_text": "تكدر غفوه هسه",
+  "intent": "SNOOZE_ALARM",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003105",
+  "text": "يلا غفوة لو سمحت",
+  "normalized_text": "يلا غفوه لو سمحت",
+  "intent": "SNOOZE_ALARM",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003143",
+  "text": "بلا زحمة شنو المنبهات",
+  "normalized_text": "بلا زحمه شنو المنبهات",
+  "intent": "LIST_ALARMS",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003142",
+  "text": "تكدر اكو منبه باچر",
+  "normalized_text": "تكدر اكو منبه باچر",
+  "intent": "LIST_ALARMS",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003150",
+  "text": "يلا اكو منبه باچر هسه",
+  "normalized_text": "يلا اكو منبه باچر هسه",
+  "intent": "LIST_ALARMS",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003147",
+  "text": "لو سمحت شنو المنبهات رحمة لوالديك",
+  "normalized_text": "لو سمحت شنو المنبهات رحمه لوالديك",
+  "intent": "LIST_ALARMS",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003167",
+  "text": "تكدر شيل التايمر رحمة لوالديك",
+  "normalized_text": "تكدر شيل التايمر رحمه لوالديك",
+  "intent": "CANCEL_TIMER",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003191",
+  "text": "ممكن شيل التايمر بسرعة",
+  "normalized_text": "ممكن شيل التايمر بسرعه",
+  "intent": "CANCEL_TIMER",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003184",
+  "text": "ممكن وگف المؤقت",
+  "normalized_text": "ممكن وگف الموقت",
+  "intent": "CANCEL_TIMER",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003166",
+  "text": "يلا الغي المؤقت لو سمحت",
+  "normalized_text": "يلا الغي الموقت لو سمحت",
+  "intent": "CANCEL_TIMER",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003216",
+  "text": "لو سمحت شغل الكرونو",
+  "normalized_text": "لو سمحت شغل الكرونو",
+  "intent": "START_STOPWATCH",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003208",
+  "text": "لو سمحت ابدي عداد الوقت",
+  "normalized_text": "لو سمحت ابدي عداد الوقت",
+  "intent": "START_STOPWATCH",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003211",
+  "text": "بلا زحمة شغل ساعة الايقاف لو سمحت",
+  "normalized_text": "بلا زحمه شغل ساعه الايقاف لو سمحت",
+  "intent": "START_STOPWATCH",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003209",
+  "text": "ممكن ابدي عداد الوقت لو سمحت",
+  "normalized_text": "ممكن ابدي عداد الوقت لو سمحت",
+  "intent": "START_STOPWATCH",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003264",
+  "text": "عيني وگف ساعة الايقاف بسرعة",
+  "normalized_text": "عيني وگف ساعه الايقاف بسرعه",
+  "intent": "STOP_STOPWATCH",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003249",
+  "text": "بلا زحمة وگف ساعة الايقاف لو سمحت",
+  "normalized_text": "بلا زحمه وگف ساعه الايقاف لو سمحت",
+  "intent": "STOP_STOPWATCH",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003267",
+  "text": "عيني وگف العداد هسه",
+  "normalized_text": "عيني وگف العداد هسه",
+  "intent": "STOP_STOPWATCH",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003251",
+  "text": "تكدر وگف العداد بسرعة",
+  "normalized_text": "تكدر وگف العداد بسرعه",
+  "intent": "STOP_STOPWATCH",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003320",
+  "text": "لو سمحت نبهني لصلاة العصر",
+  "normalized_text": "لو سمحت نبهني لصلاه العصر",
+  "intent": "SET_PRAYER_ALARM",
+  "entities": {
+   "prayer": "العصر"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003316",
+  "text": "عيني نبهني لصلاة الفجر",
+  "normalized_text": "عيني نبهني لصلاه الفجر",
+  "intent": "SET_PRAYER_ALARM",
+  "entities": {
+   "prayer": "الفجر"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003284",
+  "text": "ممكن صحيني لصلاة الفجر بسرعة",
+  "normalized_text": "ممكن صحيني لصلاه الفجر بسرعه",
+  "intent": "SET_PRAYER_ALARM",
+  "entities": {
+   "prayer": "الفجر"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003313",
+  "text": "تكدر منبه للعشاء هسه",
+  "normalized_text": "تكدر منبه للعشاء هسه",
+  "intent": "SET_PRAYER_ALARM",
+  "entities": {
+   "prayer": "العشاء"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003328",
+  "text": "تكدر شكد التاريخ لو سمحت",
+  "normalized_text": "تكدر شكد التاريخ لو سمحت",
+  "intent": "GET_CURRENT_DATE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003330",
+  "text": "يلا شكد بالشهر رحمة لوالديك",
+  "normalized_text": "يلا شكد بالشهر رحمه لوالديك",
+  "intent": "GET_CURRENT_DATE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003326",
+  "text": "بلا زحمة اي يوم اليوم بسرعة",
+  "normalized_text": "بلا زحمه اي يوم اليوم بسرعه",
+  "intent": "GET_CURRENT_DATE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003334",
+  "text": "لو سمحت شنو تاريخ اليوم بسرعة",
+  "normalized_text": "لو سمحت شنو تاريخ اليوم بسرعه",
+  "intent": "GET_CURRENT_DATE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003362",
+  "text": "اي شهر هجري",
+  "normalized_text": "اي شهر هجري",
+  "intent": "GET_HIJRI_DATE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "pattern"
+  ]
+ },
+ {
+  "id": "ext_003381",
+  "text": "بلا زحمة اي شهر هجري رحمة لوالديك",
+  "normalized_text": "بلا زحمه اي شهر هجري رحمه لوالديك",
+  "intent": "GET_HIJRI_DATE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003369",
+  "text": "يلا شنو التاريخ الهجري هسه",
+  "normalized_text": "يلا شنو التاريخ الهجري هسه",
+  "intent": "GET_HIJRI_DATE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003367",
+  "text": "يلا شوكت رمضان بسرعة",
+  "normalized_text": "يلا شوكت رمضان بسرعه",
+  "intent": "GET_HIJRI_DATE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003412",
+  "text": "لو سمحت خلي صوت الاغاني 70% لو سمحت",
+  "normalized_text": "لو سمحت خلي صوت الاغاني 70% لو سمحت",
+  "intent": "SET_MEDIA_VOLUME",
+  "entities": {
+   "percent": "70%"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003424",
+  "text": "يلا صوت الميديا 90% هسه",
+  "normalized_text": "يلا صوت الميديا 90% هسه",
+  "intent": "SET_MEDIA_VOLUME",
+  "entities": {
+   "percent": "90%"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003429",
+  "text": "بلا زحمة خلي صوت الاغاني عشرين بالمية رحمة لوالديك",
+  "normalized_text": "بلا زحمه خلي صوت الاغاني عشرين بالميه رحمه لوالديك",
+  "intent": "SET_MEDIA_VOLUME",
+  "entities": {
+   "percent": "عشرين بالمية"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003404",
+  "text": "لو سمحت صوت الميديا عشرين بالمية لو سمحت",
+  "normalized_text": "لو سمحت صوت الميديا عشرين بالميه لو سمحت",
+  "intent": "SET_MEDIA_VOLUME",
+  "entities": {
+   "percent": "عشرين بالمية"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003470",
+  "text": "تكدر خلي صوت الرنة 70% بسرعة",
+  "normalized_text": "تكدر خلي صوت الرنه 70% بسرعه",
+  "intent": "SET_RING_VOLUME",
+  "entities": {
+   "percent": "70%"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003466",
+  "text": "عيني خلي صوت الرنة 20% هسه",
+  "normalized_text": "عيني خلي صوت الرنه 20% هسه",
+  "intent": "SET_RING_VOLUME",
+  "entities": {
+   "percent": "20%"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003443",
+  "text": "علي صوت الرنة",
+  "normalized_text": "علي صوت الرنه",
+  "intent": "SET_RING_VOLUME",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "pattern"
+  ]
+ },
+ {
+  "id": "ext_003469",
+  "text": "ممكن خلي صوت الرنة 50% هسه",
+  "normalized_text": "ممكن خلي صوت الرنه 50% هسه",
+  "intent": "SET_RING_VOLUME",
+  "entities": {
+   "percent": "50%"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003488",
+  "text": "يلا خلي صوت المنبه 20% بسرعة",
+  "normalized_text": "يلا خلي صوت المنبه 20% بسرعه",
+  "intent": "SET_ALARM_VOLUME",
+  "entities": {
+   "percent": "20%"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003508",
+  "text": "تكدر خلي صوت المنبه 20% بسرعة",
+  "normalized_text": "تكدر خلي صوت المنبه 20% بسرعه",
+  "intent": "SET_ALARM_VOLUME",
+  "entities": {
+   "percent": "20%"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003498",
+  "text": "لو سمحت خلي صوت المنبه 90%",
+  "normalized_text": "لو سمحت خلي صوت المنبه 90%",
+  "intent": "SET_ALARM_VOLUME",
+  "entities": {
+   "percent": "90%"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003520",
+  "text": "عيني خلي صوت المنبه 50% بسرعة",
+  "normalized_text": "عيني خلي صوت المنبه 50% بسرعه",
+  "intent": "SET_ALARM_VOLUME",
+  "entities": {
+   "percent": "50%"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003547",
+  "text": "تكدر اعلى صوت رحمة لوالديك",
+  "normalized_text": "تكدر اعلي صوت رحمه لوالديك",
+  "intent": "MAX_VOLUME",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003558",
+  "text": "بلا زحمة علي الصوت للاخير هسه",
+  "normalized_text": "بلا زحمه علي الصوت للاخير هسه",
+  "intent": "MAX_VOLUME",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003542",
+  "text": "صوت كامل رحمة لوالديك",
+  "normalized_text": "صوت كامل رحمه لوالديك",
+  "intent": "MAX_VOLUME",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003559",
+  "text": "عيني الصوت فول رحمة لوالديك",
+  "normalized_text": "عيني الصوت فول رحمه لوالديك",
+  "intent": "MAX_VOLUME",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003584",
+  "text": "ممكن شغل وضع الطيران لو سمحت",
+  "normalized_text": "ممكن شغل وضع الطيران لو سمحت",
+  "intent": "AIRPLANE_MODE_ON",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003595",
+  "text": "لو سمحت حطه طيران لو سمحت",
+  "normalized_text": "لو سمحت حطه طيران لو سمحت",
+  "intent": "AIRPLANE_MODE_ON",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003596",
+  "text": "بلا زحمة شغل وضع الطيران بسرعة",
+  "normalized_text": "بلا زحمه شغل وضع الطيران بسرعه",
+  "intent": "AIRPLANE_MODE_ON",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003583",
+  "text": "ممكن شغل وضع الطيران",
+  "normalized_text": "ممكن شغل وضع الطيران",
+  "intent": "AIRPLANE_MODE_ON",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003603",
+  "text": "طفي وضع الطيران",
+  "normalized_text": "طفي وضع الطيران",
+  "intent": "AIRPLANE_MODE_OFF",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "pattern"
+  ]
+ },
+ {
+  "id": "ext_003610",
+  "text": "شيل وضع الطيران هسه",
+  "normalized_text": "شيل وضع الطيران هسه",
+  "intent": "AIRPLANE_MODE_OFF",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003611",
+  "text": "ممكن شيل وضع الطيران هسه",
+  "normalized_text": "ممكن شيل وضع الطيران هسه",
+  "intent": "AIRPLANE_MODE_OFF",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003623",
+  "text": "ممكن طفي وضع الطيران هسه",
+  "normalized_text": "ممكن طفي وضع الطيران هسه",
+  "intent": "AIRPLANE_MODE_OFF",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003641",
+  "text": "وضع التوفير",
+  "normalized_text": "وضع التوفير",
+  "intent": "BATTERY_SAVER_ON",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "pattern"
+  ]
+ },
+ {
+  "id": "ext_003648",
+  "text": "خلي البطارية تصمد لو سمحت",
+  "normalized_text": "خلي البطاريه تصمد لو سمحت",
+  "intent": "BATTERY_SAVER_ON",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003677",
+  "text": "ممكن شغل توفير البطارية",
+  "normalized_text": "ممكن شغل توفير البطاريه",
+  "intent": "BATTERY_SAVER_ON",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003678",
+  "text": "بلا زحمة وفر البطارية رحمة لوالديك",
+  "normalized_text": "بلا زحمه وفر البطاريه رحمه لوالديك",
+  "intent": "BATTERY_SAVER_ON",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003714",
+  "text": "بلا زحمة طفي توفير البطارية لو سمحت",
+  "normalized_text": "بلا زحمه طفي توفير البطاريه لو سمحت",
+  "intent": "BATTERY_SAVER_OFF",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003700",
+  "text": "ممكن طفي توفير البطارية بسرعة",
+  "normalized_text": "ممكن طفي توفير البطاريه بسرعه",
+  "intent": "BATTERY_SAVER_OFF",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003693",
+  "text": "يلا طفي توفير البطارية بسرعة",
+  "normalized_text": "يلا طفي توفير البطاريه بسرعه",
+  "intent": "BATTERY_SAVER_OFF",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003701",
+  "text": "يلا شيل وضع التوفير رحمة لوالديك",
+  "normalized_text": "يلا شيل وضع التوفير رحمه لوالديك",
+  "intent": "BATTERY_SAVER_OFF",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003739",
+  "text": "تكدر الوضع الداكن رحمة لوالديك",
+  "normalized_text": "تكدر الوضع الداكن رحمه لوالديك",
+  "intent": "DARK_MODE_ON",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003735",
+  "text": "شغل الوضع الليلي رحمة لوالديك",
+  "normalized_text": "شغل الوضع الليلي رحمه لوالديك",
+  "intent": "DARK_MODE_ON",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003745",
+  "text": "لو سمحت الوضع الداكن بسرعة",
+  "normalized_text": "لو سمحت الوضع الداكن بسرعه",
+  "intent": "DARK_MODE_ON",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003726",
+  "text": "عيني خلي الشاشة سودة هسه",
+  "normalized_text": "عيني خلي الشاشه سوده هسه",
+  "intent": "DARK_MODE_ON",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003789",
+  "text": "لو سمحت شيل الدارك مود",
+  "normalized_text": "لو سمحت شيل الدارك مود",
+  "intent": "DARK_MODE_OFF",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003772",
+  "text": "عيني رجع الشاشة بيضة هسه",
+  "normalized_text": "عيني رجع الشاشه بيضه هسه",
+  "intent": "DARK_MODE_OFF",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003768",
+  "text": "بلا زحمة رجع الشاشة بيضة رحمة لوالديك",
+  "normalized_text": "بلا زحمه رجع الشاشه بيضه رحمه لوالديك",
+  "intent": "DARK_MODE_OFF",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003767",
+  "text": "ممكن شيل الدارك مود",
+  "normalized_text": "ممكن شيل الدارك مود",
+  "intent": "DARK_MODE_OFF",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003808",
+  "text": "يلا شغل البيانات",
+  "normalized_text": "يلا شغل البيانات",
+  "intent": "MOBILE_DATA_ON",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003805",
+  "text": "لو سمحت شغل انترنت الشريحة رحمة لوالديك",
+  "normalized_text": "لو سمحت شغل انترنت الشريحه رحمه لوالديك",
+  "intent": "MOBILE_DATA_ON",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003835",
+  "text": "عيني شغل البيانات لو سمحت",
+  "normalized_text": "عيني شغل البيانات لو سمحت",
+  "intent": "MOBILE_DATA_ON",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003815",
+  "text": "بلا زحمة شغل النت بسرعة",
+  "normalized_text": "بلا زحمه شغل النت بسرعه",
+  "intent": "MOBILE_DATA_ON",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003861",
+  "text": "ممكن طفي النت رحمة لوالديك",
+  "normalized_text": "ممكن طفي النت رحمه لوالديك",
+  "intent": "MOBILE_DATA_OFF",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003871",
+  "text": "لو سمحت سد البيانات",
+  "normalized_text": "لو سمحت سد البيانات",
+  "intent": "MOBILE_DATA_OFF",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003855",
+  "text": "لو سمحت طفي النت رحمة لوالديك",
+  "normalized_text": "لو سمحت طفي النت رحمه لوالديك",
+  "intent": "MOBILE_DATA_OFF",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003876",
+  "text": "طفي الداتا رحمة لوالديك",
+  "normalized_text": "طفي الداتا رحمه لوالديك",
+  "intent": "MOBILE_DATA_OFF",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003896",
+  "text": "بلا زحمة نطي نت للموبايل الثاني هسه",
+  "normalized_text": "بلا زحمه نطي نت للموبايل الثاني هسه",
+  "intent": "HOTSPOT_ON",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003886",
+  "text": "بلا زحمة نطي نت للموبايل الثاني لو سمحت",
+  "normalized_text": "بلا زحمه نطي نت للموبايل الثاني لو سمحت",
+  "intent": "HOTSPOT_ON",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003916",
+  "text": "تكدر شارك النت بسرعة",
+  "normalized_text": "تكدر شارك النت بسرعه",
+  "intent": "HOTSPOT_ON",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003887",
+  "text": "لو سمحت شارك النت بسرعة",
+  "normalized_text": "لو سمحت شارك النت بسرعه",
+  "intent": "HOTSPOT_ON",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003942",
+  "text": "بلا زحمة طفي الهوت سبوت هسه",
+  "normalized_text": "بلا زحمه طفي الهوت سبوت هسه",
+  "intent": "HOTSPOT_OFF",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003932",
+  "text": "وگف مشاركة النت رحمة لوالديك",
+  "normalized_text": "وگف مشاركه النت رحمه لوالديك",
+  "intent": "HOTSPOT_OFF",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003954",
+  "text": "يلا وگف مشاركة النت رحمة لوالديك",
+  "normalized_text": "يلا وگف مشاركه النت رحمه لوالديك",
+  "intent": "HOTSPOT_OFF",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003956",
+  "text": "تكدر وگف مشاركة النت بسرعة",
+  "normalized_text": "تكدر وگف مشاركه النت بسرعه",
+  "intent": "HOTSPOT_OFF",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003961",
+  "text": "خلي الشاشة تدور",
+  "normalized_text": "خلي الشاشه تدور",
+  "intent": "AUTO_ROTATE_ON",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "pattern"
+  ]
+ },
+ {
+  "id": "ext_003964",
+  "text": "يلا خلي الشاشة تدور لو سمحت",
+  "normalized_text": "يلا خلي الشاشه تدور لو سمحت",
+  "intent": "AUTO_ROTATE_ON",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003974",
+  "text": "عيني شغل تدوير الشاشة",
+  "normalized_text": "عيني شغل تدوير الشاشه",
+  "intent": "AUTO_ROTATE_ON",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_003967",
+  "text": "لو سمحت خلي الشاشة تدور لو سمحت",
+  "normalized_text": "لو سمحت خلي الشاشه تدور لو سمحت",
+  "intent": "AUTO_ROTATE_ON",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004020",
+  "text": "بلا زحمة ثبت الشاشة بسرعة",
+  "normalized_text": "بلا زحمه ثبت الشاشه بسرعه",
+  "intent": "AUTO_ROTATE_OFF",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004026",
+  "text": "لو سمحت ثبت الشاشة رحمة لوالديك",
+  "normalized_text": "لو سمحت ثبت الشاشه رحمه لوالديك",
+  "intent": "AUTO_ROTATE_OFF",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004023",
+  "text": "بلا زحمة طفي تدوير الشاشة لو سمحت",
+  "normalized_text": "بلا زحمه طفي تدوير الشاشه لو سمحت",
+  "intent": "AUTO_ROTATE_OFF",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004007",
+  "text": "عيني طفي تدوير الشاشة رحمة لوالديك",
+  "normalized_text": "عيني طفي تدوير الشاشه رحمه لوالديك",
+  "intent": "AUTO_ROTATE_OFF",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004048",
+  "text": "عيني شغل الضوء الازرق لو سمحت",
+  "normalized_text": "عيني شغل الضوء الازرق لو سمحت",
+  "intent": "NIGHT_LIGHT_ON",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004077",
+  "text": "تكدر شغل الضوء الازرق لو سمحت",
+  "normalized_text": "تكدر شغل الضوء الازرق لو سمحت",
+  "intent": "NIGHT_LIGHT_ON",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004047",
+  "text": "بلا زحمة شغل الضوء الازرق",
+  "normalized_text": "بلا زحمه شغل الضوء الازرق",
+  "intent": "NIGHT_LIGHT_ON",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004063",
+  "text": "تكدر شغل الضوء الازرق رحمة لوالديك",
+  "normalized_text": "تكدر شغل الضوء الازرق رحمه لوالديك",
+  "intent": "NIGHT_LIGHT_ON",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004109",
+  "text": "عيني شيل فلتر الضوء هسه",
+  "normalized_text": "عيني شيل فلتر الضوء هسه",
+  "intent": "NIGHT_LIGHT_OFF",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004090",
+  "text": "عيني شيل فلتر الضوء",
+  "normalized_text": "عيني شيل فلتر الضوء",
+  "intent": "NIGHT_LIGHT_OFF",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004098",
+  "text": "بلا زحمة شيل فلتر الضوء رحمة لوالديك",
+  "normalized_text": "بلا زحمه شيل فلتر الضوء رحمه لوالديك",
+  "intent": "NIGHT_LIGHT_OFF",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004110",
+  "text": "ممكن طفي راحة العين",
+  "normalized_text": "ممكن طفي راحه العين",
+  "intent": "NIGHT_LIGHT_OFF",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004129",
+  "text": "شغل توفير النت هسه",
+  "normalized_text": "شغل توفير النت هسه",
+  "intent": "DATA_SAVER_ON",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004127",
+  "text": "عيني خفف صرف النت",
+  "normalized_text": "عيني خفف صرف النت",
+  "intent": "DATA_SAVER_ON",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004160",
+  "text": "ممكن خفف صرف النت رحمة لوالديك",
+  "normalized_text": "ممكن خفف صرف النت رحمه لوالديك",
+  "intent": "DATA_SAVER_ON",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004133",
+  "text": "لو سمحت خفف صرف النت",
+  "normalized_text": "لو سمحت خفف صرف النت",
+  "intent": "DATA_SAVER_ON",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004165",
+  "text": "يلا طفي توفير النت هسه",
+  "normalized_text": "يلا طفي توفير النت هسه",
+  "intent": "DATA_SAVER_OFF",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004162",
+  "text": "طفي توفير النت هسه",
+  "normalized_text": "طفي توفير النت هسه",
+  "intent": "DATA_SAVER_OFF",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004171",
+  "text": "لو سمحت طفي توفير النت هسه",
+  "normalized_text": "لو سمحت طفي توفير النت هسه",
+  "intent": "DATA_SAVER_OFF",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004223",
+  "text": "لو سمحت شغل ان اف سي لو سمحت",
+  "normalized_text": "لو سمحت شغل ان اف سي لو سمحت",
+  "intent": "NFC_ON",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004196",
+  "text": "عيني شغل ان اف سي رحمة لوالديك",
+  "normalized_text": "عيني شغل ان اف سي رحمه لوالديك",
+  "intent": "NFC_ON",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004208",
+  "text": "يلا افتح الدفع باللمس لو سمحت",
+  "normalized_text": "يلا افتح الدفع باللمس لو سمحت",
+  "intent": "NFC_ON",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004198",
+  "text": "يلا شغل ان اف سي رحمة لوالديك",
+  "normalized_text": "يلا شغل ان اف سي رحمه لوالديك",
+  "intent": "NFC_ON",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004253",
+  "text": "يلا طفي ان اف سي بسرعة",
+  "normalized_text": "يلا طفي ان اف سي بسرعه",
+  "intent": "NFC_OFF",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004236",
+  "text": "بلا زحمة طفي ان اف سي بسرعة",
+  "normalized_text": "بلا زحمه طفي ان اف سي بسرعه",
+  "intent": "NFC_OFF",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004254",
+  "text": "طفي ان اف سي هسه",
+  "normalized_text": "طفي ان اف سي هسه",
+  "intent": "NFC_OFF",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004270",
+  "text": "لو سمحت اني بالسيارة هسه",
+  "normalized_text": "لو سمحت اني بالسياره هسه",
+  "intent": "DRIVING_MODE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004292",
+  "text": "ممكن وضع القيادة هسه",
+  "normalized_text": "ممكن وضع القياده هسه",
+  "intent": "DRIVING_MODE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004279",
+  "text": "عيني وضع القيادة",
+  "normalized_text": "عيني وضع القياده",
+  "intent": "DRIVING_MODE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004288",
+  "text": "عيني وضع القيادة رحمة لوالديك",
+  "normalized_text": "عيني وضع القياده رحمه لوالديك",
+  "intent": "DRIVING_MODE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004305",
+  "text": "تصبح على خير",
+  "normalized_text": "تصبح علي خير",
+  "intent": "SLEEP_MODE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "pattern"
+  ]
+ },
+ {
+  "id": "ext_004336",
+  "text": "ممكن خلي الموبايل ينام",
+  "normalized_text": "ممكن خلي الموبايل ينام",
+  "intent": "SLEEP_MODE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004319",
+  "text": "لو سمحت رايح انام",
+  "normalized_text": "لو سمحت رايح انام",
+  "intent": "SLEEP_MODE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004307",
+  "text": "رايح انام",
+  "normalized_text": "رايح انام",
+  "intent": "SLEEP_MODE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "pattern"
+  ]
+ },
+ {
+  "id": "ext_004383",
+  "text": "تكدر دا العب لو سمحت",
+  "normalized_text": "تكدر دا العب لو سمحت",
+  "intent": "GAME_MODE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004367",
+  "text": "عيني لا تزعجني دا العب لو سمحت",
+  "normalized_text": "عيني لا تزعجني دا العب لو سمحت",
+  "intent": "GAME_MODE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004382",
+  "text": "ممكن شغل وضع البوبجي",
+  "normalized_text": "ممكن شغل وضع البوبجي",
+  "intent": "GAME_MODE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004363",
+  "text": "بلا زحمة وضع الالعاب هسه",
+  "normalized_text": "بلا زحمه وضع الالعاب هسه",
+  "intent": "GAME_MODE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004400",
+  "text": "لو سمحت سد الشاشة هسه",
+  "normalized_text": "لو سمحت سد الشاشه هسه",
+  "intent": "LOCK_SCREEN",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004392",
+  "text": "عيني اقفل الشاشة لو سمحت",
+  "normalized_text": "عيني اقفل الشاشه لو سمحت",
+  "intent": "LOCK_SCREEN",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004423",
+  "text": "ممكن سد الشاشة لو سمحت",
+  "normalized_text": "ممكن سد الشاشه لو سمحت",
+  "intent": "LOCK_SCREEN",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004414",
+  "text": "بلا زحمة قفل الموبايل",
+  "normalized_text": "بلا زحمه قفل الموبايل",
+  "intent": "LOCK_SCREEN",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004441",
+  "text": "عيني طفي الموبايل رحمة لوالديك",
+  "normalized_text": "عيني طفي الموبايل رحمه لوالديك",
+  "intent": "POWER_MENU",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004424",
+  "text": "اعادة تشغيل",
+  "normalized_text": "اعاده تشغيل",
+  "intent": "POWER_MENU",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "pattern"
+  ]
+ },
+ {
+  "id": "ext_004448",
+  "text": "ممكن سوي ريستارت هسه",
+  "normalized_text": "ممكن سوي ريستارت هسه",
+  "intent": "POWER_MENU",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004439",
+  "text": "تكدر اعادة تشغيل هسه",
+  "normalized_text": "تكدر اعاده تشغيل هسه",
+  "intent": "POWER_MENU",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004470",
+  "text": "بلا زحمة ابدي تسجيل الشاشة",
+  "normalized_text": "بلا زحمه ابدي تسجيل الشاشه",
+  "intent": "SCREEN_RECORDING",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004500",
+  "text": "يلا صور الشاشة فيديو رحمة لوالديك",
+  "normalized_text": "يلا صور الشاشه فيديو رحمه لوالديك",
+  "intent": "SCREEN_RECORDING",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004487",
+  "text": "يلا صور الشاشة فيديو",
+  "normalized_text": "يلا صور الشاشه فيديو",
+  "intent": "SCREEN_RECORDING",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004480",
+  "text": "تكدر وگف تسجيل الشاشة هسه",
+  "normalized_text": "تكدر وگف تسجيل الشاشه هسه",
+  "intent": "SCREEN_RECORDING",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004523",
+  "text": "عيني خلي الشاشة ما تطفي لو سمحت",
+  "normalized_text": "عيني خلي الشاشه ما تطفي لو سمحت",
+  "intent": "SCREEN_TIMEOUT",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004510",
+  "text": "لو سمحت الشاشة تطفي بسرعة",
+  "normalized_text": "لو سمحت الشاشه تطفي بسرعه",
+  "intent": "SCREEN_TIMEOUT",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004531",
+  "text": "ممكن الشاشة تطفي بسرعة هسه",
+  "normalized_text": "ممكن الشاشه تطفي بسرعه هسه",
+  "intent": "SCREEN_TIMEOUT",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004532",
+  "text": "لو سمحت خلي الشاشة ما تطفي بسرعة",
+  "normalized_text": "لو سمحت خلي الشاشه ما تطفي بسرعه",
+  "intent": "SCREEN_TIMEOUT",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004574",
+  "text": "ممكن طفي البلوتوث لو سمحت",
+  "normalized_text": "ممكن طفي البلوتوث لو سمحت",
+  "intent": "BLUETOOTH_OFF",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004548",
+  "text": "تكدر بطل البلوتوث",
+  "normalized_text": "تكدر بطل البلوتوث",
+  "intent": "BLUETOOTH_OFF",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004568",
+  "text": "يلا طفي البلوتوث",
+  "normalized_text": "يلا طفي البلوتوث",
+  "intent": "BLUETOOTH_OFF",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004572",
+  "text": "يلا بطل البلوتوث لو سمحت",
+  "normalized_text": "يلا بطل البلوتوث لو سمحت",
+  "intent": "BLUETOOTH_OFF",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004619",
+  "text": "ممكن خلي الاضاءة تلقائي لو سمحت",
+  "normalized_text": "ممكن خلي الاضاءه تلقايي لو سمحت",
+  "intent": "AUTO_BRIGHTNESS",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004594",
+  "text": "لو سمحت سطوع تلقائي",
+  "normalized_text": "لو سمحت سطوع تلقايي",
+  "intent": "AUTO_BRIGHTNESS",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004616",
+  "text": "بلا زحمة خلي الاضاءة تلقائي هسه",
+  "normalized_text": "بلا زحمه خلي الاضاءه تلقايي هسه",
+  "intent": "AUTO_BRIGHTNESS",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004609",
+  "text": "يلا الاضاءة اوتوماتيك لو سمحت",
+  "normalized_text": "يلا الاضاءه اوتوماتيك لو سمحت",
+  "intent": "AUTO_BRIGHTNESS",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004639",
+  "text": "لو سمحت خلي الخط كبير رحمة لوالديك",
+  "normalized_text": "لو سمحت خلي الخط كبير رحمه لوالديك",
+  "intent": "FONT_SIZE_UP",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004628",
+  "text": "الكتابة زغيرة هسه",
+  "normalized_text": "الكتابه زغيره هسه",
+  "intent": "FONT_SIZE_UP",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004651",
+  "text": "يلا كبر الخط هسه",
+  "normalized_text": "يلا كبر الخط هسه",
+  "intent": "FONT_SIZE_UP",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004658",
+  "text": "عيني خلي الخط كبير هسه",
+  "normalized_text": "عيني خلي الخط كبير هسه",
+  "intent": "FONT_SIZE_UP",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004668",
+  "text": "بلا زحمة شكد المساحة رحمة لوالديك",
+  "normalized_text": "بلا زحمه شكد المساحه رحمه لوالديك",
+  "intent": "GET_STORAGE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004669",
+  "text": "تكدر شكد المساحة رحمة لوالديك",
+  "normalized_text": "تكدر شكد المساحه رحمه لوالديك",
+  "intent": "GET_STORAGE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004686",
+  "text": "ممكن الذاكرة مليانة هسه",
+  "normalized_text": "ممكن الذاكره مليانه هسه",
+  "intent": "GET_STORAGE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004683",
+  "text": "يلا شكد المساحة بسرعة",
+  "normalized_text": "يلا شكد المساحه بسرعه",
+  "intent": "GET_STORAGE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004711",
+  "text": "ممكن شكد استهلكت هسه",
+  "normalized_text": "ممكن شكد استهلكت هسه",
+  "intent": "GET_DATA_USAGE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004716",
+  "text": "بلا زحمة استهلاك البيانات",
+  "normalized_text": "بلا زحمه استهلاك البيانات",
+  "intent": "GET_DATA_USAGE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004714",
+  "text": "ممكن شكد استهلكت رحمة لوالديك",
+  "normalized_text": "ممكن شكد استهلكت رحمه لوالديك",
+  "intent": "GET_DATA_USAGE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004734",
+  "text": "لو سمحت منو ياكل النت بسرعة",
+  "normalized_text": "لو سمحت منو ياكل النت بسرعه",
+  "intent": "GET_DATA_USAGE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004754",
+  "text": "تكدر اكو انترنت بسرعة",
+  "normalized_text": "تكدر اكو انترنت بسرعه",
+  "intent": "GET_WIFI_NAME",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004753",
+  "text": "تكدر على يا شبكة متصل بسرعة",
+  "normalized_text": "تكدر علي يا شبكه متصل بسرعه",
+  "intent": "GET_WIFI_NAME",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004780",
+  "text": "تكدر متصل بالنت لو لا هسه",
+  "normalized_text": "تكدر متصل بالنت لو لا هسه",
+  "intent": "GET_WIFI_NAME",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004751",
+  "text": "يلا شنو اسم الوايفاي بسرعة",
+  "normalized_text": "يلا شنو اسم الوايفاي بسرعه",
+  "intent": "GET_WIFI_NAME",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004796",
+  "text": "لو سمحت اكو شبكة",
+  "normalized_text": "لو سمحت اكو شبكه",
+  "intent": "GET_SIGNAL",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004821",
+  "text": "شكد الشبكة لو سمحت",
+  "normalized_text": "شكد الشبكه لو سمحت",
+  "intent": "GET_SIGNAL",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004789",
+  "text": "عيني الابراج ضعيفة رحمة لوالديك",
+  "normalized_text": "عيني الابراج ضعيفه رحمه لوالديك",
+  "intent": "GET_SIGNAL",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004801",
+  "text": "عيني اكو شبكة رحمة لوالديك",
+  "normalized_text": "عيني اكو شبكه رحمه لوالديك",
+  "intent": "GET_SIGNAL",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004831",
+  "text": "لو سمحت نظف الموبايل",
+  "normalized_text": "لو سمحت نظف الموبايل",
+  "intent": "CLEAN_PHONE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004843",
+  "text": "امسح الكاش بسرعة",
+  "normalized_text": "امسح الكاش بسرعه",
+  "intent": "CLEAN_PHONE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004842",
+  "text": "لو سمحت فضي مساحة هسه",
+  "normalized_text": "لو سمحت فضي مساحه هسه",
+  "intent": "CLEAN_PHONE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004857",
+  "text": "يلا فضي مساحة",
+  "normalized_text": "يلا فضي مساحه",
+  "intent": "CLEAN_PHONE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004867",
+  "text": "ارجع",
+  "normalized_text": "ارجع",
+  "intent": "GO_BACK",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "pattern"
+  ]
+ },
+ {
+  "id": "ext_004890",
+  "text": "عيني ارجع هسه",
+  "normalized_text": "عيني ارجع هسه",
+  "intent": "GO_BACK",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004872",
+  "text": "تكدر رجعني بسرعة",
+  "normalized_text": "تكدر رجعني بسرعه",
+  "intent": "GO_BACK",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004899",
+  "text": "تكدر رجوع هسه",
+  "normalized_text": "تكدر رجوع هسه",
+  "intent": "GO_BACK",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004924",
+  "text": "يلا الهوم",
+  "normalized_text": "يلا الهوم",
+  "intent": "GO_HOME",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004905",
+  "text": "طلعني برا",
+  "normalized_text": "طلعني برا",
+  "intent": "GO_HOME",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "pattern"
+  ]
+ },
+ {
+  "id": "ext_004938",
+  "text": "تكدر روح للرئيسية بسرعة",
+  "normalized_text": "تكدر روح للرييسيه بسرعه",
+  "intent": "GO_HOME",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004912",
+  "text": "تكدر طلعني برا",
+  "normalized_text": "تكدر طلعني برا",
+  "intent": "GO_HOME",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004972",
+  "text": "ممكن اخر التطبيقات بسرعة",
+  "normalized_text": "ممكن اخر التطبيقات بسرعه",
+  "intent": "OPEN_RECENTS",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004960",
+  "text": "تكدر طلعلي البرامج المفتوحة لو سمحت",
+  "normalized_text": "تكدر طلعلي البرامج المفتوحه لو سمحت",
+  "intent": "OPEN_RECENTS",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004973",
+  "text": "تكدر التطبيقات المفتوحة",
+  "normalized_text": "تكدر التطبيقات المفتوحه",
+  "intent": "OPEN_RECENTS",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004969",
+  "text": "تكدر التطبيقات المفتوحة هسه",
+  "normalized_text": "تكدر التطبيقات المفتوحه هسه",
+  "intent": "OPEN_RECENTS",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005002",
+  "text": "ممكن نزل الستارة رحمة لوالديك",
+  "normalized_text": "ممكن نزل الستاره رحمه لوالديك",
+  "intent": "OPEN_NOTIFICATIONS",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_004999",
+  "text": "لو سمحت طلعلي الاشعارات لو سمحت",
+  "normalized_text": "لو سمحت طلعلي الاشعارات لو سمحت",
+  "intent": "OPEN_NOTIFICATIONS",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005001",
+  "text": "بلا زحمة نزل الاشعارات رحمة لوالديك",
+  "normalized_text": "بلا زحمه نزل الاشعارات رحمه لوالديك",
+  "intent": "OPEN_NOTIFICATIONS",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005005",
+  "text": "عيني نزل الاشعارات بسرعة",
+  "normalized_text": "عيني نزل الاشعارات بسرعه",
+  "intent": "OPEN_NOTIFICATIONS",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005031",
+  "text": "عيني نزل الستارة كلها لو سمحت",
+  "normalized_text": "عيني نزل الستاره كلها لو سمحت",
+  "intent": "OPEN_QUICK_SETTINGS",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005056",
+  "text": "تكدر نزل الستارة كلها هسه",
+  "normalized_text": "تكدر نزل الستاره كلها هسه",
+  "intent": "OPEN_QUICK_SETTINGS",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005036",
+  "text": "عيني افتح الاعدادات السريعة رحمة لوالديك",
+  "normalized_text": "عيني افتح الاعدادات السريعه رحمه لوالديك",
+  "intent": "OPEN_QUICK_SETTINGS",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005030",
+  "text": "عيني نزل الستارة كلها",
+  "normalized_text": "عيني نزل الستاره كلها",
+  "intent": "OPEN_QUICK_SETTINGS",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005092",
+  "text": "تكدر نزل",
+  "normalized_text": "تكدر نزل",
+  "intent": "SCROLL_DOWN",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005086",
+  "text": "يلا نزل جوه هسه",
+  "normalized_text": "يلا نزل جوه هسه",
+  "intent": "SCROLL_DOWN",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005073",
+  "text": "لو سمحت نزل جوه هسه",
+  "normalized_text": "لو سمحت نزل جوه هسه",
+  "intent": "SCROLL_DOWN",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005083",
+  "text": "عيني انزل لو سمحت",
+  "normalized_text": "عيني انزل لو سمحت",
+  "intent": "SCROLL_DOWN",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005132",
+  "text": "يلا صعد هسه",
+  "normalized_text": "يلا صعد هسه",
+  "intent": "SCROLL_UP",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005141",
+  "text": "ارجع لفوگ رحمة لوالديك",
+  "normalized_text": "ارجع لفوگ رحمه لوالديك",
+  "intent": "SCROLL_UP",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005110",
+  "text": "بلا زحمة ارجع لفوگ رحمة لوالديك",
+  "normalized_text": "بلا زحمه ارجع لفوگ رحمه لوالديك",
+  "intent": "SCROLL_UP",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005135",
+  "text": "لو سمحت صعد هسه",
+  "normalized_text": "لو سمحت صعد هسه",
+  "intent": "SCROLL_UP",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005180",
+  "text": "عيني اقرالي الشاشة لو سمحت",
+  "normalized_text": "عيني اقرالي الشاشه لو سمحت",
+  "intent": "READ_SCREEN",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005166",
+  "text": "بلا زحمة شنو مكتوب هسه",
+  "normalized_text": "بلا زحمه شنو مكتوب هسه",
+  "intent": "READ_SCREEN",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005183",
+  "text": "لو سمحت اقرالي الشاشة بسرعة",
+  "normalized_text": "لو سمحت اقرالي الشاشه بسرعه",
+  "intent": "READ_SCREEN",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005149",
+  "text": "عيني اقرالي الشاشة هسه",
+  "normalized_text": "عيني اقرالي الشاشه هسه",
+  "intent": "READ_SCREEN",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005194",
+  "text": "شكو اشعارات بسرعة",
+  "normalized_text": "شكو اشعارات بسرعه",
+  "intent": "READ_NOTIFICATIONS",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005185",
+  "text": "شنو الاشعارات",
+  "normalized_text": "شنو الاشعارات",
+  "intent": "READ_NOTIFICATIONS",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "pattern"
+  ]
+ },
+ {
+  "id": "ext_005210",
+  "text": "ممكن شنو الاشعارات رحمة لوالديك",
+  "normalized_text": "ممكن شنو الاشعارات رحمه لوالديك",
+  "intent": "READ_NOTIFICATIONS",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005214",
+  "text": "لو سمحت شكو اشعارات",
+  "normalized_text": "لو سمحت شكو اشعارات",
+  "intent": "READ_NOTIFICATIONS",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005247",
+  "text": "تكدر شيل الاشعارات",
+  "normalized_text": "تكدر شيل الاشعارات",
+  "intent": "CLEAR_NOTIFICATIONS",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005230",
+  "text": "عيني امسح الاشعارات لو سمحت",
+  "normalized_text": "عيني امسح الاشعارات لو سمحت",
+  "intent": "CLEAR_NOTIFICATIONS",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005228",
+  "text": "ممكن شيل الاشعارات هسه",
+  "normalized_text": "ممكن شيل الاشعارات هسه",
+  "intent": "CLEAR_NOTIFICATIONS",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005254",
+  "text": "ممكن امسح الاشعارات هسه",
+  "normalized_text": "ممكن امسح الاشعارات هسه",
+  "intent": "CLEAR_NOTIFICATIONS",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005276",
+  "text": "سد التطبيق رحمة لوالديك",
+  "normalized_text": "سد التطبيق رحمه لوالديك",
+  "intent": "CLOSE_APP",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005270",
+  "text": "عيني طلع من التطبيق بسرعة",
+  "normalized_text": "عيني طلع من التطبيق بسرعه",
+  "intent": "CLOSE_APP",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005272",
+  "text": "يلا سكر هذا لو سمحت",
+  "normalized_text": "يلا سكر هذا لو سمحت",
+  "intent": "CLOSE_APP",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005302",
+  "text": "بلا زحمة طلع من التطبيق بسرعة",
+  "normalized_text": "بلا زحمه طلع من التطبيق بسرعه",
+  "intent": "CLOSE_APP",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005331",
+  "text": "عيني تقسيم الشاشة",
+  "normalized_text": "عيني تقسيم الشاشه",
+  "intent": "SPLIT_SCREEN",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005329",
+  "text": "ممكن قسم الشاشة لو سمحت",
+  "normalized_text": "ممكن قسم الشاشه لو سمحت",
+  "intent": "SPLIT_SCREEN",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005332",
+  "text": "بلا زحمة تقسيم الشاشة بسرعة",
+  "normalized_text": "بلا زحمه تقسيم الشاشه بسرعه",
+  "intent": "SPLIT_SCREEN",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005336",
+  "text": "تقسيم الشاشة بسرعة",
+  "normalized_text": "تقسيم الشاشه بسرعه",
+  "intent": "SPLIT_SCREEN",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005372",
+  "text": "لو سمحت كبر رحمة لوالديك",
+  "normalized_text": "لو سمحت كبر رحمه لوالديك",
+  "intent": "ZOOM_IN",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005373",
+  "text": "بلا زحمة كبر هسه",
+  "normalized_text": "بلا زحمه كبر هسه",
+  "intent": "ZOOM_IN",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005345",
+  "text": "زوم",
+  "normalized_text": "زوم",
+  "intent": "ZOOM_IN",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "pattern"
+  ]
+ },
+ {
+  "id": "ext_005383",
+  "text": "يلا كبر",
+  "normalized_text": "يلا كبر",
+  "intent": "ZOOM_IN",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005390",
+  "text": "عيني رجع الحجم هسه",
+  "normalized_text": "عيني رجع الحجم هسه",
+  "intent": "ZOOM_OUT",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005416",
+  "text": "لو سمحت صغر بسرعة",
+  "normalized_text": "لو سمحت صغر بسرعه",
+  "intent": "ZOOM_OUT",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005423",
+  "text": "تكدر رجع الحجم لو سمحت",
+  "normalized_text": "تكدر رجع الحجم لو سمحت",
+  "intent": "ZOOM_OUT",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005399",
+  "text": "بلا زحمة بعد الزوم بسرعة",
+  "normalized_text": "بلا زحمه بعد الزوم بسرعه",
+  "intent": "ZOOM_OUT",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005443",
+  "text": "ممكن اكتب بصوتي لو سمحت",
+  "normalized_text": "ممكن اكتب بصوتي لو سمحت",
+  "intent": "VOICE_TYPING",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005433",
+  "text": "لو سمحت اني اگول وانت اكتب رحمة لوالديك",
+  "normalized_text": "لو سمحت اني اگول وانت اكتب رحمه لوالديك",
+  "intent": "VOICE_TYPING",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005461",
+  "text": "تكدر الكتابة الصوتية بسرعة",
+  "normalized_text": "تكدر الكتابه الصوتيه بسرعه",
+  "intent": "VOICE_TYPING",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005449",
+  "text": "بلا زحمة اكتب بصوتي لو سمحت",
+  "normalized_text": "بلا زحمه اكتب بصوتي لو سمحت",
+  "intent": "VOICE_TYPING",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005481",
+  "text": "ممكن اكتب شنو الاخبار رحمة لوالديك",
+  "normalized_text": "ممكن اكتب شنو الاخبار رحمه لوالديك",
+  "intent": "TYPE_TEXT",
+  "entities": {
+   "message_text": "شنو الاخبار"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005475",
+  "text": "عيني اكتبلي شنو الاخبار",
+  "normalized_text": "عيني اكتبلي شنو الاخبار",
+  "intent": "TYPE_TEXT",
+  "entities": {
+   "message_text": "شنو الاخبار"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005488",
+  "text": "يلا اكتب لا تنسى الموعد",
+  "normalized_text": "يلا اكتب لا تنسي الموعد",
+  "intent": "TYPE_TEXT",
+  "entities": {
+   "message_text": "لا تنسى الموعد"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005499",
+  "text": "عيني اكتبلي خلص الدوام وياك رحمة لوالديك",
+  "normalized_text": "عيني اكتبلي خلص الدوام وياك رحمه لوالديك",
+  "intent": "TYPE_TEXT",
+  "entities": {
+   "message_text": "خلص الدوام وياك"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005532",
+  "text": "لو سمحت دوس زر رجوع هسه",
+  "normalized_text": "لو سمحت دوس زر رجوع هسه",
+  "intent": "TAP_BUTTON",
+  "entities": {
+   "label": "رجوع"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005518",
+  "text": "يلا دوس زر حفظ هسه",
+  "normalized_text": "يلا دوس زر حفظ هسه",
+  "intent": "TAP_BUTTON",
+  "entities": {
+   "label": "حفظ"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005536",
+  "text": "تكدر دوس زر الغاء بسرعة",
+  "normalized_text": "تكدر دوس زر الغاء بسرعه",
+  "intent": "TAP_BUTTON",
+  "entities": {
+   "label": "الغاء"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005529",
+  "text": "ممكن اضغط حفظ",
+  "normalized_text": "ممكن اضغط حفظ",
+  "intent": "TAP_BUTTON",
+  "entities": {
+   "label": "حفظ"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005554",
+  "text": "تكدر دورلي بيوتيوب على بودكاست",
+  "normalized_text": "تكدر دورلي بيوتيوب علي بودكاست",
+  "intent": "YOUTUBE_SEARCH",
+  "entities": {
+   "media_query": "بودكاست"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005561",
+  "text": "دورلي بيوتيوب على كاظم الساهر هسه",
+  "normalized_text": "دورلي بيوتيوب علي كاظم الساهر هسه",
+  "intent": "YOUTUBE_SEARCH",
+  "entities": {
+   "media_query": "كاظم الساهر"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005555",
+  "text": "عيني دورلي بيوتيوب على قائمة تشغيل الصباح هسه",
+  "normalized_text": "عيني دورلي بيوتيوب علي قايمه تشغيل الصباح هسه",
+  "intent": "YOUTUBE_SEARCH",
+  "entities": {
+   "media_query": "قائمة تشغيل الصباح"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005580",
+  "text": "لو سمحت دورلي بيوتيوب على كاظم الساهر هسه",
+  "normalized_text": "لو سمحت دورلي بيوتيوب علي كاظم الساهر هسه",
+  "intent": "YOUTUBE_SEARCH",
+  "entities": {
+   "media_query": "كاظم الساهر"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005613",
+  "text": "وصلني لبيت خالتي بتكسي بسرعة",
+  "normalized_text": "وصلني لبيت خالتي بتكسي بسرعه",
+  "intent": "BOOK_RIDE",
+  "entities": {
+   "place": "بيت خالتي"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005620",
+  "text": "عيني اطلبلي بلي لبيت خالتي بسرعة",
+  "normalized_text": "عيني اطلبلي بلي لبيت خالتي بسرعه",
+  "intent": "BOOK_RIDE",
+  "entities": {
+   "place": "بيت خالتي"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005617",
+  "text": "بلا زحمة اطلبلي تكسي لبيت خالتي رحمة لوالديك",
+  "normalized_text": "بلا زحمه اطلبلي تكسي لبيت خالتي رحمه لوالديك",
+  "intent": "BOOK_RIDE",
+  "entities": {
+   "place": "بيت خالتي"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005614",
+  "text": "تكدر وصلني للمول بتكسي",
+  "normalized_text": "تكدر وصلني للمول بتكسي",
+  "intent": "BOOK_RIDE",
+  "entities": {
+   "place": "المول"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005631",
+  "text": "عيني افتح طلبات لو سمحت",
+  "normalized_text": "عيني افتح طلبات لو سمحت",
+  "intent": "ORDER_FOOD",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005652",
+  "text": "لو سمحت افتح طلبات هسه",
+  "normalized_text": "لو سمحت افتح طلبات هسه",
+  "intent": "ORDER_FOOD",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005637",
+  "text": "يلا افتح طلبات",
+  "normalized_text": "يلا افتح طلبات",
+  "intent": "ORDER_FOOD",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005643",
+  "text": "لو سمحت اطلبلي اكل بسرعة",
+  "normalized_text": "لو سمحت اطلبلي اكل بسرعه",
+  "intent": "ORDER_FOOD",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005693",
+  "text": "بلا زحمة ارسل خمسة وعشرين الف لمحمد رحمة لوالديك",
+  "normalized_text": "بلا زحمه ارسل خمسه وعشرين الف لمحمد رحمه لوالديك",
+  "intent": "SEND_MONEY_WALLET",
+  "entities": {
+   "amount": "خمسة وعشرين الف",
+   "contact": "محمد"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005683",
+  "text": "بلا زحمة ارسل خمسين الف لعلي لو سمحت",
+  "normalized_text": "بلا زحمه ارسل خمسين الف لعلي لو سمحت",
+  "intent": "SEND_MONEY_WALLET",
+  "entities": {
+   "amount": "خمسين الف",
+   "contact": "علي"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005692",
+  "text": "عيني ارسل عشرة الاف لاخوي رحمة لوالديك",
+  "normalized_text": "عيني ارسل عشره الاف لاخوي رحمه لوالديك",
+  "intent": "SEND_MONEY_WALLET",
+  "entities": {
+   "amount": "عشرة الاف",
+   "contact": "اخوي"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005699",
+  "text": "بلا زحمة حول ربع مليون لرفيجي لو سمحت",
+  "normalized_text": "بلا زحمه حول ربع مليون لرفيجي لو سمحت",
+  "intent": "SEND_MONEY_WALLET",
+  "entities": {
+   "amount": "ربع مليون",
+   "contact": "رفيجي"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005730",
+  "text": "ممكن شكد براتبي لو سمحت",
+  "normalized_text": "ممكن شكد براتبي لو سمحت",
+  "intent": "CHECK_WALLET_BALANCE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005718",
+  "text": "بلا زحمة شكد بالكارت لو سمحت",
+  "normalized_text": "بلا زحمه شكد بالكارت لو سمحت",
+  "intent": "CHECK_WALLET_BALANCE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005707",
+  "text": "شكد عندي بالمحفظة",
+  "normalized_text": "شكد عندي بالمحفظه",
+  "intent": "CHECK_WALLET_BALANCE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "pattern"
+  ]
+ },
+ {
+  "id": "ext_005708",
+  "text": "ممكن رصيد زين كاش هسه",
+  "normalized_text": "ممكن رصيد زين كاش هسه",
+  "intent": "CHECK_WALLET_BALANCE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005774",
+  "text": "يلا سعر الدولار اليوم",
+  "normalized_text": "يلا سعر الدولار اليوم",
+  "intent": "GET_EXCHANGE_RATE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005772",
+  "text": "بلا زحمة شكد صرف الدولار لو سمحت",
+  "normalized_text": "بلا زحمه شكد صرف الدولار لو سمحت",
+  "intent": "GET_EXCHANGE_RATE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005776",
+  "text": "ممكن شكد صرف الدولار",
+  "normalized_text": "ممكن شكد صرف الدولار",
+  "intent": "GET_EXCHANGE_RATE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005751",
+  "text": "يلا سعر الدولار اليوم بسرعة",
+  "normalized_text": "يلا سعر الدولار اليوم بسرعه",
+  "intent": "GET_EXCHANGE_RATE",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005804",
+  "text": "بلا زحمة شكد مية الف بالدينار هسه",
+  "normalized_text": "بلا زحمه شكد ميه الف بالدينار هسه",
+  "intent": "CONVERT_CURRENCY",
+  "entities": {
+   "amount": "مية الف"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005793",
+  "text": "يلا مية دولار شكد تسوى بالدولار",
+  "normalized_text": "يلا ميه دولار شكد تسوي بالدولار",
+  "intent": "CONVERT_CURRENCY",
+  "entities": {
+   "amount": "مية دولار"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005792",
+  "text": "لو سمحت خمسة وعشرين الف شكد تسوى بالدولار لو سمحت",
+  "normalized_text": "لو سمحت خمسه وعشرين الف شكد تسوي بالدولار لو سمحت",
+  "intent": "CONVERT_CURRENCY",
+  "entities": {
+   "amount": "خمسة وعشرين الف"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005822",
+  "text": "عيني شكد خمسة وعشرين الف بالدينار رحمة لوالديك",
+  "normalized_text": "عيني شكد خمسه وعشرين الف بالدينار رحمه لوالديك",
+  "intent": "CONVERT_CURRENCY",
+  "entities": {
+   "amount": "خمسة وعشرين الف"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005831",
+  "text": "عيني اقرالي سورة الفاتحة",
+  "normalized_text": "عيني اقرالي سوره الفاتحه",
+  "intent": "PLAY_QURAN",
+  "entities": {
+   "surah": "الفاتحة"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005841",
+  "text": "تكدر شغل القران سورة البقرة هسه",
+  "normalized_text": "تكدر شغل القران سوره البقره هسه",
+  "intent": "PLAY_QURAN",
+  "entities": {
+   "surah": "البقرة"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005824",
+  "text": "شغل سورة",
+  "normalized_text": "شغل سوره",
+  "intent": "PLAY_QURAN",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "pattern"
+  ]
+ },
+ {
+  "id": "ext_005846",
+  "text": "ممكن شغل سورة الكهف رحمة لوالديك",
+  "normalized_text": "ممكن شغل سوره الكهف رحمه لوالديك",
+  "intent": "PLAY_QURAN",
+  "entities": {
+   "surah": "الكهف"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005900",
+  "text": "عيني شوكت صلاة العصر هسه",
+  "normalized_text": "عيني شوكت صلاه العصر هسه",
+  "intent": "GET_PRAYER_TIMES",
+  "entities": {
+   "prayer": "العصر"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005866",
+  "text": "اوقات الصلاة",
+  "normalized_text": "اوقات الصلاه",
+  "intent": "GET_PRAYER_TIMES",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "pattern"
+  ]
+ },
+ {
+  "id": "ext_005892",
+  "text": "تكدر شكد باقي على الظهر بسرعة",
+  "normalized_text": "تكدر شكد باقي علي الظهر بسرعه",
+  "intent": "GET_PRAYER_TIMES",
+  "entities": {
+   "prayer": "الظهر"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005903",
+  "text": "تكدر شوكت صلاة العصر",
+  "normalized_text": "تكدر شوكت صلاه العصر",
+  "intent": "GET_PRAYER_TIMES",
+  "entities": {
+   "prayer": "العصر"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005927",
+  "text": "عيني طلعلي القبلة هسه",
+  "normalized_text": "عيني طلعلي القبله هسه",
+  "intent": "QIBLA_DIRECTION",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005923",
+  "text": "تكدر بوصلة القبلة",
+  "normalized_text": "تكدر بوصله القبله",
+  "intent": "QIBLA_DIRECTION",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005906",
+  "text": "اتجاه القبلة",
+  "normalized_text": "اتجاه القبله",
+  "intent": "QIBLA_DIRECTION",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "pattern"
+  ]
+ },
+ {
+  "id": "ext_005934",
+  "text": "ممكن بوصلة القبلة رحمة لوالديك",
+  "normalized_text": "ممكن بوصله القبله رحمه لوالديك",
+  "intent": "QIBLA_DIRECTION",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005945",
+  "text": "اكو اخبار عاجلة",
+  "normalized_text": "اكو اخبار عاجله",
+  "intent": "READ_NEWS",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "pattern"
+  ]
+ },
+ {
+  "id": "ext_005981",
+  "text": "بلا زحمة اكو اخبار عاجلة",
+  "normalized_text": "بلا زحمه اكو اخبار عاجله",
+  "intent": "READ_NEWS",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005971",
+  "text": "عيني اقرالي الاخبار هسه",
+  "normalized_text": "عيني اقرالي الاخبار هسه",
+  "intent": "READ_NEWS",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005961",
+  "text": "بلا زحمة شنو الاخبار اليوم هسه",
+  "normalized_text": "بلا زحمه شنو الاخبار اليوم هسه",
+  "intent": "READ_NEWS",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_006019",
+  "text": "اسمع راديو هسه",
+  "normalized_text": "اسمع راديو هسه",
+  "intent": "PLAY_RADIO",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_006009",
+  "text": "بلا زحمة شغل اذاعة هسه",
+  "normalized_text": "بلا زحمه شغل اذاعه هسه",
+  "intent": "PLAY_RADIO",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_006013",
+  "text": "يلا شغل الراديو لو سمحت",
+  "normalized_text": "يلا شغل الراديو لو سمحت",
+  "intent": "PLAY_RADIO",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_005995",
+  "text": "عيني شغل الراديو هسه",
+  "normalized_text": "عيني شغل الراديو هسه",
+  "intent": "PLAY_RADIO",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_006048",
+  "text": "ممكن جودة الهوا",
+  "normalized_text": "ممكن جوده الهوا",
+  "intent": "GET_AIR_QUALITY",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_006061",
+  "text": "ممكن جودة الهوا لو سمحت",
+  "normalized_text": "ممكن جوده الهوا لو سمحت",
+  "intent": "GET_AIR_QUALITY",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_006043",
+  "text": "عيني الغبار اليوم رحمة لوالديك",
+  "normalized_text": "عيني الغبار اليوم رحمه لوالديك",
+  "intent": "GET_AIR_QUALITY",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_006035",
+  "text": "لو سمحت شلون الهوا لو سمحت",
+  "normalized_text": "لو سمحت شلون الهوا لو سمحت",
+  "intent": "GET_AIR_QUALITY",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_006092",
+  "text": "بلا زحمة شكد اوصل للمطعم رحمة لوالديك",
+  "normalized_text": "بلا زحمه شكد اوصل للمطعم رحمه لوالديك",
+  "intent": "TRAFFIC_STATUS",
+  "entities": {
+   "place": "المطعم"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_006067",
+  "text": "شلون الزحمة",
+  "normalized_text": "شلون الزحمه",
+  "intent": "TRAFFIC_STATUS",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "pattern"
+  ]
+ },
+ {
+  "id": "ext_006101",
+  "text": "يلا شلون الزحمة لبيت خالتي لو سمحت",
+  "normalized_text": "يلا شلون الزحمه لبيت خالتي لو سمحت",
+  "intent": "TRAFFIC_STATUS",
+  "entities": {
+   "place": "بيت خالتي"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_006073",
+  "text": "ممكن شكد اوصل للجامعة رحمة لوالديك",
+  "normalized_text": "ممكن شكد اوصل للجامعه رحمه لوالديك",
+  "intent": "TRAFFIC_STATUS",
+  "entities": {
+   "place": "الجامعة"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_006110",
+  "text": "بلا زحمة احفظ مكان السيارة بسرعة",
+  "normalized_text": "بلا زحمه احفظ مكان السياره بسرعه",
+  "intent": "SAVE_PARKING",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_006127",
+  "text": "تكدر تذكر وين صفيت رحمة لوالديك",
+  "normalized_text": "تكدر تذكر وين صفيت رحمه لوالديك",
+  "intent": "SAVE_PARKING",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_006135",
+  "text": "بلا زحمة تذكر وين صفيت",
+  "normalized_text": "بلا زحمه تذكر وين صفيت",
+  "intent": "SAVE_PARKING",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_006129",
+  "text": "تكدر صفيت هنا بسرعة",
+  "normalized_text": "تكدر صفيت هنا بسرعه",
+  "intent": "SAVE_PARKING",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_006154",
+  "text": "تكدر وين السيارة هسه",
+  "normalized_text": "تكدر وين السياره هسه",
+  "intent": "FIND_PARKED_CAR",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_006181",
+  "text": "وين السيارة بسرعة",
+  "normalized_text": "وين السياره بسرعه",
+  "intent": "FIND_PARKED_CAR",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_006155",
+  "text": "يلا وين صفيت لو سمحت",
+  "normalized_text": "يلا وين صفيت لو سمحت",
+  "intent": "FIND_PARKED_CAR",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_006160",
+  "text": "تكدر وين صفيت رحمة لوالديك",
+  "normalized_text": "تكدر وين صفيت رحمه لوالديك",
+  "intent": "FIND_PARKED_CAR",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_006221",
+  "text": "عيني خبر محمد اني بالطريق لو سمحت",
+  "normalized_text": "عيني خبر محمد اني بالطريق لو سمحت",
+  "intent": "SHARE_ETA",
+  "entities": {
+   "contact": "محمد"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_006217",
+  "text": "بلا زحمة گول لرفيجي شوكت اوصل رحمة لوالديك",
+  "normalized_text": "بلا زحمه گول لرفيجي شوكت اوصل رحمه لوالديك",
+  "intent": "SHARE_ETA",
+  "entities": {
+   "contact": "رفيجي"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_006191",
+  "text": "بلا زحمة گول للدكتور شوكت اوصل هسه",
+  "normalized_text": "بلا زحمه گول للدكتور شوكت اوصل هسه",
+  "intent": "SHARE_ETA",
+  "entities": {
+   "contact": "الدكتور"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_006219",
+  "text": "عيني دز وقت وصولي لامي",
+  "normalized_text": "عيني دز وقت وصولي لامي",
+  "intent": "SHARE_ETA",
+  "entities": {
+   "contact": "امي"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_006248",
+  "text": "تكدر صورة جماعية بمؤقت هسه",
+  "normalized_text": "تكدر صوره جماعيه بموقت هسه",
+  "intent": "TIMER_PHOTO",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_006228",
+  "text": "لو سمحت صورة بعد عشر ثواني لو سمحت",
+  "normalized_text": "لو سمحت صوره بعد عشر ثواني لو سمحت",
+  "intent": "TIMER_PHOTO",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_006251",
+  "text": "عيني صورني بعد شوية",
+  "normalized_text": "عيني صورني بعد شويه",
+  "intent": "TIMER_PHOTO",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_006262",
+  "text": "عيني صورة بعد عشر ثواني بسرعة",
+  "normalized_text": "عيني صوره بعد عشر ثواني بسرعه",
+  "intent": "TIMER_PHOTO",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_006296",
+  "text": "بلا زحمة دز اخر فيديو للمدير لو سمحت",
+  "normalized_text": "بلا زحمه دز اخر فيديو للمدير لو سمحت",
+  "intent": "SHARE_LAST_VIDEO",
+  "entities": {
+   "contact": "المدير"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_006298",
+  "text": "تكدر دز اخر فيديو لاهلي هسه",
+  "normalized_text": "تكدر دز اخر فيديو لاهلي هسه",
+  "intent": "SHARE_LAST_VIDEO",
+  "entities": {
+   "contact": "اهلي"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_006270",
+  "text": "عيني شارك الفيديو ويا اخوي لو سمحت",
+  "normalized_text": "عيني شارك الفيديو ويا اخوي لو سمحت",
+  "intent": "SHARE_LAST_VIDEO",
+  "entities": {
+   "contact": "اخوي"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_006299",
+  "text": "يلا شارك الفيديو ويا زينب هسه",
+  "normalized_text": "يلا شارك الفيديو ويا زينب هسه",
+  "intent": "SHARE_LAST_VIDEO",
+  "entities": {
+   "contact": "زينب"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_006332",
+  "text": "لو سمحت شيل الصورة الاخيرة بسرعة",
+  "normalized_text": "لو سمحت شيل الصوره الاخيره بسرعه",
+  "intent": "DELETE_LAST_PHOTO",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_006316",
+  "text": "بلا زحمة شيل الصورة الاخيرة بسرعة",
+  "normalized_text": "بلا زحمه شيل الصوره الاخيره بسرعه",
+  "intent": "DELETE_LAST_PHOTO",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_006310",
+  "text": "بلا زحمة شيل الصورة الاخيرة هسه",
+  "normalized_text": "بلا زحمه شيل الصوره الاخيره هسه",
+  "intent": "DELETE_LAST_PHOTO",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_006335",
+  "text": "لو سمحت احذف الصورة",
+  "normalized_text": "لو سمحت احذف الصوره",
+  "intent": "DELETE_LAST_PHOTO",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_006376",
+  "text": "لو سمحت شغل عشوائي لو سمحت",
+  "normalized_text": "لو سمحت شغل عشوايي لو سمحت",
+  "intent": "SHUFFLE_MEDIA",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_006360",
+  "text": "لو سمحت خلط الاغاني",
+  "normalized_text": "لو سمحت خلط الاغاني",
+  "intent": "SHUFFLE_MEDIA",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_006365",
+  "text": "لو سمحت شفل لو سمحت",
+  "normalized_text": "لو سمحت شفل لو سمحت",
+  "intent": "SHUFFLE_MEDIA",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_006348",
+  "text": "ممكن خلط الاغاني هسه",
+  "normalized_text": "ممكن خلط الاغاني هسه",
+  "intent": "SHUFFLE_MEDIA",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_006388",
+  "text": "تكدر عيد الاغنية رحمة لوالديك",
+  "normalized_text": "تكدر عيد الاغنيه رحمه لوالديك",
+  "intent": "REPEAT_MEDIA",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_006399",
+  "text": "تكدر خليها تتكرر رحمة لوالديك",
+  "normalized_text": "تكدر خليها تتكرر رحمه لوالديك",
+  "intent": "REPEAT_MEDIA",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_006419",
+  "text": "ممكن عيد الاغنية هسه",
+  "normalized_text": "ممكن عيد الاغنيه هسه",
+  "intent": "REPEAT_MEDIA",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_006401",
+  "text": "ممكن كرر الاغنية",
+  "normalized_text": "ممكن كرر الاغنيه",
+  "intent": "REPEAT_MEDIA",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_006431",
+  "text": "ممكن نيمني بالاغاني عشر دقايق هسه",
+  "normalized_text": "ممكن نيمني بالاغاني عشر دقايق هسه",
+  "intent": "SLEEP_TIMER_MEDIA",
+  "entities": {
+   "duration": "عشر دقايق"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_006434",
+  "text": "بلا زحمة طفي الاغاني بعد ساعة رحمة لوالديك",
+  "normalized_text": "بلا زحمه طفي الاغاني بعد ساعه رحمه لوالديك",
+  "intent": "SLEEP_TIMER_MEDIA",
+  "entities": {
+   "duration": "ساعة"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_006427",
+  "text": "بلا زحمة وگف الموسيقى بعد خمس دقايق هسه",
+  "normalized_text": "بلا زحمه وگف الموسيقي بعد خمس دقايق هسه",
+  "intent": "SLEEP_TIMER_MEDIA",
+  "entities": {
+   "duration": "خمس دقايق"
+  },
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "polite"
+  ]
+ },
+ {
+  "id": "ext_006424",
+  "text": "طفي الاغاني بعد شوية",
+  "normalized_text": "طفي الاغاني بعد شويه",
+  "intent": "SLEEP_TIMER_MEDIA",
+  "entities": {},
+  "dialect": "iraqi",
+  "generation_tags": [
+   "iraqi",
+   "pattern"
+  ]
+ }
+]

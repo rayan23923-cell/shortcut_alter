@@ -15,6 +15,16 @@ data class Shortcut(
     val actions: List<ActionStep> = emptyList(),
     val createdAt: Long = 0,
     val updatedAt: Long = 0,
+    /** A flat grouping label, same shape as iOS Shortcuts' own folders (no nesting) —
+     * `null` means ungrouped. A `@Serializable` default keeps decoding old exports
+     * (with no `folder` key at all) working unchanged. */
+    val folder: String? = null,
+    /** An optional voice-command alias, wholly unrelated to [name] if the user wants —
+     * "يلا نطلع" running a shortcut actually named "Leave for work", exactly like iOS
+     * Shortcuts' own custom Siri phrase. `null`/blank means "no alias — [name] is the
+     * only thing that runs it", matched by [com.shortcutalter.app.trigger.QuickRunMatcher]
+     * alongside (never instead of) the name itself. */
+    val voicePhrase: String? = null,
 )
 
 /**

@@ -1,0 +1,865 @@
+package com.shortcutalter.app.ui.library
+
+import android.Manifest
+import android.content.pm.PackageManager
+import android.speech.SpeechRecognizer
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.FileUpload
+import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.MicOff
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.RecordVoiceOver
+import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.AirplanemodeActive
+import androidx.compose.material.icons.filled.Bluetooth
+import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.filled.CloudDownload
+import androidx.compose.material.icons.filled.CloudUpload
+import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.Nfc
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Vibration
+import androidx.compose.material.icons.filled.Widgets
+import androidx.compose.material.icons.filled.Wifi
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.shortcutalter.app.R
+import com.shortcutalter.app.speech.SpeechErrorKind
+import com.shortcutalter.app.speech.SpeechSession
+import com.shortcutalter.app.speech.SpeechSessionListener
+import com.shortcutalter.app.speech.SystemSpeechSession
+import com.shortcutalter.app.ui.RunPromptHost
+import com.shortcutalter.app.ui.RunResultDialog
+import com.shortcutalter.app.ui.ShortcutGlyphBadge
+import com.shortcutalter.core.engine.RunResult
+import com.shortcutalter.core.engine.Value
+import com.shortcutalter.core.model.Shortcut
+import com.shortcutalter.core.model.TimeTrigger
+import kotlinx.coroutines.launch
+import java.util.Locale
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun LibraryScreen(
+    viewModel: LibraryViewModel,
+    onCreate: (Shortcut) -> Unit,
+    onCreateWithAi: (Shortcut) -> Unit,
+    onEdit: (String) -> Unit,
+    onOpenDetail: (String) -> Unit,
+    onOpenWidgets: () -> Unit,
+    onOpenMessages: () -> Unit,
+    onOpenSettings: () -> Unit,
+) {
+    val shortcuts by viewModel.shortcuts.collectAsStateWithLifecycle()
+    val triggers by viewModel.triggers.collectAsStateWithLifecycle()
+    var schedulingShortcut by remember { mutableStateOf<Shortcut?>(null) }
+    var wifiTriggerShortcut by remember { mutableStateOf<Shortcut?>(null) }
+    var confirmingRestore by remember { mutableStateOf(false) }
+    var movingShortcut by remember { mutableStateOf<Shortcut?>(null) }
+    var voicePhraseShortcut by remember { mutableStateOf<Shortcut?>(null) }
+    var showAiPrompt by remember { mutableStateOf(false) }
+    var searchQuery by remember { mutableStateOf("") }
+    var selectedFolder by remember { mutableStateOf<String?>(null) }
+
+    // UI Redesign Phase هـ (docs/UI_REDESIGN_PLAN.md): "All" + one filter chip per real
+    // folder — the mockup's "Home"/"Work" tabs are illustrative names for whatever
+    // folders the user actually made, not a second fixed category system alongside them.
+    val folders = remember(shortcuts) { shortcuts.mapNotNull { it.folder }.distinct().sorted() }
+    val filteredShortcuts = remember(shortcuts, searchQuery, selectedFolder) {
+        shortcuts.filter { shortcut ->
+            (selectedFolder == null || shortcut.folder == selectedFolder) &&
+                (searchQuery.isBlank() || shortcut.name.contains(searchQuery, ignoreCase = true))
+        }
+    }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.lib_title)) },
+                actions = {
+                    IconButton(onClick = { viewModel.setQuickRunEnabled(!viewModel.quickRunEnabled) }) {
+                        Icon(
+                            if (viewModel.quickRunEnabled) Icons.Default.Mic else Icons.Default.MicOff,
+                            stringResource(R.string.lib_quick_run_toggle_desc),
+                        )
+                    }
+                    IconButton(onClick = { showAiPrompt = true }) { Icon(Icons.Default.AutoAwesome, stringResource(R.string.lib_create_with_ai)) }
+                    IconButton(onClick = onOpenWidgets) { Icon(Icons.Default.Widgets, stringResource(R.string.lib_widgets)) }
+                    IconButton(onClick = onOpenMessages) { Icon(Icons.Default.Notifications, stringResource(R.string.lib_messages)) }
+                    IconButton(onClick = { viewModel.import() }) { Icon(Icons.Default.FileUpload, stringResource(R.string.lib_import)) }
+                    IconButton(onClick = { viewModel.backup() }) { Icon(Icons.Default.CloudUpload, stringResource(R.string.lib_backup)) }
+                    IconButton(onClick = { confirmingRestore = true }) { Icon(Icons.Default.CloudDownload, stringResource(R.string.lib_restore)) }
+                    IconButton(onClick = onOpenSettings) { Icon(Icons.Default.Settings, stringResource(R.string.common_settings)) }
+                },
+            )
+        },
+        floatingActionButton = {
+            FloatingActionButton(onClick = { onCreate(viewModel.createBlank()) }) { Icon(Icons.Default.Add, stringResource(R.string.lib_new_shortcut)) }
+        },
+    ) { padding ->
+        Column(Modifier.fillMaxSize().padding(padding)) {
+            OutlinedTextField(
+                value = searchQuery,
+                onValueChange = { searchQuery = it },
+                placeholder = { Text(stringResource(R.string.lib_search_placeholder)) },
+                leadingIcon = { Icon(Icons.Default.Search, null) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+            )
+
+            if (folders.isNotEmpty()) {
+                LazyRowFilterChips(
+                    folders = folders,
+                    selected = selectedFolder,
+                    onSelect = { selectedFolder = it },
+                )
+            }
+
+            if (shortcuts.isEmpty()) {
+                Box(Modifier.fillMaxSize(), contentAlignment = androidx.compose.ui.Alignment.Center) {
+                    Text(stringResource(R.string.lib_empty), style = MaterialTheme.typography.bodyLarge)
+                }
+            } else if (filteredShortcuts.isEmpty()) {
+                Box(Modifier.fillMaxSize(), contentAlignment = androidx.compose.ui.Alignment.Center) {
+                    Text(stringResource(R.string.lib_no_match), style = MaterialTheme.typography.bodyLarge)
+                }
+            } else {
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(2),
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(12.dp),
+                ) {
+                    items(filteredShortcuts, key = { it.id }) { shortcut ->
+                        ShortcutCard(
+                            shortcut = shortcut,
+                            viewModel = viewModel,
+                            onEdit = onEdit,
+                            onOpenDetail = onOpenDetail,
+                            onSchedule = { schedulingShortcut = it },
+                            onWifiTrigger = { wifiTriggerShortcut = it },
+                            onMoveToFolder = { movingShortcut = it },
+                            onVoicePhrase = { voicePhraseShortcut = it },
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    viewModel.runningInteraction?.let { RunPromptHost(it) }
+
+    viewModel.lastRunOutcome?.let { outcome ->
+        when {
+            outcome is RunResult.Success && outcome.output != Value.Empty ->
+                RunResultDialog(outcome.output, onDismiss = viewModel::dismissOutcome)
+            outcome is RunResult.Failure ->
+                AlertDialog(
+                    onDismissRequest = viewModel::dismissOutcome,
+                    title = { Text(stringResource(R.string.home_shortcut_failed)) },
+                    text = { Text(outcome.message) },
+                    confirmButton = { TextButton(onClick = viewModel::dismissOutcome) { Text(stringResource(R.string.common_ok)) } },
+                )
+            else -> viewModel.dismissOutcome()
+        }
+    }
+
+    viewModel.importError?.let { message ->
+        AlertDialog(
+            onDismissRequest = viewModel::dismissImportError,
+            title = { Text(stringResource(R.string.lib_import_failed_title)) },
+            text = { Text(message) },
+            confirmButton = { TextButton(onClick = viewModel::dismissImportError) { Text(stringResource(R.string.common_ok)) } },
+        )
+    }
+
+    schedulingShortcut?.let { shortcut ->
+        ScheduleDialog(
+            shortcut = shortcut,
+            existing = triggers.find { it.shortcutId == shortcut.id },
+            onSet = { hour, minute -> viewModel.setSchedule(shortcut.id, hour, minute); schedulingShortcut = null },
+            onClear = { viewModel.clearSchedule(shortcut.id); schedulingShortcut = null },
+            onDismiss = { schedulingShortcut = null },
+        )
+    }
+
+    viewModel.wifiPermissionError?.let { message ->
+        AlertDialog(
+            onDismissRequest = viewModel::dismissWifiPermissionError,
+            title = { Text(stringResource(R.string.lib_trigger_setup_failed_title)) },
+            text = { Text(message) },
+            confirmButton = { TextButton(onClick = viewModel::dismissWifiPermissionError) { Text(stringResource(R.string.common_ok)) } },
+        )
+    }
+
+    viewModel.shakePermissionError?.let { message ->
+        AlertDialog(
+            onDismissRequest = viewModel::dismissShakePermissionError,
+            title = { Text(stringResource(R.string.lib_trigger_setup_failed_title)) },
+            text = { Text(message) },
+            confirmButton = { TextButton(onClick = viewModel::dismissShakePermissionError) { Text(stringResource(R.string.common_ok)) } },
+        )
+    }
+
+    viewModel.quickRunPermissionError?.let { message ->
+        AlertDialog(
+            onDismissRequest = viewModel::dismissQuickRunPermissionError,
+            title = { Text(stringResource(R.string.lib_quick_run_failed_title)) },
+            text = { Text(message) },
+            confirmButton = { TextButton(onClick = viewModel::dismissQuickRunPermissionError) { Text(stringResource(R.string.common_ok)) } },
+        )
+    }
+
+    wifiTriggerShortcut?.let { shortcut ->
+        WifiTriggerDialog(
+            shortcut = shortcut,
+            existingSsid = if (viewModel.wifiTriggerShortcutId == shortcut.id) viewModel.wifiTriggerSsid else null,
+            onSet = { ssid -> viewModel.setWifiTrigger(shortcut.id, ssid); wifiTriggerShortcut = null },
+            onClear = { viewModel.clearWifiTrigger(); wifiTriggerShortcut = null },
+            onDismiss = { wifiTriggerShortcut = null },
+        )
+    }
+
+    viewModel.backupError?.let { message ->
+        AlertDialog(
+            onDismissRequest = viewModel::dismissBackupError,
+            title = { Text(stringResource(R.string.lib_backup_failed_title)) },
+            text = { Text(message) },
+            confirmButton = { TextButton(onClick = viewModel::dismissBackupError) { Text(stringResource(R.string.common_ok)) } },
+        )
+    }
+
+    if (confirmingRestore) {
+        AlertDialog(
+            onDismissRequest = { confirmingRestore = false },
+            title = { Text(stringResource(R.string.lib_restore_confirm_title)) },
+            text = { Text(stringResource(R.string.lib_restore_confirm_text)) },
+            confirmButton = {
+                TextButton(onClick = { confirmingRestore = false; viewModel.restore() }) { Text(stringResource(R.string.lib_restore_action)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmingRestore = false }) { Text(stringResource(R.string.common_cancel)) }
+            },
+        )
+    }
+
+    movingShortcut?.let { shortcut ->
+        MoveToFolderDialog(
+            shortcut = shortcut,
+            existingFolders = folders,
+            onSet = { folder -> viewModel.setFolder(shortcut, folder); movingShortcut = null },
+            onDismiss = { movingShortcut = null },
+        )
+    }
+
+    voicePhraseShortcut?.let { shortcut ->
+        VoicePhraseDialog(
+            shortcut = shortcut,
+            onSet = { phrase -> viewModel.setVoicePhrase(shortcut, phrase); voicePhraseShortcut = null },
+            onClear = { viewModel.setVoicePhrase(shortcut, null); voicePhraseShortcut = null },
+            onDismiss = { voicePhraseShortcut = null },
+        )
+    }
+
+    if (showAiPrompt) {
+        AiPromptDialog(
+            generating = viewModel.aiGenerating,
+            onGenerate = { prompt ->
+                viewModel.generateWithAi(prompt) { draft -> showAiPrompt = false; onCreateWithAi(draft) }
+            },
+            onDismiss = { showAiPrompt = false },
+        )
+    }
+
+    viewModel.aiError?.let { message ->
+        AlertDialog(
+            onDismissRequest = viewModel::dismissAiError,
+            title = { Text(stringResource(R.string.lib_ai_failed_title)) },
+            text = { Text(message) },
+            confirmButton = { TextButton(onClick = viewModel::dismissAiError) { Text(stringResource(R.string.common_ok)) } },
+        )
+    }
+}
+
+@Composable
+private fun LazyRowFilterChips(folders: List<String>, selected: String?, onSelect: (String?) -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp),
+    ) {
+        FilterChip(
+            selected = selected == null,
+            onClick = { onSelect(null) },
+            label = { Text(stringResource(R.string.common_all)) },
+            modifier = Modifier.padding(end = 8.dp),
+        )
+        folders.forEach { folder ->
+            FilterChip(
+                selected = selected == folder,
+                onClick = { onSelect(folder) },
+                label = { Text(folder) },
+                modifier = Modifier.padding(end = 8.dp),
+            )
+        }
+    }
+}
+
+/** UI Redesign Phase هـ (docs/UI_REDESIGN_PLAN.md): a grid tile replacing the old
+ * `ShortcutRow` list row — same [ShortcutGlyphBadge]/run/edit/more-menu functionality
+ * (every trigger toggle this app supports lives in that menu), just a Card container
+ * sized for a 2-column grid instead of a full-width row. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ShortcutCard(
+    shortcut: Shortcut,
+    viewModel: LibraryViewModel,
+    onEdit: (String) -> Unit,
+    onOpenDetail: (String) -> Unit,
+    onSchedule: (Shortcut) -> Unit,
+    onWifiTrigger: (Shortcut) -> Unit,
+    onMoveToFolder: (Shortcut) -> Unit,
+    onVoicePhrase: (Shortcut) -> Unit,
+) {
+    var menuExpanded by remember { mutableStateOf(false) }
+    Card(onClick = { onOpenDetail(shortcut.id) }, modifier = Modifier.padding(4.dp).fillMaxWidth()) {
+        Column(Modifier.padding(12.dp)) {
+            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                ShortcutGlyphBadge(shortcut, size = 40.dp)
+                Spacer(Modifier.width(8.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(shortcut.name, style = MaterialTheme.typography.titleSmall, maxLines = 1)
+                    Text(
+                        stringResource(R.string.lib_action_count, shortcut.actions.size),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                IconButton(onClick = { viewModel.run(shortcut) }) { Icon(Icons.Default.PlayArrow, stringResource(R.string.common_run)) }
+                IconButton(onClick = { onEdit(shortcut.id) }) { Icon(Icons.Default.Edit, stringResource(R.string.common_edit)) }
+                Box {
+                    IconButton(onClick = { menuExpanded = true }) { Icon(Icons.Default.MoreVert, stringResource(R.string.common_more)) }
+                    DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.lib_menu_duplicate)) },
+                            leadingIcon = { Icon(Icons.Default.ContentCopy, null) },
+                            onClick = { menuExpanded = false; viewModel.duplicate(shortcut) },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.common_share)) },
+                            leadingIcon = { Icon(Icons.Default.Share, null) },
+                            onClick = { menuExpanded = false; viewModel.export(shortcut) },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.lib_menu_move_to_folder)) },
+                            leadingIcon = { Icon(Icons.Default.Folder, null) },
+                            onClick = { menuExpanded = false; onMoveToFolder(shortcut) },
+                        )
+                        DropdownMenuItem(
+                            text = {
+                                Text(stringResource(if (shortcut.voicePhrase != null) R.string.lib_menu_voice_phrase_on else R.string.lib_menu_voice_phrase_off))
+                            },
+                            leadingIcon = { Icon(Icons.Default.RecordVoiceOver, null) },
+                            onClick = { menuExpanded = false; onVoicePhrase(shortcut) },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.lib_menu_schedule)) },
+                            leadingIcon = { Icon(Icons.Default.Schedule, null) },
+                            onClick = { menuExpanded = false; onSchedule(shortcut) },
+                        )
+                        DropdownMenuItem(
+                            text = {
+                                Text(
+                                    stringResource(
+                                        if (viewModel.chargerConnectedShortcutId == shortcut.id) R.string.lib_menu_charge_start_on else R.string.lib_menu_charge_start_off,
+                                    ),
+                                )
+                            },
+                            leadingIcon = { Icon(Icons.Default.Bolt, null) },
+                            onClick = {
+                                menuExpanded = false
+                                if (viewModel.chargerConnectedShortcutId == shortcut.id) {
+                                    viewModel.clearChargerConnectedShortcut()
+                                } else {
+                                    viewModel.setChargerConnectedShortcut(shortcut.id)
+                                }
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = {
+                                Text(
+                                    stringResource(
+                                        if (viewModel.chargerDisconnectedShortcutId == shortcut.id) R.string.lib_menu_charge_stop_on else R.string.lib_menu_charge_stop_off,
+                                    ),
+                                )
+                            },
+                            leadingIcon = { Icon(Icons.Default.Bolt, null) },
+                            onClick = {
+                                menuExpanded = false
+                                if (viewModel.chargerDisconnectedShortcutId == shortcut.id) {
+                                    viewModel.clearChargerDisconnectedShortcut()
+                                } else {
+                                    viewModel.setChargerDisconnectedShortcut(shortcut.id)
+                                }
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(if (viewModel.bootShortcutId == shortcut.id) R.string.lib_menu_boot_on else R.string.lib_menu_boot_off)) },
+                            leadingIcon = { Icon(Icons.Default.Bolt, null) },
+                            onClick = {
+                                menuExpanded = false
+                                if (viewModel.bootShortcutId == shortcut.id) {
+                                    viewModel.clearBootShortcut()
+                                } else {
+                                    viewModel.setBootShortcut(shortcut.id)
+                                }
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = {
+                                Text(stringResource(if (viewModel.wifiTriggerShortcutId == shortcut.id) R.string.lib_menu_wifi_on else R.string.lib_menu_wifi_off))
+                            },
+                            leadingIcon = { Icon(Icons.Default.Wifi, null) },
+                            onClick = { menuExpanded = false; onWifiTrigger(shortcut) },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.lib_menu_nfc_register)) },
+                            leadingIcon = { Icon(Icons.Default.Nfc, null) },
+                            onClick = { menuExpanded = false; viewModel.startNfcRegistration(shortcut.id) },
+                        )
+                        DropdownMenuItem(
+                            text = {
+                                Text(
+                                    stringResource(
+                                        if (viewModel.bluetoothConnectedShortcutId == shortcut.id) R.string.lib_menu_bt_connect_on else R.string.lib_menu_bt_connect_off,
+                                    ),
+                                )
+                            },
+                            leadingIcon = { Icon(Icons.Default.Bluetooth, null) },
+                            onClick = {
+                                menuExpanded = false
+                                if (viewModel.bluetoothConnectedShortcutId == shortcut.id) {
+                                    viewModel.clearBluetoothConnectedShortcut()
+                                } else {
+                                    viewModel.setBluetoothConnectedShortcut(shortcut.id)
+                                }
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = {
+                                Text(
+                                    stringResource(
+                                        if (viewModel.bluetoothDisconnectedShortcutId == shortcut.id) R.string.lib_menu_bt_disconnect_on else R.string.lib_menu_bt_disconnect_off,
+                                    ),
+                                )
+                            },
+                            leadingIcon = { Icon(Icons.Default.Bluetooth, null) },
+                            onClick = {
+                                menuExpanded = false
+                                if (viewModel.bluetoothDisconnectedShortcutId == shortcut.id) {
+                                    viewModel.clearBluetoothDisconnectedShortcut()
+                                } else {
+                                    viewModel.setBluetoothDisconnectedShortcut(shortcut.id)
+                                }
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = {
+                                Text(
+                                    stringResource(
+                                        if (viewModel.airplaneModeOnShortcutId == shortcut.id) R.string.lib_menu_airplane_on_on else R.string.lib_menu_airplane_on_off,
+                                    ),
+                                )
+                            },
+                            leadingIcon = { Icon(Icons.Default.AirplanemodeActive, null) },
+                            onClick = {
+                                menuExpanded = false
+                                if (viewModel.airplaneModeOnShortcutId == shortcut.id) {
+                                    viewModel.clearAirplaneModeOnShortcut()
+                                } else {
+                                    viewModel.setAirplaneModeOnShortcut(shortcut.id)
+                                }
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = {
+                                Text(
+                                    stringResource(
+                                        if (viewModel.airplaneModeOffShortcutId == shortcut.id) R.string.lib_menu_airplane_off_on else R.string.lib_menu_airplane_off_off,
+                                    ),
+                                )
+                            },
+                            leadingIcon = { Icon(Icons.Default.AirplanemodeActive, null) },
+                            onClick = {
+                                menuExpanded = false
+                                if (viewModel.airplaneModeOffShortcutId == shortcut.id) {
+                                    viewModel.clearAirplaneModeOffShortcut()
+                                } else {
+                                    viewModel.setAirplaneModeOffShortcut(shortcut.id)
+                                }
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(if (viewModel.shakeTriggerShortcutId == shortcut.id) R.string.lib_menu_shake_on else R.string.lib_menu_shake_off)) },
+                            leadingIcon = { Icon(Icons.Default.Vibration, null) },
+                            onClick = {
+                                menuExpanded = false
+                                if (viewModel.shakeTriggerShortcutId == shortcut.id) {
+                                    viewModel.clearShakeTriggerShortcut()
+                                } else {
+                                    viewModel.setShakeTriggerShortcut(shortcut.id)
+                                }
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.common_delete)) },
+                            leadingIcon = { Icon(Icons.Default.Delete, null) },
+                            onClick = { menuExpanded = false; viewModel.delete(shortcut.id) },
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MoveToFolderDialog(
+    shortcut: Shortcut,
+    existingFolders: List<String>,
+    onSet: (folder: String?) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var folderName by remember { mutableStateOf(shortcut.folder.orEmpty()) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.lib_move_dialog_title, shortcut.name)) },
+        text = {
+            Column {
+                OutlinedTextField(
+                    value = folderName,
+                    onValueChange = { folderName = it },
+                    label = { Text(stringResource(R.string.lib_folder_name_label)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                if (existingFolders.isNotEmpty()) {
+                    Spacer(Modifier.height(12.dp))
+                    Text(stringResource(R.string.lib_existing_folders), style = MaterialTheme.typography.labelMedium)
+                    Row(Modifier.horizontalScroll(rememberScrollState())) {
+                        existingFolders.forEach { name ->
+                            FilterChip(
+                                selected = folderName == name,
+                                onClick = { folderName = name },
+                                label = { Text(name) },
+                                modifier = Modifier.padding(end = 8.dp),
+                            )
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onSet(folderName); onDismiss() }) { Text(stringResource(R.string.lib_move_action)) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) }
+        },
+    )
+}
+
+@Composable
+private fun VoicePhraseDialog(
+    shortcut: Shortcut,
+    onSet: (phrase: String) -> Unit,
+    onClear: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var phrase by remember { mutableStateOf(shortcut.voicePhrase.orEmpty()) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.lib_voice_phrase_dialog_title, shortcut.name)) },
+        text = {
+            Column {
+                Text(stringResource(R.string.lib_voice_phrase_dialog_desc))
+                Spacer(Modifier.height(12.dp))
+                OutlinedTextField(
+                    value = phrase,
+                    onValueChange = { phrase = it },
+                    label = { Text(stringResource(R.string.lib_voice_phrase_label)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onSet(phrase) }, enabled = phrase.isNotBlank()) { Text(stringResource(R.string.common_set)) }
+        },
+        dismissButton = {
+            Row {
+                if (shortcut.voicePhrase != null) TextButton(onClick = onClear) { Text(stringResource(R.string.common_remove)) }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) }
+            }
+        },
+    )
+}
+
+/** Languages the "Create with AI" mic can listen in — Google's recognizer is told which one
+ * up front, since Iraqi Arabic heard with an English model (or the reverse) comes out as
+ * nonsense. The BCP-47 tag is what [SystemSpeechSession] passes to `SpeechRecognizer`. */
+private enum class AiVoiceLanguage(val tag: String, val labelRes: Int) {
+    IRAQI("ar-IQ", R.string.lib_ai_voice_lang_iraqi),
+    ENGLISH("en-US", R.string.lib_ai_voice_lang_english),
+}
+
+@Composable
+private fun AiPromptDialog(
+    generating: Boolean,
+    onGenerate: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var prompt by remember { mutableStateOf("") }
+    var voiceLanguage by remember {
+        mutableStateOf(if (Locale.getDefault().language == "ar") AiVoiceLanguage.IRAQI else AiVoiceLanguage.ENGLISH)
+    }
+    var session by remember { mutableStateOf<SpeechSession?>(null) }
+    var voiceError by remember { mutableStateOf<Int?>(null) }
+    val listening = session != null
+
+    fun stopListening() {
+        session?.release()
+        session = null
+    }
+
+    // Google STT turns speech into text, then the text goes straight to the AI (Gemini or
+    // Anthropic, whichever Settings selects) exactly as if it had been typed. The final
+    // transcript stays in the field, so a misheard request can still be edited and resent.
+    fun startListening() {
+        voiceError = null
+        if (!SpeechRecognizer.isRecognitionAvailable(context)) {
+            voiceError = R.string.lib_ai_voice_unavailable
+            return
+        }
+        val newSession = SystemSpeechSession(context, voiceLanguage.tag)
+        session = newSession
+        scope.launch {
+            newSession.start(object : SpeechSessionListener {
+                override fun onPartialText(text: String) {
+                    prompt = text
+                }
+
+                override fun onFinalText(text: String) {
+                    prompt = text
+                    stopListening()
+                    onGenerate(text)
+                }
+
+                override fun onLevelChanged(level: Float) {}
+
+                override fun onError(kind: SpeechErrorKind, detail: String?) {
+                    stopListening()
+                    voiceError = when (kind) {
+                        SpeechErrorKind.NO_MATCH -> R.string.lib_ai_voice_no_match
+                        SpeechErrorKind.NETWORK -> R.string.lib_ai_voice_network
+                        SpeechErrorKind.PERMISSION -> R.string.lib_ai_voice_permission
+                        SpeechErrorKind.AUDIO, SpeechErrorKind.OTHER -> R.string.lib_ai_voice_failed
+                    }
+                }
+            })
+        }
+    }
+
+    val requestMic = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) startListening() else voiceError = R.string.lib_ai_voice_permission
+    }
+
+    DisposableEffect(Unit) { onDispose { session?.release() } }
+
+    AlertDialog(
+        onDismissRequest = { if (!generating) { stopListening(); onDismiss() } },
+        title = { Text(stringResource(R.string.lib_ai_dialog_title)) },
+        text = {
+            Column {
+                Text(stringResource(R.string.lib_ai_dialog_desc))
+                Spacer(Modifier.height(12.dp))
+                OutlinedTextField(
+                    value = prompt,
+                    onValueChange = { prompt = it },
+                    label = { Text(stringResource(R.string.lib_ai_dialog_label)) },
+                    enabled = !generating && !listening,
+                    trailingIcon = {
+                        IconButton(
+                            onClick = {
+                                when {
+                                    listening -> session?.stop()
+                                    ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
+                                        PackageManager.PERMISSION_GRANTED -> startListening()
+                                    else -> requestMic.launch(Manifest.permission.RECORD_AUDIO)
+                                }
+                            },
+                            enabled = !generating,
+                        ) {
+                            Icon(
+                                if (listening) Icons.Default.MicOff else Icons.Default.Mic,
+                                stringResource(if (listening) R.string.lib_ai_voice_stop else R.string.lib_ai_voice_start),
+                                tint = if (listening) MaterialTheme.colorScheme.error else LocalContentColor.current,
+                            )
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Spacer(Modifier.height(8.dp))
+                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    AiVoiceLanguage.entries.forEach { lang ->
+                        FilterChip(
+                            selected = voiceLanguage == lang,
+                            onClick = { voiceLanguage = lang },
+                            label = { Text(stringResource(lang.labelRes)) },
+                            enabled = !listening && !generating,
+                        )
+                        Spacer(Modifier.width(8.dp))
+                    }
+                }
+                if (listening) {
+                    Spacer(Modifier.height(4.dp))
+                    Text(stringResource(R.string.lib_ai_voice_listening), color = MaterialTheme.colorScheme.primary)
+                }
+                voiceError?.let {
+                    Spacer(Modifier.height(4.dp))
+                    Text(stringResource(it), color = MaterialTheme.colorScheme.error)
+                }
+                if (generating) {
+                    Spacer(Modifier.height(12.dp))
+                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                        CircularProgressIndicator(modifier = Modifier.size(20.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.lib_ai_generating))
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onGenerate(prompt) }, enabled = !generating && !listening && prompt.isNotBlank()) {
+                Text(stringResource(R.string.lib_ai_generate_action))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = { stopListening(); onDismiss() }, enabled = !generating) { Text(stringResource(R.string.common_cancel)) }
+        },
+    )
+}
+
+@Composable
+private fun WifiTriggerDialog(
+    shortcut: Shortcut,
+    existingSsid: String?,
+    onSet: (ssid: String) -> Unit,
+    onClear: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var ssid by remember { mutableStateOf(existingSsid.orEmpty()) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.lib_wifi_dialog_title, shortcut.name)) },
+        text = {
+            Column {
+                Text(stringResource(R.string.lib_wifi_dialog_desc))
+                Spacer(Modifier.height(12.dp))
+                OutlinedTextField(
+                    value = ssid,
+                    onValueChange = { ssid = it },
+                    label = { Text(stringResource(R.string.lib_wifi_ssid_label)) },
+                    singleLine = true,
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onSet(ssid) }, enabled = ssid.isNotBlank()) { Text(stringResource(R.string.common_set)) }
+        },
+        dismissButton = {
+            Row {
+                if (existingSsid != null) TextButton(onClick = onClear) { Text(stringResource(R.string.common_remove)) }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) }
+            }
+        },
+    )
+}
+
+@Composable
+private fun ScheduleDialog(
+    shortcut: Shortcut,
+    existing: TimeTrigger?,
+    onSet: (hour: Int, minute: Int) -> Unit,
+    onClear: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var hourText by remember { mutableStateOf((existing?.hour ?: 8).toString()) }
+    var minuteText by remember { mutableStateOf((existing?.minute ?: 0).toString().padStart(2, '0')) }
+    val hour = hourText.toIntOrNull()
+    val minute = minuteText.toIntOrNull()
+    val valid = hour != null && hour in 0..23 && minute != null && minute in 0..59
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.lib_schedule_dialog_title, shortcut.name)) },
+        text = {
+            Column {
+                Text(stringResource(R.string.lib_schedule_dialog_desc))
+                Spacer(Modifier.height(12.dp))
+                Row {
+                    OutlinedTextField(
+                        value = hourText,
+                        onValueChange = { hourText = it.filter(Char::isDigit).take(2) },
+                        label = { Text(stringResource(R.string.lib_hour_label)) },
+                        singleLine = true,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    OutlinedTextField(
+                        value = minuteText,
+                        onValueChange = { minuteText = it.filter(Char::isDigit).take(2) },
+                        label = { Text(stringResource(R.string.lib_minute_label)) },
+                        singleLine = true,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onSet(hour!!, minute!!) }, enabled = valid) { Text(stringResource(R.string.common_set)) }
+        },
+        dismissButton = {
+            Row {
+                if (existing != null) TextButton(onClick = onClear) { Text(stringResource(R.string.common_remove)) }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) }
+            }
+        },
+    )
+}

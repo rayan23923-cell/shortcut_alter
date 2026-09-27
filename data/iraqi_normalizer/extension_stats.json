@@ -1,0 +1,40 @@
+{
+  "new_intents": 162,
+  "intents_by_category": {
+    "safety": 30,
+    "calls": 14,
+    "messaging": 10,
+    "email": 7,
+    "productivity": 15,
+    "alarms": 9,
+    "volume": 4,
+    "phone_modes": 26,
+    "display": 2,
+    "device_info": 5,
+    "accessibility": 17,
+    "apps": 3,
+    "finance": 4,
+    "religion": 3,
+    "info": 2,
+    "media": 4,
+    "maps": 4,
+    "camera": 3
+  },
+  "intents_by_safety": {
+    "emergency_countdown": 13,
+    "none": 121,
+    "confirmation_recommended": 24,
+    "confirmation_required": 4
+  },
+  "utterances": 6463,
+  "split_sizes": {
+    "train": 5171,
+    "validation": 646,
+    "test": 646
+  },
+  "min_per_intent": 31,
+  "max_per_intent": 40,
+  "extra_patterns_for_existing_intents": 60,
+  "dropped_cross_intent_collisions": [],
+  "validation_status": "PASS"
+}

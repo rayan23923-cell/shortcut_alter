@@ -1,0 +1,568 @@
+<resources>
+    <string name="app_name">Shortcut Alter</string>
+    <string name="screenshot_service_description">Lets Shortcut Alter\'s \"Take Screenshot\" action capture the screen. Doesn\'t read screen content otherwise.</string>
+
+    <!-- i18n: shared/common chrome reused across screens. -->
+    <string name="common_ok">OK</string>
+    <string name="common_cancel">Cancel</string>
+    <string name="common_all">All</string>
+    <string name="common_run">Run</string>
+    <string name="common_edit">Edit</string>
+    <string name="common_more">More</string>
+    <string name="common_share">Share</string>
+    <string name="common_delete">Delete</string>
+    <string name="common_set">Set</string>
+    <string name="common_remove">Remove</string>
+    <string name="common_settings">Settings</string>
+
+    <!-- i18n: LibraryScreen chrome. -->
+    <string name="lib_title">Shortcuts</string>
+    <string name="lib_quick_run_toggle_desc">Run a shortcut by typing or saying its name from the notification shade</string>
+    <string name="lib_create_with_ai">Create with AI</string>
+    <string name="lib_widgets">Widgets</string>
+    <string name="lib_messages">Messages</string>
+    <string name="lib_import">Import shortcut</string>
+    <string name="lib_backup">Back up library</string>
+    <string name="lib_restore">Restore library</string>
+    <string name="lib_new_shortcut">New shortcut</string>
+    <string name="lib_search_placeholder">Search shortcuts...</string>
+    <string name="lib_empty">Tap + to build your first shortcut</string>
+    <string name="lib_no_match">No shortcuts match</string>
+    <string name="lib_import_failed_title">Import failed</string>
+    <string name="lib_trigger_setup_failed_title">Couldn\'t set up trigger</string>
+    <string name="lib_quick_run_failed_title">Couldn\'t turn on Quick Run</string>
+    <string name="lib_backup_failed_title">Backup failed</string>
+    <string name="lib_restore_confirm_title">Restore library?</string>
+    <string name="lib_restore_confirm_text">This replaces every shortcut currently in the app with the ones from the backup file you pick. This can\'t be undone.</string>
+    <string name="lib_restore_action">Restore</string>
+    <string name="lib_ai_failed_title">Couldn\'t create that shortcut</string>
+    <string name="lib_action_count">%1$d actions</string>
+    <string name="lib_menu_duplicate">Duplicate</string>
+    <string name="lib_menu_move_to_folder">Move to Folder</string>
+    <string name="lib_menu_voice_phrase_on">Voice Phrase ✓</string>
+    <string name="lib_menu_voice_phrase_off">Voice Phrase</string>
+    <string name="lib_menu_schedule">Schedule</string>
+    <string name="lib_menu_charge_start_on">On Charge Start ✓</string>
+    <string name="lib_menu_charge_start_off">Run on Charge Start</string>
+    <string name="lib_menu_charge_stop_on">On Charge Stop ✓</string>
+    <string name="lib_menu_charge_stop_off">Run on Charge Stop</string>
+    <string name="lib_menu_boot_on">On Boot ✓</string>
+    <string name="lib_menu_boot_off">Run on Boot</string>
+    <string name="lib_menu_wifi_on">On Wi-Fi Connect ✓</string>
+    <string name="lib_menu_wifi_off">Run on Wi-Fi Connect</string>
+    <string name="lib_menu_nfc_register">Register NFC Tag</string>
+    <string name="lib_menu_bt_connect_on">On Bluetooth Connect ✓</string>
+    <string name="lib_menu_bt_connect_off">Run on Bluetooth Connect</string>
+    <string name="lib_menu_bt_disconnect_on">On Bluetooth Disconnect ✓</string>
+    <string name="lib_menu_bt_disconnect_off">Run on Bluetooth Disconnect</string>
+    <string name="lib_menu_airplane_on_on">On Airplane Mode On ✓</string>
+    <string name="lib_menu_airplane_on_off">Run on Airplane Mode On</string>
+    <string name="lib_menu_airplane_off_on">On Airplane Mode Off ✓</string>
+    <string name="lib_menu_airplane_off_off">Run on Airplane Mode Off</string>
+    <string name="lib_menu_shake_on">On Shake ✓</string>
+    <string name="lib_menu_shake_off">Run on Shake</string>
+    <string name="lib_move_dialog_title">Move \"%1$s\" to folder</string>
+    <string name="lib_folder_name_label">Folder name (blank = no folder)</string>
+    <string name="lib_existing_folders">Existing folders</string>
+    <string name="lib_move_action">Move</string>
+    <string name="lib_voice_phrase_dialog_title">Voice phrase for \"%1$s\"</string>
+    <string name="lib_voice_phrase_dialog_desc">Say this instead of the shortcut\'s name to run it — the name still works too, this is just an extra alias (e.g. \"يلا نطلع\" for a shortcut actually named \"Leave for Work\").</string>
+    <string name="lib_voice_phrase_label">Voice phrase</string>
+    <string name="lib_ai_dialog_title">Create a shortcut with AI</string>
+    <string name="lib_ai_dialog_desc">Describe what you want in plain language — the app builds real steps from it, and opens them in the editor for you to review before saving.</string>
+    <string name="lib_ai_dialog_label">What should this shortcut do?</string>
+    <string name="lib_ai_generating">Generating…</string>
+    <string name="lib_ai_generate_action">Generate</string>
+    <string name="lib_ai_voice_start">Speak your request</string>
+    <string name="lib_ai_voice_stop">Stop listening</string>
+    <string name="lib_ai_voice_listening">Listening… speak now. It will be sent to the AI when you stop.</string>
+    <string name="lib_ai_voice_lang_iraqi">Iraqi Arabic</string>
+    <string name="lib_ai_voice_lang_english">English</string>
+    <string name="lib_ai_voice_unavailable">Google speech recognition isn\'t available on this phone.</string>
+    <string name="lib_ai_voice_no_match">Didn\'t catch that — tap the mic and try again.</string>
+    <string name="lib_ai_voice_network">Speech recognition needs an internet connection.</string>
+    <string name="lib_ai_voice_permission">Microphone permission is needed to speak your request.</string>
+    <string name="lib_ai_voice_failed">Speech recognition failed — tap the mic and try again.</string>
+    <string name="lib_wifi_dialog_title">Run \"%1$s\" on Wi-Fi connect</string>
+    <string name="lib_wifi_dialog_desc">Runs automatically whenever this device connects to the given network (only while the app is running — see docs/ROADMAP.md).</string>
+    <string name="lib_wifi_ssid_label">Network name (SSID)</string>
+    <string name="lib_schedule_dialog_title">Run \"%1$s\" daily</string>
+    <string name="lib_schedule_dialog_desc">Runs automatically at this time every day (approximate — see docs/ROADMAP.md).</string>
+    <string name="lib_hour_label">Hour (0-23)</string>
+    <string name="lib_minute_label">Minute (0-59)</string>
+
+    <!-- i18n: EditorScreen chrome. -->
+    <string name="editor_undo">Undo</string>
+    <string name="editor_redo">Redo</string>
+    <string name="editor_save">Save</string>
+    <string name="editor_add_action">Add action</string>
+    <string name="editor_drag_to_reorder">Drag to reorder</string>
+    <string name="editor_move_up">Move up</string>
+    <string name="editor_move_down">Move down</string>
+    <string name="editor_param_uses_previous">Uses the previous step\'s result</string>
+    <string name="editor_param_type_instead">Type a value instead</string>
+    <string name="editor_param_use_previous">Use the previous step\'s result</string>
+    <string name="editor_param_done">Done</string>
+
+    <!-- i18n: AppPickerDialog (apps.open_app's searchable app picker). -->
+    <string name="editor_pick_app">Pick an app</string>
+    <string name="app_picker_title">Choose App</string>
+    <string name="app_picker_search_placeholder">Search apps</string>
+    <string name="app_picker_no_matches">No apps match</string>
+
+    <!-- i18n: VoiceRunActivity chrome — the outcome text itself (VoiceMessages.kt) already
+         detects and matches the spoken command's own language; these are the fixed screen
+         labels shown before any speech is recognized, so they follow the device's own
+         Arabic/English setting like the rest of the app's UI chrome. -->
+    <string name="voice_needs_mic">Needs microphone access to listen</string>
+    <string name="voice_no_recognizer">No speech recognizer available on this device</string>
+    <string name="voice_offline_model_missing">Offline speech model isn\'t downloaded yet — go to Settings to download it, or switch back to the system recognizer</string>
+    <string name="voice_listening">Listening…</string>
+    <string name="voice_speak_now">Speak now clearly</string>
+    <string name="voice_preparing">Getting ready…</string>
+
+    <!-- i18n: MessagesScreen chrome. -->
+    <string name="messages_title">Messages</string>
+    <string name="messages_add_rule">Add rule</string>
+    <string name="messages_empty">Tap + to run a shortcut whenever a matching notification arrives\n(WhatsApp, SMS, Instagram — any app) — even while the screen is locked.</string>
+    <string name="messages_deleted_shortcut">(deleted shortcut)</string>
+    <string name="messages_rule_app">app: %1$s</string>
+    <string name="messages_rule_contains">contains: \"%1$s\"</string>
+    <string name="messages_rule_every_notification">Every notification</string>
+    <string name="messages_dialog_title_add">Run a shortcut on notification</string>
+    <string name="messages_dialog_title_edit">Edit rule</string>
+    <string name="messages_dialog_desc">Runs automatically when a matching notification arrives — even while the screen is locked. Needs \"Notification access\", a special permission granted from Settings, not a runtime dialog.</string>
+    <string name="messages_access_not_granted">Notification access isn\'t granted yet.</string>
+    <string name="messages_create_shortcut_first">Create a shortcut first.</string>
+    <string name="messages_shortcut_label">Shortcut</string>
+    <string name="messages_app_package_label">App package (optional, e.g. com.whatsapp)</string>
+    <string name="messages_contains_text_label">Contains text (optional)</string>
+    <string name="messages_no_filter_warning">With no filter, this fires on every notification on the device.</string>
+
+    <!-- i18n: WidgetsScreen chrome. -->
+    <string name="widgets_title">Widgets</string>
+    <string name="widgets_my_widgets">My Widgets</string>
+    <string name="widgets_add_a_widget">Add a Widget</string>
+    <string name="widgets_count_one">1 widget</string>
+    <string name="widgets_count_other">%1$d widgets</string>
+    <string name="widgets_add">Add</string>
+    <string name="widgets_add_failed">Couldn\'t add \"%1$s\"</string>
+    <string name="widgets_add_failed_title">Couldn\'t add widget</string>
+    <string name="widgets_unavailable">This widget is no longer available</string>
+
+    <!-- i18n: QuickRunOutcome notification/dialog text, shared by QuickRunReceiver's
+         notification and TypeRunActivity's dialog (kept byte-for-byte identical between the
+         two on purpose — see QuickRunOutcomeText.kt). -->
+    <string name="quickrun_ran">Ran \"%1$s\"</string>
+    <string name="quickrun_queued">Will run \"%1$s\" once you unlock</string>
+    <string name="quickrun_no_match">No single shortcut matches \"%1$s\"</string>
+    <string name="quickrun_dialog_title">Run a shortcut</string>
+    <string name="quickrun_dialog_label">Shortcut name</string>
+
+    <!-- i18n: RunHost.kt chrome (run-time prompt dialogs + result banner/dialog). -->
+    <string name="run_choose_default">Choose</string>
+    <string name="run_yes">Yes</string>
+    <string name="run_result">Result</string>
+    <string name="run_dismiss">Dismiss</string>
+
+    <!-- i18n: IconPickerDialog chrome. -->
+    <string name="icon_picker_title">Choose Icon</string>
+    <string name="icon_picker_color">Color</string>
+    <string name="icon_picker_icon">Icon</string>
+    <string name="icon_picker_done">Done</string>
+
+    <!-- i18n: widget-host activities chrome. -->
+    <string name="widget_config_pick_shortcut">Choose a shortcut for this widget</string>
+    <string name="tile_picker_run_shortcut">Run a shortcut</string>
+    <string name="run_shortcut_gone">That shortcut no longer exists</string>
+    <string name="run_shortcut_failed_toast">%1$s failed: %2$s</string>
+
+    <!-- i18n: FloatingButtonService's persistent notification chrome. -->
+    <string name="floating_button_channel_name">Floating Button</string>
+    <string name="floating_button_notif_title">Floating shortcut button is on</string>
+    <string name="floating_button_notif_text">Drag it anywhere; tap to type, say, or record a voice note, or hold it down to talk right away</string>
+
+    <!-- i18n: QuickRunNotification's persistent notification chrome. -->
+    <string name="quickrun_channel_name">Quick Run</string>
+    <string name="quickrun_notif_type_label">Shortcut name</string>
+    <string name="quickrun_notif_type_action">Type</string>
+    <string name="quickrun_notif_say_action">Say</string>
+    <string name="quickrun_notif_title">Run a shortcut</string>
+    <string name="quickrun_notif_default_text">Type or say a shortcut\'s name</string>
+
+    <!-- i18n: VoiceNoteRecordingService's two notification channels. -->
+    <string name="voice_note_recording_channel">Voice note recording</string>
+    <string name="voice_note_recording_title">Recording voice note…</string>
+    <string name="voice_note_recording_text">Tap the floating button again, or Stop below, to finish</string>
+    <string name="voice_note_stop_action">Stop</string>
+    <string name="voice_note_saved_channel">Voice note saved</string>
+    <string name="voice_note_saved_title">Voice note saved</string>
+
+    <!-- i18n: NotificationActions' interaction.notify channel (shown in system Settings >
+         App notifications, not in this app's own UI). -->
+    <string name="notif_channel_shortcuts_name">Shortcuts</string>
+
+    <!-- i18n: ShareReceiverActivity chrome. -->
+    <string name="share_pick_shortcut">Run a shortcut with this text</string>
+
+    <!-- i18n: bottom navigation bar labels (NavGraph.kt). -->
+    <string name="nav_home">Home</string>
+    <string name="nav_shortcuts">Shortcuts</string>
+    <string name="nav_more">More</string>
+
+    <!-- i18n: HeadsetButtonService's persistent notification. -->
+    <string name="headset_button_channel">Headset Button</string>
+    <string name="headset_button_notif_text">Hold the headset button to run a shortcut by voice</string>
+
+    <!-- i18n: ShakeDetectorService's persistent notification. -->
+    <string name="shake_trigger_channel">Shake Trigger</string>
+    <string name="shake_trigger_notif_text">Listening for a shake to run your shortcut</string>
+
+    <!-- i18n: MainActivity's NFC-registration toast. -->
+    <string name="nfc_tag_registered">NFC tag registered</string>
+
+    <!-- i18n: ShortcutWidgetProvider's unconfigured-widget placeholder label. -->
+    <string name="widget_tap_to_set_up">Tap to set up</string>
+
+    <!-- i18n: ShortcutDetailScreen chrome. -->
+    <string name="detail_title">Shortcut Details</string>
+    <string name="detail_deleted">This shortcut was deleted</string>
+    <string name="detail_actions_header">Actions</string>
+    <string name="detail_no_actions">No actions yet</string>
+    <string name="detail_run">Run Shortcut</string>
+
+    <!-- i18n: OnboardingScreen chrome. -->
+    <string name="onboarding_app_name">My Shortcuts</string>
+    <string name="onboarding_subtitle">Voice commands for an easier life</string>
+    <string name="onboarding_body">Use your voice to run your shortcuts and get things done quickly and easily.</string>
+    <string name="onboarding_start">Start Now</string>
+
+    <!-- i18n: SettingsScreen chrome. -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_section_voice_language">Voice &amp; Language</string>
+    <string name="settings_section_appearance">Appearance</string>
+    <string name="settings_section_general">General</string>
+    <string name="voice_catalog_title">Supported voice commands</string>
+    <string name="settings_voice_catalog_desc">Browse every recognized command and its Iraqi-dialect phrasings.</string>
+    <string name="voice_catalog_search_label">Search commands or phrasings</string>
+    <string name="voice_catalog_count">Showing %1$d of %2$d commands</string>
+    <string name="voice_catalog_pattern_count">%1$s · %2$d phrasings</string>
+
+    <string name="settings_border_style_title">Listening border style</string>
+    <string name="settings_border_style_desc">The color of the ring shown around the screen edge while listening.</string>
+    <string name="settings_border_width_title">Listening border width</string>
+    <string name="settings_border_width_desc">How thick the ring gets at full voice volume — up to %1$s cm.</string>
+    <string name="settings_shake_title">Shake sensitivity</string>
+    <string name="settings_shake_desc">How hard the device needs to be shaken to run its assigned shortcut — lower is more sensitive. Currently %1$sG.</string>
+    <string name="settings_fuzzy_title">Predictive text detection level</string>
+    <string name="settings_fuzzy_desc">How loosely a spoken or typed name has to match a shortcut\'s real name — higher forgives more mis-transcription, at the cost of more mistaken matches. Currently: %1$s.</string>
+    <string name="settings_fuzzy_strict">Strict</string>
+    <string name="settings_fuzzy_balanced">Balanced</string>
+    <string name="settings_fuzzy_loose">Loose</string>
+    <string name="settings_fuzzy_very_loose">Very loose</string>
+    <string name="settings_tts_voice_title">Spoken feedback voice</string>
+    <string name="settings_tts_voice_desc">The voice used to speak a voice command\'s result out loud.</string>
+    <string name="settings_tts_rate_title">Speech rate</string>
+    <string name="settings_tts_rate_desc">How fast the spoken feedback talks — %1$sx.</string>
+    <string name="settings_tts_pitch_title">Speech pitch</string>
+    <string name="settings_tts_pitch_desc">How high or low the spoken feedback sounds — %1$sx.</string>
+    <string name="settings_headset_title">Voice command via headset button</string>
+    <string name="settings_headset_desc">Hold the headset\'s play/pause or hook button to run a shortcut by voice, the same as long-pressing the floating button. Only catches the button reliably when nothing else is actively playing audio.</string>
+    <string name="settings_voice_packs_title">Voice command language packs</string>
+    <string name="settings_voice_packs_desc">Which languages/dialects a typed or spoken shortcut name is matched against.</string>
+
+    <string name="settings_speech_engine_title">Speech recognition</string>
+    <string name="settings_speech_engine_desc">How your voice is turned into text when you use a voice command.</string>
+    <string name="speech_engine_system">System (may need internet)</string>
+    <string name="speech_engine_vosk_offline">Local (Vosk) — works offline</string>
+    <string name="speech_engine_whisper_offline">Local (Whisper) — works offline</string>
+    <string name="settings_vosk_language_title">Offline model language</string>
+    <string name="settings_vosk_language_desc">Download a small speech model once to recognize this language with no internet connection.</string>
+    <string name="settings_whisper_model_title">Whisper model size</string>
+    <string name="settings_whisper_model_desc">Download a Whisper model once — bigger models are more accurate but slower to transcribe with.</string>
+    <string name="offline_model_size_hint">~%1$d MB</string>
+    <string name="offline_model_download">Download</string>
+    <string name="offline_model_delete">Delete</string>
+    <string name="offline_model_downloaded">Downloaded</string>
+    <string name="offline_model_downloading">Downloading…</string>
+    <string name="settings_theme_title">Theme</string>
+    <string name="settings_theme_desc">Follow the system setting, or force light/dark mode.</string>
+    <string name="settings_floating_button_title">Floating shortcut button</string>
+    <string name="settings_floating_button_desc">A draggable bubble you can put anywhere on screen, in any app — like iPhone\'s AssistiveTouch — to type or say a shortcut\'s name.</string>
+    <string name="settings_screenshot_title">Screenshot access</string>
+    <string name="settings_screenshot_desc">Lets the \"Take Screenshot\" action capture the screen.</string>
+    <string name="settings_not_enabled_yet">Not turned on yet.</string>
+    <string name="settings_open_settings">Open Settings</string>
+    <string name="settings_ringer_title">Ringer access</string>
+    <string name="settings_ringer_desc">Lets the \"Set Ringer Mode\" action switch between silent/vibrate/normal.</string>
+    <string name="settings_ai_provider_title">AI provider</string>
+    <string name="settings_ai_provider_anthropic">Anthropic</string>
+    <string name="settings_ai_provider_gemini">Google Gemini (free)</string>
+    <string name="settings_ai_provider_anthropic_desc">Paid API usage — you\'ll need a payment method on your Anthropic account.</string>
+    <string name="settings_ai_provider_gemini_desc">Free — generate a key at aistudio.google.com/apikey with just a Google account, no payment method needed.</string>
+    <string name="settings_ai_key_title">API key</string>
+    <string name="settings_ai_key_desc">Needed for \"Create with AI\" on the shortcuts screen (and the dialect fallback/image description features). There\'s no server for this app, so your request text is sent directly to the provider above using this key, at your own usage cost.</string>
+    <string name="settings_ai_key_label_new">New key (leave blank to keep current)</string>
+    <string name="settings_ai_key_label">API key</string>
+    <string name="settings_save">Save</string>
+    <string name="settings_key_saved">A key is saved.</string>
+    <string name="settings_floating_button_error_title">Couldn\'t turn on the floating button</string>
+
+    <string name="settings_section_emergency">Emergency</string>
+    <string name="settings_emergency_desc">Say \"طوارئ\" (or \"SOS\") to call and/or message the contacts below immediately — no confirmation prompt, since the trigger phrase itself is the confirmation.</string>
+    <string name="settings_emergency_message_caveat">The message opens pre-filled in your Messages app rather than sending silently — Google Play only allows silent SMS sending for an app\'s default SMS handler, which this app isn\'t. One tap to actually send.</string>
+    <string name="settings_emergency_number_label">Emergency number</string>
+    <string name="settings_emergency_message_label">Emergency message</string>
+    <string name="settings_emergency_call_title">Call the emergency number</string>
+    <string name="settings_emergency_message_toggle_title">Message the emergency number</string>
+    <string name="settings_emergency_favorites_title">Also message favorite contacts</string>
+    <string name="settings_emergency_favorites_desc">Every contact marked as a favorite (star) gets the same message.</string>
+    <string name="settings_emergency_location_title">Include my current location</string>
+    <string name="settings_emergency_permissions_title">Emergency permissions (call, contacts, location)</string>
+    <string name="settings_emergency_grant_permissions">Grant</string>
+
+    <!-- i18n: small setting enum labels (VoiceBorderStyle/TtsVoiceGender/AppThemeMode). -->
+    <string name="enum_voice_border_rainbow">Rainbow</string>
+    <string name="enum_voice_border_purple">Purple</string>
+    <string name="enum_voice_border_ocean">Ocean</string>
+    <string name="enum_tts_gender_default">Default</string>
+    <string name="enum_tts_gender_male">Male</string>
+    <string name="enum_tts_gender_female">Female</string>
+    <string name="enum_theme_auto">Automatic</string>
+    <string name="enum_theme_light">Light</string>
+    <string name="enum_theme_dark">Dark</string>
+
+    <!-- i18n: MoreScreen chrome. -->
+    <string name="more_title">More</string>
+    <string name="more_messages_desc">Run a shortcut when a matching notification arrives</string>
+
+    <!-- i18n: HomeScreen chrome. -->
+    <string name="home_title">Shortcuts</string>
+    <string name="home_quick_shortcuts">Quick Shortcuts</string>
+    <string name="home_see_all">See All</string>
+    <string name="home_no_shortcuts">No shortcuts yet — create one from the Shortcuts tab</string>
+    <string name="home_recent_commands">Recent Commands</string>
+    <string name="home_recent_empty">Commands you run show up here</string>
+    <string name="home_shortcut_failed">Shortcut failed</string>
+    <string name="home_press_and_talk">Press and Talk</string>
+    <string name="home_press_and_talk_hint">Say a command like: open the camera</string>
+    <string name="home_time_now">now</string>
+    <string name="home_time_min_ago">%1$d min ago</string>
+    <string name="home_time_hr_ago">%1$d hr ago</string>
+    <string name="home_time_d_ago">%1$d d ago</string>
+
+    <!-- i18n: ActionPickerScreen chrome. -->
+    <string name="picker_title">Add Action</string>
+    <string name="picker_search_placeholder">Search actions</string>
+    <string name="picker_no_matches">No actions match \"%1$s\"</string>
+    <string name="picker_recent">Recent</string>
+    <string name="picker_category_all">All</string>
+    <string name="picker_tip_footer">You can add more than one action to build a complete shortcut</string>
+    <string name="action_back">Back</string>
+
+    <!-- i18n: ActionCategory display names (see ActionCatalogLocalization.kt). -->
+    <string name="cat_scripting">Scripting</string>
+    <string name="cat_variables">Variables</string>
+    <string name="cat_data">Data</string>
+    <string name="cat_text">Text</string>
+    <string name="cat_math">Math</string>
+    <string name="cat_interaction">Interaction</string>
+    <string name="cat_web">Web</string>
+    <string name="cat_apps">Apps</string>
+    <string name="cat_device">Device</string>
+    <string name="cat_communication">Communication</string>
+
+    <!-- i18n: action catalog titles/descriptions (see ActionCatalogLocalization.kt), keyed by
+         each ActionDefinition\'s stable `type` string with dots turned to underscores. English
+         here is the same text ActionDefinition itself already carries (the canonical
+         fallback) — this file exists so values-ar/strings.xml can override it per locale. -->
+    <string name="act_control_if_title">If</string>
+    <string name="act_control_if_desc">Runs the enclosed actions only when the condition holds.</string>
+    <string name="act_control_repeat_title">Repeat</string>
+    <string name="act_control_repeat_desc">Runs the enclosed actions a number of times. {{repeat_index}} starts at 1.</string>
+    <string name="act_control_repeat_each_title">Repeat with Each</string>
+    <string name="act_control_repeat_each_desc">Runs the enclosed actions once per item. Use {{repeat_item}} and {{repeat_index}}.</string>
+    <string name="act_control_stop_title">Stop Shortcut</string>
+    <string name="act_control_stop_desc">Ends the shortcut immediately.</string>
+    <string name="act_control_otherwise_title">Otherwise</string>
+    <string name="act_control_otherwise_desc">Actions run when the If condition is false.</string>
+    <string name="act_control_end_if_title">End If</string>
+    <string name="act_control_end_if_desc">Closes an If block.</string>
+    <string name="act_control_end_repeat_title">End Repeat</string>
+    <string name="act_control_end_repeat_desc">Closes a Repeat block.</string>
+
+    <string name="act_text_text_title">Text</string>
+    <string name="act_text_text_desc">Passes the text to the next action.</string>
+    <string name="act_text_replace_title">Replace Text</string>
+    <string name="act_text_replace_desc">Replaces every occurrence of a string.</string>
+    <string name="act_text_case_title">Change Case</string>
+    <string name="act_text_case_desc">Converts text to upper, lower or title case.</string>
+    <string name="act_text_split_title">Split Text</string>
+    <string name="act_text_split_desc">Splits text into a list. Leave separator empty for new lines.</string>
+    <string name="act_text_combine_title">Combine Text</string>
+    <string name="act_text_combine_desc">Joins a list into one text.</string>
+    <string name="act_variable_set_title">Set Variable</string>
+    <string name="act_variable_set_desc">Stores a value; read it later with {{name}}.</string>
+    <string name="act_variable_add_title">Add to Variable</string>
+    <string name="act_variable_add_desc">Appends a value to a list variable.</string>
+    <string name="act_variable_get_title">Get Variable</string>
+    <string name="act_variable_get_desc">Outputs the value of a variable.</string>
+    <string name="act_list_count_title">Count</string>
+    <string name="act_list_count_desc">Counts the items in a list.</string>
+    <string name="act_math_calculate_title">Calculate</string>
+    <string name="act_math_calculate_desc">Evaluates an expression such as ({{input}} + 2) * 3.</string>
+    <string name="act_math_random_title">Random Number</string>
+    <string name="act_math_random_desc">A random whole number between min and max (inclusive).</string>
+    <string name="act_date_current_title">Current Date</string>
+    <string name="act_date_current_desc">The current date/time, formatted.</string>
+    <string name="act_scripting_wait_title">Wait</string>
+    <string name="act_scripting_wait_desc">Pauses the shortcut.</string>
+    <string name="act_scripting_comment_title">Comment</string>
+    <string name="act_scripting_comment_desc">A note for yourself; does nothing.</string>
+    <string name="act_scripting_run_shortcut_title">Run Shortcut</string>
+    <string name="act_scripting_run_shortcut_desc">Runs another shortcut by name (or id) and returns its output.</string>
+    <string name="act_interaction_show_result_title">Show Result</string>
+    <string name="act_interaction_show_result_desc">Shows a value in a dialog.</string>
+    <string name="act_interaction_ask_title">Ask for Input</string>
+    <string name="act_interaction_ask_desc">Asks the user to type something.</string>
+    <string name="act_interaction_choose_title">Choose from List</string>
+    <string name="act_interaction_choose_desc">Lets the user pick one item.</string>
+
+    <string name="act_text_match_regex_title">Match Text</string>
+    <string name="act_text_match_regex_desc">Finds every match of a regular expression in the text, as a list.</string>
+    <string name="act_text_base64_encode_title">Base64 Encode</string>
+    <string name="act_text_base64_encode_desc">Encodes text as Base64.</string>
+    <string name="act_text_base64_decode_title">Base64 Decode</string>
+    <string name="act_text_base64_decode_desc">Decodes Base64 text.</string>
+    <string name="act_text_url_encode_title">URL Encode</string>
+    <string name="act_text_url_encode_desc">Percent-encodes text for use in a URL.</string>
+    <string name="act_text_url_decode_title">URL Decode</string>
+    <string name="act_text_url_decode_desc">Reverses percent-encoding in text.</string>
+    <string name="act_text_extract_title">Extract from Text</string>
+    <string name="act_text_extract_desc">Pulls every URL, email address, or phone number out of free-form text, as a list.</string>
+
+    <string name="act_data_parse_json_title">Get Dictionary from JSON</string>
+    <string name="act_data_parse_json_desc">Parses JSON text into a dictionary (or list) later steps can read fields from.</string>
+    <string name="act_data_get_value_title">Get Dictionary Value</string>
+    <string name="act_data_get_value_desc">Reads one field from a dictionary by key (dot-separated for nested fields, e.g. \"user.address.city\"; a number segment indexes into a list).</string>
+    <string name="act_data_set_value_title">Set Dictionary Value</string>
+    <string name="act_data_set_value_desc">Builds a dictionary from \"key=value\" pairs, one per line.</string>
+
+    <string name="act_location_maps_link_title">Get Maps Link</string>
+    <string name="act_location_maps_link_desc">Builds a Google Maps link for an address or \"latitude,longitude\" pair.</string>
+    <string name="act_location_directions_link_title">Get Directions Link</string>
+    <string name="act_location_directions_link_desc">Builds a Google Maps directions link to a destination, optionally from a given origin.</string>
+
+    <string name="act_device_set_volume_title">Set Volume</string>
+    <string name="act_device_set_volume_desc">Sets the media volume, 0-100%.</string>
+    <string name="act_device_get_volume_title">Get Volume</string>
+    <string name="act_device_get_volume_desc">The current media volume, 0-100%.</string>
+    <string name="act_device_set_ringer_mode_title">Set Ringer Mode</string>
+    <string name="act_device_set_ringer_mode_desc">Switches the ringer between silent, vibrate, and normal.</string>
+    <string name="act_communication_get_contact_title">Get Contact\'s Number</string>
+    <string name="act_communication_get_contact_desc">Looks up a contact\'s phone number by name.</string>
+    <string name="act_communication_add_favorite_title">Add Contact to Favorites</string>
+    <string name="act_communication_add_favorite_desc">Marks a contact as a favorite, by name.</string>
+    <string name="act_communication_block_number_title">Block Phone Number</string>
+    <string name="act_communication_block_number_desc">Blocks calls and texts from a phone number.</string>
+    <string name="act_communication_unblock_number_title">Unblock Phone Number</string>
+    <string name="act_communication_unblock_number_desc">Removes a phone number from the block list.</string>
+    <string name="act_communication_call_title">Call</string>
+    <string name="act_communication_call_desc">Places a phone call.</string>
+    <string name="act_tasks_add_title">Add Task</string>
+    <string name="act_tasks_add_desc">Adds a to-do item.</string>
+    <string name="act_notes_add_title">Add Note</string>
+    <string name="act_notes_add_desc">Saves a text note.</string>
+    <string name="act_device_battery_level_title">Get Battery Level</string>
+    <string name="act_device_battery_level_desc">The battery percentage, 0-100.</string>
+    <string name="act_device_is_charging_title">Is Charging</string>
+    <string name="act_device_is_charging_desc">Whether the device is currently plugged in and charging.</string>
+    <string name="act_text_translate_title">Translate Text</string>
+    <string name="act_text_translate_desc">Translates text to another language, on-device.</string>
+    <string name="act_device_set_alarm_title">Set Alarm</string>
+    <string name="act_device_set_alarm_desc">Adds an alarm in the Clock app.</string>
+    <string name="act_device_set_timer_title">Set Timer</string>
+    <string name="act_device_set_timer_desc">Starts a timer in the Clock app.</string>
+    <string name="act_media_pick_photo_title">Choose Photo</string>
+    <string name="act_media_pick_photo_desc">Lets the user pick a photo from their library.</string>
+    <string name="act_media_save_to_gallery_title">Save to Photos</string>
+    <string name="act_media_save_to_gallery_desc">Saves an image into the device\'s Photos gallery.</string>
+    <string name="act_media_resize_image_title">Resize Image</string>
+    <string name="act_media_resize_image_desc">Resizes an image to the given width and height, in pixels.</string>
+    <string name="act_media_rotate_image_title">Rotate Image</string>
+    <string name="act_media_rotate_image_desc">Rotates an image clockwise by the given number of degrees.</string>
+    <string name="act_media_crop_image_title">Crop Image</string>
+    <string name="act_media_crop_image_desc">Crops an image to a box given as fractions (0-1) of its width/height.</string>
+    <string name="act_media_convert_image_format_title">Convert Image</string>
+    <string name="act_media_convert_image_format_desc">Converts an image to PNG, JPEG, or WEBP.</string>
+    <string name="act_device_take_screenshot_title">Take Screenshot</string>
+    <string name="act_device_take_screenshot_desc">Captures the current screen.</string>
+    <string name="act_web_open_url_title">Open URL</string>
+    <string name="act_web_open_url_desc">Opens a link in the browser.</string>
+    <string name="act_web_share_title">Share</string>
+    <string name="act_web_share_desc">Opens the system share sheet.</string>
+    <string name="act_web_get_contents_title">Get Contents of URL</string>
+    <string name="act_web_get_contents_desc">Fetches a URL and returns the response body as text.</string>
+    <string name="act_apps_open_app_title">Open App</string>
+    <string name="act_apps_open_app_desc">Opens another installed app by its name (e.g. \"WhatsApp\") or exact package name.</string>
+    <string name="act_weather_current_title">Get Current Weather</string>
+    <string name="act_weather_current_desc">Fetches the current weather for a latitude/longitude, as a dictionary (temperature/humidity/wind_speed/condition).</string>
+    <string name="act_weather_forecast_title">Get Weather Forecast</string>
+    <string name="act_weather_forecast_desc">Fetches a multi-day forecast for a latitude/longitude, as a list of dictionaries (date/high/low/condition).</string>
+    <string name="act_media_record_audio_title">Record Audio</string>
+    <string name="act_media_record_audio_desc">Records audio for a fixed duration, then lets the user pick where to save it.</string>
+    <string name="act_media_speak_text_title">Speak Text</string>
+    <string name="act_media_speak_text_desc">Reads text aloud, optionally in a specific installed voice (see media.list_voices for names) and rate/pitch.</string>
+    <string name="act_media_list_voices_title">List Speaker Voices</string>
+    <string name="act_media_list_voices_desc">Lists the names of every voice installed for text-to-speech, for picking one in media.speak_text\'s Voice Name field.</string>
+    <string name="act_device_wifi_panel_title">Wi-Fi Panel</string>
+    <string name="act_device_wifi_panel_desc">Opens the quick Wi-Fi settings panel.</string>
+    <string name="act_device_bluetooth_panel_title">Bluetooth Panel</string>
+    <string name="act_device_bluetooth_panel_desc">Prompts to turn Bluetooth on.</string>
+    <string name="act_location_geocode_title">Get Address from Input</string>
+    <string name="act_location_geocode_desc">Looks up an address\'s coordinates, as a dictionary with lat/lng/address.</string>
+    <string name="act_calendar_add_event_title">Add New Event</string>
+    <string name="act_calendar_add_event_desc">Adds an event to the device\'s default writable calendar.</string>
+    <string name="act_calendar_find_events_title">Find Events</string>
+    <string name="act_calendar_find_events_desc">Finds calendar events between two times, as a list of dictionaries (title/start/end/location).</string>
+    <string name="act_file_pick_title">Get File</string>
+    <string name="act_file_pick_desc">Lets the user pick a text file and returns its contents.</string>
+    <string name="act_file_save_title">Save File</string>
+    <string name="act_file_save_desc">Lets the user pick where to save text as a file.</string>
+    <string name="act_file_make_pdf_title">Make PDF</string>
+    <string name="act_file_make_pdf_desc">Builds a simple text PDF and lets the user pick where to save it.</string>
+    <string name="act_file_zip_title">Make Archive</string>
+    <string name="act_file_zip_desc">Zips text into a single-entry archive and lets the user pick where to save it.</string>
+    <string name="act_file_unzip_title">Extract Archive</string>
+    <string name="act_file_unzip_desc">Lets the user pick a .zip file and returns the first text entry inside it.</string>
+    <string name="act_device_run_intent_title">Run Intent</string>
+    <string name="act_device_run_intent_desc">Starts another app via an explicit Android Intent — action, package/component, data, and extras.</string>
+    <string name="act_interaction_notify_title">Show Notification</string>
+    <string name="act_interaction_notify_desc">Posts a notification.</string>
+    <string name="act_device_set_brightness_title">Set Brightness</string>
+    <string name="act_device_set_brightness_desc">Sets the screen brightness, 0-100%.</string>
+    <string name="act_media_recognize_text_title">Extract Text from Image</string>
+    <string name="act_media_recognize_text_desc">Reads text out of an image (OCR) — chain this after Take Photo.</string>
+    <string name="act_media_scan_barcode_title">Scan QR/Barcode</string>
+    <string name="act_media_scan_barcode_desc">Decodes a QR code or barcode from an image — chain this after Take Photo.</string>
+    <string name="act_device_take_photo_title">Take Photo</string>
+    <string name="act_device_take_photo_desc">Opens the Camera app and returns the photo taken.</string>
+    <string name="act_media_generate_qr_code_title">Generate QR Code</string>
+    <string name="act_media_generate_qr_code_desc">Encodes text as a QR code image.</string>
+    <string name="act_device_get_location_title">Get Current Location</string>
+    <string name="act_device_get_location_desc">The device\'s last known location, as \"latitude,longitude\".</string>
+    <string name="act_communication_send_sms_title">Send Message</string>
+    <string name="act_communication_send_sms_desc">Opens Messages with the text pre-filled to a recipient.</string>
+    <string name="act_communication_send_email_title">Send Email</string>
+    <string name="act_communication_send_email_desc">Opens Mail with a message pre-filled.</string>
+    <string name="act_device_torch_title">Set Flashlight</string>
+    <string name="act_device_torch_desc">Turns the flashlight on or off.</string>
+    <string name="act_device_vibrate_title">Vibrate</string>
+    <string name="act_device_vibrate_desc">Vibrates the device.</string>
+    <string name="act_device_copy_title">Copy to Clipboard</string>
+    <string name="act_device_copy_desc">Copies text to the clipboard.</string>
+    <string name="act_device_paste_title">Get Clipboard</string>
+    <string name="act_device_paste_desc">Reads the current clipboard text.</string>
+    <string name="act_vision_describe_image_title">Describe Image</string>
+    <string name="act_vision_describe_image_desc">Uses AI to describe what\'s in an image, in plain language.</string>
+</resources>

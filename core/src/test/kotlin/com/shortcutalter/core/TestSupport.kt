@@ -4,6 +4,7 @@ import com.shortcutalter.core.actions.CoreActions
 import com.shortcutalter.core.engine.ActionRegistry
 import com.shortcutalter.core.engine.ControlFlow
 import com.shortcutalter.core.engine.UserInteraction
+import com.shortcutalter.core.engine.Value
 import com.shortcutalter.core.model.ActionStep
 import com.shortcutalter.core.model.Shortcut
 
@@ -11,14 +12,23 @@ class FakeInteraction(
     private val answers: ArrayDeque<String?> = ArrayDeque(),
     private val choices: ArrayDeque<Int?> = ArrayDeque(),
 ) : UserInteraction {
+    /** Text form of everything shown, for tests that don't care about image vs. text. */
     val shown = mutableListOf<String>()
+    val shownValues = mutableListOf<Value>()
 
-    override suspend fun showResult(title: String, text: String) {
-        shown += text
+    override suspend fun showResult(title: String, value: Value) {
+        shownValues += value
+        shown += value.asText()
     }
 
     override suspend fun askForInput(prompt: String, defaultValue: String) = answers.removeFirst()
     override suspend fun chooseFromList(prompt: String, items: List<String>) = choices.removeFirst()
+
+    /** No `:core` action is ever `sensitive` (only a handful of `:app` platform actions
+     * are), so no existing test exercises this — defaults to approving, overridable via
+     * [confirmAnswer] for the one that will. */
+    var confirmAnswer: Boolean = true
+    override suspend fun confirm(title: String, detail: String) = confirmAnswer
 }
 
 val registry = ActionRegistry(CoreActions.all)

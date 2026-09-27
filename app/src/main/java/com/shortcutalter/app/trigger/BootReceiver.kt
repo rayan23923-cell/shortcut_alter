@@ -1,0 +1,42 @@
+package com.shortcutalter.app.trigger
+
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import com.shortcutalter.app.ShortcutAlterApp
+import com.shortcutalter.app.widget.HeadlessUserInteraction
+import com.shortcutalter.core.engine.Value
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+
+/**
+ * Fires on `ACTION_BOOT_COMPLETED` for two independent reasons: re-arming every enabled
+ * [com.shortcutalter.core.model.TimeTrigger] (`AlarmManager` alarms don't survive a
+ * reboot), and running whichever shortcut is assigned (see [BootTriggerStore]) as the
+ * user-facing "run this on startup" trigger — unrelated to each other, just sharing the
+ * one broadcast both need to react to.
+ */
+class BootReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action != Intent.ACTION_BOOT_COMPLETED) return
+        val container = (context.applicationContext as ShortcutAlterApp).container
+
+        container.timeTriggerRepository.triggers.value
+            .filter { it.enabled }
+            .forEach { container.timeTriggerScheduler.schedule(it) }
+
+        val shortcutId = BootTriggerStore(context).get() ?: return
+        val pendingResult = goAsync()
+        CoroutineScope(Dispatchers.Default).launch {
+            try {
+                val shortcut = container.repository.get(shortcutId)
+                if (shortcut != null) {
+                    container.runner.run(shortcut, HeadlessUserInteraction(context), Value.Empty)
+                }
+            } finally {
+                pendingResult.finish()
+            }
+        }
+    }
+}
