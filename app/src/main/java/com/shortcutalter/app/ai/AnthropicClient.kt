@@ -28,7 +28,7 @@ object AnthropicClient {
     // parse every real response the exact same way, just not yet hit in practice.
     private val JSON = Json { ignoreUnknownKeys = true }
 
-    class AnthropicException(message: String) : Exception(message)
+    class AnthropicException(message: String, val offline: Boolean = false) : Exception(message)
 
     /** Blocking — callers run this on `Dispatchers.IO` themselves (same convention as
      * `WebActions.getContents`). Returns the first text content block's text; throws
@@ -107,11 +107,11 @@ object AnthropicClient {
             }
             return parsed.content.firstOrNull { it.type == "text" }?.text.orEmpty()
         } catch (e: UnknownHostException) {
-            throw AnthropicException("No internet connection")
+            throw AnthropicException("No internet connection", offline = true)
         } catch (e: SocketTimeoutException) {
             throw AnthropicException("Anthropic didn't respond in time")
         } catch (e: IOException) {
-            throw AnthropicException("Couldn't reach Anthropic: ${e.message}")
+            throw AnthropicException("Couldn't reach Anthropic: ${e.message}", offline = true)
         } finally {
             connection.disconnect()
         }

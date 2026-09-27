@@ -287,7 +287,7 @@ class AppContainer(context: Context) {
         ),
     )
 
-    val aiShortcutGenerator = AiShortcutGenerator(aiSettingsStore, actionRegistry)
+    val aiShortcutGenerator = AiShortcutGenerator(appContext, aiSettingsStore, actionRegistry)
 
     val aiCommandFallback = AiCommandFallback(aiSettingsStore)
 

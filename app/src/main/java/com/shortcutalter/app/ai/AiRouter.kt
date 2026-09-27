@@ -12,20 +12,30 @@ import com.shortcutalter.app.trigger.AiSettingsStore
  * callers catch exactly one type regardless of which provider is active.
  */
 object AiRouter {
-    class AiRouterException(message: String) : Exception(message)
+    /** [offline] is true when the provider couldn't be reached at all (no connection). */
+    class AiRouterException(message: String, val offline: Boolean = false) : Exception(message)
 
-    fun sendMessage(settingsStore: AiSettingsStore, system: String, userMessage: String, maxTokens: Int): String {
-        val apiKey = settingsStore.activeApiKey
-        if (apiKey.isBlank()) throw AiRouterException(missingKeyMessage(settingsStore.provider))
+    fun sendMessage(settingsStore: AiSettingsStore, system: String, userMessage: String, maxTokens: Int): String =
+        sendMessageVia(settingsStore.provider, settingsStore, system, userMessage, maxTokens)
+
+    /** Like [sendMessage], but to [provider] regardless of which one Settings selects —
+     * used where one provider is preferred whenever its key is set (see
+     * [AiShortcutGenerator], which always tries Gemini first). */
+    fun sendMessageVia(provider: AiProvider, settingsStore: AiSettingsStore, system: String, userMessage: String, maxTokens: Int): String {
+        val apiKey = when (provider) {
+            AiProvider.ANTHROPIC -> settingsStore.anthropicApiKey
+            AiProvider.GEMINI -> settingsStore.geminiApiKey
+        }
+        if (apiKey.isBlank()) throw AiRouterException(missingKeyMessage(provider))
         return try {
-            when (settingsStore.provider) {
+            when (provider) {
                 AiProvider.ANTHROPIC -> AnthropicClient.sendMessage(apiKey, system, userMessage, maxTokens)
                 AiProvider.GEMINI -> GeminiClient.sendMessage(apiKey, system, userMessage, maxTokens)
             }
         } catch (e: AnthropicClient.AnthropicException) {
-            throw AiRouterException(e.message ?: "Couldn't reach Anthropic")
+            throw AiRouterException(e.message ?: "Couldn't reach Anthropic", e.offline)
         } catch (e: GeminiClient.GeminiException) {
-            throw AiRouterException(e.message ?: "Couldn't reach Gemini")
+            throw AiRouterException(e.message ?: "Couldn't reach Gemini", e.offline)
         }
     }
 
