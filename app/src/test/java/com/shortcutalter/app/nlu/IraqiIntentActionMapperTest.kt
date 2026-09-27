@@ -39,6 +39,13 @@ class IraqiIntentActionMapperTest {
     }
 
     @Test
+    fun `open calendar maps to opening the app named calendar`() {
+        val steps = IraqiIntentActionMapper.buildSteps("OPEN_CALENDAR", "")
+        assertEquals(listOf("apps.open_app"), steps?.map { it.type })
+        assertEquals("calendar", steps?.single()?.params?.get("name"))
+    }
+
+    @Test
     fun `get current time shows the result of date-current`() {
         val steps = IraqiIntentActionMapper.buildSteps("GET_CURRENT_TIME", "")
         requireNotNull(steps)

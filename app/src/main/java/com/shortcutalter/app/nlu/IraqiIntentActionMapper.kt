@@ -50,6 +50,10 @@ object IraqiIntentActionMapper {
             "OPEN_URL" -> requireText(e) { listOf(step("web.open_url", "url" to it)) }
             "OPEN_BROWSER" -> listOf(step("web.open_url", "url" to "https://www.google.com"))
             "OPEN_CAMERA", "TAKE_PHOTO" -> listOf(step("device.take_photo"))
+            // "calendar" (English) always resolves via AppLaunchActions.CATEGORY_ALIASES to
+            // Android's CATEGORY_APP_CALENDAR selector, regardless of which calendar app is
+            // actually installed or what language its own label is in.
+            "OPEN_CALENDAR" -> listOf(step("apps.open_app", "name" to "calendar"))
 
             "SET_VOLUME" -> IraqiEntityParsers.parsePercent(e)?.let {
                 listOf(step("device.set_volume", "percent" to it.toString()))
