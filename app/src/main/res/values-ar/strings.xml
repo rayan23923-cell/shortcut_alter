@@ -538,6 +538,10 @@
     <string name="act_device_wifi_panel_desc">يفتح لوحة إعدادات واي فاي السريعة.</string>
     <string name="act_device_bluetooth_panel_title">لوحة بلوتوث</string>
     <string name="act_device_bluetooth_panel_desc">يطلب تشغيل البلوتوث.</string>
+    <string name="act_device_internet_panel_title">لوحة الإنترنت</string>
+    <string name="act_device_internet_panel_desc">يفتح لوحة إعدادات بيانات الجوال / واي فاي السريعة.</string>
+    <string name="act_device_airplane_mode_settings_title">إعدادات وضع الطيران</string>
+    <string name="act_device_airplane_mode_settings_desc">يفتح شاشة إعدادات وضع الطيران.</string>
     <string name="act_location_geocode_title">إحداثيات عنوان</string>
     <string name="act_location_geocode_desc">يبحث عن إحداثيات عنوان، كقاموس يحوي خط العرض/الطول/العنوان.</string>
     <string name="act_calendar_add_event_title">إضافة حدث</string>

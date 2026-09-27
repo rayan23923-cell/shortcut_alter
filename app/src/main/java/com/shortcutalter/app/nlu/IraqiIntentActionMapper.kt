@@ -20,8 +20,10 @@ import com.shortcutalter.core.model.ActionStep
  *   reliable connector to split its remainder on either.
  * - `SEND_EMAIL`, `SEND_SMS`/`COMPOSE_SMS`/`WHATSAPP_MESSAGE`/`TELEGRAM_MESSAGE` — need a
  *   recipient *and* a message body with no reliable connector to split the remainder on.
- * - The various `OPEN_*_SETTINGS` screen-openers — this app has no generic "open this one
- *   specific system settings screen" action, only the two Quick Settings panels below.
+ * - The remaining `OPEN_*_SETTINGS` screen-openers (sound, display, DND, battery,
+ *   location, notifications, the general Settings root) — this app has no generic "open
+ *   this one specific system settings screen" action, only the panels/screens below
+ *   (Wi-Fi, Bluetooth, mobile data/internet, airplane mode).
  * - Meta/control intents tied to voice-session state, not a runnable step on their own
  *   (`CONFIRM`, `CANCEL`, `REPEAT_LAST`, `STOP_EXECUTION`).
  * - A handful needing a source (image/text) this app has no way to invent from a bare voice
@@ -91,6 +93,12 @@ object IraqiIntentActionMapper {
 
             "OPEN_WIFI_SETTINGS" -> listOf(step("device.wifi_panel"))
             "OPEN_BLUETOOTH_SETTINGS", "REQUEST_BLUETOOTH_ENABLE" -> listOf(step("device.bluetooth_panel"))
+            // Neither mobile data nor airplane mode can be toggled directly by a
+            // third-party app (needs a system-only permission on both, since Android
+            // 5/4.2 respectively) — these open the closest system UI instead, same as
+            // the Wi-Fi/Bluetooth panels above.
+            "OPEN_NETWORK_SETTINGS", "TOGGLE_MOBILE_DATA" -> listOf(step("device.internet_panel"))
+            "TOGGLE_AIRPLANE_MODE" -> listOf(step("device.airplane_mode_settings"))
 
             "DIAL_CONTACT", "CALL_CONTACT" -> requireText(e) {
                 listOf(

@@ -52,5 +52,46 @@ class SettingsPanelActions(private val context: Context, private val permissions
         ctx.lastResult
     }
 
-    val all = listOf(openWifiPanel, openBluetoothPanel)
+    /**
+     * Mobile data has no toggle API for a normal app (needs `MODIFY_PHONE_STATE`, a
+     * system-only permission, since Android 5) — same story as [openWifiPanel]/airplane
+     * mode below. `Settings.Panel.ACTION_INTERNET_CONNECTIVITY` (API 29+) is the closest
+     * real equivalent: a floating panel with both the mobile-data and Wi-Fi toggles,
+     * matching this class's own "open a system panel, let the user flip it" pattern.
+     * Falls back to the full Data Usage settings screen on older Android.
+     */
+    val openInternetPanel = actionHandler(
+        ActionDefinition("device.internet_panel", "Internet Panel", ActionCategory.DEVICE, "Opens the quick mobile data / Wi-Fi settings panel."),
+    ) { _, ctx ->
+        val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            Intent(Settings.Panel.ACTION_INTERNET_CONNECTIVITY)
+        } else {
+            Intent(Settings.ACTION_DATA_USAGE_SETTINGS)
+        }.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        if (intent.resolveActivity(context.packageManager) == null) {
+            throw ShortcutException("This device doesn't support the internet settings panel")
+        }
+        context.startActivity(intent)
+        ctx.lastResult
+    }
+
+    /**
+     * No floating panel exists for airplane mode (unlike Wi-Fi/internet above) — this
+     * opens the full Airplane Mode settings screen instead. Toggling it directly needs
+     * the same system-only permission class as mobile data (blocked for normal apps
+     * since Android 4.2), so this is the closest a third-party app can get: one tap
+     * away instead of digging through Settings manually.
+     */
+    val openAirplaneModeSettings = actionHandler(
+        ActionDefinition("device.airplane_mode_settings", "Airplane Mode Settings", ActionCategory.DEVICE, "Opens the Airplane Mode settings screen."),
+    ) { _, ctx ->
+        val intent = Intent(Settings.ACTION_AIRPLANE_MODE_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        if (intent.resolveActivity(context.packageManager) == null) {
+            throw ShortcutException("This device doesn't support the Airplane Mode settings screen")
+        }
+        context.startActivity(intent)
+        ctx.lastResult
+    }
+
+    val all = listOf(openWifiPanel, openBluetoothPanel, openInternetPanel, openAirplaneModeSettings)
 }

@@ -578,6 +578,10 @@
     <string name="act_device_wifi_panel_desc">Opens the quick Wi-Fi settings panel.</string>
     <string name="act_device_bluetooth_panel_title">Bluetooth Panel</string>
     <string name="act_device_bluetooth_panel_desc">Prompts to turn Bluetooth on.</string>
+    <string name="act_device_internet_panel_title">Internet Panel</string>
+    <string name="act_device_internet_panel_desc">Opens the quick mobile data / Wi-Fi settings panel.</string>
+    <string name="act_device_airplane_mode_settings_title">Airplane Mode Settings</string>
+    <string name="act_device_airplane_mode_settings_desc">Opens the Airplane Mode settings screen.</string>
     <string name="act_location_geocode_title">Get Address from Input</string>
     <string name="act_location_geocode_desc">Looks up an address\'s coordinates, as a dictionary with lat/lng/address.</string>
     <string name="act_calendar_add_event_title">Add New Event</string>

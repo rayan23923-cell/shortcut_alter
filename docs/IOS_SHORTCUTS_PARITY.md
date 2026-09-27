@@ -111,7 +111,8 @@ iOS نفسها.
 | Set Wallpaper | ❌ | ممكن عبر `WallpaperManager`، يحتاج صلاحية `SET_WALLPAPER` (عادية) |
 | Set Do Not Disturb / Focus Mode | ❌ | أندرويد له `Do Not Disturb` عبر `NotificationManager.setInterruptionFilter` — يحتاج صلاحية خاصة (Notification Policy Access) شبيهة بـ WRITE_SETTINGS |
 | Get Device Details (اسم، إصدار النظام، إلخ) | ⚠️ | `device.battery_level` فقط، لا يوجد إجراء عام "Get Device Details" |
-| Airplane Mode Toggle | 🚫 | أندرويد يمنع تطبيقات الطرف الثالث من تفعيل/تعطيل وضع الطيران برمجياً منذ Android 4.2 (قيد أمني في النظام نفسه) |
+| Airplane Mode Toggle | ⚠️ | أندرويد يمنع تطبيقات الطرف الثالث من تفعيل/تعطيل وضع الطيران برمجياً منذ Android 4.2 (قيد أمني في النظام نفسه) — `device.airplane_mode_settings` يفتح شاشة إعداداته بدلاً من ذلك (ماكو لوحة عائمة له، عكس الواي فاي/الداتا) |
+| Mobile Data Toggle | ⚠️ | نفس قيد الطيران (يحتاج `MODIFY_PHONE_STATE`، صلاحية نظام) — `device.internet_panel` يفتح لوحة `Settings.Panel.ACTION_INTERNET_CONNECTIVITY` (بيانات + واي فاي معاً، API 29+) |
 | Bluetooth/Wi-Fi Toggle مباشر | 🚫 (جزئي) | منذ Android 10، لا يمكن تفعيل/تعطيل Wi-Fi برمجياً مباشرة (فقط فتح اللوحة كما نفعل الآن)؛ Bluetooth toggle ممكن لكن يحتاج صلاحية `BLUETOOTH_CONNECT` وموافقة صريحة |
 
 ---
