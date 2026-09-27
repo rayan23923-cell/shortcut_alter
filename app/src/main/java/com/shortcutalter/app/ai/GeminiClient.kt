@@ -87,14 +87,36 @@ object GeminiClient {
         return send(apiKey, model, requestBody)
     }
 
-    /** 503 (model overloaded) and 429 (rate limited) are both routine, transient noise on
-     * Gemini's free tier — not a sign anything's actually wrong — so worth a couple of
-     * short retries before surfacing either as a failure, rather than making every passing
-     * bout of Google-side load look like a broken feature. */
-    private val RETRY_DELAYS_MS = longArrayOf(1_000, 2_000)
+    /** 503 (model overloaded), 429 (rate limited) and 500 are routine, transient noise on
+     * Gemini's free tier — not a sign anything's actually wrong — so they're retried quietly
+     * (the caller just keeps showing its "Generating…" spinner) rather than surfaced. The
+     * free tier's per-minute limit usually needs tens of seconds to clear, and Google says
+     * how long in the 429 body (`"retryDelay": "34s"`) or a Retry-After header, so that
+     * wait is honored when given; otherwise the delay backs off. Retrying stops once
+     * [MAX_TOTAL_WAIT_MS] would be exceeded, or straight away for a *daily* quota, which no
+     * amount of waiting a minute fixes. */
+    private val BACKOFF_MS = longArrayOf(2_000, 4_000, 8_000, 15_000, 30_000)
+    private const val MAX_SINGLE_WAIT_MS = 60_000L
+    private const val MAX_TOTAL_WAIT_MS = 120_000L
+    private val RETRY_DELAY = Regex("\"retryDelay\"\\s*:\\s*\"(\\d+(?:\\.\\d+)?)s\"")
+
+    /** How long to wait before retrying a failed request, or null if it shouldn't be
+     * retried. Pure, so the policy is unit-testable without a network. */
+    internal fun retryDelayMs(code: Int, body: String, retryAfterHeader: String?, attempt: Int, waitedMs: Long): Long? {
+        if (code != 429 && code != 503 && code != 500) return null
+        if (code == 429 && isDailyQuota(body)) return null
+        if (attempt >= BACKOFF_MS.size) return null
+        val suggested = RETRY_DELAY.find(body)?.groupValues?.get(1)?.toDoubleOrNull()?.let { (it * 1000).toLong() }
+            ?: retryAfterHeader?.trim()?.toLongOrNull()?.let { it * 1000 }
+        val delay = maxOf(suggested ?: 0L, BACKOFF_MS[attempt]).coerceAtMost(MAX_SINGLE_WAIT_MS)
+        return delay.takeIf { waitedMs + it <= MAX_TOTAL_WAIT_MS }
+    }
+
+    internal fun isDailyQuota(body: String): Boolean = body.contains("PerDay", ignoreCase = true)
 
     private fun send(apiKey: String, model: String, requestBody: String): String {
         var attempt = 0
+        var waitedMs = 0L
         while (true) {
             val connection = URL("$API_BASE/$model:generateContent").openConnection() as HttpURLConnection
             try {
@@ -111,19 +133,23 @@ object GeminiClient {
                 val text = (if (ok) connection.inputStream else connection.errorStream)
                     ?.bufferedReader()?.use { it.readText() }.orEmpty()
                 if (!ok) {
-                    if ((code == 503 || code == 429) && attempt < RETRY_DELAYS_MS.size) {
-                        Thread.sleep(RETRY_DELAYS_MS[attempt])
+                    val delay = retryDelayMs(code, text, connection.getHeaderField("Retry-After"), attempt, waitedMs)
+                    if (delay != null) {
+                        Thread.sleep(delay)
+                        waitedMs += delay
                         attempt++
                         continue
                     }
                     throw GeminiException(
-                        when (code) {
+                        when {
                             // Gemini rejects a bad/missing key with 400 (INVALID_ARGUMENT) or
                             // 403 (PERMISSION_DENIED), not Anthropic's 401 — both mean the same
                             // thing from this app's point of view: the configured key isn't usable.
-                            400, 403 -> "That Gemini API key was rejected — check it in Settings"
-                            503 -> "Gemini is overloaded right now — try again in a moment"
-                            429 -> "Too many Gemini requests right now — try again in a moment"
+                            code == 400 || code == 403 -> "That Gemini API key was rejected — check it in Settings"
+                            code == 429 && isDailyQuota(text) ->
+                                "This Gemini key has used up today's free requests — try again tomorrow or use another key"
+                            code == 503 || code == 500 -> "Gemini is still overloaded after several retries — try again in a minute"
+                            code == 429 -> "Gemini is still rate-limiting after several retries — try again in a minute"
                             else -> "Gemini request failed (HTTP $code)"
                         },
                     )
