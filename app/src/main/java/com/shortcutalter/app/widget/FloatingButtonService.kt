@@ -548,8 +548,8 @@ class FloatingButtonService : Service() {
         // Higher than a plain circle would need: the robot's face should read clearly
         // while it waits, not fade into the background.
         const val IDLE_ALPHA = 0.9f
-        const val RECORD_IDLE_ICON = R.drawable.ic_record_dot
-        const val RECORD_ACTIVE_ICON = R.drawable.ic_stop_square
+        val RECORD_IDLE_ICON = R.drawable.ic_record_dot
+        val RECORD_ACTIVE_ICON = R.drawable.ic_stop_square
 
         // dp. Wide/tall enough for the two 44dp corner buttons, the 40dp record button
         // between them, and the 56dp bubble below, all with a visible gap (see buildViews'
