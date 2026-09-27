@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -28,12 +29,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.shortcutalter.app.R
+import com.shortcutalter.app.ui.ShortcutGlyphIcons
 
 /**
  * The curated glyph set + color palette a shortcut's icon can be customized from — the
- * same "pick an emoji + a color" idea as iOS Shortcuts' own icon editor, just with a
- * fixed (not system-emoji-picker-backed) glyph set since there's no equivalent API to
- * hook into on Android.
+ * same "pick an icon + a color" idea as iOS Shortcuts' own icon editor. Each entry is
+ * still an emoji string under the hood (that's what's persisted in [Shortcut.glyph] and
+ * read by every other screen, e.g. the home-screen widget), but [ShortcutGlyphIcons] maps
+ * every one of them to a Material icon, so what's actually shown and picked from here is
+ * an icon, never a raw emoji — see [ShortcutGlyphIcons]'s own doc comment for why.
  */
 private val GLYPHS = listOf(
     "⚡", "⭐", "❤️", "🔥", "🚀", "🎵", "📷", "📱", "💡", "🔔",
@@ -70,7 +74,12 @@ fun IconPickerDialog(
                         .background(Color(color)),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(glyph, style = MaterialTheme.typography.headlineMedium)
+                    val previewIcon = ShortcutGlyphIcons.iconFor(glyph)
+                    if (previewIcon != null) {
+                        Icon(previewIcon, contentDescription = null, tint = Color.White, modifier = Modifier.size(32.dp))
+                    } else {
+                        Text(glyph, style = MaterialTheme.typography.headlineMedium)
+                    }
                 }
 
                 Text(stringResource(R.string.icon_picker_color), style = MaterialTheme.typography.labelLarge)
@@ -106,7 +115,12 @@ fun IconPickerDialog(
                                 .clickable { glyph = g },
                             contentAlignment = Alignment.Center,
                         ) {
-                            Text(g, style = MaterialTheme.typography.titleLarge)
+                            val icon = ShortcutGlyphIcons.iconFor(g)
+                            if (icon != null) {
+                                Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface)
+                            } else {
+                                Text(g, style = MaterialTheme.typography.titleLarge)
+                            }
                         }
                     }
                 }

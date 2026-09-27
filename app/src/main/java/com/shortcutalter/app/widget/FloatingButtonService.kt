@@ -9,7 +9,6 @@ import android.app.NotificationManager
 import android.app.Service
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
@@ -23,7 +22,7 @@ import android.view.View
 import android.view.WindowManager
 import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
-import android.widget.TextView
+import android.widget.ImageView
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.shortcutalter.app.R
@@ -48,9 +47,9 @@ class FloatingButtonService : Service() {
     private lateinit var params: WindowManager.LayoutParams
     private lateinit var root: FrameLayout
     private lateinit var bubble: RobotView
-    private lateinit var typeButton: TextView
-    private lateinit var sayButton: TextView
-    private lateinit var recordButton: TextView
+    private lateinit var typeButton: ImageView
+    private lateinit var sayButton: ImageView
+    private lateinit var recordButton: ImageView
     private lateinit var floatingButtonStore: FloatingButtonStore
     private lateinit var replyBubble: RobotReplyBubble
     private lateinit var robotStyleListener: android.content.SharedPreferences.OnSharedPreferenceChangeListener
@@ -147,14 +146,18 @@ class FloatingButtonService : Service() {
     private fun dp(value: Int): Int =
         TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, value.toFloat(), resources.displayMetrics).toInt()
 
-    private fun circle(diameterDp: Int, backgroundColor: Int, textSizeSp: Float, label: String): TextView {
+    /** A round background with a centered vector icon — Material-style icons instead of
+     * emoji glyphs, since an emoji renders however the system font/keyboard happens to
+     * draw it (skin tones, different shapes per Android version) rather than a
+     * consistent, intentional look. */
+    private fun circleIcon(diameterDp: Int, backgroundColor: Int, iconRes: Int, iconSizeDp: Int): ImageView {
         val size = dp(diameterDp)
-        return TextView(this).apply {
-            text = label
-            gravity = android.view.Gravity.CENTER
-            textSize = textSizeSp
-            setTextColor(Color.WHITE)
+        val iconSize = dp(iconSizeDp)
+        return ImageView(this).apply {
+            setImageResource(iconRes)
+            scaleType = ImageView.ScaleType.FIT_CENTER
             layoutParams = FrameLayout.LayoutParams(size, size)
+            setPadding((size - iconSize) / 2, (size - iconSize) / 2, (size - iconSize) / 2, (size - iconSize) / 2)
             background = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
                 setColor(backgroundColor)
@@ -196,15 +199,15 @@ class FloatingButtonService : Service() {
             }
         }
         robotStyleListener = store.registerRobotStyleListener { style -> bubble.style = style }
-        typeButton = circle(44, 0xFF3A3A3C.toInt(), 18f, "⌨").apply {
+        typeButton = circleIcon(44, 0xFF3A3A3C.toInt(), R.drawable.ic_keyboard, 22).apply {
             visibility = View.GONE
             (layoutParams as FrameLayout.LayoutParams).gravity = Gravity.TOP or Gravity.START
         }
-        sayButton = circle(44, 0xFF3A3A3C.toInt(), 18f, "🎙").apply {
+        sayButton = circleIcon(44, 0xFF3A3A3C.toInt(), R.drawable.ic_mic, 22).apply {
             visibility = View.GONE
             (layoutParams as FrameLayout.LayoutParams).gravity = Gravity.TOP or Gravity.END
         }
-        recordButton = circle(40, 0xFF3A3A3C.toInt(), 16f, RECORD_IDLE_LABEL).apply {
+        recordButton = circleIcon(40, 0xFF3A3A3C.toInt(), RECORD_IDLE_ICON, 18).apply {
             visibility = View.GONE
             (layoutParams as FrameLayout.LayoutParams).gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
         }
@@ -503,7 +506,7 @@ class FloatingButtonService : Service() {
     }
 
     private fun refreshRecordButtonIcon() {
-        recordButton.text = if (VoiceNoteRecordingService.isRecording) RECORD_ACTIVE_LABEL else RECORD_IDLE_LABEL
+        recordButton.setImageResource(if (VoiceNoteRecordingService.isRecording) RECORD_ACTIVE_ICON else RECORD_IDLE_ICON)
     }
 
     private fun buildNotification(): android.app.Notification {
@@ -545,8 +548,8 @@ class FloatingButtonService : Service() {
         // Higher than a plain circle would need: the robot's face should read clearly
         // while it waits, not fade into the background.
         const val IDLE_ALPHA = 0.9f
-        const val RECORD_IDLE_LABEL = "⏺"
-        const val RECORD_ACTIVE_LABEL = "⏹"
+        const val RECORD_IDLE_ICON = R.drawable.ic_record_dot
+        const val RECORD_ACTIVE_ICON = R.drawable.ic_stop_square
 
         // dp. Wide/tall enough for the two 44dp corner buttons, the 40dp record button
         // between them, and the 56dp bubble below, all with a visible gap (see buildViews'
