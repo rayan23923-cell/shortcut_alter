@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import com.shortcutalter.app.R
 import com.shortcutalter.app.i18n.localizedLabel
 import com.shortcutalter.app.speech.SpeechEngineKind
+import com.shortcutalter.app.speech.SpeechEngineStore
 import com.shortcutalter.app.speech.VoskModelCatalog
 import com.shortcutalter.app.speech.WhisperModelCatalog
 import com.shortcutalter.app.trigger.AiProvider
@@ -261,6 +262,30 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit, onOpenVoice
                         onDownload = { viewModel.downloadWhisperModel(model) },
                         onDelete = { viewModel.deleteWhisperModel(model) },
                     )
+                }
+                ListItem(
+                    headlineContent = { Text(stringResource(R.string.settings_whisper_language_title)) },
+                    supportingContent = { Text(stringResource(R.string.settings_whisper_language_desc)) },
+                )
+                LazyRow(modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 8.dp)) {
+                    items(SpeechEngineStore.WHISPER_LANGUAGES) { code ->
+                        FilterChip(
+                            modifier = Modifier.padding(end = 8.dp),
+                            selected = viewModel.whisperLanguage == code,
+                            onClick = { viewModel.chooseWhisperLanguage(code) },
+                            label = {
+                                Text(
+                                    stringResource(
+                                        when (code) {
+                                            "ar" -> R.string.whisper_language_ar
+                                            "en" -> R.string.whisper_language_en
+                                            else -> R.string.whisper_language_auto
+                                        },
+                                    ),
+                                )
+                            },
+                        )
+                    }
                 }
             }
 

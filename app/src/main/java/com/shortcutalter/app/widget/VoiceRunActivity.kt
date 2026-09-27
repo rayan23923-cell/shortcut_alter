@@ -162,7 +162,7 @@ class VoiceRunActivity : ComponentActivity() {
             SpeechEngineKind.WHISPER_OFFLINE -> {
                 val model = WhisperModelCatalog.byId(speechEngineStore.whisperModelId)
                     ?: WhisperModelCatalog.models.first()
-                WhisperSpeechSession(this@VoiceRunActivity, model)
+                WhisperSpeechSession(this@VoiceRunActivity, model, speechEngineStore.whisperLanguage)
             }
         }
         session = newSession

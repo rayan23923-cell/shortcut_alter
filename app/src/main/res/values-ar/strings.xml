@@ -249,6 +249,11 @@
     <string name="settings_vosk_language_desc">نزّل نموذج تعرّف صوتي صغير مرة واحدة للتعرّف على هذه اللغة بلا أي اتصال انترنت.</string>
     <string name="settings_whisper_model_title">حجم نموذج Whisper</string>
     <string name="settings_whisper_model_desc">نزّل نموذج Whisper مرة واحدة — النماذج الأكبر أدق لكنها أبطأ في التفريغ.</string>
+    <string name="settings_whisper_language_title">لغة Whisper</string>
+    <string name="settings_whisper_language_desc">اختر اللغة التي تنطق بها الأوامر. التعرّف التلقائي كثيراً ما يخطئ مع الأوامر القصيرة.</string>
+    <string name="whisper_language_auto">تلقائي</string>
+    <string name="whisper_language_ar">العربية</string>
+    <string name="whisper_language_en">English</string>
     <string name="offline_model_size_hint">~%1$d ميجابايت</string>
     <string name="offline_model_download">تنزيل</string>
     <string name="offline_model_delete">حذف</string>

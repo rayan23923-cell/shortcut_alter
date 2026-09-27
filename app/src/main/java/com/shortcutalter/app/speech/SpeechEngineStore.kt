@@ -44,9 +44,24 @@ class SpeechEngineStore(context: Context) {
             prefs.edit().putString(KEY_WHISPER_MODEL_ID, value).apply()
         }
 
-    private companion object {
-        const val KEY_ENGINE = "engine_kind"
-        const val KEY_VOSK_MODEL_ID = "vosk_model_id"
-        const val KEY_WHISPER_MODEL_ID = "whisper_model_id"
+    /** Language code handed to Whisper for [SpeechEngineKind.WHISPER_OFFLINE] — one of
+     * [WHISPER_LANGUAGES]. "auto" (the default, and the only behavior before this setting
+     * existed) lets Whisper guess from the clip itself, which is least reliable on exactly the
+     * short 1–3 second commands this app records; pinning "ar" or "en" skips that guess. */
+    var whisperLanguage: String
+        get() = prefs.getString(KEY_WHISPER_LANGUAGE, null)?.takeIf { it in WHISPER_LANGUAGES }
+            ?: WHISPER_LANGUAGE_AUTO
+        set(value) {
+            prefs.edit().putString(KEY_WHISPER_LANGUAGE, value).apply()
+        }
+
+    companion object {
+        const val WHISPER_LANGUAGE_AUTO = "auto"
+        val WHISPER_LANGUAGES = listOf(WHISPER_LANGUAGE_AUTO, "ar", "en")
+
+        private const val KEY_ENGINE = "engine_kind"
+        private const val KEY_VOSK_MODEL_ID = "vosk_model_id"
+        private const val KEY_WHISPER_MODEL_ID = "whisper_model_id"
+        private const val KEY_WHISPER_LANGUAGE = "whisper_language"
     }
 }
