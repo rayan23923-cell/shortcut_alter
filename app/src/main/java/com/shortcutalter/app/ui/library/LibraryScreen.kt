@@ -52,9 +52,11 @@ import com.shortcutalter.app.speech.SpeechErrorKind
 import com.shortcutalter.app.speech.SpeechSession
 import com.shortcutalter.app.speech.SpeechSessionListener
 import com.shortcutalter.app.speech.SystemSpeechSession
+import com.shortcutalter.app.trigger.VoiceBorderStore
 import com.shortcutalter.app.ui.RunPromptHost
 import com.shortcutalter.app.ui.RunResultDialog
 import com.shortcutalter.app.ui.ShortcutGlyphBadge
+import com.shortcutalter.app.ui.voice.VoiceSpectrum
 import com.shortcutalter.core.engine.RunResult
 import com.shortcutalter.core.engine.Value
 import com.shortcutalter.core.model.Shortcut
@@ -811,7 +813,11 @@ private fun AiPromptDialog(
                     Spacer(Modifier.height(4.dp))
                     Text(stringResource(R.string.lib_ai_voice_listening), color = MaterialTheme.colorScheme.primary)
                     Spacer(Modifier.height(4.dp))
-                    LinearProgressIndicator(progress = { voiceLevel }, modifier = Modifier.fillMaxWidth())
+                    VoiceSpectrum(
+                        level = voiceLevel,
+                        style = remember { VoiceBorderStore(context).spectrumStyle },
+                        modifier = Modifier.fillMaxWidth().height(40.dp),
+                    )
                 } else if (heardSomething && !generating) {
                     Spacer(Modifier.height(4.dp))
                     Text(stringResource(R.string.lib_ai_voice_review), color = MaterialTheme.colorScheme.onSurfaceVariant)

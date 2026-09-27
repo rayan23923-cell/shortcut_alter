@@ -30,8 +30,11 @@ import com.shortcutalter.app.trigger.ThemeStore
 import com.shortcutalter.app.trigger.TtsStore
 import com.shortcutalter.app.trigger.TtsVoiceGender
 import com.shortcutalter.app.trigger.VoiceBorderStore
+import com.shortcutalter.app.trigger.ListeningIndicator
 import com.shortcutalter.app.trigger.VoiceBorderStyle
 import com.shortcutalter.app.trigger.VoiceLanguageStore
+import com.shortcutalter.app.ui.voice.VoiceSpectrumStyle
+import com.shortcutalter.app.widget.RobotStyle
 import com.shortcutalter.app.voice.VoiceLanguageRegistry
 import com.shortcutalter.core.engine.ShortcutException
 import kotlinx.coroutines.Dispatchers
@@ -76,6 +79,14 @@ class SettingsViewModel(
     var floatingButtonEnabled by mutableStateOf(floatingButtonStore.enabled)
         private set
     var overlayPermissionError by mutableStateOf<String?>(null)
+        private set
+
+    var robotStyle by mutableStateOf(floatingButtonStore.robotStyle)
+        private set
+
+    var listeningIndicator by mutableStateOf(voiceBorderStore.indicator)
+        private set
+    var spectrumStyle by mutableStateOf(voiceBorderStore.spectrumStyle)
         private set
 
     var voiceBorderStyle by mutableStateOf(voiceBorderStore.style)
@@ -212,6 +223,21 @@ class SettingsViewModel(
      * once when that voice session/shake service/etc. starts, not observed live — and are
      * named `choose`/`change` rather than `set...` to avoid a JVM signature clash with their
      * properties' own compiler-generated (if private) setters. */
+    fun chooseRobotStyle(style: RobotStyle) {
+        floatingButtonStore.robotStyle = style
+        robotStyle = style
+    }
+
+    fun chooseListeningIndicator(indicator: ListeningIndicator) {
+        voiceBorderStore.indicator = indicator
+        listeningIndicator = indicator
+    }
+
+    fun chooseSpectrumStyle(style: VoiceSpectrumStyle) {
+        voiceBorderStore.spectrumStyle = style
+        spectrumStyle = style
+    }
+
     fun chooseVoiceBorderStyle(style: VoiceBorderStyle) {
         voiceBorderStore.style = style
         voiceBorderStyle = style

@@ -47,6 +47,9 @@ class FloatingButtonService : Service() {
     private lateinit var typeButton: TextView
     private lateinit var sayButton: TextView
     private lateinit var recordButton: TextView
+    private lateinit var floatingButtonStore: FloatingButtonStore
+    private lateinit var replyBubble: RobotReplyBubble
+    private lateinit var robotStyleListener: android.content.SharedPreferences.OnSharedPreferenceChangeListener
     private var expanded = false
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -55,23 +58,50 @@ class FloatingButtonService : Service() {
         super.onCreate()
         startForeground(NOTIFICATION_ID, buildNotification())
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
+        replyBubble = RobotReplyBubble(this, windowManager, overlayType())
         buildViews()
         try {
             windowManager.addView(root, params)
+            running = true
         } catch (e: Exception) {
             // "Display over other apps" was revoked after this was turned on (e.g. from
             // Settings directly, bypassing SettingsViewModel) — nothing to show, so stop
-            // rather than sit here as a foreground service doing nothing.
+            // rather than sit here as a foreground service doing nothing. `running` stays
+            // false so a concurrent showReply() no-ops instead of acting on an
+            // unattached, unmeasured RobotView.
             stopSelf()
         }
     }
 
     override fun onDestroy() {
+        running = false
+        floatingButtonStore.unregisterRobotStyleListener(robotStyleListener)
+        replyBubble.release()
         runCatching { windowManager.removeView(root) }
         super.onDestroy()
     }
 
-    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int = START_STICKY
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action == ACTION_SHOW_REPLY) {
+            val text = intent.getStringExtra(EXTRA_TEXT)
+            if (!text.isNullOrBlank()) showReplyBubble(text)
+        }
+        return START_STICKY
+    }
+
+    private fun showReplyBubble(text: String) {
+        if (!::bubble.isInitialized) return
+        val location = IntArray(2)
+        bubble.getLocationOnScreen(location)
+        replyBubble.show(
+            text = text,
+            anchorX = location[0],
+            anchorY = location[1],
+            anchorWidth = bubble.width,
+            anchorHeight = bubble.height,
+            style = floatingButtonStore.robotStyle,
+        )
+    }
 
     private fun overlayType() =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -109,17 +139,21 @@ class FloatingButtonService : Service() {
      * collapsed and expanded states. */
     private fun buildViews() {
         val store = FloatingButtonStore(this)
+        floatingButtonStore = store
 
         root = FrameLayout(this)
 
         // An animated robot waiting for a command, instead of a plain ⚡ circle.
         bubble = RobotView(this).apply {
             alpha = IDLE_ALPHA
+            style = store.robotStyle
             contentDescription = getString(R.string.floating_button_robot_desc)
             layoutParams = FrameLayout.LayoutParams(dp(ROBOT_W), dp(ROBOT_H)).apply {
                 gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
             }
         }
+        replyBubble.onVisibilityChanged = { visible -> bubble.talking = visible }
+        robotStyleListener = store.registerRobotStyleListener { style -> bubble.style = style }
         typeButton = circle(44, 0xFF3A3A3C.toInt(), 18f, "⌨").apply {
             visibility = View.GONE
             (layoutParams as FrameLayout.LayoutParams).gravity = Gravity.TOP or Gravity.START
@@ -201,6 +235,7 @@ class FloatingButtonService : Service() {
                     if (!dragging && (abs(dx) > TOUCH_SLOP_PX || abs(dy) > TOUCH_SLOP_PX)) {
                         dragging = true
                         longPressHandler.removeCallbacks(longPressRunnable)
+                        replyBubble.hide()
                     }
                     if (dragging) {
                         params.x = downParamX + dx
@@ -300,9 +335,27 @@ class FloatingButtonService : Service() {
             .build()
     }
 
-    private companion object {
-        const val CHANNEL_ID = "floating_button"
-        const val NOTIFICATION_ID = 4822
+    companion object {
+        /** Whether the service is currently up — [showReply] no-ops (rather than briefly
+         * starting the service just to show a bubble with nothing to anchor to) when this
+         * is false, e.g. the user never turned the floating button on. */
+        @Volatile var running: Boolean = false
+            private set
+
+        private const val ACTION_SHOW_REPLY = "com.shortcutalter.app.action.SHOW_REPLY"
+        private const val EXTRA_TEXT = "text"
+
+        /** Shows [text] in a speech bubble next to the floating robot, if it's on screen. */
+        fun showReply(context: android.content.Context, text: String) {
+            if (!running) return
+            val intent = Intent(context, FloatingButtonService::class.java)
+                .setAction(ACTION_SHOW_REPLY)
+                .putExtra(EXTRA_TEXT, text)
+            context.startService(intent)
+        }
+
+        private const val CHANNEL_ID = "floating_button"
+        private const val NOTIFICATION_ID = 4822
         const val ANIM_MS = 150L
         const val TOUCH_SLOP_PX = 12
         // Higher than a plain circle would need: the robot's face should read clearly

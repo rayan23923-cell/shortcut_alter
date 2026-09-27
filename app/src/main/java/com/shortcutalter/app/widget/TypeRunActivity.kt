@@ -70,7 +70,10 @@ class TypeRunActivity : ComponentActivity() {
                                     // notification reads the same regardless of whether this run started
                                     // from typing, voice, or the notification's own reply.
                                     val message = outcome.notificationText(this@TypeRunActivity, text)
-                                    if (message != null) QuickRunNotification.post(this@TypeRunActivity, message)
+                                    if (message != null) {
+                                        QuickRunNotification.post(this@TypeRunActivity, message)
+                                        FloatingButtonService.showReply(this@TypeRunActivity, message)
+                                    }
                                     finish()
                                 }
                             },

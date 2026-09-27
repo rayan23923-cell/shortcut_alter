@@ -232,6 +232,12 @@
 
     <string name="settings_border_style_title">نمط حدود الاستماع</string>
     <string name="settings_border_style_desc">لون الحلقة التي تظهر حول حافة الشاشة أثناء الاستماع.</string>
+    <string name="settings_robot_style_title">شكل الروبوت</string>
+    <string name="settings_robot_style_desc">شكل الروبوت العائم — من المرح للأطفال إلى الرسمي للكبار.</string>
+    <string name="settings_listening_indicator_title">أثناء الاستماع، اعرض</string>
+    <string name="settings_listening_indicator_desc">إطار حول حافة الشاشة، أو طيف صوت يتحرك ويه صوتك.</string>
+    <string name="settings_spectrum_style_title">طيف الصوت</string>
+    <string name="settings_spectrum_style_desc">الطيف اللي يطلع أثناء الاستماع، وبمايك \"إنشاء بالذكاء\".</string>
     <string name="settings_border_width_title">سُمك حدود الاستماع</string>
     <string name="settings_border_width_desc">مدى سُمك الحلقة عند أعلى صوت — حتى %1$s سم.</string>
     <string name="settings_shake_title">حساسية الهزّ</string>
@@ -306,6 +312,24 @@
     <string name="enum_voice_border_rainbow">قوس قزح</string>
     <string name="enum_voice_border_purple">بنفسجي</string>
     <string name="enum_voice_border_ocean">محيطي</string>
+    <string name="enum_listening_indicator_frame">إطار</string>
+    <string name="enum_listening_indicator_spectrum">طيف</string>
+    <string name="enum_spectrum_instagram">بصمة صوت</string>
+    <string name="enum_spectrum_bars">معادل صوت</string>
+    <string name="enum_spectrum_mirror">مرآة</string>
+    <string name="enum_spectrum_wave">موجات</string>
+    <string name="enum_spectrum_circle">دائرة</string>
+    <string name="enum_spectrum_dots">نقاط</string>
+    <string name="enum_robot_classic">كلاسيكي</string>
+    <string name="enum_robot_sky">سماوي</string>
+    <string name="enum_robot_mint">نعناعي</string>
+    <string name="enum_robot_sunny">مشمس</string>
+    <string name="enum_robot_bubblegum">علكة</string>
+    <string name="enum_robot_panda">باندا</string>
+    <string name="enum_robot_kitty">قطقوط</string>
+    <string name="enum_robot_astro">رائد فضاء</string>
+    <string name="enum_robot_retro">قديم</string>
+    <string name="enum_robot_neon">نيون</string>
     <string name="enum_tts_gender_default">افتراضي</string>
     <string name="enum_tts_gender_male">رجل</string>
     <string name="enum_tts_gender_female">امرأة</string>

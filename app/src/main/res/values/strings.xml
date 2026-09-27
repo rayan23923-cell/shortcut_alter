@@ -263,6 +263,12 @@
 
     <string name="settings_border_style_title">Listening border style</string>
     <string name="settings_border_style_desc">The color of the ring shown around the screen edge while listening.</string>
+    <string name="settings_robot_style_title">Robot look</string>
+    <string name="settings_robot_style_desc">How the floating robot looks — from playful to grown-up.</string>
+    <string name="settings_listening_indicator_title">While listening, show</string>
+    <string name="settings_listening_indicator_desc">A frame around the screen edge, or a voice spectrum that moves with your voice.</string>
+    <string name="settings_spectrum_style_title">Voice spectrum</string>
+    <string name="settings_spectrum_style_desc">The spectrum shown while listening, and in the \"Create with AI\" mic.</string>
     <string name="settings_border_width_title">Listening border width</string>
     <string name="settings_border_width_desc">How thick the ring gets at full voice volume — up to %1$s cm.</string>
     <string name="settings_shake_title">Shake sensitivity</string>
@@ -338,6 +344,24 @@
     <string name="enum_voice_border_rainbow">Rainbow</string>
     <string name="enum_voice_border_purple">Purple</string>
     <string name="enum_voice_border_ocean">Ocean</string>
+    <string name="enum_listening_indicator_frame">Frame</string>
+    <string name="enum_listening_indicator_spectrum">Spectrum</string>
+    <string name="enum_spectrum_instagram">Voice print</string>
+    <string name="enum_spectrum_bars">Equalizer</string>
+    <string name="enum_spectrum_mirror">Mirror</string>
+    <string name="enum_spectrum_wave">Waves</string>
+    <string name="enum_spectrum_circle">Circle</string>
+    <string name="enum_spectrum_dots">Dots</string>
+    <string name="enum_robot_classic">Classic</string>
+    <string name="enum_robot_sky">Sky</string>
+    <string name="enum_robot_mint">Mint</string>
+    <string name="enum_robot_sunny">Sunny</string>
+    <string name="enum_robot_bubblegum">Bubblegum</string>
+    <string name="enum_robot_panda">Panda</string>
+    <string name="enum_robot_kitty">Kitty</string>
+    <string name="enum_robot_astro">Astronaut</string>
+    <string name="enum_robot_retro">Retro</string>
+    <string name="enum_robot_neon">Neon</string>
     <string name="enum_tts_gender_default">Default</string>
     <string name="enum_tts_gender_male">Male</string>
     <string name="enum_tts_gender_female">Female</string>
