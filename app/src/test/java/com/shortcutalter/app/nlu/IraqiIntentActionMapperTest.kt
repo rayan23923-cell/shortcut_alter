@@ -39,6 +39,14 @@ class IraqiIntentActionMapperTest {
     }
 
     @Test
+    fun `battery level result is shown with a percent sign`() {
+        val steps = IraqiIntentActionMapper.buildSteps("GET_BATTERY_LEVEL", "")
+        requireNotNull(steps)
+        assertEquals(listOf("device.battery_level", "interaction.show_result"), steps.map { it.type })
+        assertEquals("{{input}}%", steps.last().params["text"])
+    }
+
+    @Test
     fun `open calendar maps to opening the app named calendar`() {
         val steps = IraqiIntentActionMapper.buildSteps("OPEN_CALENDAR", "")
         assertEquals(listOf("apps.open_app"), steps?.map { it.type })

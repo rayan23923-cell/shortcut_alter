@@ -112,7 +112,11 @@ object IraqiIntentActionMapper {
             "ADD_TASK" -> requireText(e) { listOf(step("tasks.add", "text" to it)) }
             "SHOW_NOTIFICATION" -> requireText(e) { listOf(step("interaction.notify", "text" to it)) }
 
-            "GET_BATTERY_LEVEL" -> listOf(step("device.battery_level"), showResult())
+            // A bare number ("76") doesn't read as an answer to "how much battery" the way
+            // "76%" does — device.battery_level itself returns the plain 0-100 number (so
+            // any other step chaining off it, e.g. a percent comparison, still gets a
+            // number), so the "%" is appended only here, at display time.
+            "GET_BATTERY_LEVEL" -> listOf(step("device.battery_level"), step("interaction.show_result", "text" to "$INPUT%"))
             "CHECK_IS_CHARGING" -> listOf(step("device.is_charging"), showResult())
             "GET_CURRENT_LOCATION" -> listOf(step("device.get_location"), showResult())
             "GET_CLIPBOARD" -> listOf(step("device.paste"), showResult())
