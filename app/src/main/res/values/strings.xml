@@ -75,7 +75,7 @@
     <string name="lib_ai_generate_action">Generate</string>
     <string name="lib_ai_voice_start">Speak your request</string>
     <string name="lib_ai_voice_stop">Stop listening</string>
-    <string name="lib_ai_voice_listening">Listening… speak now. Tap the mic again when you\'re done.</string>
+    <string name="lib_ai_voice_listening">Listening… keep talking, pauses are fine. Tap the mic to stop, or Generate when done.</string>
     <string name="lib_ai_voice_review">Check the text — edit it, or tap the mic to add more — then tap Generate.</string>
     <string name="lib_ai_voice_clear">Clear</string>
     <string name="lib_ai_voice_lang_iraqi">Iraqi Arabic</string>

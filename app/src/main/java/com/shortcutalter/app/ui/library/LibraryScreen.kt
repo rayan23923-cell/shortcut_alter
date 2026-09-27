@@ -59,6 +59,7 @@ import com.shortcutalter.core.engine.RunResult
 import com.shortcutalter.core.engine.Value
 import com.shortcutalter.core.model.Shortcut
 import com.shortcutalter.core.model.TimeTrigger
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.Locale
 
@@ -653,56 +654,99 @@ private fun AiPromptDialog(
     var voiceError by remember { mutableStateOf<Int?>(null) }
     var voiceLevel by remember { mutableStateOf(0f) }
     var heardSomething by remember { mutableStateOf(false) }
-    val listening = session != null
+    // True from the mic tap until the user taps the mic again, Generate, or Cancel —
+    // Google's recognizer ends its own session at every pause, so while this is set each
+    // ended session is replaced by a fresh one instead of the mic going quiet.
+    var keepListening by remember { mutableStateOf(false) }
+    // Text already finalized in earlier takes; the field shows this plus the live partial.
+    var committed by remember { mutableStateOf("") }
+    // Back-to-back recognizer failures (busy, client error) — restarted silently a few
+    // times, then reported, so a broken recognizer can't spin forever.
+    var failStreak by remember { mutableStateOf(0) }
+    val listening = keepListening
 
-    fun stopListening() {
+    fun joined(base: String, text: String) = listOf(base.trim(), text.trim()).filter { it.isNotEmpty() }.joinToString(" ")
+
+    fun releaseSession() {
         session?.release()
         session = null
     }
 
+    fun stopListening() {
+        keepListening = false
+        voiceLevel = 0f
+        releaseSession()
+    }
+
     // Google STT only fills the text field — nothing reaches the AI until Generate is
-    // tapped. Each take is appended to what's already there, so a request can be built up
-    // over several takes, fixed by typing, then sent once it reads right.
+    // tapped. Speech keeps being appended across pauses until listening is stopped.
+    fun listenOnce() {
+        val newSession = SystemSpeechSession(context, voiceLanguage.tag, longPauses = true)
+        session = newSession
+        fun restartIfStillWanted() {
+            releaseSession()
+            if (!keepListening) return
+            scope.launch {
+                // Give the previous recognizer a moment to let go of the mic, or the next
+                // one fails straight away with "recognizer busy" on some phones.
+                delay(RESTART_DELAY_MS)
+                if (keepListening && session == null) listenOnce()
+            }
+        }
+        scope.launch {
+            newSession.start(object : SpeechSessionListener {
+                override fun onPartialText(text: String) {
+                    if (session !== newSession) return
+                    failStreak = 0
+                    prompt = joined(committed, text)
+                }
+
+                override fun onFinalText(text: String) {
+                    if (session !== newSession) return
+                    committed = joined(committed, text)
+                    prompt = committed
+                    heardSomething = true
+                    failStreak = 0
+                    voiceLevel = 0f
+                    restartIfStillWanted()
+                }
+
+                override fun onLevelChanged(level: Float) {
+                    if (session === newSession) voiceLevel = level
+                }
+
+                override fun onError(kind: SpeechErrorKind, detail: String?) {
+                    if (session !== newSession) return
+                    prompt = committed
+                    voiceLevel = 0f
+                    if (kind == SpeechErrorKind.OTHER) failStreak++
+                    when {
+                        // Silence or an unclear bit mid-request is expected — just keep going.
+                        kind == SpeechErrorKind.NO_MATCH -> restartIfStillWanted()
+                        kind == SpeechErrorKind.OTHER && failStreak < MAX_FAIL_STREAK -> restartIfStillWanted()
+                        else -> {
+                            stopListening()
+                            voiceError = when (kind) {
+                                SpeechErrorKind.NETWORK -> R.string.lib_ai_voice_network
+                                SpeechErrorKind.PERMISSION -> R.string.lib_ai_voice_permission
+                                else -> R.string.lib_ai_voice_failed
+                            }
+                        }
+                    }
+                }
+            })
+        }
+    }
+
     fun startListening() {
         voiceError = null
         if (!SpeechRecognizer.isRecognitionAvailable(context)) {
             voiceError = R.string.lib_ai_voice_unavailable
             return
         }
-        val before = prompt.trim()
-        fun withBefore(text: String) = if (before.isEmpty()) text.trim() else "$before ${text.trim()}"
-        val newSession = SystemSpeechSession(context, voiceLanguage.tag)
-        session = newSession
-        scope.launch {
-            newSession.start(object : SpeechSessionListener {
-                override fun onPartialText(text: String) {
-                    prompt = withBefore(text)
-                }
-
-                override fun onFinalText(text: String) {
-                    prompt = withBefore(text)
-                    heardSomething = true
-                    voiceLevel = 0f
-                    stopListening()
-                }
-
-                override fun onLevelChanged(level: Float) {
-                    voiceLevel = level
-                }
-
-                override fun onError(kind: SpeechErrorKind, detail: String?) {
-                    voiceLevel = 0f
-                    prompt = before
-                    stopListening()
-                    voiceError = when (kind) {
-                        SpeechErrorKind.NO_MATCH -> R.string.lib_ai_voice_no_match
-                        SpeechErrorKind.NETWORK -> R.string.lib_ai_voice_network
-                        SpeechErrorKind.PERMISSION -> R.string.lib_ai_voice_permission
-                        SpeechErrorKind.AUDIO, SpeechErrorKind.OTHER -> R.string.lib_ai_voice_failed
-                    }
-                }
-            })
-        }
+        committed = prompt.trim()
+        keepListening = true
+        listenOnce()
     }
 
     val requestMic = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -733,7 +777,7 @@ private fun AiPromptDialog(
                         IconButton(
                             onClick = {
                                 when {
-                                    listening -> session?.stop()
+                                    listening -> stopListening()
                                     ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
                                         PackageManager.PERMISSION_GRANTED -> startListening()
                                     else -> requestMic.launch(Manifest.permission.RECORD_AUDIO)
@@ -787,7 +831,7 @@ private fun AiPromptDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = { onGenerate(prompt) }, enabled = !generating && !listening && prompt.isNotBlank()) {
+            TextButton(onClick = { stopListening(); onGenerate(prompt) }, enabled = !generating && prompt.isNotBlank()) {
                 Text(stringResource(R.string.lib_ai_generate_action))
             }
         },
@@ -885,3 +929,6 @@ private fun ScheduleDialog(
         },
     )
 }
+
+private const val RESTART_DELAY_MS = 250L
+private const val MAX_FAIL_STREAK = 5
