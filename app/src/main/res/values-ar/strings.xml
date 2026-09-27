@@ -72,7 +72,7 @@
     <string name="lib_ai_generate_action">إنشاء</string>
     <string name="lib_ai_voice_start">اطلب بصوتك</string>
     <string name="lib_ai_voice_stop">إيقاف الاستماع</string>
-    <string name="lib_ai_voice_listening">أسمعك… احچي هسه، ومن تخلص اضغط المايك مرة ثانية.</string>
+    <string name="lib_ai_voice_listening">أسمعك… احچي براحتك، السكتات ما توقفه. اضغط المايك حتى توقف، أو \"إنشاء\" من تخلص.</string>
     <string name="lib_ai_voice_review">راجع النص — عدّله أو اضغط المايك وضيف عليه — وبعدين اضغط \"إنشاء\".</string>
     <string name="lib_ai_voice_clear">مسح</string>
     <string name="lib_ai_voice_lang_iraqi">عراقي</string>
