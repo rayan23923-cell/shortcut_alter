@@ -1,6 +1,7 @@
 package com.shortcutalter.app.ai
 
 import android.content.Context
+import com.shortcutalter.app.R
 import com.shortcutalter.app.nlu.IraqiIntentActionMapper
 import com.shortcutalter.app.nlu.IraqiIntentMatcher
 import com.shortcutalter.app.trigger.AiProvider
@@ -56,7 +57,7 @@ class AiShortcutGenerator(
      * provider can't be reached because the phone is offline — the request is built on
      * the phone from the Iraqi command catalog instead, when it's one that catalog knows. */
     suspend fun generate(prompt: String): AiGenerateResult = withContext(Dispatchers.IO) {
-        if (prompt.isBlank()) return@withContext AiGenerateResult.Failure("Describe what you want the shortcut to do first")
+        if (prompt.isBlank()) return@withContext AiGenerateResult.Failure(context.getString(R.string.lib_ai_error_empty_prompt))
 
         val provider = when {
             settingsStore.geminiApiKey.isNotBlank() -> AiProvider.GEMINI
@@ -65,20 +66,20 @@ class AiShortcutGenerator(
         }
         if (provider == null) {
             return@withContext buildOffline(prompt)
-                ?: AiGenerateResult.Failure("Add your Gemini API key in Settings first — it's free at aistudio.google.com/apikey.")
+                ?: AiGenerateResult.Failure(context.getString(R.string.lib_ai_error_no_gemini_key))
         }
 
         val reply = try {
             AiRouter.sendMessageVia(provider, settingsStore, systemPrompt(), prompt, maxTokens = 8192)
         } catch (e: AiRouter.AiRouterException) {
             if (e.offline) buildOffline(prompt)?.let { return@withContext it }
-            return@withContext AiGenerateResult.Failure(e.message ?: "Couldn't reach the AI provider")
+            return@withContext AiGenerateResult.Failure(e.message ?: context.getString(R.string.lib_ai_error_unreachable))
         }
-        if (reply.isBlank()) return@withContext AiGenerateResult.Failure("The AI provider didn't return a usable reply")
+        if (reply.isBlank()) return@withContext AiGenerateResult.Failure(context.getString(R.string.lib_ai_error_no_reply))
 
         val result = parseReply(reply)
         if (result.steps.isEmpty()) {
-            return@withContext AiGenerateResult.Failure("Couldn't turn that into any recognizable steps — try rephrasing it")
+            return@withContext AiGenerateResult.Failure(context.getString(R.string.lib_ai_error_no_steps))
         }
         if (result.voicePhrases.isNotEmpty()) return@withContext result
         // The model left the phrases out (it sometimes does, especially on a long catalog

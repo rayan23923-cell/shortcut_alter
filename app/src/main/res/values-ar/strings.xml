@@ -33,6 +33,11 @@
     <string name="lib_restore_confirm_text">هذا يستبدل كل اختصار موجود حالياً بالتطبيق بالاختصارات من ملف النسخة الاحتياطية الذي تختاره. لا يمكن التراجع عن هذا.</string>
     <string name="lib_restore_action">استعادة</string>
     <string name="lib_ai_failed_title">تعذّر إنشاء هذا الاختصار</string>
+    <string name="lib_ai_error_empty_prompt">صف أول شي شنو تريد الاختصار يسوي</string>
+    <string name="lib_ai_error_no_gemini_key">أضف مفتاح Gemini بالإعدادات أول — مجاني من aistudio.google.com/apikey.</string>
+    <string name="lib_ai_error_unreachable">تعذّر الوصول لمزوّد الذكاء الاصطناعي</string>
+    <string name="lib_ai_error_no_reply">مزوّد الذكاء الاصطناعي ما رجّع رد قابل للاستخدام</string>
+    <string name="lib_ai_error_no_steps">تعذّر تحويل هذا لخطوات مفهومة — جرب تعيد صياغته</string>
     <string name="lib_action_count">%1$d إجراء</string>
     <string name="lib_menu_duplicate">تكرار</string>
     <string name="lib_menu_move_to_folder">نقل إلى مجلد</string>

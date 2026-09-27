@@ -36,6 +36,11 @@
     <string name="lib_restore_confirm_text">This replaces every shortcut currently in the app with the ones from the backup file you pick. This can\'t be undone.</string>
     <string name="lib_restore_action">Restore</string>
     <string name="lib_ai_failed_title">Couldn\'t create that shortcut</string>
+    <string name="lib_ai_error_empty_prompt">Describe what you want the shortcut to do first</string>
+    <string name="lib_ai_error_no_gemini_key">Add your Gemini API key in Settings first — it\'s free at aistudio.google.com/apikey.</string>
+    <string name="lib_ai_error_unreachable">Couldn\'t reach the AI provider</string>
+    <string name="lib_ai_error_no_reply">The AI provider didn\'t return a usable reply</string>
+    <string name="lib_ai_error_no_steps">Couldn\'t turn that into any recognizable steps — try rephrasing it</string>
     <string name="lib_action_count">%1$d actions</string>
     <string name="lib_menu_duplicate">Duplicate</string>
     <string name="lib_menu_move_to_folder">Move to Folder</string>
