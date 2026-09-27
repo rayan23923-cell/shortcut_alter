@@ -145,6 +145,12 @@
     <string name="messages_create_shortcut_first">Create a shortcut first.</string>
     <string name="messages_shortcut_label">Shortcut</string>
     <string name="messages_app_package_label">App package (optional, e.g. com.whatsapp)</string>
+    <string name="messages_apps_label">Apps</string>
+    <string name="messages_apps_none_selected">Any app — tap to choose one or more</string>
+    <string name="app_multi_picker_title">Choose Apps</string>
+    <string name="app_multi_picker_suggested">Messaging &amp; social</string>
+    <string name="app_multi_picker_all_apps">All apps</string>
+    <string name="app_multi_picker_selected_count">%1$d selected</string>
     <string name="messages_contains_text_label">Contains text (optional)</string>
     <string name="messages_no_filter_warning">With no filter, this fires on every notification on the device.</string>
 

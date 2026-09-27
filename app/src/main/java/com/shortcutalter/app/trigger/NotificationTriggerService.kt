@@ -58,11 +58,11 @@ class NotificationTriggerService : NotificationListenerService() {
     }
 
     private fun matches(rule: NotificationRule, packageName: String, title: String, text: String): Boolean {
-        val appPackage = rule.appPackage
-        if (!appPackage.isNullOrBlank() && packageName != appPackage) return false
-        // Local vals, not `rule.appPackage`/`rule.keyword` directly: Kotlin won't smart-cast
-        // a property declared in another module (NotificationRule lives in :core) past its
-        // null check, even though it's a plain val with the default getter.
+        val appPackages = rule.effectiveAppPackages
+        if (appPackages.isNotEmpty() && packageName !in appPackages) return false
+        // Local val, not `rule.keyword` directly: Kotlin won't smart-cast a property
+        // declared in another module (NotificationRule lives in :core) past its null
+        // check, even though it's a plain val with the default getter.
         val keyword = rule.keyword
         if (!keyword.isNullOrBlank() && !title.contains(keyword, ignoreCase = true) && !text.contains(keyword, ignoreCase = true)) {
             return false

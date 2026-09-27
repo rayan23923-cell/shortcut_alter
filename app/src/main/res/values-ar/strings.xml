@@ -135,6 +135,12 @@
     <string name="messages_create_shortcut_first">أنشئ اختصاراً أولاً.</string>
     <string name="messages_shortcut_label">الاختصار</string>
     <string name="messages_app_package_label">حزمة التطبيق (اختياري، مثل com.whatsapp)</string>
+    <string name="messages_apps_label">التطبيقات</string>
+    <string name="messages_apps_none_selected">أي تطبيق — اضغط لاختيار تطبيق أو أكثر</string>
+    <string name="app_multi_picker_title">اختيار التطبيقات</string>
+    <string name="app_multi_picker_suggested">التواصل والرسائل</string>
+    <string name="app_multi_picker_all_apps">كل التطبيقات</string>
+    <string name="app_multi_picker_selected_count">%1$d مختارة</string>
     <string name="messages_contains_text_label">يحتوي على نص (اختياري)</string>
     <string name="messages_no_filter_warning">بدون فلتر، يعمل هذا مع كل إشعار بالجهاز.</string>
 
