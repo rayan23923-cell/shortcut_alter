@@ -35,6 +35,12 @@ object VoiceMessages {
     fun smartHandled(locale: Locale): String =
         if (isArabic(locale)) "تم" else "Done"
 
+    /** Spoken the moment the robot wakes from a physical trigger (shake, volume button,
+     * headset button) rather than a direct tap — "يصحا من نومه ... ويقول نعم او انا جاهز",
+     * confirming out loud that it's actually listening before the user starts talking. */
+    fun readyGreeting(locale: Locale): String =
+        if (isArabic(locale)) "نعم، أنا جاهز" else "Yes, I'm ready"
+
     fun didNotCatch(locale: Locale): String =
         if (isArabic(locale)) "لم يتم التقاط الصوت بوضوح" else "Didn't catch that"
 

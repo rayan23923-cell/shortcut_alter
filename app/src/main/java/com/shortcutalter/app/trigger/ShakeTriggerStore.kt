@@ -32,6 +32,16 @@ class ShakeTriggerStore(context: Context) {
             prefs.edit().putFloat(KEY_THRESHOLD, value).apply()
         }
 
+    /** Independent of [get]/[set] above — a shake can both wake the robot (mic on, "أنا
+     * جاهز") *and* run an assigned shortcut, since they're unrelated actions the user
+     * might well want at once. Off by default: this app never starts listening on its
+     * own until the user turns it on, same as every other wake trigger here. */
+    var wakeRobotEnabled: Boolean
+        get() = prefs.getBoolean(KEY_WAKE_ROBOT, false)
+        set(value) {
+            prefs.edit().putBoolean(KEY_WAKE_ROBOT, value).apply()
+        }
+
     companion object {
         const val MIN_THRESHOLD_G = 1f
         const val MAX_THRESHOLD_G = 3f
@@ -39,5 +49,6 @@ class ShakeTriggerStore(context: Context) {
 
         private const val KEY = "shortcut_id"
         private const val KEY_THRESHOLD = "threshold_g"
+        private const val KEY_WAKE_ROBOT = "wake_robot_enabled"
     }
 }

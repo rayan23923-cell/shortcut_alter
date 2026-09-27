@@ -1,10 +1,14 @@
 package com.shortcutalter.app.ui.settings
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
@@ -22,6 +26,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
@@ -34,10 +39,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.unit.dp
 import com.shortcutalter.app.R
 import com.shortcutalter.app.i18n.localizedLabel
@@ -52,13 +60,24 @@ import com.shortcutalter.app.trigger.TtsVoiceGender
 import com.shortcutalter.app.trigger.VoiceBorderStore
 import com.shortcutalter.app.trigger.AppThemeMode
 import com.shortcutalter.app.trigger.VoiceBorderStyle
+import com.shortcutalter.app.trigger.ListeningIndicator
+import com.shortcutalter.app.ui.voice.VoiceSpectrum
+import com.shortcutalter.app.ui.voice.VoiceSpectrumStyle
+import com.shortcutalter.app.ui.voice.rememberDemoVoiceLevel
+import com.shortcutalter.app.widget.RobotStyle
+import com.shortcutalter.app.widget.RobotView
 import com.shortcutalter.app.voice.VoiceLanguageRegistry
 import kotlin.math.round
 import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit, onOpenVoiceCommandsCatalog: () -> Unit) {
+fun SettingsScreen(
+    viewModel: SettingsViewModel,
+    onBack: () -> Unit,
+    onOpenVoiceCommandsCatalog: () -> Unit,
+    onOpenVoiceCommandLog: () -> Unit,
+) {
     val context = LocalContext.current
     Scaffold(
         topBar = {
@@ -78,31 +97,67 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit, onOpenVoice
             )
 
             ListItem(
-                headlineContent = { Text(stringResource(R.string.settings_border_style_title)) },
-                supportingContent = { Text(stringResource(R.string.settings_border_style_desc)) },
+                headlineContent = { Text(stringResource(R.string.settings_voice_command_log_title)) },
+                supportingContent = { Text(stringResource(R.string.settings_voice_command_log_desc)) },
+                trailingContent = {
+                    Switch(checked = viewModel.voiceCommandLogEnabled, onCheckedChange = viewModel::toggleVoiceCommandLogEnabled)
+                },
+            )
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.voice_command_log_title)) },
+                supportingContent = { Text(stringResource(R.string.settings_voice_command_log_open_desc)) },
+                modifier = Modifier.clickable(onClick = onOpenVoiceCommandLog),
+            )
+
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.settings_listening_indicator_title)) },
+                supportingContent = { Text(stringResource(R.string.settings_listening_indicator_desc)) },
             )
             LazyRow(modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 8.dp)) {
-                items(VoiceBorderStyle.entries) { style ->
+                items(ListeningIndicator.entries) { indicator ->
                     FilterChip(
                         modifier = Modifier.padding(end = 8.dp),
-                        selected = viewModel.voiceBorderStyle == style,
-                        onClick = { viewModel.chooseVoiceBorderStyle(style) },
-                        label = { Text(style.localizedLabel(context)) },
+                        selected = viewModel.listeningIndicator == indicator,
+                        onClick = { viewModel.chooseListeningIndicator(indicator) },
+                        label = { Text(indicator.localizedLabel(context)) },
                     )
                 }
             }
 
-            ListItem(
-                headlineContent = { Text(stringResource(R.string.settings_border_width_title)) },
-                supportingContent = {
-                    Text(stringResource(R.string.settings_border_width_desc, formatOneDecimal(viewModel.voiceBorderThicknessCm)))
-                },
-            )
-            SliderRow(
-                value = viewModel.voiceBorderThicknessCm,
-                onValueChange = viewModel::changeVoiceBorderThicknessCm,
-                valueRange = VoiceBorderStore.MIN_THICKNESS_CM..VoiceBorderStore.MAX_THICKNESS_CM,
-            )
+            if (viewModel.listeningIndicator == ListeningIndicator.SPECTRUM) {
+                ListItem(
+                    headlineContent = { Text(stringResource(R.string.settings_spectrum_style_title)) },
+                    supportingContent = { Text(stringResource(R.string.settings_spectrum_style_desc)) },
+                )
+                SpectrumStylePicker(selected = viewModel.spectrumStyle, onSelect = viewModel::chooseSpectrumStyle)
+            } else {
+                ListItem(
+                    headlineContent = { Text(stringResource(R.string.settings_border_style_title)) },
+                    supportingContent = { Text(stringResource(R.string.settings_border_style_desc)) },
+                )
+                LazyRow(modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 8.dp)) {
+                    items(VoiceBorderStyle.entries) { style ->
+                        FilterChip(
+                            modifier = Modifier.padding(end = 8.dp),
+                            selected = viewModel.voiceBorderStyle == style,
+                            onClick = { viewModel.chooseVoiceBorderStyle(style) },
+                            label = { Text(style.localizedLabel(context)) },
+                        )
+                    }
+                }
+
+                ListItem(
+                    headlineContent = { Text(stringResource(R.string.settings_border_width_title)) },
+                    supportingContent = {
+                        Text(stringResource(R.string.settings_border_width_desc, formatOneDecimal(viewModel.voiceBorderThicknessCm)))
+                    },
+                )
+                SliderRow(
+                    value = viewModel.voiceBorderThicknessCm,
+                    onValueChange = viewModel::changeVoiceBorderThicknessCm,
+                    valueRange = VoiceBorderStore.MIN_THICKNESS_CM..VoiceBorderStore.MAX_THICKNESS_CM,
+                )
+            }
 
             ListItem(
                 headlineContent = { Text(stringResource(R.string.settings_shake_title)) },
@@ -170,6 +225,49 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit, onOpenVoice
                 trailingContent = {
                     Switch(checked = viewModel.headsetButtonEnabled, onCheckedChange = viewModel::toggleHeadsetButtonEnabled)
                 },
+            )
+
+            SectionHeader(stringResource(R.string.settings_section_robot_wake))
+
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.settings_wake_shake_title)) },
+                supportingContent = { Text(stringResource(R.string.settings_wake_shake_desc)) },
+                trailingContent = {
+                    Switch(checked = viewModel.wakeOnShakeEnabled, onCheckedChange = viewModel::toggleWakeOnShake)
+                },
+            )
+
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.settings_wake_volume_title)) },
+                supportingContent = { Text(stringResource(R.string.settings_wake_volume_desc)) },
+                trailingContent = {
+                    Switch(checked = viewModel.volumeWakeEnabled, onCheckedChange = viewModel::toggleVolumeWake)
+                },
+            )
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.settings_wake_volume_access_title)) },
+                supportingContent = {
+                    Column {
+                        Text(stringResource(R.string.settings_wake_volume_access_desc))
+                        if (!viewModel.volumeWakeAccessEnabled()) {
+                            Text(
+                                stringResource(R.string.settings_not_enabled_yet),
+                                color = MaterialTheme.colorScheme.error,
+                                style = MaterialTheme.typography.bodySmall,
+                            )
+                        }
+                    }
+                },
+                trailingContent = {
+                    TextButton(onClick = viewModel::openAccessibilitySettings) { Text(stringResource(R.string.settings_open_settings)) }
+                },
+            )
+
+            Text(
+                stringResource(R.string.settings_wake_power_button_note),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             )
 
             ListItem(
@@ -290,6 +388,12 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit, onOpenVoice
                     Switch(checked = viewModel.floatingButtonEnabled, onCheckedChange = viewModel::setFloatingButtonEnabled)
                 },
             )
+
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.settings_robot_style_title)) },
+                supportingContent = { Text(stringResource(R.string.settings_robot_style_desc)) },
+            )
+            RobotStylePicker(selected = viewModel.robotStyle, onSelect = viewModel::chooseRobotStyle)
 
             ListItem(
                 headlineContent = { Text(stringResource(R.string.settings_screenshot_title)) },
@@ -556,3 +660,72 @@ private fun fuzzySensitivityLabel(level: Int): String = when (level) {
 }
 
 private fun formatOneDecimal(value: Float): String = (round(value * 10) / 10).toString()
+
+/** A card per [RobotStyle], each showing the live (animated) robot in that look — the same
+ * view the floating button uses, so what you pick is exactly what floats on screen. */
+@Composable
+private fun RobotStylePicker(selected: RobotStyle, onSelect: (RobotStyle) -> Unit) {
+    val context = LocalContext.current
+    LazyRow(
+        modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+        contentPadding = PaddingValues(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        items(RobotStyle.entries) { style ->
+            ChoiceCard(isSelected = style == selected, onClick = { onSelect(style) }) {
+                AndroidView(
+                    factory = { RobotView(it) },
+                    update = { it.style = style },
+                    modifier = Modifier.size(width = 56.dp, height = 64.dp),
+                )
+                Text(
+                    style.localizedLabel(context),
+                    style = MaterialTheme.typography.labelMedium,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
+    }
+}
+
+/** A card per [VoiceSpectrumStyle], each animating on a demo voice level so the choices can
+ * be compared without speaking. */
+@Composable
+private fun SpectrumStylePicker(selected: VoiceSpectrumStyle, onSelect: (VoiceSpectrumStyle) -> Unit) {
+    val context = LocalContext.current
+    val demoLevel = rememberDemoVoiceLevel()
+    LazyRow(
+        modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+        contentPadding = PaddingValues(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        items(VoiceSpectrumStyle.entries) { style ->
+            ChoiceCard(isSelected = style == selected, onClick = { onSelect(style) }) {
+                VoiceSpectrum(level = demoLevel, style = style, modifier = Modifier.size(width = 96.dp, height = 56.dp))
+                Text(
+                    style.localizedLabel(context),
+                    style = MaterialTheme.typography.labelMedium,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ChoiceCard(isSelected: Boolean, onClick: () -> Unit, content: @Composable () -> Unit) {
+    OutlinedCard(
+        onClick = onClick,
+        border = BorderStroke(
+            width = if (isSelected) 2.dp else 1.dp,
+            color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+        ),
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) { content() }
+    }
+}

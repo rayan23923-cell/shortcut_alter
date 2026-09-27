@@ -33,6 +33,11 @@
     <string name="lib_restore_confirm_text">هذا يستبدل كل اختصار موجود حالياً بالتطبيق بالاختصارات من ملف النسخة الاحتياطية الذي تختاره. لا يمكن التراجع عن هذا.</string>
     <string name="lib_restore_action">استعادة</string>
     <string name="lib_ai_failed_title">تعذّر إنشاء هذا الاختصار</string>
+    <string name="lib_ai_error_empty_prompt">صف أول شي شنو تريد الاختصار يسوي</string>
+    <string name="lib_ai_error_no_gemini_key">أضف مفتاح Gemini بالإعدادات أول — مجاني من aistudio.google.com/apikey.</string>
+    <string name="lib_ai_error_unreachable">تعذّر الوصول لمزوّد الذكاء الاصطناعي</string>
+    <string name="lib_ai_error_no_reply">مزوّد الذكاء الاصطناعي ما رجّع رد قابل للاستخدام</string>
+    <string name="lib_ai_error_no_steps">تعذّر تحويل هذا لخطوات مفهومة — جرب تعيد صياغته</string>
     <string name="lib_action_count">%1$d إجراء</string>
     <string name="lib_menu_duplicate">تكرار</string>
     <string name="lib_menu_move_to_folder">نقل إلى مجلد</string>
@@ -130,6 +135,12 @@
     <string name="messages_create_shortcut_first">أنشئ اختصاراً أولاً.</string>
     <string name="messages_shortcut_label">الاختصار</string>
     <string name="messages_app_package_label">حزمة التطبيق (اختياري، مثل com.whatsapp)</string>
+    <string name="messages_apps_label">التطبيقات</string>
+    <string name="messages_apps_none_selected">أي تطبيق — اضغط لاختيار تطبيق أو أكثر</string>
+    <string name="app_multi_picker_title">اختيار التطبيقات</string>
+    <string name="app_multi_picker_suggested">التواصل والرسائل</string>
+    <string name="app_multi_picker_all_apps">كل التطبيقات</string>
+    <string name="app_multi_picker_selected_count">%1$d مختارة</string>
     <string name="messages_contains_text_label">يحتوي على نص (اختياري)</string>
     <string name="messages_no_filter_warning">بدون فلتر، يعمل هذا مع كل إشعار بالجهاز.</string>
 
@@ -167,6 +178,7 @@
     <string name="floating_button_channel_name">الزر العائم</string>
     <string name="floating_button_notif_title">الزر العائم للاختصارات مفعّل</string>
     <string name="floating_button_notif_text">اسحبه لأي مكان؛ اضغط للكتابة أو النطق أو تسجيل ملاحظة صوتية، أو اضغط مطولاً للتحدث فوراً</string>
+    <string name="floating_button_robot_desc">روبوت المساعد — اضغط للخيارات، واضغط مطولاً حتى تحچي</string>
 
     <string name="quickrun_channel_name">التشغيل السريع</string>
     <string name="quickrun_notif_type_label">اسم الاختصار</string>
@@ -228,9 +240,29 @@
     <string name="voice_catalog_search_label">ابحث بالأوامر أو الصيغ</string>
     <string name="voice_catalog_count">يعرض %1$d من أصل %2$d أمر</string>
     <string name="voice_catalog_pattern_count">%1$s · %2$d صيغة</string>
+    <string name="settings_voice_command_log_title">حفظ سجل الأوامر الصوتية</string>
+    <string name="settings_voice_command_log_desc">يحتفظ بسجل خاص على جهازك لكل أمر تحچيه (نص فقط، بدون صوت، بدون رفع لأي مكان) للمساعدة بتحسين التعرّف.</string>
+    <string name="settings_voice_command_log_open_desc">راجع الأوامر الصوتية الأخيرة وحدد صح أو غلط.</string>
+    <string name="voice_command_log_title">سجل الأوامر الصوتية</string>
+    <string name="voice_command_log_count">%1$d أمر مسجّل</string>
+    <string name="voice_command_log_empty">لا يوجد أوامر مسجّلة بعد.</string>
+    <string name="voice_command_log_normalized">بعد التطبيع: %1$s</string>
+    <string name="voice_command_log_intent">النية: %1$s (الثقة %2$.2f)</string>
+    <string name="voice_command_log_no_match">لم يتم التعرف عليه</string>
+    <string name="voice_command_log_result">النتيجة: %1$s</string>
+    <string name="voice_command_log_mark_correct">تحديد صحيح</string>
+    <string name="voice_command_log_mark_wrong">تحديد غلط</string>
+    <string name="voice_command_log_clear">مسح السجل</string>
+    <string name="voice_command_log_clear_confirm">راح يمسح كل الأوامر الصوتية المسجلة من هذا الجهاز. لا يمكن التراجع عن هذا.</string>
 
     <string name="settings_border_style_title">نمط حدود الاستماع</string>
     <string name="settings_border_style_desc">لون الحلقة التي تظهر حول حافة الشاشة أثناء الاستماع.</string>
+    <string name="settings_robot_style_title">شكل الروبوت</string>
+    <string name="settings_robot_style_desc">شكل الروبوت العائم — من المرح للأطفال إلى الرسمي للكبار.</string>
+    <string name="settings_listening_indicator_title">أثناء الاستماع، اعرض</string>
+    <string name="settings_listening_indicator_desc">إطار حول حافة الشاشة، أو طيف صوت يتحرك ويه صوتك.</string>
+    <string name="settings_spectrum_style_title">طيف الصوت</string>
+    <string name="settings_spectrum_style_desc">الطيف اللي يطلع أثناء الاستماع، وبمايك \"إنشاء بالذكاء\".</string>
     <string name="settings_border_width_title">سُمك حدود الاستماع</string>
     <string name="settings_border_width_desc">مدى سُمك الحلقة عند أعلى صوت — حتى %1$s سم.</string>
     <string name="settings_shake_title">حساسية الهزّ</string>
@@ -249,6 +281,18 @@
     <string name="settings_tts_pitch_desc">مدى ارتفاع أو انخفاض صوت التغذية الراجعة — %1$sx.</string>
     <string name="settings_headset_title">أمر صوتي عبر زر السماعة</string>
     <string name="settings_headset_desc">اضغط مطولاً زر التشغيل/الإيقاف بالسماعة لتشغيل اختصار بالصوت، تماماً مثل الضغط المطول على الزر العائم. يلتقط الزر بموثوقية فقط عند عدم تشغيل صوت آخر فعلياً.</string>
+
+    <string name="settings_section_robot_wake">أوضاع إيقاظ الروبوت</string>
+    <string name="settings_wake_shake_title">الإيقاظ بالهز</string>
+    <string name="settings_wake_shake_desc">هز الهاتف يوقظ الروبوت ويشغّل المايك — يستخدم نفس شدة الاهتزاز فوك. مستقل عن أي اختصار محدد للهز.</string>
+    <string name="settings_wake_volume_title">الإيقاظ بزر الصوت</string>
+    <string name="settings_wake_volume_desc">اضغط زر رفع أو خفض الصوت ليصحى الروبوت ويشغّل المايك. يحتاج تفعيل \"الإيقاظ بزر الصوت\" مرة وحدة من الإعدادات ▸ إمكانية الوصول، وبهاي الحالة الزر ما يغير مستوى الصوت لأنه يستخدم لإيقاظ الروبوت بدلاً من ذلك.</string>
+    <string name="settings_wake_volume_access_title">الإيقاظ بزر الصوت (إمكانية الوصول)</string>
+    <string name="settings_wake_volume_access_desc">يسمح للتطبيق يلاحظ ضغطة زر الصوت عشان يوقظ الروبوت منها.</string>
+    <string name="settings_wake_power_button_note">الضغط المستمر على زر القفل/الطاقة ما ممكن نستخدمه لإيقاظ الروبوت — أندرويد يحجز هذا الزر للنظام نفسه وما يوصل لأي تطبيق أبداً.</string>
+    <string name="volume_wake_service_description">يسمح لتطبيق Shortcut Alter يوقظ الروبوت لما تضغط زر الصوت. ما يقرأ محتوى الشاشة.</string>
+    <string name="power_menu_service_description">تتيح لإجراء \"قائمة الطاقة\" بتطبيق Shortcut Alter فتح قائمة إعادة التشغيل/إيقاف التشغيل بالجهاز. ما يقرأ محتوى الشاشة.</string>
+
     <string name="settings_voice_packs_title">حزم لغة الأوامر الصوتية</string>
     <string name="settings_voice_packs_desc">أي اللغات/اللهجات يُطابَق معها اسم اختصار مكتوب أو منطوق.</string>
 
@@ -305,6 +349,24 @@
     <string name="enum_voice_border_rainbow">قوس قزح</string>
     <string name="enum_voice_border_purple">بنفسجي</string>
     <string name="enum_voice_border_ocean">محيطي</string>
+    <string name="enum_listening_indicator_frame">إطار</string>
+    <string name="enum_listening_indicator_spectrum">طيف</string>
+    <string name="enum_spectrum_instagram">بصمة صوت</string>
+    <string name="enum_spectrum_bars">معادل صوت</string>
+    <string name="enum_spectrum_mirror">مرآة</string>
+    <string name="enum_spectrum_wave">موجات</string>
+    <string name="enum_spectrum_circle">دائرة</string>
+    <string name="enum_spectrum_dots">نقاط</string>
+    <string name="enum_robot_classic">كلاسيكي</string>
+    <string name="enum_robot_sky">سماوي</string>
+    <string name="enum_robot_mint">نعناعي</string>
+    <string name="enum_robot_sunny">مشمس</string>
+    <string name="enum_robot_bubblegum">علكة</string>
+    <string name="enum_robot_panda">باندا</string>
+    <string name="enum_robot_kitty">قطقوط</string>
+    <string name="enum_robot_astro">رائد فضاء</string>
+    <string name="enum_robot_retro">قديم</string>
+    <string name="enum_robot_neon">نيون</string>
     <string name="enum_tts_gender_default">افتراضي</string>
     <string name="enum_tts_gender_male">رجل</string>
     <string name="enum_tts_gender_female">امرأة</string>
@@ -491,6 +553,12 @@
     <string name="act_device_wifi_panel_desc">يفتح لوحة إعدادات واي فاي السريعة.</string>
     <string name="act_device_bluetooth_panel_title">لوحة بلوتوث</string>
     <string name="act_device_bluetooth_panel_desc">يطلب تشغيل البلوتوث.</string>
+    <string name="act_device_internet_panel_title">لوحة الإنترنت</string>
+    <string name="act_device_internet_panel_desc">يفتح لوحة إعدادات بيانات الجوال / واي فاي السريعة.</string>
+    <string name="act_device_airplane_mode_settings_title">إعدادات وضع الطيران</string>
+    <string name="act_device_airplane_mode_settings_desc">يفتح شاشة إعدادات وضع الطيران.</string>
+    <string name="act_device_power_menu_title">قائمة الطاقة</string>
+    <string name="act_device_power_menu_desc">يفتح قائمة إعادة التشغيل / إيقاف التشغيل.</string>
     <string name="act_location_geocode_title">إحداثيات عنوان</string>
     <string name="act_location_geocode_desc">يبحث عن إحداثيات عنوان، كقاموس يحوي خط العرض/الطول/العنوان.</string>
     <string name="act_calendar_add_event_title">إضافة حدث</string>

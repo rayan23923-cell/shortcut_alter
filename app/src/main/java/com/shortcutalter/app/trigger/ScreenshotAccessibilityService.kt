@@ -6,7 +6,9 @@ import android.graphics.Bitmap
 import android.os.Build
 import android.view.Display
 import android.view.accessibility.AccessibilityEvent
+import com.shortcutalter.app.widget.FloatingButtonService
 import kotlin.coroutines.resume
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.suspendCancellableCoroutine
 
 /**
@@ -52,26 +54,39 @@ class ScreenshotAccessibilityService : AccessibilityService() {
         suspend fun capture(): Bitmap? {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
             val service = instance ?: return null
-            return suspendCancellableCoroutine { cont ->
-                service.takeScreenshot(
-                    Display.DEFAULT_DISPLAY,
-                    service.mainExecutor,
-                    object : AccessibilityService.TakeScreenshotCallback {
-                        override fun onSuccess(screenshot: AccessibilityService.ScreenshotResult) {
-                            val hardwareBuffer = screenshot.hardwareBuffer
-                            val hardwareBitmap = Bitmap.wrapHardwareBuffer(hardwareBuffer, screenshot.colorSpace)
-                            hardwareBuffer.close()
-                            val bitmap = hardwareBitmap?.copy(Bitmap.Config.ARGB_8888, false)
-                            hardwareBitmap?.recycle()
-                            cont.resume(bitmap)
-                        }
+            // "لايظهر الروبوت عند تصوير او لقطة الشاشة" — the floating robot is drawn on
+            // top of every other window, so without hiding it first it would show up
+            // inside whatever this captures. A short delay lets the window manager
+            // actually drop it from the next composited frame before takeScreenshot()
+            // reads that frame; always restored in `finally`, success or failure alike.
+            FloatingButtonService.hideForCapture()
+            return try {
+                delay(HIDE_SETTLE_MS)
+                suspendCancellableCoroutine { cont ->
+                    service.takeScreenshot(
+                        Display.DEFAULT_DISPLAY,
+                        service.mainExecutor,
+                        object : AccessibilityService.TakeScreenshotCallback {
+                            override fun onSuccess(screenshot: AccessibilityService.ScreenshotResult) {
+                                val hardwareBuffer = screenshot.hardwareBuffer
+                                val hardwareBitmap = Bitmap.wrapHardwareBuffer(hardwareBuffer, screenshot.colorSpace)
+                                hardwareBuffer.close()
+                                val bitmap = hardwareBitmap?.copy(Bitmap.Config.ARGB_8888, false)
+                                hardwareBitmap?.recycle()
+                                cont.resume(bitmap)
+                            }
 
-                        override fun onFailure(errorCode: Int) {
-                            cont.resume(null)
-                        }
-                    },
-                )
+                            override fun onFailure(errorCode: Int) {
+                                cont.resume(null)
+                            }
+                        },
+                    )
+                }
+            } finally {
+                FloatingButtonService.showAfterCapture()
             }
         }
+
+        private const val HIDE_SETTLE_MS = 80L
     }
 }

@@ -16,6 +16,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -58,11 +60,18 @@ import com.shortcutalter.app.speech.VoskSpeechSession
 import com.shortcutalter.app.speech.WhisperModelCatalog
 import com.shortcutalter.app.speech.WhisperModelManager
 import com.shortcutalter.app.speech.WhisperSpeechSession
+import com.shortcutalter.app.trigger.FloatingButtonStore
+import com.shortcutalter.app.trigger.ListeningIndicator
 import com.shortcutalter.app.trigger.QuickRunExecutor
 import com.shortcutalter.app.trigger.QuickRunOutcome
 import com.shortcutalter.app.trigger.VoiceBorderStore
 import com.shortcutalter.app.trigger.VoiceBorderStyle
 import com.shortcutalter.app.ui.theme.ShortcutAlterTheme
+import com.shortcutalter.app.ui.voice.VoiceSpectrum
+import com.shortcutalter.app.ui.voice.VoiceSpectrumStyle
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.Locale
@@ -82,6 +91,7 @@ class VoiceRunActivity : ComponentActivity() {
     private var level by mutableFloatStateOf(0f)
     private var heardText by mutableStateOf("")
     private var isListening by mutableStateOf(false)
+    private var isSpeaking by mutableStateOf(false)
     // Guards against a second onFinalText/onError callback after the first one already
     // resolved and started tearing the session down. Needed for two real, observed cases:
     // (1) Vosk's SpeechService can call onResult() more than once for one utterance (its
@@ -96,9 +106,16 @@ class VoiceRunActivity : ComponentActivity() {
     private val feedback by lazy { VoiceFeedback(this) }
     private val speechEngineStore by lazy { SpeechEngineStore(this) }
 
+    /** Set from [EXTRA_ANNOUNCE_READY] — true when this was launched by a physical wake
+     * trigger (shake, volume button, headset button) rather than a direct tap, so it's
+     * worth confirming out loud that the robot actually woke up before the mic starts. A
+     * plain tap on the floating bubble/notification needs no such announcement — the user
+     * already knows they just triggered it. */
+    private var announceReady = false
+
     private val requestMic = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) {
-            startListening()
+            beginListening()
         } else {
             Toast.makeText(this, getString(R.string.voice_needs_mic), Toast.LENGTH_SHORT).show()
             finish()
@@ -128,24 +145,40 @@ class VoiceRunActivity : ComponentActivity() {
             finish()
             return
         }
+        announceReady = intent.getBooleanExtra(EXTRA_ANNOUNCE_READY, false)
         val borderStore = VoiceBorderStore(this)
+        val floatingButtonStore = FloatingButtonStore(this)
         setContent {
             ShortcutAlterTheme {
                 ListeningOverlay(
                     level = level,
                     heardText = heardText,
                     isListening = isListening,
+                    isSpeaking = isSpeaking,
                     style = borderStore.style,
                     maxThicknessCm = borderStore.maxThicknessCm,
+                    indicator = borderStore.indicator,
+                    spectrumStyle = borderStore.spectrumStyle,
+                    robotStyle = floatingButtonStore.robotStyle,
                     onCancel = { finish() },
                 )
             }
         }
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
-            startListening()
+            beginListening()
         } else {
             requestMic.launch(Manifest.permission.RECORD_AUDIO)
         }
+    }
+
+    /** Speaks the wake greeting first (if this was launched by a physical trigger), then
+     * starts the mic — greeting before listening, not over it, so the mic doesn't pick up
+     * the robot's own voice as the start of a command. */
+    private fun beginListening() = lifecycleScope.launch {
+        if (announceReady) {
+            feedback.speakAndAwait(VoiceMessages.readyGreeting(Locale.getDefault()), Locale.getDefault())
+        }
+        startListening()
     }
 
     /** Builds whichever [SpeechSession] Settings has selected (see [SpeechEngineStore])
@@ -229,9 +262,9 @@ class VoiceRunActivity : ComponentActivity() {
         delay(RAW_TEXT_HOLD_MS)
         val outcome = QuickRunExecutor.execute(this@VoiceRunActivity, text)
         val message = when (outcome) {
-            is QuickRunOutcome.Ran -> VoiceMessages.ran(locale, outcome.shortcut.name)
+            is QuickRunOutcome.Ran -> outcome.resultText ?: VoiceMessages.ran(locale, outcome.shortcut.name)
             is QuickRunOutcome.QueuedForUnlock -> VoiceMessages.queuedForUnlock(locale, outcome.shortcut.name)
-            QuickRunOutcome.SmartHandled -> VoiceMessages.smartHandled(locale)
+            is QuickRunOutcome.SmartHandled -> outcome.resultText ?: VoiceMessages.smartHandled(locale)
             QuickRunOutcome.NoMatch -> VoiceMessages.noMatch(locale, text)
             is QuickRunOutcome.Blocked -> outcome.message
         }
@@ -245,7 +278,10 @@ class VoiceRunActivity : ComponentActivity() {
     private fun finishWithFeedback(message: String, locale: Locale = Locale.getDefault()) = lifecycleScope.launch {
         heardText = message
         QuickRunNotification.post(this@VoiceRunActivity, message)
+        FloatingButtonService.showReply(this@VoiceRunActivity, message)
+        isSpeaking = true
         feedback.speakAndAwait(message, locale)
+        isSpeaking = false
         finish()
     }
 
@@ -255,26 +291,41 @@ class VoiceRunActivity : ComponentActivity() {
         super.onDestroy()
     }
 
-    private companion object {
-        const val RAW_TEXT_HOLD_MS = 550L
+    companion object {
+        private const val RAW_TEXT_HOLD_MS = 550L
+
+        /** Boolean extra: when true, this launch speaks [VoiceMessages.readyGreeting]
+         * before starting the mic — set by every physical wake trigger (shake, volume
+         * button, headset button), left unset by a direct tap on the bubble/notification. */
+        const val EXTRA_ANNOUNCE_READY = "announce_ready"
     }
 }
 
 /** UI Redesign Phase ط (docs/UI_REDESIGN_PLAN.md) — a fixed dark background (independent
  * of system light/dark theme, same intentional choice as [com.shortcutalter.app.ui.onboarding.OnboardingScreen])
  * plus the mockup's "Listening…" / "Speak now clearly" copy and an explicit Cancel button,
- * layered on top of the existing [ListeningBorder] without touching its own logic. */
+ * layered on top of the existing [ListeningBorder]/[VoiceSpectrum] without touching their own
+ * logic — [indicator] picks which one is shown, per the user's Settings choice. The robot
+ * (the same [RobotView] the floating button shows) sits above the heard/reply text, which is
+ * drawn as a speech bubble with its tail pointing at the robot, so the reply visibly comes
+ * from it, not from a generic banner. */
 @Composable
 private fun ListeningOverlay(
     level: Float,
     heardText: String,
     isListening: Boolean,
+    isSpeaking: Boolean,
     style: VoiceBorderStyle,
     maxThicknessCm: Float,
+    indicator: ListeningIndicator,
+    spectrumStyle: VoiceSpectrumStyle,
+    robotStyle: RobotStyle,
     onCancel: () -> Unit,
 ) {
     Box(Modifier.fillMaxSize().background(Color(0xFF0F0F1A))) {
-        ListeningBorder(level = level, style = style, maxThicknessCm = maxThicknessCm)
+        if (indicator == ListeningIndicator.FRAME) {
+            ListeningBorder(level = level, style = style, maxThicknessCm = maxThicknessCm)
+        }
 
         Column(
             modifier = Modifier.align(Alignment.Center).padding(horizontal = 32.dp),
@@ -298,12 +349,28 @@ private fun ListeningOverlay(
                     )
                 }
             } else {
-                Text(
-                    text = heardText,
-                    color = Color.White,
-                    modifier = Modifier
-                        .background(Color.Black.copy(alpha = 0.6f), RoundedCornerShape(16.dp))
-                        .padding(horizontal = 16.dp, vertical = 10.dp),
+                RobotSpeechBubble(text = heardText)
+            }
+
+            Spacer(Modifier.height(20.dp))
+
+            AndroidView(
+                factory = { context -> RobotView(context) },
+                update = { view ->
+                    view.style = robotStyle
+                    view.attentive = isListening
+                    view.talking = isSpeaking
+                    view.level = level
+                },
+                modifier = Modifier.width(96.dp).height(108.dp),
+            )
+
+            if (indicator == ListeningIndicator.SPECTRUM) {
+                Spacer(Modifier.height(20.dp))
+                VoiceSpectrum(
+                    level = level,
+                    style = spectrumStyle,
+                    modifier = Modifier.fillMaxWidth().height(56.dp),
                 )
             }
         }
@@ -368,3 +435,28 @@ private fun colorsFor(style: VoiceBorderStyle): List<Color> = when (style) {
 }
 
 private const val FADE_STEPS = 14
+
+/** The heard/reply text shown as a speech bubble with a small tail pointing down at the
+ * robot drawn right below it, so the words visibly come from the robot rather than from a
+ * plain floating banner. */
+@Composable
+private fun RobotSpeechBubble(text: String) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(
+            text = text,
+            color = Color.White,
+            modifier = Modifier
+                .background(Color.Black.copy(alpha = 0.6f), RoundedCornerShape(16.dp))
+                .padding(horizontal = 16.dp, vertical = 10.dp),
+        )
+        Canvas(Modifier.width(16.dp).height(8.dp)) {
+            val path = androidx.compose.ui.graphics.Path().apply {
+                moveTo(0f, 0f)
+                lineTo(size.width, 0f)
+                lineTo(size.width / 2f, size.height)
+                close()
+            }
+            drawPath(path, color = Color.Black.copy(alpha = 0.6f))
+        }
+    }
+}

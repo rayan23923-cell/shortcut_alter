@@ -39,6 +39,21 @@ class IraqiIntentActionMapperTest {
     }
 
     @Test
+    fun `battery level result is shown with a percent sign`() {
+        val steps = IraqiIntentActionMapper.buildSteps("GET_BATTERY_LEVEL", "")
+        requireNotNull(steps)
+        assertEquals(listOf("device.battery_level", "interaction.show_result"), steps.map { it.type })
+        assertEquals("{{input}}%", steps.last().params["text"])
+    }
+
+    @Test
+    fun `open calendar maps to opening the app named calendar`() {
+        val steps = IraqiIntentActionMapper.buildSteps("OPEN_CALENDAR", "")
+        assertEquals(listOf("apps.open_app"), steps?.map { it.type })
+        assertEquals("calendar", steps?.single()?.params?.get("name"))
+    }
+
+    @Test
     fun `get current time shows the result of date-current`() {
         val steps = IraqiIntentActionMapper.buildSteps("GET_CURRENT_TIME", "")
         requireNotNull(steps)
@@ -60,5 +75,54 @@ class IraqiIntentActionMapperTest {
     @Test
     fun `calendar event with no recognizable day is left unmapped`() {
         assertNull(IraqiIntentActionMapper.buildSteps("CREATE_CALENDAR_EVENT", "اجتماع الفريق الساعه خمسه"))
+    }
+
+    @Test
+    fun `record voice note maps to the record-audio action with no params`() {
+        val steps = IraqiIntentActionMapper.buildSteps("RECORD_VOICE_NOTE", "")
+        assertEquals(listOf("media.record_audio"), steps?.map { it.type })
+    }
+
+    @Test
+    fun `current weather splits the device location into two params for weather-current`() {
+        val steps = IraqiIntentActionMapper.buildSteps("GET_CURRENT_WEATHER", "")
+        requireNotNull(steps)
+        assertEquals(
+            listOf(
+                "device.get_location", "text.split", "variable.set", "data.get_value",
+                "variable.set", "data.get_value", "weather.current", "interaction.show_result",
+            ),
+            steps.map { it.type },
+        )
+        val weatherStep = steps.single { it.type == "weather.current" }
+        assertEquals("{{voice_wx_lat}}", weatherStep.params["latitude"])
+        assertEquals("{{input}}", weatherStep.params["longitude"])
+    }
+
+    @Test
+    fun `weather forecast reuses the same location-splitting chain`() {
+        val steps = IraqiIntentActionMapper.buildSteps("GET_WEATHER_FORECAST", "")
+        assertEquals("weather.forecast", steps?.get(6)?.type)
+    }
+
+    @Test
+    fun `mobile data and network settings open the internet panel, airplane mode opens its settings screen`() {
+        assertEquals(listOf("device.internet_panel"), IraqiIntentActionMapper.buildSteps("OPEN_NETWORK_SETTINGS", "")?.map { it.type })
+        assertEquals(listOf("device.internet_panel"), IraqiIntentActionMapper.buildSteps("TOGGLE_MOBILE_DATA", "")?.map { it.type })
+        assertEquals(listOf("device.airplane_mode_settings"), IraqiIntentActionMapper.buildSteps("TOGGLE_AIRPLANE_MODE", "")?.map { it.type })
+    }
+
+    @Test
+    fun `power menu opens the power menu instead of rebooting directly`() {
+        assertEquals(listOf("device.power_menu"), IraqiIntentActionMapper.buildSteps("POWER_MENU", "")?.map { it.type })
+    }
+
+    @Test
+    fun `list voices get volume file pick unzip and random number need no params`() {
+        assertEquals(listOf("media.list_voices", "interaction.show_result"), IraqiIntentActionMapper.buildSteps("LIST_TTS_VOICES", "")?.map { it.type })
+        assertEquals(listOf("device.get_volume", "interaction.show_result"), IraqiIntentActionMapper.buildSteps("GET_VOLUME_LEVEL", "")?.map { it.type })
+        assertEquals(listOf("file.pick", "interaction.show_result"), IraqiIntentActionMapper.buildSteps("PICK_TEXT_FILE", "")?.map { it.type })
+        assertEquals(listOf("file.unzip", "interaction.show_result"), IraqiIntentActionMapper.buildSteps("EXTRACT_ZIP_FILE", "")?.map { it.type })
+        assertEquals(listOf("math.random", "interaction.show_result"), IraqiIntentActionMapper.buildSteps("GENERATE_RANDOM_NUMBER", "")?.map { it.type })
     }
 }

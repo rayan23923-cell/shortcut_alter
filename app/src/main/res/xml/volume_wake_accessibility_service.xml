@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Config for VolumeWakeAccessibilityService: it only exists to intercept the volume
+     keys, not to observe accessibility events, so canRetrieveWindowContent is off and the
+     event mask is the smallest one Android accepts. canRequestFilterKeyEvents plus the
+     flagRequestFilterKeyEvents flag together are what make Android start routing key
+     events to onKeyEvent() at all. -->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityEventTypes="typeWindowStateChanged"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:canRetrieveWindowContent="false"
+    android:canRequestFilterKeyEvents="true"
+    android:accessibilityFlags="flagRequestFilterKeyEvents"
+    android:notificationTimeout="100"
+    android:description="@string/volume_wake_service_description" />

@@ -1,5 +1,6 @@
 package com.shortcutalter.app.ui.messages
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -77,8 +78,8 @@ fun MessagesScreen(viewModel: MessagesViewModel, onBack: () -> Unit) {
             shortcuts = shortcuts,
             accessEnabled = viewModel.notificationAccessEnabled(),
             onOpenSettings = viewModel::openNotificationAccessSettings,
-            onSet = { shortcutId, appPackage, keyword ->
-                viewModel.addRule(shortcutId, appPackage, keyword)
+            onSet = { shortcutId, appPackages, keyword ->
+                viewModel.addRule(shortcutId, appPackages, keyword)
                 addingRule = false
             },
             onDismiss = { addingRule = false },
@@ -90,11 +91,11 @@ fun MessagesScreen(viewModel: MessagesViewModel, onBack: () -> Unit) {
             shortcuts = shortcuts,
             accessEnabled = viewModel.notificationAccessEnabled(),
             existingShortcutId = rule.shortcutId,
-            existingAppPackage = rule.appPackage,
+            existingAppPackages = rule.effectiveAppPackages,
             existingKeyword = rule.keyword,
             onOpenSettings = viewModel::openNotificationAccessSettings,
-            onSet = { shortcutId, appPackage, keyword ->
-                viewModel.updateRule(rule, shortcutId, appPackage, keyword)
+            onSet = { shortcutId, appPackages, keyword ->
+                viewModel.updateRule(rule, shortcutId, appPackages, keyword)
                 editingRule = null
             },
             onDismiss = { editingRule = null },
@@ -104,10 +105,10 @@ fun MessagesScreen(viewModel: MessagesViewModel, onBack: () -> Unit) {
 
 @Composable
 private fun ruleDescription(rule: NotificationRule): String {
-    val appPackage = rule.appPackage
+    val appPackages = rule.effectiveAppPackages
     val keyword = rule.keyword
     val parts = buildList {
-        if (!appPackage.isNullOrBlank()) add(stringResource(R.string.messages_rule_app, appPackage))
+        if (appPackages.isNotEmpty()) add(stringResource(R.string.messages_rule_app, appPackages.joinToString(", ")))
         if (!keyword.isNullOrBlank()) add(stringResource(R.string.messages_rule_contains, keyword))
     }
     return if (parts.isEmpty()) stringResource(R.string.messages_rule_every_notification) else parts.joinToString(", ")
@@ -119,16 +120,28 @@ private fun NotificationRuleDialog(
     shortcuts: List<Shortcut>,
     accessEnabled: Boolean,
     existingShortcutId: String? = null,
-    existingAppPackage: String? = null,
+    existingAppPackages: List<String> = emptyList(),
     existingKeyword: String? = null,
     onOpenSettings: () -> Unit,
-    onSet: (shortcutId: String, appPackage: String?, keyword: String?) -> Unit,
+    onSet: (shortcutId: String, appPackages: List<String>, keyword: String?) -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     var selectedShortcutId by remember { mutableStateOf(existingShortcutId ?: shortcuts.firstOrNull()?.id) }
     var shortcutMenuExpanded by remember { mutableStateOf(false) }
-    var appPackage by remember { mutableStateOf(existingAppPackage.orEmpty()) }
+    var appPackages by remember { mutableStateOf(existingAppPackages) }
+    var showAppPicker by remember { mutableStateOf(false) }
     var keyword by remember { mutableStateOf(existingKeyword.orEmpty()) }
+    // Resolved once per selection change, not once per recomposition — each lookup is a
+    // PackageManager IPC call, and re-running that on every keystroke elsewhere in this
+    // dialog (e.g. typing the keyword) would be wasted work for a value that hasn't changed.
+    val appsSummary = remember(appPackages) {
+        appPackages.takeIf { it.isNotEmpty() }?.joinToString(", ") { pkg ->
+            runCatching {
+                context.packageManager.getApplicationLabel(context.packageManager.getApplicationInfo(pkg, 0)).toString()
+            }.getOrDefault(pkg)
+        }
+    }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -172,13 +185,22 @@ private fun NotificationRuleDialog(
                     }
                 }
                 Spacer(Modifier.height(8.dp))
-                OutlinedTextField(
-                    value = appPackage,
-                    onValueChange = { appPackage = it },
-                    label = { Text(stringResource(R.string.messages_app_package_label)) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { showAppPicker = true }
+                        .padding(vertical = 8.dp),
+                ) {
+                    Text(
+                        stringResource(R.string.messages_apps_label),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                    Text(
+                        appsSummary ?: stringResource(R.string.messages_apps_none_selected),
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                }
                 Spacer(Modifier.height(8.dp))
                 OutlinedTextField(
                     value = keyword,
@@ -187,7 +209,7 @@ private fun NotificationRuleDialog(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                if (appPackage.isBlank() && keyword.isBlank()) {
+                if (appPackages.isEmpty() && keyword.isBlank()) {
                     Spacer(Modifier.height(8.dp))
                     Text(
                         stringResource(R.string.messages_no_filter_warning),
@@ -198,10 +220,18 @@ private fun NotificationRuleDialog(
         },
         confirmButton = {
             TextButton(
-                onClick = { selectedShortcutId?.let { onSet(it, appPackage.ifBlank { null }, keyword.ifBlank { null }) } },
+                onClick = { selectedShortcutId?.let { onSet(it, appPackages, keyword.ifBlank { null }) } },
                 enabled = selectedShortcutId != null,
             ) { Text(stringResource(R.string.common_set)) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) } },
     )
+
+    if (showAppPicker) {
+        AppMultiPickerDialog(
+            initialSelection = appPackages.toSet(),
+            onSet = { appPackages = it.toList(); showAppPicker = false },
+            onDismiss = { showAppPicker = false },
+        )
+    }
 }

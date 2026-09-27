@@ -38,9 +38,10 @@ object SmartCommand {
     private val AM_WORDS = listOf("am", "ص", "صباحا", "صباحاً")
     private const val PM_PHRASE = "بعد الظهر"
 
-    /** True if this was recognized and handled (successfully or not) — the caller should
-     * stop, rather than falling through to "no shortcut matches". */
-    suspend fun tryHandle(context: Context, query: String): Boolean {
+    /** [QuickCommandResult.NotMatched] if this wasn't recognized at all — the caller should
+     * fall through to "no shortcut matches" in that case, but stop (whether or not the
+     * ephemeral shortcut itself actually succeeded) for [QuickCommandResult.Matched]. */
+    suspend fun tryHandle(context: Context, query: String): QuickCommandResult {
         val callee = parseCallCommand(query)
         if (callee != null) {
             runEphemeral(
@@ -50,7 +51,7 @@ object SmartCommand {
                     ActionStep("2", "communication.call", mapOf("number" to "{{input}}")),
                 ),
             )
-            return true
+            return QuickCommandResult.Matched()
         }
 
         val alarmTime = parseAlarmCommand(query)
@@ -60,18 +61,18 @@ object SmartCommand {
                 context,
                 listOf(ActionStep("1", "device.set_alarm", mapOf("hour" to hour.toString(), "minute" to minute.toString()))),
             )
-            return true
+            return QuickCommandResult.Matched()
         }
 
-        val expression = extractMathExpression(query) ?: return false
-        runEphemeral(
+        val expression = extractMathExpression(query) ?: return QuickCommandResult.NotMatched
+        val resultText = runEphemeral(
             context,
             listOf(
                 ActionStep("1", "math.calculate", mapOf("expression" to expression)),
                 ActionStep("2", "interaction.show_result", mapOf("text" to "{{input}}")),
             ),
         )
-        return true
+        return QuickCommandResult.Matched(resultText)
     }
 
     /** "منبه الساعة 9"/"نبهني الساعة التاسعة"/"set an alarm for 9:30" -> (hour 0-23, minute).
@@ -161,6 +162,6 @@ object SmartCommand {
         return null
     }
 
-    private suspend fun runEphemeral(context: Context, actions: List<ActionStep>) =
+    private suspend fun runEphemeral(context: Context, actions: List<ActionStep>): String? =
         runEphemeralShortcut(context, "Smart Command", actions)
 }

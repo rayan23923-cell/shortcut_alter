@@ -51,6 +51,7 @@ class ShortcutRunner(
         listener: RunListener,
         callChain: List<String>,
     ): RunResult {
+        if (!shortcut.enabled) return RunResult.Failure("\"${shortcut.name}\" is disabled", null)
         val tree = try {
             BlockParser.parse(shortcut.actions)
         } catch (e: ShortcutException) {

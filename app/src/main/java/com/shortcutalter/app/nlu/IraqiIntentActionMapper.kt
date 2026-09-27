@@ -20,8 +20,10 @@ import com.shortcutalter.core.model.ActionStep
  *   reliable connector to split its remainder on either.
  * - `SEND_EMAIL`, `SEND_SMS`/`COMPOSE_SMS`/`WHATSAPP_MESSAGE`/`TELEGRAM_MESSAGE` — need a
  *   recipient *and* a message body with no reliable connector to split the remainder on.
- * - The various `OPEN_*_SETTINGS` screen-openers — this app has no generic "open this one
- *   specific system settings screen" action, only the two Quick Settings panels below.
+ * - The remaining `OPEN_*_SETTINGS` screen-openers (sound, display, DND, battery,
+ *   location, notifications, the general Settings root) — this app has no generic "open
+ *   this one specific system settings screen" action, only the panels/screens below
+ *   (Wi-Fi, Bluetooth, mobile data/internet, airplane mode).
  * - Meta/control intents tied to voice-session state, not a runnable step on their own
  *   (`CONFIRM`, `CANCEL`, `REPEAT_LAST`, `STOP_EXECUTION`).
  * - A handful needing a source (image/text) this app has no way to invent from a bare voice
@@ -45,11 +47,30 @@ object IraqiIntentActionMapper {
             ActionStep(id = (nextId++).toString(), type = type, params = params.toMap())
         fun showResult() = step("interaction.show_result", "text" to INPUT)
 
+        // Shared by GET_CURRENT_WEATHER/GET_WEATHER_FORECAST: reads the device location
+        // ("lat,lng" as one Text), splits it, and stashes both halves in variables so the
+        // weather action can read them as two simultaneous params — a single {{input}}
+        // can only ever carry the *last* step's result.
+        fun weatherSteps(weatherActionType: String): List<ActionStep> = listOf(
+            step("device.get_location"),
+            step("text.split", "text" to INPUT, "separator" to ","),
+            step("variable.set", "name" to "voice_wx_coords", "value" to INPUT),
+            step("data.get_value", "dictionary" to "{{voice_wx_coords}}", "key" to "0"),
+            step("variable.set", "name" to "voice_wx_lat", "value" to INPUT),
+            step("data.get_value", "dictionary" to "{{voice_wx_coords}}", "key" to "1"),
+            step(weatherActionType, "latitude" to "{{voice_wx_lat}}", "longitude" to INPUT),
+            showResult(),
+        )
+
         return when (intentId) {
             "OPEN_APP" -> requireText(e) { listOf(step("apps.open_app", "name" to it)) }
             "OPEN_URL" -> requireText(e) { listOf(step("web.open_url", "url" to it)) }
             "OPEN_BROWSER" -> listOf(step("web.open_url", "url" to "https://www.google.com"))
             "OPEN_CAMERA", "TAKE_PHOTO" -> listOf(step("device.take_photo"))
+            // "calendar" (English) always resolves via AppLaunchActions.CATEGORY_ALIASES to
+            // Android's CATEGORY_APP_CALENDAR selector, regardless of which calendar app is
+            // actually installed or what language its own label is in.
+            "OPEN_CALENDAR" -> listOf(step("apps.open_app", "name" to "calendar"))
 
             "SET_VOLUME" -> IraqiEntityParsers.parsePercent(e)?.let {
                 listOf(step("device.set_volume", "percent" to it.toString()))
@@ -72,6 +93,18 @@ object IraqiIntentActionMapper {
 
             "OPEN_WIFI_SETTINGS" -> listOf(step("device.wifi_panel"))
             "OPEN_BLUETOOTH_SETTINGS", "REQUEST_BLUETOOTH_ENABLE" -> listOf(step("device.bluetooth_panel"))
+            // Neither mobile data nor airplane mode can be toggled directly by a
+            // third-party app (needs a system-only permission on both, since Android
+            // 5/4.2 respectively) — these open the closest system UI instead, same as
+            // the Wi-Fi/Bluetooth panels above.
+            "OPEN_NETWORK_SETTINGS", "TOGGLE_MOBILE_DATA" -> listOf(step("device.internet_panel"))
+            "TOGGLE_AIRPLANE_MODE" -> listOf(step("device.airplane_mode_settings"))
+            // Actually rebooting needs a system-only permission no third-party app can
+            // hold — this opens the power menu instead (Restart/Power off), the same
+            // thing a long press of the physical power button shows, and works
+            // identically on every device since it's a plain AccessibilityService global
+            // action rather than something OEM-skin-specific.
+            "POWER_MENU" -> listOf(step("device.power_menu"))
 
             "DIAL_CONTACT", "CALL_CONTACT" -> requireText(e) {
                 listOf(
@@ -108,7 +141,11 @@ object IraqiIntentActionMapper {
             "ADD_TASK" -> requireText(e) { listOf(step("tasks.add", "text" to it)) }
             "SHOW_NOTIFICATION" -> requireText(e) { listOf(step("interaction.notify", "text" to it)) }
 
-            "GET_BATTERY_LEVEL" -> listOf(step("device.battery_level"), showResult())
+            // A bare number ("76") doesn't read as an answer to "how much battery" the way
+            // "76%" does — device.battery_level itself returns the plain 0-100 number (so
+            // any other step chaining off it, e.g. a percent comparison, still gets a
+            // number), so the "%" is appended only here, at display time.
+            "GET_BATTERY_LEVEL" -> listOf(step("device.battery_level"), step("interaction.show_result", "text" to "$INPUT%"))
             "CHECK_IS_CHARGING" -> listOf(step("device.is_charging"), showResult())
             "GET_CURRENT_LOCATION" -> listOf(step("device.get_location"), showResult())
             "GET_CLIPBOARD" -> listOf(step("device.paste"), showResult())
@@ -151,6 +188,17 @@ object IraqiIntentActionMapper {
                     ),
                 )
             }
+
+            "RECORD_VOICE_NOTE" -> listOf(step("media.record_audio"))
+
+            "GET_CURRENT_WEATHER" -> weatherSteps("weather.current")
+            "GET_WEATHER_FORECAST" -> weatherSteps("weather.forecast")
+
+            "LIST_TTS_VOICES" -> listOf(step("media.list_voices"), showResult())
+            "GET_VOLUME_LEVEL" -> listOf(step("device.get_volume"), step("interaction.show_result", "text" to "$INPUT%"))
+            "PICK_TEXT_FILE" -> listOf(step("file.pick"), showResult())
+            "EXTRACT_ZIP_FILE" -> listOf(step("file.unzip"), showResult())
+            "GENERATE_RANDOM_NUMBER" -> listOf(step("math.random"), showResult())
 
             else -> null
         }

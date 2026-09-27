@@ -129,6 +129,47 @@
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
         </intent>
+        <!-- "Open App" voice/shortcut commands for a generic app name ("calendar",
+             "الكالندر") resolve through these CATEGORY_APP_* selectors (see
+             AppLaunchActions.CATEGORY_ALIASES) rather than guessing an OEM's exact
+             installed label — each needs its own declaration here or Android 11+'s
+             package-visibility filtering hides every matching app from the query. -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.APP_CALENDAR" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.APP_BROWSER" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.APP_CONTACTS" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.APP_EMAIL" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.APP_GALLERY" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.APP_MAPS" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.APP_MESSAGING" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.APP_MUSIC" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.APP_CALCULATOR" />
+        </intent>
     </queries>
 
     <application
@@ -387,6 +428,40 @@
             <meta-data
                 android:name="android.accessibilityservice"
                 android:resource="@xml/screenshot_accessibility_service" />
+        </service>
+
+        <!-- Volume-button robot wake (see VolumeWakeAccessibilityService's doc comment) —
+             same required pattern as the screenshot service above: only the system can
+             bind to it, and "Volume button wake" for this app must be turned on separately
+             in Settings > Accessibility, a special permission with no runtime dialog. -->
+        <service
+            android:name=".trigger.VolumeWakeAccessibilityService"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/volume_wake_accessibility_service" />
+        </service>
+
+        <!-- Power menu (see PowerMenuAccessibilityService's doc comment) — same required
+             pattern as the two services above: only the system can bind to it, and
+             "Power menu" for this app must be turned on separately in Settings >
+             Accessibility, a special permission with no runtime dialog. -->
+        <service
+            android:name=".trigger.PowerMenuAccessibilityService"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/power_menu_accessibility_service" />
         </service>
     </application>
 </manifest>

@@ -36,6 +36,11 @@
     <string name="lib_restore_confirm_text">This replaces every shortcut currently in the app with the ones from the backup file you pick. This can\'t be undone.</string>
     <string name="lib_restore_action">Restore</string>
     <string name="lib_ai_failed_title">Couldn\'t create that shortcut</string>
+    <string name="lib_ai_error_empty_prompt">Describe what you want the shortcut to do first</string>
+    <string name="lib_ai_error_no_gemini_key">Add your Gemini API key in Settings first — it\'s free at aistudio.google.com/apikey.</string>
+    <string name="lib_ai_error_unreachable">Couldn\'t reach the AI provider</string>
+    <string name="lib_ai_error_no_reply">The AI provider didn\'t return a usable reply</string>
+    <string name="lib_ai_error_no_steps">Couldn\'t turn that into any recognizable steps — try rephrasing it</string>
     <string name="lib_action_count">%1$d actions</string>
     <string name="lib_menu_duplicate">Duplicate</string>
     <string name="lib_menu_move_to_folder">Move to Folder</string>
@@ -140,6 +145,12 @@
     <string name="messages_create_shortcut_first">Create a shortcut first.</string>
     <string name="messages_shortcut_label">Shortcut</string>
     <string name="messages_app_package_label">App package (optional, e.g. com.whatsapp)</string>
+    <string name="messages_apps_label">Apps</string>
+    <string name="messages_apps_none_selected">Any app — tap to choose one or more</string>
+    <string name="app_multi_picker_title">Choose Apps</string>
+    <string name="app_multi_picker_suggested">Messaging &amp; social</string>
+    <string name="app_multi_picker_all_apps">All apps</string>
+    <string name="app_multi_picker_selected_count">%1$d selected</string>
     <string name="messages_contains_text_label">Contains text (optional)</string>
     <string name="messages_no_filter_warning">With no filter, this fires on every notification on the device.</string>
 
@@ -185,6 +196,7 @@
     <string name="floating_button_channel_name">Floating Button</string>
     <string name="floating_button_notif_title">Floating shortcut button is on</string>
     <string name="floating_button_notif_text">Drag it anywhere; tap to type, say, or record a voice note, or hold it down to talk right away</string>
+    <string name="floating_button_robot_desc">Assistant robot — tap for options, hold to talk</string>
 
     <!-- i18n: QuickRunNotification's persistent notification chrome. -->
     <string name="quickrun_channel_name">Quick Run</string>
@@ -259,9 +271,29 @@
     <string name="voice_catalog_search_label">Search commands or phrasings</string>
     <string name="voice_catalog_count">Showing %1$d of %2$d commands</string>
     <string name="voice_catalog_pattern_count">%1$s · %2$d phrasings</string>
+    <string name="settings_voice_command_log_title">Save voice command log</string>
+    <string name="settings_voice_command_log_desc">Keeps a private, on-device record of each spoken command (text only, never audio, never uploaded) to help improve recognition.</string>
+    <string name="settings_voice_command_log_open_desc">Review recent voice commands and mark them correct or wrong.</string>
+    <string name="voice_command_log_title">Voice command log</string>
+    <string name="voice_command_log_count">%1$d commands recorded</string>
+    <string name="voice_command_log_empty">No voice commands recorded yet.</string>
+    <string name="voice_command_log_normalized">Normalized: %1$s</string>
+    <string name="voice_command_log_intent">Intent: %1$s (confidence %2$.2f)</string>
+    <string name="voice_command_log_no_match">Not recognized</string>
+    <string name="voice_command_log_result">Result: %1$s</string>
+    <string name="voice_command_log_mark_correct">Mark correct</string>
+    <string name="voice_command_log_mark_wrong">Mark wrong</string>
+    <string name="voice_command_log_clear">Clear log</string>
+    <string name="voice_command_log_clear_confirm">This deletes every recorded voice command from this device. This cannot be undone.</string>
 
     <string name="settings_border_style_title">Listening border style</string>
     <string name="settings_border_style_desc">The color of the ring shown around the screen edge while listening.</string>
+    <string name="settings_robot_style_title">Robot look</string>
+    <string name="settings_robot_style_desc">How the floating robot looks — from playful to grown-up.</string>
+    <string name="settings_listening_indicator_title">While listening, show</string>
+    <string name="settings_listening_indicator_desc">A frame around the screen edge, or a voice spectrum that moves with your voice.</string>
+    <string name="settings_spectrum_style_title">Voice spectrum</string>
+    <string name="settings_spectrum_style_desc">The spectrum shown while listening, and in the \"Create with AI\" mic.</string>
     <string name="settings_border_width_title">Listening border width</string>
     <string name="settings_border_width_desc">How thick the ring gets at full voice volume — up to %1$s cm.</string>
     <string name="settings_shake_title">Shake sensitivity</string>
@@ -280,6 +312,18 @@
     <string name="settings_tts_pitch_desc">How high or low the spoken feedback sounds — %1$sx.</string>
     <string name="settings_headset_title">Voice command via headset button</string>
     <string name="settings_headset_desc">Hold the headset\'s play/pause or hook button to run a shortcut by voice, the same as long-pressing the floating button. Only catches the button reliably when nothing else is actively playing audio.</string>
+
+    <string name="settings_section_robot_wake">Robot wake modes</string>
+    <string name="settings_wake_shake_title">Wake on shake</string>
+    <string name="settings_wake_shake_desc">Shake the phone to wake the robot and start listening — uses the same shake sensitivity above. Independent of any shortcut assigned to shake.</string>
+    <string name="settings_wake_volume_title">Wake on volume button</string>
+    <string name="settings_wake_volume_desc">Press either volume button to wake the robot and start listening. Needs \"Volume button wake\" turned on once in Settings ▸ Accessibility, and consumes the button press (it won\'t also change the volume) while this is on.</string>
+    <string name="settings_wake_volume_access_title">Volume button wake (Accessibility)</string>
+    <string name="settings_wake_volume_access_desc">Lets the app see volume button presses so it can wake the robot from them.</string>
+    <string name="settings_wake_power_button_note">A long-press of the power/lock button can\'t be used to wake the robot — Android reserves that button for the system itself and never delivers it to any app.</string>
+    <string name="volume_wake_service_description">Lets Shortcut Alter wake the robot when you press a volume button. Doesn\'t read screen content.</string>
+    <string name="power_menu_service_description">Lets Shortcut Alter\'s \"Power Menu\" action open the device\'s Restart / Power off menu. Doesn\'t read screen content.</string>
+
     <string name="settings_voice_packs_title">Voice command language packs</string>
     <string name="settings_voice_packs_desc">Which languages/dialects a typed or spoken shortcut name is matched against.</string>
 
@@ -337,6 +381,24 @@
     <string name="enum_voice_border_rainbow">Rainbow</string>
     <string name="enum_voice_border_purple">Purple</string>
     <string name="enum_voice_border_ocean">Ocean</string>
+    <string name="enum_listening_indicator_frame">Frame</string>
+    <string name="enum_listening_indicator_spectrum">Spectrum</string>
+    <string name="enum_spectrum_instagram">Voice print</string>
+    <string name="enum_spectrum_bars">Equalizer</string>
+    <string name="enum_spectrum_mirror">Mirror</string>
+    <string name="enum_spectrum_wave">Waves</string>
+    <string name="enum_spectrum_circle">Circle</string>
+    <string name="enum_spectrum_dots">Dots</string>
+    <string name="enum_robot_classic">Classic</string>
+    <string name="enum_robot_sky">Sky</string>
+    <string name="enum_robot_mint">Mint</string>
+    <string name="enum_robot_sunny">Sunny</string>
+    <string name="enum_robot_bubblegum">Bubblegum</string>
+    <string name="enum_robot_panda">Panda</string>
+    <string name="enum_robot_kitty">Kitty</string>
+    <string name="enum_robot_astro">Astronaut</string>
+    <string name="enum_robot_retro">Retro</string>
+    <string name="enum_robot_neon">Neon</string>
     <string name="enum_tts_gender_default">Default</string>
     <string name="enum_tts_gender_male">Male</string>
     <string name="enum_tts_gender_female">Female</string>
@@ -531,6 +593,12 @@
     <string name="act_device_wifi_panel_desc">Opens the quick Wi-Fi settings panel.</string>
     <string name="act_device_bluetooth_panel_title">Bluetooth Panel</string>
     <string name="act_device_bluetooth_panel_desc">Prompts to turn Bluetooth on.</string>
+    <string name="act_device_internet_panel_title">Internet Panel</string>
+    <string name="act_device_internet_panel_desc">Opens the quick mobile data / Wi-Fi settings panel.</string>
+    <string name="act_device_airplane_mode_settings_title">Airplane Mode Settings</string>
+    <string name="act_device_airplane_mode_settings_desc">Opens the Airplane Mode settings screen.</string>
+    <string name="act_device_power_menu_title">Power Menu</string>
+    <string name="act_device_power_menu_desc">Opens the power menu (Restart / Power off).</string>
     <string name="act_location_geocode_title">Get Address from Input</string>
     <string name="act_location_geocode_desc">Looks up an address\'s coordinates, as a dictionary with lat/lng/address.</string>
     <string name="act_calendar_add_event_title">Add New Event</string>

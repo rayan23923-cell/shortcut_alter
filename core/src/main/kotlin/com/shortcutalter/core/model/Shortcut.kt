@@ -31,6 +31,13 @@ data class Shortcut(
      * happens to say it; matched exactly like [voicePhrase], alongside the name. Empty by
      * default, so older exports decode unchanged. */
     val voicePhrases: List<String> = emptyList(),
+    /** Off switch that keeps a shortcut around (and editable) without letting it actually
+     * run — from a tap, a voice command, or any physical/scheduled trigger. Checked once,
+     * centrally, in [com.shortcutalter.core.engine.ShortcutRunner.run] rather than at every
+     * individual caller, so disabling a shortcut reliably blocks it everywhere at once.
+     * `true` by default so every existing saved shortcut and older export decodes as
+     * enabled, unchanged. */
+    val enabled: Boolean = true,
 )
 
 /**

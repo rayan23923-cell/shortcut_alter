@@ -43,6 +43,7 @@ import com.shortcutalter.app.ui.onboarding.OnboardingScreen
 import com.shortcutalter.app.ui.picker.ActionPickerScreen
 import com.shortcutalter.app.ui.settings.SettingsScreen
 import com.shortcutalter.app.ui.settings.SettingsViewModel
+import com.shortcutalter.app.ui.voice.VoiceCommandLogScreen
 import com.shortcutalter.app.ui.voice.VoiceCommandsCatalogScreen
 import com.shortcutalter.app.ui.widgets.WidgetsScreen
 import com.shortcutalter.app.widget.VoiceRunActivity
@@ -60,6 +61,7 @@ private object Routes {
     const val MESSAGES = "messages"
     const val SETTINGS = "settings"
     const val VOICE_COMMANDS_CATALOG = "voice_commands_catalog"
+    const val VOICE_COMMAND_LOG = "voice_command_log"
     fun editor(id: String) = "editor/$id"
     fun picker(id: String) = "editor/$id/picker"
     fun detail(id: String) = "detail/$id"
@@ -216,13 +218,17 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
                         container.quickRunStore,
                         container.ttsStore,
                         container.headsetButtonStore,
+                        container.volumeWakeStore,
                         container.ensureOverlayPermission,
                         { container.startFloatingButton() },
                         { container.stopFloatingButton() },
                         { container.startHeadsetButtonService() },
                         { container.stopHeadsetButtonService() },
+                        { container.startShakeService() },
+                        { container.stopShakeService() },
                         container.isScreenshotAccessEnabled,
                         container.openAccessibilitySettings,
+                        container.isVolumeWakeAccessEnabled,
                         container.isRingerAccessEnabled,
                         container.openRingerAccessSettings,
                         container.aiSettingsStore,
@@ -230,17 +236,23 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
                         container.themeStore,
                         container.emergencySettingsStore,
                         container.permissionGate,
+                        container.voiceCommandLogStore,
                     ),
                 )
                 SettingsScreen(
                     viewModel = settingsViewModel,
                     onBack = { navController.popBackStack() },
                     onOpenVoiceCommandsCatalog = { navController.navigate(Routes.VOICE_COMMANDS_CATALOG) },
+                    onOpenVoiceCommandLog = { navController.navigate(Routes.VOICE_COMMAND_LOG) },
                 )
             }
 
             composable(Routes.VOICE_COMMANDS_CATALOG) {
                 VoiceCommandsCatalogScreen(onBack = { navController.popBackStack() })
+            }
+
+            composable(Routes.VOICE_COMMAND_LOG) {
+                VoiceCommandLogScreen(onBack = { navController.popBackStack() })
             }
 
             composable(Routes.DETAIL) { backStackEntry ->

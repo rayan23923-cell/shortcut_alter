@@ -5,6 +5,7 @@ import android.content.Context
 import com.shortcutalter.app.ShortcutAlterApp
 import com.shortcutalter.app.nlu.IraqiIntentCommand
 import com.shortcutalter.app.widget.HeadlessUserInteraction
+import com.shortcutalter.core.engine.RunResult
 import com.shortcutalter.core.engine.Value
 
 /**
@@ -35,11 +36,16 @@ object QuickRunExecutor {
         val container = (context.applicationContext as ShortcutAlterApp).container
         val fuzzySensitivity = QuickRunStore(context).fuzzySensitivity
         val enabledPacks = VoiceLanguageStore(context).enabledCodes
-        val shortcuts = container.repository.shortcuts.value
+        // A disabled shortcut stays in the library (editable, still shown) but is treated
+        // as if it didn't exist for voice/typed matching — same "no match" a misspoken
+        // name gets, rather than a confusing "found it but it's disabled" run failure.
+        val shortcuts = container.repository.shortcuts.value.filter { it.enabled }
 
         val shortcut = QuickRunMatcher.match(query, shortcuts, fuzzySensitivity, enabledPacks) ?: run {
-            if (SmartCommand.tryHandle(context, query)) return QuickRunOutcome.SmartHandled
-            if (IraqiIntentCommand.tryHandle(context, query)) return QuickRunOutcome.SmartHandled
+            val smart = SmartCommand.tryHandle(context, query)
+            if (smart is QuickCommandResult.Matched) return QuickRunOutcome.SmartHandled(smart.resultText)
+            val iraqi = IraqiIntentCommand.tryHandle(context, query)
+            if (iraqi is QuickCommandResult.Matched) return QuickRunOutcome.SmartHandled(iraqi.resultText)
             val aiMatchedName = container.aiCommandFallback.resolve(query, shortcuts.map { it.name })
             shortcuts.firstOrNull { it.name.equals(aiMatchedName, ignoreCase = true) }
         } ?: return QuickRunOutcome.NoMatch
@@ -51,7 +57,11 @@ object QuickRunExecutor {
         }
 
         container.recentRunsStore.recordRun(shortcut.id)
-        container.runner.run(shortcut, HeadlessUserInteraction(context), Value.Empty)
-        return QuickRunOutcome.Ran(shortcut)
+        val result = container.runner.run(shortcut, HeadlessUserInteraction(context), Value.Empty)
+        // Same "a non-empty result is worth surfacing even with no explicit Show Result
+        // step" rule the editor's RunResultDialog already applies — otherwise a shortcut
+        // like "Get Current Weather" run by voice reads as nothing happened at all.
+        val resultText = (result as? RunResult.Success)?.output?.takeIf { !it.isEmpty() }?.asText()?.takeIf { it.isNotBlank() }
+        return QuickRunOutcome.Ran(shortcut, resultText)
     }
 }

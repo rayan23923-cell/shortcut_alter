@@ -34,22 +34,26 @@ class MessagesViewModel(
 
     fun openNotificationAccessSettings() = onOpenNotificationAccessSettings()
 
-    fun addRule(shortcutId: String, appPackage: String?, keyword: String?) = viewModelScope.launch {
+    fun addRule(shortcutId: String, appPackages: List<String>, keyword: String?) = viewModelScope.launch {
         ruleRepository.save(
             NotificationRule(
                 id = UUID.randomUUID().toString(),
                 shortcutId = shortcutId,
-                appPackage = appPackage?.trim()?.ifBlank { null },
+                appPackages = appPackages,
                 keyword = keyword?.trim()?.ifBlank { null },
             ),
         )
     }
 
-    fun updateRule(rule: NotificationRule, shortcutId: String, appPackage: String?, keyword: String?) = viewModelScope.launch {
+    /** Always writes [NotificationRule.appPackages] and clears the legacy single
+     * [NotificationRule.appPackage] — any rule edited through this UI is fully migrated off
+     * it, whether or not it started out using it. */
+    fun updateRule(rule: NotificationRule, shortcutId: String, appPackages: List<String>, keyword: String?) = viewModelScope.launch {
         ruleRepository.save(
             rule.copy(
                 shortcutId = shortcutId,
-                appPackage = appPackage?.trim()?.ifBlank { null },
+                appPackage = null,
+                appPackages = appPackages,
                 keyword = keyword?.trim()?.ifBlank { null },
             ),
         )

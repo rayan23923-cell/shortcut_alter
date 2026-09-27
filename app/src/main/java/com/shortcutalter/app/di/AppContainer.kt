@@ -30,6 +30,7 @@ import com.shortcutalter.app.trigger.BluetoothEventStore
 import com.shortcutalter.app.trigger.BootTriggerStore
 import com.shortcutalter.app.trigger.ChargerEventStore
 import com.shortcutalter.app.trigger.EmergencySettingsStore
+import com.shortcutalter.app.trigger.VoiceCommandLogStore
 import com.shortcutalter.app.trigger.FloatingButtonStore
 import com.shortcutalter.app.trigger.HeadsetButtonService
 import com.shortcutalter.app.trigger.HeadsetButtonStore
@@ -40,6 +41,8 @@ import com.shortcutalter.app.trigger.OnboardingStore
 import com.shortcutalter.app.trigger.QuickRunStore
 import com.shortcutalter.app.trigger.ScreenshotAccessibilityService
 import com.shortcutalter.app.trigger.ShakeDetectorService
+import com.shortcutalter.app.trigger.VolumeWakeAccessibilityService
+import com.shortcutalter.app.trigger.VolumeWakeStore
 import com.shortcutalter.app.trigger.ShakeTriggerStore
 import com.shortcutalter.app.trigger.TimeTriggerRepository
 import com.shortcutalter.app.trigger.TimeTriggerScheduler
@@ -207,6 +210,12 @@ class AppContainer(context: Context) {
         context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 
+    val volumeWakeStore = VolumeWakeStore(context)
+
+    /** Same special-permission shape as [isScreenshotAccessEnabled] — its own
+     * accessibility service, opened through the same [openAccessibilitySettings]. */
+    val isVolumeWakeAccessEnabled: () -> Boolean = { VolumeWakeAccessibilityService.isEnabled() }
+
     /** Same special-permission shape again, for "Set Ringer Mode"'s "Do Not Disturb
      * access" instead of the notification listener/accessibility service. */
     val isRingerAccessEnabled: () -> Boolean = {
@@ -218,6 +227,8 @@ class AppContainer(context: Context) {
     }
 
     val emergencySettingsStore = EmergencySettingsStore(context)
+
+    val voiceCommandLogStore = VoiceCommandLogStore(context)
 
     val noteRepository = NoteRepository(File(context.filesDir, "notes.json"))
 
