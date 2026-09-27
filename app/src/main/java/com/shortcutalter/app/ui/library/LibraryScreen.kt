@@ -15,6 +15,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
@@ -650,6 +651,8 @@ private fun AiPromptDialog(
     }
     var session by remember { mutableStateOf<SpeechSession?>(null) }
     var voiceError by remember { mutableStateOf<Int?>(null) }
+    var voiceLevel by remember { mutableStateOf(0f) }
+    var heardSomething by remember { mutableStateOf(false) }
     val listening = session != null
 
     fun stopListening() {
@@ -657,32 +660,39 @@ private fun AiPromptDialog(
         session = null
     }
 
-    // Google STT turns speech into text, then the text goes straight to the AI (Gemini or
-    // Anthropic, whichever Settings selects) exactly as if it had been typed. The final
-    // transcript stays in the field, so a misheard request can still be edited and resent.
+    // Google STT only fills the text field — nothing reaches the AI until Generate is
+    // tapped. Each take is appended to what's already there, so a request can be built up
+    // over several takes, fixed by typing, then sent once it reads right.
     fun startListening() {
         voiceError = null
         if (!SpeechRecognizer.isRecognitionAvailable(context)) {
             voiceError = R.string.lib_ai_voice_unavailable
             return
         }
+        val before = prompt.trim()
+        fun withBefore(text: String) = if (before.isEmpty()) text.trim() else "$before ${text.trim()}"
         val newSession = SystemSpeechSession(context, voiceLanguage.tag)
         session = newSession
         scope.launch {
             newSession.start(object : SpeechSessionListener {
                 override fun onPartialText(text: String) {
-                    prompt = text
+                    prompt = withBefore(text)
                 }
 
                 override fun onFinalText(text: String) {
-                    prompt = text
+                    prompt = withBefore(text)
+                    heardSomething = true
+                    voiceLevel = 0f
                     stopListening()
-                    onGenerate(text)
                 }
 
-                override fun onLevelChanged(level: Float) {}
+                override fun onLevelChanged(level: Float) {
+                    voiceLevel = level
+                }
 
                 override fun onError(kind: SpeechErrorKind, detail: String?) {
+                    voiceLevel = 0f
+                    prompt = before
                     stopListening()
                     voiceError = when (kind) {
                         SpeechErrorKind.NO_MATCH -> R.string.lib_ai_voice_no_match
@@ -714,6 +724,12 @@ private fun AiPromptDialog(
                     label = { Text(stringResource(R.string.lib_ai_dialog_label)) },
                     enabled = !generating && !listening,
                     trailingIcon = {
+                        Row {
+                        if (prompt.isNotEmpty() && !listening) {
+                            IconButton(onClick = { prompt = ""; heardSomething = false }, enabled = !generating) {
+                                Icon(Icons.Default.Clear, stringResource(R.string.lib_ai_voice_clear))
+                            }
+                        }
                         IconButton(
                             onClick = {
                                 when {
@@ -730,6 +746,7 @@ private fun AiPromptDialog(
                                 stringResource(if (listening) R.string.lib_ai_voice_stop else R.string.lib_ai_voice_start),
                                 tint = if (listening) MaterialTheme.colorScheme.error else LocalContentColor.current,
                             )
+                        }
                         }
                     },
                     modifier = Modifier.fillMaxWidth(),
@@ -749,6 +766,11 @@ private fun AiPromptDialog(
                 if (listening) {
                     Spacer(Modifier.height(4.dp))
                     Text(stringResource(R.string.lib_ai_voice_listening), color = MaterialTheme.colorScheme.primary)
+                    Spacer(Modifier.height(4.dp))
+                    LinearProgressIndicator(progress = { voiceLevel }, modifier = Modifier.fillMaxWidth())
+                } else if (heardSomething && !generating) {
+                    Spacer(Modifier.height(4.dp))
+                    Text(stringResource(R.string.lib_ai_voice_review), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 voiceError?.let {
                     Spacer(Modifier.height(4.dp))
