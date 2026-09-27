@@ -42,7 +42,9 @@ object GeminiClient {
     const val DEFAULT_MODEL = "gemini-flash-latest"
     private const val API_BASE = "https://generativelanguage.googleapis.com/v1beta/models"
 
-    class GeminiException(message: String) : Exception(message)
+    /** [offline] marks a failure to reach Google at all (no connection), as opposed to
+     * Gemini answering with an error — callers with an offline path can fall back to it. */
+    class GeminiException(message: String, val offline: Boolean = false) : Exception(message)
 
     /** Blocking — callers run this on `Dispatchers.IO` themselves (same convention as
      * [AnthropicClient.sendMessage]). Returns the first candidate's first text part; throws
@@ -161,11 +163,11 @@ object GeminiClient {
                 }
                 return parsed.candidates.firstOrNull()?.content?.parts?.firstOrNull()?.text.orEmpty()
             } catch (e: UnknownHostException) {
-                throw GeminiException("No internet connection")
+                throw GeminiException("No internet connection", offline = true)
             } catch (e: SocketTimeoutException) {
                 throw GeminiException("Gemini didn't respond in time")
             } catch (e: IOException) {
-                throw GeminiException("Couldn't reach Gemini: ${e.message}")
+                throw GeminiException("Couldn't reach Gemini: ${e.message}", offline = true)
             } finally {
                 connection.disconnect()
             }

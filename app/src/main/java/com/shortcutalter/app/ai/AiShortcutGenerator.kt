@@ -1,5 +1,9 @@
 package com.shortcutalter.app.ai
 
+import android.content.Context
+import com.shortcutalter.app.nlu.IraqiIntentActionMapper
+import com.shortcutalter.app.nlu.IraqiIntentMatcher
+import com.shortcutalter.app.trigger.AiProvider
 import com.shortcutalter.app.trigger.AiSettingsStore
 import com.shortcutalter.core.engine.ActionRegistry
 import com.shortcutalter.core.model.ActionStep
@@ -22,6 +26,9 @@ sealed interface AiGenerateResult {
         val steps: List<ActionStep>,
         val name: String = "",
         val voicePhrases: List<String> = emptyList(),
+        /** Built on the phone from the Iraqi command catalog because no AI provider could
+         * be reached, rather than by an AI. */
+        val builtOffline: Boolean = false,
     ) : AiGenerateResult
     data class Failure(val message: String) : AiGenerateResult
 }
@@ -41,15 +48,31 @@ sealed interface AiGenerateResult {
 private const val MAX_PHRASES = 40
 
 class AiShortcutGenerator(
+    private val context: Context,
     private val settingsStore: AiSettingsStore,
     private val actionRegistry: ActionRegistry,
 ) {
+    /** Which provider a request goes to: Gemini whenever its key is set (whatever Settings
+     * selects), else the selected provider if it has a key. With neither — or when the
+     * provider can't be reached because the phone is offline — the request is built on
+     * the phone from the Iraqi command catalog instead, when it's one that catalog knows. */
     suspend fun generate(prompt: String): AiGenerateResult = withContext(Dispatchers.IO) {
         if (prompt.isBlank()) return@withContext AiGenerateResult.Failure("Describe what you want the shortcut to do first")
 
+        val provider = when {
+            settingsStore.geminiApiKey.isNotBlank() -> AiProvider.GEMINI
+            settingsStore.activeApiKey.isNotBlank() -> settingsStore.provider
+            else -> null
+        }
+        if (provider == null) {
+            return@withContext buildOffline(prompt)
+                ?: AiGenerateResult.Failure("Add your Gemini API key in Settings first — it's free at aistudio.google.com/apikey.")
+        }
+
         val reply = try {
-            AiRouter.sendMessage(settingsStore, systemPrompt(), prompt, maxTokens = 8192)
+            AiRouter.sendMessageVia(provider, settingsStore, systemPrompt(), prompt, maxTokens = 8192)
         } catch (e: AiRouter.AiRouterException) {
+            if (e.offline) buildOffline(prompt)?.let { return@withContext it }
             return@withContext AiGenerateResult.Failure(e.message ?: "Couldn't reach the AI provider")
         }
         if (reply.isBlank()) return@withContext AiGenerateResult.Failure("The AI provider didn't return a usable reply")
@@ -59,6 +82,18 @@ class AiShortcutGenerator(
             return@withContext AiGenerateResult.Failure("Couldn't turn that into any recognizable steps — try rephrasing it")
         }
         result
+    }
+
+    /** Offline fallback: the same Iraqi Arabic intent catalog voice commands already use
+     * without a network. Null when the request isn't one of its commands. */
+    private fun buildOffline(prompt: String): AiGenerateResult.Success? {
+        val match = runCatching { IraqiIntentMatcher.load(context).match(prompt) }.getOrNull() ?: return null
+        if (match.intent.id == "EMERGENCY_SOS") return null
+        val steps = IraqiIntentActionMapper.buildSteps(match.intent.id, match.remainder)
+            ?.filter { actionRegistry.definition(it.type) != null }
+            ?.takeIf { it.isNotEmpty() }
+            ?: return null
+        return AiGenerateResult.Success(steps, name = prompt.trim().take(40), builtOffline = true)
     }
 
     /** Accepts the `{"name", "phrases", "steps"}` object the prompt asks for, or a bare
