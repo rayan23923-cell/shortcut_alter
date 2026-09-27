@@ -4,21 +4,24 @@ import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import android.content.Context
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Undo
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.shortcutalter.app.R
 import com.shortcutalter.app.i18n.localizedDescription
@@ -57,16 +60,21 @@ fun StepParamSheet(
                 var value by values.getValue(spec.key)
                 when (spec.kind) {
                     ParamKind.CHOICE -> {
-                        Text(spec.label, style = MaterialTheme.typography.labelLarge)
-                        Row(Modifier.horizontalScroll(rememberScrollState())) {
-                            spec.choices.forEach { choice ->
-                                FilterChip(
-                                    selected = value == choice,
-                                    onClick = { value = choice },
-                                    label = { Text(choice) },
-                                    modifier = Modifier.padding(end = 8.dp),
-                                )
-                            }
+                        var showChoiceDialog by remember { mutableStateOf(false) }
+                        PickerField(
+                            label = spec.label,
+                            display = value,
+                            icon = Icons.Default.ArrowDropDown,
+                            onPick = { showChoiceDialog = true },
+                        )
+                        if (showChoiceDialog) {
+                            ChoiceListDialog(
+                                label = spec.label,
+                                choices = spec.choices,
+                                selected = value,
+                                onPick = { choice -> value = choice; showChoiceDialog = false },
+                                onDismiss = { showChoiceDialog = false },
+                            )
                         }
                     }
                     ParamKind.DATE_TIME -> if (value == INPUT_TOKEN) {
@@ -102,44 +110,24 @@ fun StepParamSheet(
                     ParamKind.MINUTE -> Unit
                     ParamKind.APP_PICKER -> {
                         var showAppPicker by remember { mutableStateOf(false) }
-                        val pickAppIcon: @Composable () -> Unit = {
-                            IconButton(onClick = { showAppPicker = true }) {
-                                Icon(Icons.Default.Search, contentDescription = stringResource(R.string.editor_pick_app))
-                            }
-                        }
                         if (value == INPUT_TOKEN) {
-                            OutlinedTextField(
-                                value = "",
-                                onValueChange = { value = it },
-                                label = { Text(spec.label) },
-                                placeholder = { Text(stringResource(R.string.editor_param_uses_previous)) },
-                                leadingIcon = pickAppIcon,
-                                trailingIcon = {
-                                    IconButton(onClick = { value = "" }) {
-                                        Icon(Icons.Default.Close, contentDescription = stringResource(R.string.editor_param_type_instead))
-                                    }
-                                },
-                                singleLine = true,
-                                modifier = Modifier.fillMaxWidth(),
-                            )
+                            UsesPreviousField(spec.label) { value = "" }
                         } else {
-                            OutlinedTextField(
-                                value = value,
-                                onValueChange = { value = it },
-                                label = { Text(spec.label) },
-                                leadingIcon = pickAppIcon,
-                                trailingIcon = if (spec.default == INPUT_TOKEN) {
-                                    {
-                                        IconButton(onClick = { value = INPUT_TOKEN }) {
-                                            Icon(Icons.Default.Undo, contentDescription = stringResource(R.string.editor_param_use_previous))
-                                        }
+                            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                                Box(Modifier.weight(1f)) {
+                                    PickerField(
+                                        label = spec.label,
+                                        display = value,
+                                        icon = Icons.Default.Search,
+                                        onPick = { showAppPicker = true },
+                                    )
+                                }
+                                if (spec.default == INPUT_TOKEN) {
+                                    IconButton(onClick = { value = INPUT_TOKEN }) {
+                                        Icon(Icons.Default.Undo, contentDescription = stringResource(R.string.editor_param_use_previous))
                                     }
-                                } else {
-                                    null
-                                },
-                                singleLine = true,
-                                modifier = Modifier.fillMaxWidth(),
-                            )
+                                }
+                            }
                         }
                         if (showAppPicker) {
                             AppPickerDialog(
@@ -153,39 +141,39 @@ fun StepParamSheet(
                     // know the token syntax. Render it instead as an empty box explaining
                     // what it will do, with a one-tap way to type a literal value instead
                     // (and, symmetrically, a way back to piping once a param supports it).
-                    else -> if (value == INPUT_TOKEN) {
-                        OutlinedTextField(
-                            value = "",
-                            onValueChange = { value = it },
-                            label = { Text(spec.label) },
-                            placeholder = { Text(stringResource(R.string.editor_param_uses_previous)) },
-                            trailingIcon = {
-                                IconButton(onClick = { value = "" }) {
-                                    Icon(Icons.Default.Close, contentDescription = stringResource(R.string.editor_param_type_instead))
+                    // Every other kind opens a dedicated entry dialog on tap, iOS-Shortcuts
+                    // style, instead of an always-open keyboard field.
+                    else -> {
+                        var showTextDialog by remember { mutableStateOf(false) }
+                        if (value == INPUT_TOKEN) {
+                            UsesPreviousField(spec.label) { value = "" }
+                        } else {
+                            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                                Box(Modifier.weight(1f)) {
+                                    PickerField(
+                                        label = spec.label,
+                                        display = value,
+                                        icon = Icons.Default.Edit,
+                                        onPick = { showTextDialog = true },
+                                    )
                                 }
-                            },
-                            singleLine = spec.kind != ParamKind.MULTILINE,
-                            minLines = if (spec.kind == ParamKind.MULTILINE) 3 else 1,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                    } else {
-                        OutlinedTextField(
-                            value = value,
-                            onValueChange = { value = it },
-                            label = { Text(spec.label) },
-                            trailingIcon = if (spec.default == INPUT_TOKEN) {
-                                {
+                                if (spec.default == INPUT_TOKEN) {
                                     IconButton(onClick = { value = INPUT_TOKEN }) {
                                         Icon(Icons.Default.Undo, contentDescription = stringResource(R.string.editor_param_use_previous))
                                     }
                                 }
-                            } else {
-                                null
-                            },
-                            singleLine = spec.kind != ParamKind.MULTILINE,
-                            minLines = if (spec.kind == ParamKind.MULTILINE) 3 else 1,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
+                            }
+                        }
+                        if (showTextDialog) {
+                            TextEntryDialog(
+                                label = spec.label,
+                                initialValue = value,
+                                multiline = spec.kind == ParamKind.MULTILINE,
+                                numberOnly = spec.kind == ParamKind.NUMBER,
+                                onSet = { newText -> value = newText; showTextDialog = false },
+                                onDismiss = { showTextDialog = false },
+                            )
+                        }
                     }
                 }
                 if (spec.kind != ParamKind.MINUTE) Spacer(Modifier.height(12.dp))
@@ -237,6 +225,76 @@ private fun PickerField(label: String, display: String, icon: ImageVector, onPic
         )
         Box(Modifier.matchParentSize().clickable(onClick = onPick))
     }
+}
+
+/** Single-select list, iOS-Shortcuts "Choose from Menu" style — tapping a row applies it
+ * and closes the dialog immediately, no separate Set button needed. */
+@Composable
+private fun ChoiceListDialog(
+    label: String,
+    choices: List<String>,
+    selected: String,
+    onPick: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(label) },
+        text = {
+            Column {
+                choices.forEach { choice ->
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onPick(choice) }
+                            .padding(vertical = 8.dp),
+                    ) {
+                        RadioButton(selected = choice == selected, onClick = { onPick(choice) })
+                        Spacer(Modifier.width(8.dp))
+                        Text(choice)
+                    }
+                }
+            }
+        },
+        confirmButton = {},
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) } },
+    )
+}
+
+/** Text/number/multiline entry as a dedicated modal instead of an always-open keyboard
+ * field — tap the row, type, tap Set. Keeps the field itself read-only and tap-to-open,
+ * matching how [PickerField] behaves for every other param kind in this sheet. */
+@Composable
+private fun TextEntryDialog(
+    label: String,
+    initialValue: String,
+    multiline: Boolean,
+    numberOnly: Boolean,
+    onSet: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var text by remember { mutableStateOf(initialValue) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(label) },
+        text = {
+            OutlinedTextField(
+                value = text,
+                onValueChange = { input -> text = if (numberOnly) input.filter { it.isDigit() || it == '.' || it == '-' } else input },
+                singleLine = !multiline,
+                minLines = if (multiline) 3 else 1,
+                keyboardOptions = if (numberOnly) {
+                    KeyboardOptions(keyboardType = KeyboardType.Number)
+                } else {
+                    KeyboardOptions.Default
+                },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        },
+        confirmButton = { TextButton(onClick = { onSet(text) }) { Text(stringResource(R.string.editor_param_done)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) } },
+    )
 }
 
 @Composable
