@@ -100,6 +100,8 @@
     <string name="editor_move_up">Move up</string>
     <string name="editor_move_down">Move down</string>
     <string name="editor_param_uses_previous">Uses the previous step\'s result</string>
+    <string name="editor_param_time">Time</string>
+    <string name="editor_param_tap_to_pick">Tap to pick</string>
     <string name="editor_param_type_instead">Type a value instead</string>
     <string name="editor_param_use_previous">Use the previous step\'s result</string>
     <string name="editor_param_done">Done</string>
@@ -226,6 +228,10 @@
 
     <!-- i18n: ShortcutDetailScreen chrome. -->
     <string name="detail_title">Shortcut Details</string>
+    <string name="detail_voice_phrases_header">Voice phrases (%1$d)</string>
+    <string name="detail_voice_phrases_desc">Saying any of these runs this shortcut — Iraqi and other Arabic dialects, and English.</string>
+    <string name="detail_voice_phrases_more">Show all</string>
+    <string name="detail_voice_phrases_less">Show fewer</string>
     <string name="detail_deleted">This shortcut was deleted</string>
     <string name="detail_actions_header">Actions</string>
     <string name="detail_no_actions">No actions yet</string>

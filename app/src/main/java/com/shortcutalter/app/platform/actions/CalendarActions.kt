@@ -36,8 +36,8 @@ class CalendarActions(private val context: Context, private val permissions: Per
             "Adds an event to the device's default writable calendar.",
             listOf(
                 ParamSpec("title", "Title", default = "{{input}}"),
-                ParamSpec("start", "Start (yyyy-MM-dd HH:mm)"),
-                ParamSpec("end", "End (yyyy-MM-dd HH:mm)"),
+                ParamSpec("start", "Start (yyyy-MM-dd HH:mm)", ParamKind.DATE_TIME),
+                ParamSpec("end", "End (yyyy-MM-dd HH:mm)", ParamKind.DATE_TIME),
                 ParamSpec("location", "Location (optional)"),
                 ParamSpec("notes", "Notes (optional)", ParamKind.MULTILINE),
             ),
@@ -71,8 +71,8 @@ class CalendarActions(private val context: Context, private val permissions: Per
             "calendar.find_events", "Find Events", ActionCategory.APPS,
             "Finds calendar events between two times, as a list of dictionaries (title/start/end/location).",
             listOf(
-                ParamSpec("start", "From (yyyy-MM-dd HH:mm)"),
-                ParamSpec("end", "To (yyyy-MM-dd HH:mm)"),
+                ParamSpec("start", "From (yyyy-MM-dd HH:mm)", ParamKind.DATE_TIME),
+                ParamSpec("end", "To (yyyy-MM-dd HH:mm)", ParamKind.DATE_TIME),
             ),
         ),
     ) { input, _ ->

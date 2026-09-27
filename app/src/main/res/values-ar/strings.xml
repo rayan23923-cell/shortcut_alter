@@ -96,6 +96,8 @@
     <string name="editor_move_up">تحريك لأعلى</string>
     <string name="editor_move_down">تحريك لأسفل</string>
     <string name="editor_param_uses_previous">يستخدم نتيجة الخطوة السابقة</string>
+    <string name="editor_param_time">الوقت</string>
+    <string name="editor_param_tap_to_pick">اضغط للاختيار</string>
     <string name="editor_param_type_instead">اكتب قيمة بدلاً من ذلك</string>
     <string name="editor_param_use_previous">استخدام نتيجة الخطوة السابقة</string>
     <string name="editor_param_done">تم</string>
@@ -197,6 +199,10 @@
     <string name="widget_tap_to_set_up">اضغط للإعداد</string>
 
     <string name="detail_title">تفاصيل الاختصار</string>
+    <string name="detail_voice_phrases_header">العبارات الصوتية (%1$d)</string>
+    <string name="detail_voice_phrases_desc">تكول أي وحدة منها يشتغل هذا الاختصار — باللهجة العراقية وباقي اللهجات العربية والإنكليزي.</string>
+    <string name="detail_voice_phrases_more">عرض الكل</string>
+    <string name="detail_voice_phrases_less">عرض أقل</string>
     <string name="detail_deleted">تم حذف هذا الاختصار</string>
     <string name="detail_actions_header">الإجراءات</string>
     <string name="detail_no_actions">لا توجد إجراءات بعد</string>

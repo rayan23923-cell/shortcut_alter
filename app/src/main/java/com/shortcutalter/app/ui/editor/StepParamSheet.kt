@@ -1,15 +1,22 @@
 package com.shortcutalter.app.ui.editor
 
+import android.app.DatePickerDialog
+import android.app.TimePickerDialog
+import android.content.Context
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Undo
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -19,6 +26,8 @@ import com.shortcutalter.app.i18n.localizedTitle
 import com.shortcutalter.core.model.ActionDefinition
 import com.shortcutalter.core.model.ActionStep
 import com.shortcutalter.core.model.ParamKind
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 
 /** The magic token every [com.shortcutalter.core.model.ParamSpec] uses to mean "pipe in
  * whatever the previous step produced" — see [com.shortcutalter.core.engine.Interpolator]. */
@@ -60,6 +69,37 @@ fun StepParamSheet(
                             }
                         }
                     }
+                    ParamKind.DATE_TIME -> if (value == INPUT_TOKEN) {
+                        UsesPreviousField(spec.label) { value = "" }
+                    } else {
+                        PickerField(
+                            label = spec.label,
+                            display = value,
+                            icon = Icons.Default.CalendarMonth,
+                            onPick = { pickDateTime(context, value) { value = it } },
+                        )
+                    }
+                    ParamKind.HOUR -> {
+                        // The paired MINUTE param has no field of its own — this one picker
+                        // fills both, so an alarm reads as a time ("07:30"), not two numbers.
+                        val minuteKey = definition.params.firstOrNull { it.kind == ParamKind.MINUTE }?.key
+                        val minuteState = minuteKey?.let { values.getValue(it) }
+                        val hour = value.toIntOrNull()
+                        val minute = minuteState?.value?.toIntOrNull() ?: 0
+                        PickerField(
+                            label = stringResource(R.string.editor_param_time),
+                            display = if (hour != null) "%02d:%02d".format(hour, minute) else value,
+                            icon = Icons.Default.Schedule,
+                            onPick = {
+                                TimePickerDialog(
+                                    context,
+                                    { _, h, m -> value = h.toString(); minuteState?.value = m.toString() },
+                                    hour ?: 7, minute, true,
+                                ).show()
+                            },
+                        )
+                    }
+                    ParamKind.MINUTE -> Unit
                     ParamKind.APP_PICKER -> {
                         var showAppPicker by remember { mutableStateOf(false) }
                         val pickAppIcon: @Composable () -> Unit = {
@@ -148,7 +188,7 @@ fun StepParamSheet(
                         )
                     }
                 }
-                Spacer(Modifier.height(12.dp))
+                if (spec.kind != ParamKind.MINUTE) Spacer(Modifier.height(12.dp))
             }
 
             Button(
@@ -158,4 +198,61 @@ fun StepParamSheet(
             Spacer(Modifier.height(8.dp))
         }
     }
+}
+
+private val DATE_TIME_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
+
+/** Date dialog, then time dialog, starting from [current] when it already parses — the
+ * result is the same `"yyyy-MM-dd HH:mm"` text [com.shortcutalter.app.platform.actions.CalendarActions]
+ * has always read, so saved shortcuts and AI drafts keep working unchanged. */
+private fun pickDateTime(context: Context, current: String, onPicked: (String) -> Unit) {
+    val start = runCatching { LocalDateTime.parse(current.trim(), DATE_TIME_FORMAT) }.getOrNull()
+        ?: LocalDateTime.now().withSecond(0).withNano(0)
+    DatePickerDialog(
+        context,
+        { _, year, month, day ->
+            TimePickerDialog(
+                context,
+                { _, hour, minute -> onPicked(LocalDateTime.of(year, month + 1, day, hour, minute).format(DATE_TIME_FORMAT)) },
+                start.hour, start.minute, true,
+            ).show()
+        },
+        start.year, start.monthValue - 1, start.dayOfMonth,
+    ).show()
+}
+
+/** A read-only field that opens a picker when tapped anywhere on it, instead of a keyboard. */
+@Composable
+private fun PickerField(label: String, display: String, icon: ImageVector, onPick: () -> Unit) {
+    Box {
+        OutlinedTextField(
+            value = display,
+            onValueChange = {},
+            readOnly = true,
+            label = { Text(label) },
+            placeholder = { Text(stringResource(R.string.editor_param_tap_to_pick)) },
+            trailingIcon = { Icon(icon, contentDescription = null) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Box(Modifier.matchParentSize().clickable(onClick = onPick))
+    }
+}
+
+@Composable
+private fun UsesPreviousField(label: String, onTypeInstead: () -> Unit) {
+    OutlinedTextField(
+        value = "",
+        onValueChange = {},
+        readOnly = true,
+        label = { Text(label) },
+        placeholder = { Text(stringResource(R.string.editor_param_uses_previous)) },
+        trailingIcon = {
+            IconButton(onClick = onTypeInstead) {
+                Icon(Icons.Default.Close, contentDescription = stringResource(R.string.editor_param_type_instead))
+            }
+        },
+        singleLine = true,
+        modifier = Modifier.fillMaxWidth(),
+    )
 }
