@@ -73,6 +73,16 @@
     <string name="lib_ai_dialog_label">What should this shortcut do?</string>
     <string name="lib_ai_generating">Generating…</string>
     <string name="lib_ai_generate_action">Generate</string>
+    <string name="lib_ai_voice_start">Speak your request</string>
+    <string name="lib_ai_voice_stop">Stop listening</string>
+    <string name="lib_ai_voice_listening">Listening… speak now. It will be sent to the AI when you stop.</string>
+    <string name="lib_ai_voice_lang_iraqi">Iraqi Arabic</string>
+    <string name="lib_ai_voice_lang_english">English</string>
+    <string name="lib_ai_voice_unavailable">Google speech recognition isn\'t available on this phone.</string>
+    <string name="lib_ai_voice_no_match">Didn\'t catch that — tap the mic and try again.</string>
+    <string name="lib_ai_voice_network">Speech recognition needs an internet connection.</string>
+    <string name="lib_ai_voice_permission">Microphone permission is needed to speak your request.</string>
+    <string name="lib_ai_voice_failed">Speech recognition failed — tap the mic and try again.</string>
     <string name="lib_wifi_dialog_title">Run \"%1$s\" on Wi-Fi connect</string>
     <string name="lib_wifi_dialog_desc">Runs automatically whenever this device connects to the given network (only while the app is running — see docs/ROADMAP.md).</string>
     <string name="lib_wifi_ssid_label">Network name (SSID)</string>

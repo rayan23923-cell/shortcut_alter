@@ -1,5 +1,11 @@
 package com.shortcutalter.app.ui.library
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.speech.SpeechRecognizer
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -36,10 +42,15 @@ import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shortcutalter.app.R
+import com.shortcutalter.app.speech.SpeechErrorKind
+import com.shortcutalter.app.speech.SpeechSession
+import com.shortcutalter.app.speech.SpeechSessionListener
+import com.shortcutalter.app.speech.SystemSpeechSession
 import com.shortcutalter.app.ui.RunPromptHost
 import com.shortcutalter.app.ui.RunResultDialog
 import com.shortcutalter.app.ui.ShortcutGlyphBadge
@@ -47,6 +58,8 @@ import com.shortcutalter.core.engine.RunResult
 import com.shortcutalter.core.engine.Value
 import com.shortcutalter.core.model.Shortcut
 import com.shortcutalter.core.model.TimeTrigger
+import kotlinx.coroutines.launch
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -615,16 +628,81 @@ private fun VoicePhraseDialog(
     )
 }
 
+/** Languages the "Create with AI" mic can listen in — Google's recognizer is told which one
+ * up front, since Iraqi Arabic heard with an English model (or the reverse) comes out as
+ * nonsense. The BCP-47 tag is what [SystemSpeechSession] passes to `SpeechRecognizer`. */
+private enum class AiVoiceLanguage(val tag: String, val labelRes: Int) {
+    IRAQI("ar-IQ", R.string.lib_ai_voice_lang_iraqi),
+    ENGLISH("en-US", R.string.lib_ai_voice_lang_english),
+}
+
 @Composable
 private fun AiPromptDialog(
     generating: Boolean,
     onGenerate: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     var prompt by remember { mutableStateOf("") }
+    var voiceLanguage by remember {
+        mutableStateOf(if (Locale.getDefault().language == "ar") AiVoiceLanguage.IRAQI else AiVoiceLanguage.ENGLISH)
+    }
+    var session by remember { mutableStateOf<SpeechSession?>(null) }
+    var voiceError by remember { mutableStateOf<Int?>(null) }
+    val listening = session != null
+
+    fun stopListening() {
+        session?.release()
+        session = null
+    }
+
+    // Google STT turns speech into text, then the text goes straight to the AI (Gemini or
+    // Anthropic, whichever Settings selects) exactly as if it had been typed. The final
+    // transcript stays in the field, so a misheard request can still be edited and resent.
+    fun startListening() {
+        voiceError = null
+        if (!SpeechRecognizer.isRecognitionAvailable(context)) {
+            voiceError = R.string.lib_ai_voice_unavailable
+            return
+        }
+        val newSession = SystemSpeechSession(context, voiceLanguage.tag)
+        session = newSession
+        scope.launch {
+            newSession.start(object : SpeechSessionListener {
+                override fun onPartialText(text: String) {
+                    prompt = text
+                }
+
+                override fun onFinalText(text: String) {
+                    prompt = text
+                    stopListening()
+                    onGenerate(text)
+                }
+
+                override fun onLevelChanged(level: Float) {}
+
+                override fun onError(kind: SpeechErrorKind, detail: String?) {
+                    stopListening()
+                    voiceError = when (kind) {
+                        SpeechErrorKind.NO_MATCH -> R.string.lib_ai_voice_no_match
+                        SpeechErrorKind.NETWORK -> R.string.lib_ai_voice_network
+                        SpeechErrorKind.PERMISSION -> R.string.lib_ai_voice_permission
+                        SpeechErrorKind.AUDIO, SpeechErrorKind.OTHER -> R.string.lib_ai_voice_failed
+                    }
+                }
+            })
+        }
+    }
+
+    val requestMic = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) startListening() else voiceError = R.string.lib_ai_voice_permission
+    }
+
+    DisposableEffect(Unit) { onDispose { session?.release() } }
 
     AlertDialog(
-        onDismissRequest = { if (!generating) onDismiss() },
+        onDismissRequest = { if (!generating) { stopListening(); onDismiss() } },
         title = { Text(stringResource(R.string.lib_ai_dialog_title)) },
         text = {
             Column {
@@ -634,9 +712,48 @@ private fun AiPromptDialog(
                     value = prompt,
                     onValueChange = { prompt = it },
                     label = { Text(stringResource(R.string.lib_ai_dialog_label)) },
-                    enabled = !generating,
+                    enabled = !generating && !listening,
+                    trailingIcon = {
+                        IconButton(
+                            onClick = {
+                                when {
+                                    listening -> session?.stop()
+                                    ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
+                                        PackageManager.PERMISSION_GRANTED -> startListening()
+                                    else -> requestMic.launch(Manifest.permission.RECORD_AUDIO)
+                                }
+                            },
+                            enabled = !generating,
+                        ) {
+                            Icon(
+                                if (listening) Icons.Default.MicOff else Icons.Default.Mic,
+                                stringResource(if (listening) R.string.lib_ai_voice_stop else R.string.lib_ai_voice_start),
+                                tint = if (listening) MaterialTheme.colorScheme.error else LocalContentColor.current,
+                            )
+                        }
+                    },
                     modifier = Modifier.fillMaxWidth(),
                 )
+                Spacer(Modifier.height(8.dp))
+                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    AiVoiceLanguage.entries.forEach { lang ->
+                        FilterChip(
+                            selected = voiceLanguage == lang,
+                            onClick = { voiceLanguage = lang },
+                            label = { Text(stringResource(lang.labelRes)) },
+                            enabled = !listening && !generating,
+                        )
+                        Spacer(Modifier.width(8.dp))
+                    }
+                }
+                if (listening) {
+                    Spacer(Modifier.height(4.dp))
+                    Text(stringResource(R.string.lib_ai_voice_listening), color = MaterialTheme.colorScheme.primary)
+                }
+                voiceError?.let {
+                    Spacer(Modifier.height(4.dp))
+                    Text(stringResource(it), color = MaterialTheme.colorScheme.error)
+                }
                 if (generating) {
                     Spacer(Modifier.height(12.dp))
                     Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
@@ -648,10 +765,12 @@ private fun AiPromptDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = { onGenerate(prompt) }, enabled = !generating && prompt.isNotBlank()) { Text(stringResource(R.string.lib_ai_generate_action)) }
+            TextButton(onClick = { onGenerate(prompt) }, enabled = !generating && !listening && prompt.isNotBlank()) {
+                Text(stringResource(R.string.lib_ai_generate_action))
+            }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, enabled = !generating) { Text(stringResource(R.string.common_cancel)) }
+            TextButton(onClick = { stopListening(); onDismiss() }, enabled = !generating) { Text(stringResource(R.string.common_cancel)) }
         },
     )
 }

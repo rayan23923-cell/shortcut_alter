@@ -70,6 +70,16 @@
     <string name="lib_ai_dialog_label">ماذا يجب أن يفعل هذا الاختصار؟</string>
     <string name="lib_ai_generating">جارٍ الإنشاء…</string>
     <string name="lib_ai_generate_action">إنشاء</string>
+    <string name="lib_ai_voice_start">اطلب بصوتك</string>
+    <string name="lib_ai_voice_stop">إيقاف الاستماع</string>
+    <string name="lib_ai_voice_listening">أسمعك… احچي هسه. راح ينرسل للذكاء الاصطناعي من توگف.</string>
+    <string name="lib_ai_voice_lang_iraqi">عراقي</string>
+    <string name="lib_ai_voice_lang_english">English</string>
+    <string name="lib_ai_voice_unavailable">التعرّف على الكلام من Google غير متوفر على هذا الجهاز.</string>
+    <string name="lib_ai_voice_no_match">ما فهمت الكلام — اضغط المايك وحاول مرة ثانية.</string>
+    <string name="lib_ai_voice_network">التعرّف على الكلام يحتاج اتصال بالإنترنت.</string>
+    <string name="lib_ai_voice_permission">لازم تسمح بالمايكروفون حتى تطلب بصوتك.</string>
+    <string name="lib_ai_voice_failed">فشل التعرّف على الكلام — اضغط المايك وحاول مرة ثانية.</string>
     <string name="lib_wifi_dialog_title">تشغيل \"%1$s\" عند اتصال واي فاي</string>
     <string name="lib_wifi_dialog_desc">يعمل تلقائياً كلما اتصل هذا الجهاز بالشبكة المحدَّدة (فقط أثناء تشغيل التطبيق — انظر docs/ROADMAP.md).</string>
     <string name="lib_wifi_ssid_label">اسم الشبكة (SSID)</string>

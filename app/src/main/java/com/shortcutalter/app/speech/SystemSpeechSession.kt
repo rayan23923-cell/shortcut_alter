@@ -14,8 +14,15 @@ import java.util.Locale
  * [com.shortcutalter.app.widget.VoiceRunActivity] always did before [SpeechSession] existed
  * — this is that same logic, only moved out so [VoskSpeechSession] can sit behind the same
  * interface as an offline alternative.
+ *
+ * [languageTag] (a BCP-47 tag like "ar-IQ" or "en-US") overrides the device locale when
+ * the caller knows which language the user is about to speak — e.g. the "Create with AI"
+ * dialog's language toggle. Null keeps the old behavior of listening in the device locale.
  */
-class SystemSpeechSession(private val context: Context) : SpeechSession {
+class SystemSpeechSession(
+    private val context: Context,
+    private val languageTag: String? = null,
+) : SpeechSession {
     private var recognizer: SpeechRecognizer? = null
 
     override suspend fun start(listener: SpeechSessionListener) {
@@ -60,7 +67,7 @@ class SystemSpeechSession(private val context: Context) : SpeechSession {
         r.startListening(
             Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
                 putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale.getDefault())
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE, languageTag ?: Locale.getDefault().toLanguageTag())
                 putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
             },
         )
