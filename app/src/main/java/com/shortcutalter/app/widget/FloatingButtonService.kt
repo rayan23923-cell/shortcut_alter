@@ -89,6 +89,11 @@ class FloatingButtonService : Service() {
     override fun onDestroy() {
         running = false
         dockHandler.removeCallbacks(dockRunnable)
+        // Cancelling a still-running ValueAnimator synchronously fires its onAnimationEnd
+        // listener (after onAnimationCancel), which for a dock/wake animation would try to
+        // mutate the bubble or show a reply. Clear the listener first so cancel() can't run
+        // those side effects against a service that's already tearing down.
+        snapAnimator?.removeAllListeners()
         snapAnimator?.cancel()
         floatingButtonStore.unregisterRobotStyleListener(robotStyleListener)
         replyBubble.release()
@@ -108,8 +113,11 @@ class FloatingButtonService : Service() {
         if (!::bubble.isInitialized) return
         // A sleeping bubble is shrunk and parked half off-screen — waking it first (and
         // waiting for that slide to finish) is what keeps the reply anchored to a robot
-        // the user can actually see, instead of pointing off the edge of the screen.
-        if (docked) {
+        // the user can actually see, instead of pointing off the edge of the screen. This
+        // also has to cover the window while it's still mid-flight *toward* the edge
+        // (snapAnimator running but `docked` not yet flipped to true by its onEnd), since
+        // anchoring to that transient, still-moving position is just as wrong.
+        if (docked || snapAnimator?.isRunning == true) {
             wakeFromSleep { presentReplyBubble(text) }
         } else {
             presentReplyBubble(text)
@@ -273,10 +281,13 @@ class FloatingButtonService : Service() {
                         isDragging = true
                         longPressHandler.removeCallbacks(longPressRunnable)
                         replyBubble.hide()
-                        // Grabbing a sleeping bubble wakes it on the spot — its window
-                        // position tracks the finger from here on, so it can't stay
-                        // shrunk/dimmed/peeking off-screen while being dragged.
-                        if (docked) {
+                        // Grabbing a sleeping (or still mid-flight *toward* sleep) bubble
+                        // wakes it on the spot — its window position tracks the finger from
+                        // here on, so it can't stay shrunk/dimmed/peeking off-screen, or
+                        // have the dock animation's own updateViewLayout calls fight the
+                        // drag's, while being dragged.
+                        if (docked || snapAnimator?.isRunning == true) {
+                            snapAnimator?.removeAllListeners()
                             snapAnimator?.cancel()
                             docked = false
                             bubble.sleeping = false
@@ -299,6 +310,9 @@ class FloatingButtonService : Service() {
                         isDragging -> {
                             store.x = params.x
                             store.y = params.y
+                            // Reset before snapping: snapToNearestEdgeAndSleep() guards on
+                            // !isDragging, so it must see the drag as already finished here.
+                            isDragging = false
                             // "او سحبه على الحواف" — letting go always settles the bubble
                             // against whichever edge is nearest and puts it to sleep there.
                             snapToNearestEdgeAndSleep()
@@ -380,7 +394,7 @@ class FloatingButtonService : Service() {
      * Safe to call when not docked (a no-op besides invoking [onDone]). */
     private fun wakeFromSleep(onDone: (() -> Unit)? = null) {
         dockHandler.removeCallbacks(dockRunnable)
-        if (!docked) {
+        if (!docked && snapAnimator?.isRunning != true) {
             onDone?.invoke()
             return
         }
@@ -409,6 +423,11 @@ class FloatingButtonService : Service() {
      * animates a plain 0..1 fraction and applies it to [params] by hand. Cancels any
      * snap/dock animation already running. */
     private fun animateWindowTo(targetX: Int, targetY: Int, onEnd: (() -> Unit)? = null) {
+        // cancel() still fires the outgoing animator's onAnimationEnd (Android calls it on
+        // cancellation, not just on natural completion), so drop its listeners first —
+        // otherwise preempting an in-flight dock animation here would replay its onEnd
+        // (docked = true, sleeping = true) right as we're trying to wake the bubble.
+        snapAnimator?.removeAllListeners()
         snapAnimator?.cancel()
         val startX = params.x
         val startY = params.y
