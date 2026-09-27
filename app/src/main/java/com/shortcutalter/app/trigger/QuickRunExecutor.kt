@@ -35,7 +35,10 @@ object QuickRunExecutor {
         val container = (context.applicationContext as ShortcutAlterApp).container
         val fuzzySensitivity = QuickRunStore(context).fuzzySensitivity
         val enabledPacks = VoiceLanguageStore(context).enabledCodes
-        val shortcuts = container.repository.shortcuts.value
+        // A disabled shortcut stays in the library (editable, still shown) but is treated
+        // as if it didn't exist for voice/typed matching — same "no match" a misspoken
+        // name gets, rather than a confusing "found it but it's disabled" run failure.
+        val shortcuts = container.repository.shortcuts.value.filter { it.enabled }
 
         val shortcut = QuickRunMatcher.match(query, shortcuts, fuzzySensitivity, enabledPacks) ?: run {
             val smart = SmartCommand.tryHandle(context, query)

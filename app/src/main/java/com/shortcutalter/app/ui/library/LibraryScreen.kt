@@ -43,6 +43,7 @@ import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -346,7 +347,10 @@ private fun ShortcutCard(
     onVoicePhrase: (Shortcut) -> Unit,
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
-    Card(onClick = { onOpenDetail(shortcut.id) }, modifier = Modifier.padding(4.dp).fillMaxWidth()) {
+    Card(
+        onClick = { onOpenDetail(shortcut.id) },
+        modifier = Modifier.padding(4.dp).fillMaxWidth().alpha(if (shortcut.enabled) 1f else 0.5f),
+    ) {
         Column(Modifier.padding(12.dp)) {
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                 ShortcutGlyphBadge(shortcut, size = 40.dp)
@@ -359,9 +363,16 @@ private fun ShortcutCard(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+                Switch(
+                    checked = shortcut.enabled,
+                    onCheckedChange = { viewModel.setEnabled(shortcut, it) },
+                    modifier = Modifier.size(width = 40.dp, height = 24.dp),
+                )
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                IconButton(onClick = { viewModel.run(shortcut) }) { Icon(Icons.Default.PlayArrow, stringResource(R.string.common_run)) }
+                IconButton(onClick = { viewModel.run(shortcut) }, enabled = shortcut.enabled) {
+                    Icon(Icons.Default.PlayArrow, stringResource(R.string.common_run))
+                }
                 IconButton(onClick = { onEdit(shortcut.id) }) { Icon(Icons.Default.Edit, stringResource(R.string.common_edit)) }
                 Box {
                     IconButton(onClick = { menuExpanded = true }) { Icon(Icons.Default.MoreVert, stringResource(R.string.common_more)) }

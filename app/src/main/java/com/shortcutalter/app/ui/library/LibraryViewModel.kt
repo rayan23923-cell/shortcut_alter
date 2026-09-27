@@ -121,6 +121,14 @@ class LibraryViewModel(
         repository.save(shortcut.copy(voicePhrase = phrase?.trim()?.ifBlank { null }))
     }
 
+    /** Turns a shortcut off/on without deleting it — [com.shortcutalter.core.engine.ShortcutRunner]
+     * refuses to run a disabled shortcut from any caller (tap, voice, any trigger), and
+     * [com.shortcutalter.app.trigger.QuickRunExecutor] excludes it from voice/typed matching
+     * entirely, so this is the one place that needs flipping. */
+    fun setEnabled(shortcut: Shortcut, enabled: Boolean) = viewModelScope.launch {
+        repository.save(shortcut.copy(enabled = enabled))
+    }
+
     fun delete(id: String) = viewModelScope.launch {
         repository.delete(id)
         timeTriggerRepository.forShortcut(id)?.let { timeTriggerScheduler.cancel(it) }
