@@ -25,7 +25,6 @@ object IraqiIntentCommand {
             VoicePipelineLog.logNoMatch(context, query, normalized)
             return QuickCommandResult.NotMatched
         }
-        VoicePipelineLog.logMatch(query, normalized, match)
 
         // EMERGENCY_SOS deliberately never goes through IraqiIntentActionMapper/
         // runEphemeralShortcut like every other intent here — see EmergencySosExecutor's
@@ -36,13 +35,13 @@ object IraqiIntentCommand {
             val result = EmergencySosExecutor.run(context, EmergencySettingsStore(context))
             val message = emergencyResultMessage(result)
             QuickRunNotification.post(context, message)
-            VoicePipelineLog.logExecution(match.intent.id, message)
+            VoicePipelineLog.logCommand(context, query, normalized, match, message)
             return QuickCommandResult.Matched(message)
         }
 
         val steps = IraqiIntentActionMapper.buildSteps(match.intent.id, match.remainder) ?: return QuickCommandResult.NotMatched
         val resultText = runEphemeralShortcut(context, "Iraqi Voice Command", steps)
-        VoicePipelineLog.logExecution(match.intent.id, resultText)
+        VoicePipelineLog.logCommand(context, query, normalized, match, resultText)
         return QuickCommandResult.Matched(resultText)
     }
 

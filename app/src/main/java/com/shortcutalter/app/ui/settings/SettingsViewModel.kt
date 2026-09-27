@@ -27,6 +27,7 @@ import com.shortcutalter.app.trigger.AppThemeMode
 import com.shortcutalter.app.trigger.QuickRunStore
 import com.shortcutalter.app.trigger.ShakeTriggerStore
 import com.shortcutalter.app.trigger.ThemeStore
+import com.shortcutalter.app.trigger.VoiceCommandLogStore
 import com.shortcutalter.app.trigger.VolumeWakeStore
 import com.shortcutalter.app.trigger.TtsStore
 import com.shortcutalter.app.trigger.TtsVoiceGender
@@ -80,6 +81,7 @@ class SettingsViewModel(
     private val themeStore: ThemeStore,
     private val emergencySettingsStore: EmergencySettingsStore,
     private val permissionGate: PermissionGate,
+    private val voiceCommandLogStore: VoiceCommandLogStore,
 ) : ViewModel() {
     var floatingButtonEnabled by mutableStateOf(floatingButtonStore.enabled)
         private set
@@ -118,6 +120,9 @@ class SettingsViewModel(
     var wakeOnShakeEnabled by mutableStateOf(shakeTriggerStore.wakeRobotEnabled)
         private set
     var volumeWakeEnabled by mutableStateOf(volumeWakeStore.enabled)
+        private set
+
+    var voiceCommandLogEnabled by mutableStateOf(voiceCommandLogStore.saveLogEnabled)
         private set
 
     /** Phase 15 of docs/SMART_AI_PLAN.md — which [AiProvider] backs "Create with AI"/the
@@ -232,6 +237,15 @@ class SettingsViewModel(
         headsetButtonStore.enabled = enabled
         headsetButtonEnabled = enabled
         if (enabled) onStartHeadsetButtonService() else onStopHeadsetButtonService()
+    }
+
+    /** Turns off future entries being appended to
+     * [com.shortcutalter.app.nlu.VoicePipelineLog]'s on-device log — doesn't clear what's
+     * already stored (see [com.shortcutalter.app.ui.voice.VoiceCommandLogScreen]'s own
+     * "امسح السجل" action for that). */
+    fun toggleVoiceCommandLogEnabled(enabled: Boolean) {
+        voiceCommandLogStore.saveLogEnabled = enabled
+        voiceCommandLogEnabled = enabled
     }
 
     /** Independent of any shortcut assigned to shake (see `LibraryViewModel.setShakeTriggerShortcut`)
@@ -510,6 +524,7 @@ class SettingsViewModel(
         private val themeStore: ThemeStore,
         private val emergencySettingsStore: EmergencySettingsStore,
         private val permissionGate: PermissionGate,
+        private val voiceCommandLogStore: VoiceCommandLogStore,
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T =
@@ -540,6 +555,7 @@ class SettingsViewModel(
                 themeStore,
                 emergencySettingsStore,
                 permissionGate,
+                voiceCommandLogStore,
             ) as T
     }
 }

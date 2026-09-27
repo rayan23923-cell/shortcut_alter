@@ -72,7 +72,12 @@ import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit, onOpenVoiceCommandsCatalog: () -> Unit) {
+fun SettingsScreen(
+    viewModel: SettingsViewModel,
+    onBack: () -> Unit,
+    onOpenVoiceCommandsCatalog: () -> Unit,
+    onOpenVoiceCommandLog: () -> Unit,
+) {
     val context = LocalContext.current
     Scaffold(
         topBar = {
@@ -89,6 +94,19 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit, onOpenVoice
                 headlineContent = { Text(stringResource(R.string.voice_catalog_title)) },
                 supportingContent = { Text(stringResource(R.string.settings_voice_catalog_desc)) },
                 modifier = Modifier.clickable(onClick = onOpenVoiceCommandsCatalog),
+            )
+
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.settings_voice_command_log_title)) },
+                supportingContent = { Text(stringResource(R.string.settings_voice_command_log_desc)) },
+                trailingContent = {
+                    Switch(checked = viewModel.voiceCommandLogEnabled, onCheckedChange = viewModel::toggleVoiceCommandLogEnabled)
+                },
+            )
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.voice_command_log_title)) },
+                supportingContent = { Text(stringResource(R.string.settings_voice_command_log_open_desc)) },
+                modifier = Modifier.clickable(onClick = onOpenVoiceCommandLog),
             )
 
             ListItem(

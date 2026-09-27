@@ -240,6 +240,20 @@
     <string name="voice_catalog_search_label">ابحث بالأوامر أو الصيغ</string>
     <string name="voice_catalog_count">يعرض %1$d من أصل %2$d أمر</string>
     <string name="voice_catalog_pattern_count">%1$s · %2$d صيغة</string>
+    <string name="settings_voice_command_log_title">حفظ سجل الأوامر الصوتية</string>
+    <string name="settings_voice_command_log_desc">يحتفظ بسجل خاص على جهازك لكل أمر تحچيه (نص فقط، بدون صوت، بدون رفع لأي مكان) للمساعدة بتحسين التعرّف.</string>
+    <string name="settings_voice_command_log_open_desc">راجع الأوامر الصوتية الأخيرة وحدد صح أو غلط.</string>
+    <string name="voice_command_log_title">سجل الأوامر الصوتية</string>
+    <string name="voice_command_log_count">%1$d أمر مسجّل</string>
+    <string name="voice_command_log_empty">لا يوجد أوامر مسجّلة بعد.</string>
+    <string name="voice_command_log_normalized">بعد التطبيع: %1$s</string>
+    <string name="voice_command_log_intent">النية: %1$s (الثقة %2$.2f)</string>
+    <string name="voice_command_log_no_match">لم يتم التعرف عليه</string>
+    <string name="voice_command_log_result">النتيجة: %1$s</string>
+    <string name="voice_command_log_mark_correct">تحديد صحيح</string>
+    <string name="voice_command_log_mark_wrong">تحديد غلط</string>
+    <string name="voice_command_log_clear">مسح السجل</string>
+    <string name="voice_command_log_clear_confirm">راح يمسح كل الأوامر الصوتية المسجلة من هذا الجهاز. لا يمكن التراجع عن هذا.</string>
 
     <string name="settings_border_style_title">نمط حدود الاستماع</string>
     <string name="settings_border_style_desc">لون الحلقة التي تظهر حول حافة الشاشة أثناء الاستماع.</string>

@@ -30,6 +30,7 @@ import com.shortcutalter.app.trigger.BluetoothEventStore
 import com.shortcutalter.app.trigger.BootTriggerStore
 import com.shortcutalter.app.trigger.ChargerEventStore
 import com.shortcutalter.app.trigger.EmergencySettingsStore
+import com.shortcutalter.app.trigger.VoiceCommandLogStore
 import com.shortcutalter.app.trigger.FloatingButtonStore
 import com.shortcutalter.app.trigger.HeadsetButtonService
 import com.shortcutalter.app.trigger.HeadsetButtonStore
@@ -226,6 +227,8 @@ class AppContainer(context: Context) {
     }
 
     val emergencySettingsStore = EmergencySettingsStore(context)
+
+    val voiceCommandLogStore = VoiceCommandLogStore(context)
 
     val noteRepository = NoteRepository(File(context.filesDir, "notes.json"))
 

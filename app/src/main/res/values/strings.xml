@@ -271,6 +271,20 @@
     <string name="voice_catalog_search_label">Search commands or phrasings</string>
     <string name="voice_catalog_count">Showing %1$d of %2$d commands</string>
     <string name="voice_catalog_pattern_count">%1$s · %2$d phrasings</string>
+    <string name="settings_voice_command_log_title">Save voice command log</string>
+    <string name="settings_voice_command_log_desc">Keeps a private, on-device record of each spoken command (text only, never audio, never uploaded) to help improve recognition.</string>
+    <string name="settings_voice_command_log_open_desc">Review recent voice commands and mark them correct or wrong.</string>
+    <string name="voice_command_log_title">Voice command log</string>
+    <string name="voice_command_log_count">%1$d commands recorded</string>
+    <string name="voice_command_log_empty">No voice commands recorded yet.</string>
+    <string name="voice_command_log_normalized">Normalized: %1$s</string>
+    <string name="voice_command_log_intent">Intent: %1$s (confidence %2$.2f)</string>
+    <string name="voice_command_log_no_match">Not recognized</string>
+    <string name="voice_command_log_result">Result: %1$s</string>
+    <string name="voice_command_log_mark_correct">Mark correct</string>
+    <string name="voice_command_log_mark_wrong">Mark wrong</string>
+    <string name="voice_command_log_clear">Clear log</string>
+    <string name="voice_command_log_clear_confirm">This deletes every recorded voice command from this device. This cannot be undone.</string>
 
     <string name="settings_border_style_title">Listening border style</string>
     <string name="settings_border_style_desc">The color of the ring shown around the screen edge while listening.</string>
