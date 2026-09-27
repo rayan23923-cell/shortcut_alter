@@ -167,6 +167,7 @@
     <string name="floating_button_channel_name">الزر العائم</string>
     <string name="floating_button_notif_title">الزر العائم للاختصارات مفعّل</string>
     <string name="floating_button_notif_text">اسحبه لأي مكان؛ اضغط للكتابة أو النطق أو تسجيل ملاحظة صوتية، أو اضغط مطولاً للتحدث فوراً</string>
+    <string name="floating_button_robot_desc">روبوت المساعد — اضغط للخيارات، واضغط مطولاً حتى تحچي</string>
 
     <string name="quickrun_channel_name">التشغيل السريع</string>
     <string name="quickrun_notif_type_label">اسم الاختصار</string>

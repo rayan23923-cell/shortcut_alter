@@ -185,6 +185,7 @@
     <string name="floating_button_channel_name">Floating Button</string>
     <string name="floating_button_notif_title">Floating shortcut button is on</string>
     <string name="floating_button_notif_text">Drag it anywhere; tap to type, say, or record a voice note, or hold it down to talk right away</string>
+    <string name="floating_button_robot_desc">Assistant robot — tap for options, hold to talk</string>
 
     <!-- i18n: QuickRunNotification's persistent notification chrome. -->
     <string name="quickrun_channel_name">Quick Run</string>

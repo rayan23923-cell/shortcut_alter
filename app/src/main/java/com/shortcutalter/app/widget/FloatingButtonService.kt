@@ -43,7 +43,7 @@ class FloatingButtonService : Service() {
     private lateinit var windowManager: WindowManager
     private lateinit var params: WindowManager.LayoutParams
     private lateinit var root: FrameLayout
-    private lateinit var bubble: TextView
+    private lateinit var bubble: RobotView
     private lateinit var typeButton: TextView
     private lateinit var sayButton: TextView
     private lateinit var recordButton: TextView
@@ -112,9 +112,13 @@ class FloatingButtonService : Service() {
 
         root = FrameLayout(this)
 
-        bubble = circle(56, 0xCC5E5CE6.toInt(), 22f, "⚡").apply {
+        // An animated robot waiting for a command, instead of a plain ⚡ circle.
+        bubble = RobotView(this).apply {
             alpha = IDLE_ALPHA
-            (layoutParams as FrameLayout.LayoutParams).gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+            contentDescription = getString(R.string.floating_button_robot_desc)
+            layoutParams = FrameLayout.LayoutParams(dp(ROBOT_W), dp(ROBOT_H)).apply {
+                gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+            }
         }
         typeButton = circle(44, 0xFF3A3A3C.toInt(), 18f, "⌨").apply {
             visibility = View.GONE
@@ -232,6 +236,7 @@ class FloatingButtonService : Service() {
 
     private fun expand() {
         expanded = true
+        bubble.attentive = true
         refreshRecordButtonIcon()
         typeButton.visibility = View.VISIBLE
         sayButton.visibility = View.VISIBLE
@@ -247,6 +252,7 @@ class FloatingButtonService : Service() {
 
     private fun collapse() {
         expanded = false
+        bubble.attentive = false
         bubble.animate().alpha(IDLE_ALPHA).scaleX(1f).scaleY(1f).setDuration(ANIM_MS).start()
         typeButton.animate().alpha(0f).setDuration(ANIM_MS).withEndAction { typeButton.visibility = View.GONE }.start()
         sayButton.animate().alpha(0f).setDuration(ANIM_MS).withEndAction { sayButton.visibility = View.GONE }.start()
@@ -299,7 +305,9 @@ class FloatingButtonService : Service() {
         const val NOTIFICATION_ID = 4822
         const val ANIM_MS = 150L
         const val TOUCH_SLOP_PX = 12
-        const val IDLE_ALPHA = 0.55f
+        // Higher than a plain circle would need: the robot's face should read clearly
+        // while it waits, not fade into the background.
+        const val IDLE_ALPHA = 0.9f
         const val RECORD_IDLE_LABEL = "⏺"
         const val RECORD_ACTIVE_LABEL = "⏹"
 
@@ -308,7 +316,11 @@ class FloatingButtonService : Service() {
         // doc comment) — not so large that the collapsed bubble's invisible hit-rectangle
         // eats a noticeable chunk of screen.
         const val CANVAS_W = 148
-        const val CANVAS_H = 116
+        const val CANVAS_H = 120
+
+        // dp. The robot, bottom-center of the canvas under the 44dp buttons.
+        const val ROBOT_W = 60
+        const val ROBOT_H = 68
     }
 
 }
