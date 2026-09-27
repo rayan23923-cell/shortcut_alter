@@ -25,6 +25,12 @@ data class Shortcut(
      * only thing that runs it", matched by [com.shortcutalter.app.trigger.QuickRunMatcher]
      * alongside (never instead of) the name itself. */
     val voicePhrase: String? = null,
+    /** Extra spoken variants of the same command — the same request phrased across Iraqi
+     * and other Arabic dialects (and English), e.g. "افتحلي شوفلي شغلي" / "شغّللي شاهد" /
+     * "افتح لي شاهد". Filled by "Create with AI" so one shortcut answers however the user
+     * happens to say it; matched exactly like [voicePhrase], alongside the name. Empty by
+     * default, so older exports decode unchanged. */
+    val voicePhrases: List<String> = emptyList(),
 )
 
 /**

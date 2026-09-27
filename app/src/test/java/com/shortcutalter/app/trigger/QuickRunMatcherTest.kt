@@ -105,4 +105,14 @@ class QuickRunMatcherTest {
         val ambiguous = listOf(shortcut("Weather Report"), shortcut("Storm", voicePhrase = "Weather Alert"))
         assertNull(QuickRunMatcher.match("Weather", ambiguous))
     }
+
+    @Test
+    fun `any AI-generated dialect variant runs the shortcut`() {
+        val shahid = listOf(
+            Shortcut(id = "s", name = "Open Shahid", voicePhrases = listOf("شغللي شاهد", "افتحلي شوفلي شغلي", "open shahid for me")),
+            shortcut("Weather Report"),
+        )
+        assertEquals("Open Shahid", QuickRunMatcher.match("افتحلي شوفلي شغلي", shahid)?.name)
+        assertEquals("Open Shahid", QuickRunMatcher.match("شغللي شاهد", shahid)?.name)
+    }
 }

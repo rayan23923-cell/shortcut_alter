@@ -347,8 +347,13 @@ class LibraryViewModel(
             when (val result = aiShortcutGenerator.generate(prompt)) {
                 is AiGenerateResult.Success -> {
                     val now = System.currentTimeMillis()
-                    val name = prompt.trim().take(40).ifBlank { "AI Shortcut" }
-                    onDraftReady(Shortcut(id = UUID.randomUUID().toString(), name = name, actions = result.steps, createdAt = now, updatedAt = now))
+                    val name = result.name.take(40).ifBlank { prompt.trim().take(40).ifBlank { "AI Shortcut" } }
+                    onDraftReady(
+                        Shortcut(
+                            id = UUID.randomUUID().toString(), name = name, actions = result.steps,
+                            createdAt = now, updatedAt = now, voicePhrases = result.voicePhrases,
+                        ),
+                    )
                 }
                 is AiGenerateResult.Failure -> aiError = result.message
             }

@@ -17,8 +17,8 @@ class AlarmActions(private val context: Context) {
         ActionDefinition(
             "device.set_alarm", "Set Alarm", ActionCategory.DEVICE, "Adds an alarm in the Clock app.",
             listOf(
-                ParamSpec("hour", "Hour (0-23)", ParamKind.NUMBER, "7"),
-                ParamSpec("minute", "Minute (0-59)", ParamKind.NUMBER, "0"),
+                ParamSpec("hour", "Hour (0-23)", ParamKind.HOUR, "7"),
+                ParamSpec("minute", "Minute (0-59)", ParamKind.MINUTE, "0"),
                 ParamSpec("label", "Label", default = "Shortcut Alter"),
                 ParamSpec("days", "Repeat on (optional — Mon,Wed,Fri or الأحد,الاثنين — blank = one-time)"),
             ),

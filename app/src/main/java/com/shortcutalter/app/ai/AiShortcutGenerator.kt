@@ -15,7 +15,14 @@ import java.util.UUID
 /** Outcome of [AiShortcutGenerator.generate] — never throws, so the caller (a ViewModel)
  * can show a plain error message without a try/catch around a suspend call. */
 sealed interface AiGenerateResult {
-    data class Success(val steps: List<ActionStep>) : AiGenerateResult
+    /** [name] and [voicePhrases] are best-effort — blank/empty when the model left them
+     * out (or replied in the older bare-array shape), and the caller falls back to the
+     * prompt text for the name. */
+    data class Success(
+        val steps: List<ActionStep>,
+        val name: String = "",
+        val voicePhrases: List<String> = emptyList(),
+    ) : AiGenerateResult
     data class Failure(val message: String) : AiGenerateResult
 }
 
@@ -31,6 +38,8 @@ sealed interface AiGenerateResult {
  * against that same registry before any step is accepted — an unknown `type` is dropped
  * silently rather than breaking the whole draft.
  */
+private const val MAX_PHRASES = 40
+
 class AiShortcutGenerator(
     private val settingsStore: AiSettingsStore,
     private val actionRegistry: ActionRegistry,
@@ -39,40 +48,62 @@ class AiShortcutGenerator(
         if (prompt.isBlank()) return@withContext AiGenerateResult.Failure("Describe what you want the shortcut to do first")
 
         val reply = try {
-            AiRouter.sendMessage(settingsStore, systemPrompt(), prompt, maxTokens = 2048)
+            AiRouter.sendMessage(settingsStore, systemPrompt(), prompt, maxTokens = 8192)
         } catch (e: AiRouter.AiRouterException) {
             return@withContext AiGenerateResult.Failure(e.message ?: "Couldn't reach the AI provider")
         }
         if (reply.isBlank()) return@withContext AiGenerateResult.Failure("The AI provider didn't return a usable reply")
 
-        val steps = parseSteps(reply)
-        if (steps.isEmpty()) {
+        val result = parseReply(reply)
+        if (result.steps.isEmpty()) {
             return@withContext AiGenerateResult.Failure("Couldn't turn that into any recognizable steps — try rephrasing it")
         }
-        AiGenerateResult.Success(steps)
+        result
     }
 
-    /** Only the raw `[...]` JSON array is trusted; anything the model wrapped it in
-     * (markdown fences, an explanatory sentence) is discarded rather than rejected
-     * outright, since chat models reliably ignore "only JSON, nothing else" sometimes. */
-    private fun parseSteps(reply: String): List<ActionStep> {
-        val start = reply.indexOf('[')
-        val end = reply.lastIndexOf(']')
-        if (start == -1 || end == -1 || end < start) return emptyList()
-        val arrayText = reply.substring(start, end + 1)
-        val array = try {
-            Json.parseToJsonElement(arrayText) as? JsonArray ?: return emptyList()
-        } catch (e: Exception) {
-            return emptyList()
+    /** Accepts the `{"name", "phrases", "steps"}` object the prompt asks for, or a bare
+     * `[...]` steps array (what this prompt used to ask for, and what a model sometimes
+     * still falls back to). Anything the model wrapped the JSON in (markdown fences, an
+     * explanatory sentence) is discarded rather than rejected outright, since chat models
+     * reliably ignore "only JSON, nothing else" sometimes. */
+    internal fun parseReply(reply: String): AiGenerateResult.Success {
+        val objStart = reply.indexOf('{')
+        val objEnd = reply.lastIndexOf('}')
+        val arrStart = reply.indexOf('[')
+        if (objStart != -1 && objEnd > objStart && (arrStart == -1 || objStart < arrStart)) {
+            val obj = try {
+                Json.parseToJsonElement(reply.substring(objStart, objEnd + 1)) as? JsonObject
+            } catch (e: Exception) {
+                null
+            }
+            if (obj != null && obj["steps"] is JsonArray) {
+                val name = (obj["name"] as? JsonPrimitive)?.content?.trim().orEmpty()
+                val phrases = (obj["phrases"] as? JsonArray).orEmpty()
+                    .mapNotNull { (it as? JsonPrimitive)?.content?.trim() }
+                    .filter { it.isNotEmpty() }
+                    .distinctBy { it.lowercase() }
+                    .take(MAX_PHRASES)
+                return AiGenerateResult.Success(parseSteps(obj["steps"] as JsonArray), name, phrases)
+            }
         }
-        return array.mapNotNull { element ->
+        val arrEnd = reply.lastIndexOf(']')
+        if (arrStart == -1 || arrEnd < arrStart) return AiGenerateResult.Success(emptyList())
+        val array = try {
+            Json.parseToJsonElement(reply.substring(arrStart, arrEnd + 1)) as? JsonArray
+        } catch (e: Exception) {
+            null
+        } ?: return AiGenerateResult.Success(emptyList())
+        return AiGenerateResult.Success(parseSteps(array))
+    }
+
+    private fun parseSteps(array: JsonArray): List<ActionStep> =
+        array.mapNotNull { element ->
             val obj = element as? JsonObject ?: return@mapNotNull null
             val type = (obj["type"] as? JsonPrimitive)?.content ?: return@mapNotNull null
             if (actionRegistry.definition(type) == null) return@mapNotNull null
             val params = (obj["params"] as? JsonObject)?.mapValues { (_, v) -> v.jsonPrimitive.content }.orEmpty()
             ActionStep(id = UUID.randomUUID().toString(), type = type, params = params)
         }
-    }
 
     private fun systemPrompt(): String {
         val catalog = actionRegistry.catalog.joinToString("\n") { definition ->
@@ -88,10 +119,22 @@ class AiShortcutGenerator(
             Only use these exact action types, never invent new ones:
             $catalog
 
-            Reply with ONLY a JSON array, nothing else — no explanation, no markdown fences. Each
-            element is {"type": "<one of the types above>", "params": {"<param key>": "<text value>"}}.
-            Use only the param keys listed for that type. Omit a param to use its default. If the
-            request can't be mapped to any of these actions at all, reply with [].
+            Reply with ONLY a JSON object, nothing else — no explanation, no markdown fences:
+            {"name": "<short shortcut name, in the request's language>",
+             "phrases": ["<spoken command>", ...],
+             "steps": [{"type": "<one of the types above>", "params": {"<param key>": "<text value>"}}, ...]}
+
+            "steps": use only the param keys listed for that type. Omit a param to use its default.
+            DATE_TIME params are "yyyy-MM-dd HH:mm" (today is ${java.time.LocalDate.now()}); HOUR is 0-23 and
+            MINUTE is 0-59. If the request can't be mapped to any of these actions at all, use "steps": [].
+
+            "phrases": 20 to $MAX_PHRASES different ways a person would SAY this command out loud to run
+            it, so voice recognition catches it however it's phrased. Cover Iraqi Arabic first and most
+            (Baghdadi, southern/Basrawi, Moslawi — e.g. "افتحلي", "شغللي", "سويلي", "ابي/اريد", "شوفلي",
+            "دزلي"), then Gulf, Levantine, Egyptian, Maghrebi and Modern Standard Arabic, then a few
+            English ones. Include polite and short forms, with and without "لي/إلي". Write them the way a
+            speech recognizer would transcribe them (Arabic script, no tashkeel), each a short command
+            of 1-6 words, no duplicates.
         """.trimIndent()
     }
 }

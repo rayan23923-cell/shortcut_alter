@@ -29,8 +29,14 @@ data class ParamSpec(
 /** [APP_PICKER] is a plain text param whose value is an app name/package (same shape as
  * [TEXT]) — the distinct kind only tells the editor to offer a searchable installed-app
  * picker alongside the text field, purely a UI convenience with no effect on how the
- * action itself reads the value. */
-enum class ParamKind { TEXT, MULTILINE, NUMBER, CHOICE, APP_PICKER }
+ * action itself reads the value.
+ *
+ * [DATE_TIME], [HOUR] and [MINUTE] are likewise plain text on the wire — they only tell the
+ * editor to show a date/time picker instead of a free-text box. [DATE_TIME] holds
+ * `"yyyy-MM-dd HH:mm"`. [HOUR] (0-23) and [MINUTE] (0-59) always come as a pair in the same
+ * action: the editor shows one time picker on the [HOUR] param that fills both, and the
+ * [MINUTE] param has no field of its own. */
+enum class ParamKind { TEXT, MULTILINE, NUMBER, CHOICE, APP_PICKER, DATE_TIME, HOUR, MINUTE }
 
 enum class ActionCategory(val title: String) {
     SCRIPTING("Scripting"),
