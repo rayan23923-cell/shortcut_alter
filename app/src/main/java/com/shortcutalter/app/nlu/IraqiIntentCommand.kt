@@ -2,6 +2,7 @@ package com.shortcutalter.app.nlu
 
 import android.content.Context
 import com.shortcutalter.app.trigger.EmergencySettingsStore
+import com.shortcutalter.app.trigger.QuickCommandResult
 import com.shortcutalter.app.trigger.runEphemeralShortcut
 import com.shortcutalter.app.widget.QuickRunNotification
 
@@ -14,10 +15,11 @@ import com.shortcutalter.app.widget.QuickRunNotification
  * this only gets a turn once that's already declined the query.
  */
 object IraqiIntentCommand {
-    /** True if this was recognized and handled (successfully or not) — the caller should
-     * stop, rather than falling through to the AI fallback or "no match". */
-    suspend fun tryHandle(context: Context, query: String): Boolean {
-        val match = IraqiIntentMatcher.load(context).match(query) ?: return false
+    /** [QuickCommandResult.NotMatched] if this wasn't recognized at all — the caller should
+     * fall through to the AI fallback or "no match" in that case, but stop (whether or not
+     * the ephemeral shortcut itself actually succeeded) for [QuickCommandResult.Matched]. */
+    suspend fun tryHandle(context: Context, query: String): QuickCommandResult {
+        val match = IraqiIntentMatcher.load(context).match(query) ?: return QuickCommandResult.NotMatched
 
         // EMERGENCY_SOS deliberately never goes through IraqiIntentActionMapper/
         // runEphemeralShortcut like every other intent here — see EmergencySosExecutor's
@@ -26,13 +28,14 @@ object IraqiIntentCommand {
         // always declines a sensitive step by design).
         if (match.intent.id == "EMERGENCY_SOS") {
             val result = EmergencySosExecutor.run(context, EmergencySettingsStore(context))
-            QuickRunNotification.post(context, emergencyResultMessage(result))
-            return true
+            val message = emergencyResultMessage(result)
+            QuickRunNotification.post(context, message)
+            return QuickCommandResult.Matched(message)
         }
 
-        val steps = IraqiIntentActionMapper.buildSteps(match.intent.id, match.remainder) ?: return false
-        runEphemeralShortcut(context, "Iraqi Voice Command", steps)
-        return true
+        val steps = IraqiIntentActionMapper.buildSteps(match.intent.id, match.remainder) ?: return QuickCommandResult.NotMatched
+        val resultText = runEphemeralShortcut(context, "Iraqi Voice Command", steps)
+        return QuickCommandResult.Matched(resultText)
     }
 
     /** A truthful status, not a canned "done" — the one intent in this catalog where the

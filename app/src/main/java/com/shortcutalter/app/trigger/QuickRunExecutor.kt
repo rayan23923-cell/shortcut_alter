@@ -38,8 +38,10 @@ object QuickRunExecutor {
         val shortcuts = container.repository.shortcuts.value
 
         val shortcut = QuickRunMatcher.match(query, shortcuts, fuzzySensitivity, enabledPacks) ?: run {
-            if (SmartCommand.tryHandle(context, query)) return QuickRunOutcome.SmartHandled
-            if (IraqiIntentCommand.tryHandle(context, query)) return QuickRunOutcome.SmartHandled
+            val smart = SmartCommand.tryHandle(context, query)
+            if (smart is QuickCommandResult.Matched) return QuickRunOutcome.SmartHandled(smart.resultText)
+            val iraqi = IraqiIntentCommand.tryHandle(context, query)
+            if (iraqi is QuickCommandResult.Matched) return QuickRunOutcome.SmartHandled(iraqi.resultText)
             val aiMatchedName = container.aiCommandFallback.resolve(query, shortcuts.map { it.name })
             shortcuts.firstOrNull { it.name.equals(aiMatchedName, ignoreCase = true) }
         } ?: return QuickRunOutcome.NoMatch
