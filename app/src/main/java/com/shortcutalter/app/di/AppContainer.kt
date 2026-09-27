@@ -8,6 +8,7 @@ import android.provider.Settings
 import androidx.core.content.ContextCompat
 import com.shortcutalter.app.ai.AiCommandFallback
 import com.shortcutalter.app.ai.AiShortcutGenerator
+import com.shortcutalter.app.ai.VoicePhraseGenerator
 import com.shortcutalter.app.data.BackupManager
 import com.shortcutalter.app.data.FileShortcutRepository
 import com.shortcutalter.app.data.NoteRepository
@@ -287,7 +288,8 @@ class AppContainer(context: Context) {
         ),
     )
 
-    val aiShortcutGenerator = AiShortcutGenerator(appContext, aiSettingsStore, actionRegistry)
+    val voicePhraseGenerator = VoicePhraseGenerator(aiSettingsStore, repository, appScope)
+    val aiShortcutGenerator = AiShortcutGenerator(appContext, aiSettingsStore, actionRegistry, voicePhraseGenerator)
 
     val aiCommandFallback = AiCommandFallback(aiSettingsStore)
 

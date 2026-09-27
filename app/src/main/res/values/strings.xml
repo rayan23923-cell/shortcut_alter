@@ -234,6 +234,10 @@
     <string name="detail_voice_phrases_desc">Saying any of these runs this shortcut — Iraqi and other Arabic dialects, and English.</string>
     <string name="detail_voice_phrases_more">Show all</string>
     <string name="detail_voice_phrases_less">Show fewer</string>
+    <string name="detail_voice_phrases_none">No voice phrases yet.</string>
+    <string name="detail_voice_phrases_generate">Generate phrases</string>
+    <string name="detail_voice_phrases_regenerate">Regenerate</string>
+    <string name="detail_voice_phrases_failed">Couldn\'t generate voice phrases — check your internet connection and your Gemini key in Settings.</string>
     <string name="detail_deleted">This shortcut was deleted</string>
     <string name="detail_actions_header">Actions</string>
     <string name="detail_no_actions">No actions yet</string>

@@ -78,8 +78,13 @@ fun ShortcutDetailScreen(
                 }
                 Spacer(Modifier.height(24.dp))
 
-                if (current.voicePhrases.isNotEmpty()) {
-                    VoicePhrasesCard(current.voicePhrases)
+                if (current.voicePhrases.isNotEmpty() || viewModel.canGeneratePhrases) {
+                    VoicePhrasesCard(
+                        phrases = current.voicePhrases,
+                        canGenerate = viewModel.canGeneratePhrases,
+                        generating = viewModel.generatingPhrases,
+                        onGenerate = viewModel::generatePhrases,
+                    )
                     Spacer(Modifier.height(16.dp))
                 }
 
@@ -135,6 +140,13 @@ fun ShortcutDetailScreen(
     }
 
     viewModel.runningInteraction?.let { RunPromptHost(it) }
+    if (viewModel.phrasesFailed) {
+        AlertDialog(
+            onDismissRequest = viewModel::dismissPhrasesFailed,
+            text = { Text(stringResource(R.string.detail_voice_phrases_failed)) },
+            confirmButton = { TextButton(onClick = viewModel::dismissPhrasesFailed) { Text(stringResource(R.string.common_ok)) } },
+        )
+    }
     viewModel.lastRunOutcome?.let { outcome ->
         when {
             outcome is RunResult.Success && outcome.output != Value.Empty ->
@@ -154,7 +166,7 @@ fun ShortcutDetailScreen(
 /** Every spoken variant (Iraqi and other Arabic dialects, English) that runs this shortcut
  * by voice — collapsed to the first few so a 40-phrase list doesn't push Run off screen. */
 @Composable
-private fun VoicePhrasesCard(phrases: List<String>) {
+private fun VoicePhrasesCard(phrases: List<String>, canGenerate: Boolean, generating: Boolean, onGenerate: () -> Unit) {
     var expanded by remember { mutableStateOf(false) }
     val shown = if (expanded) phrases else phrases.take(COLLAPSED_PHRASES)
     OutlinedCard(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
@@ -173,9 +185,22 @@ private fun VoicePhrasesCard(phrases: List<String>) {
             shown.forEach { phrase ->
                 Text("• $phrase", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(vertical = 2.dp))
             }
-            if (phrases.size > COLLAPSED_PHRASES) {
-                TextButton(onClick = { expanded = !expanded }) {
-                    Text(stringResource(if (expanded) R.string.detail_voice_phrases_less else R.string.detail_voice_phrases_more))
+            if (phrases.isEmpty() && !generating) {
+                Text(stringResource(R.string.detail_voice_phrases_none), style = MaterialTheme.typography.bodyMedium)
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (phrases.size > COLLAPSED_PHRASES) {
+                    TextButton(onClick = { expanded = !expanded }) {
+                        Text(stringResource(if (expanded) R.string.detail_voice_phrases_less else R.string.detail_voice_phrases_more))
+                    }
+                }
+                Spacer(Modifier.weight(1f))
+                if (generating) {
+                    CircularProgressIndicator(modifier = Modifier.size(20.dp))
+                } else if (canGenerate) {
+                    TextButton(onClick = onGenerate) {
+                        Text(stringResource(if (phrases.isEmpty()) R.string.detail_voice_phrases_generate else R.string.detail_voice_phrases_regenerate))
+                    }
                 }
             }
         }

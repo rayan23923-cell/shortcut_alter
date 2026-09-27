@@ -40,6 +40,9 @@ class EditorViewModel(
     private val runner: ShortcutRunner,
     shortcutId: String,
     blank: Shortcut,
+    /** Called with each saved shortcut — used to fill in its voice phrases in the
+     * background when it has none (see [com.shortcutalter.app.ai.VoicePhraseGenerator]). */
+    private val onSaved: (Shortcut) -> Unit = {},
 ) : ViewModel() {
     var shortcut by mutableStateOf(repository.get(shortcutId) ?: blank)
         private set
@@ -110,7 +113,9 @@ class EditorViewModel(
     }
 
     fun save() = viewModelScope.launch {
-        repository.save(shortcut.copy(updatedAt = System.currentTimeMillis()))
+        val saved = shortcut.copy(updatedAt = System.currentTimeMillis())
+        repository.save(saved)
+        onSaved(saved)
     }
 
     /** Test-runs the shortcut as it currently stands in the editor (unsaved edits
@@ -133,9 +138,10 @@ class EditorViewModel(
         private val runner: ShortcutRunner,
         private val shortcutId: String,
         private val blank: Shortcut,
+        private val onSaved: (Shortcut) -> Unit = {},
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T =
-            EditorViewModel(repository, registry, runner, shortcutId, blank) as T
+            EditorViewModel(repository, registry, runner, shortcutId, blank, onSaved) as T
     }
 }

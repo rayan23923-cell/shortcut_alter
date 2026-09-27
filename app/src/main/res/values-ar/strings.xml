@@ -205,6 +205,10 @@
     <string name="detail_voice_phrases_desc">تكول أي وحدة منها يشتغل هذا الاختصار — باللهجة العراقية وباقي اللهجات العربية والإنكليزي.</string>
     <string name="detail_voice_phrases_more">عرض الكل</string>
     <string name="detail_voice_phrases_less">عرض أقل</string>
+    <string name="detail_voice_phrases_none">ماكو عبارات صوتية بعد.</string>
+    <string name="detail_voice_phrases_generate">توليد العبارات</string>
+    <string name="detail_voice_phrases_regenerate">إعادة التوليد</string>
+    <string name="detail_voice_phrases_failed">ما گدرت أولّد العبارات الصوتية — تأكد من الإنترنت ومن مفتاح Gemini بالإعدادات.</string>
     <string name="detail_deleted">تم حذف هذا الاختصار</string>
     <string name="detail_actions_header">الإجراءات</string>
     <string name="detail_no_actions">لا توجد إجراءات بعد</string>
