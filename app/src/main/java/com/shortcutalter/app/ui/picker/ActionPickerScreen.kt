@@ -1,20 +1,37 @@
 package com.shortcutalter.app.ui.picker
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Apps
+import androidx.compose.material.icons.filled.Calculate
+import androidx.compose.material.icons.filled.Chat
+import androidx.compose.material.icons.filled.Code
+import androidx.compose.material.icons.filled.DataObject
 import androidx.compose.material.icons.filled.Lightbulb
+import androidx.compose.material.icons.filled.PhoneAndroid
+import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Storage
+import androidx.compose.material.icons.filled.TextFields
+import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -24,6 +41,28 @@ import com.shortcutalter.app.i18n.localizedTitle
 import com.shortcutalter.core.engine.ActionRegistry
 import com.shortcutalter.core.model.ActionCategory
 import com.shortcutalter.core.model.ActionDefinition
+
+/** One color + Material icon per [ActionCategory] — every action in "Web" shows the same
+ * blue globe badge, every action in "Math" the same green calculator badge, and so on. This
+ * is the same idea as iOS Shortcuts' category-colored action icons: a shared style per
+ * category is what scales to this catalog's ~90 actions, versus hand-picking a unique icon
+ * for each one. Used for both the category filter chips and each [ActionRow]'s leading badge. */
+private data class CategoryStyle(val icon: ImageVector, val color: Color)
+
+private val CATEGORY_STYLES: Map<ActionCategory, CategoryStyle> = mapOf(
+    ActionCategory.SCRIPTING to CategoryStyle(Icons.Default.Code, Color(0xFF8E44AD)),
+    ActionCategory.VARIABLES to CategoryStyle(Icons.Default.DataObject, Color(0xFF3F51B5)),
+    ActionCategory.DATA to CategoryStyle(Icons.Default.Storage, Color(0xFF009688)),
+    ActionCategory.TEXT to CategoryStyle(Icons.Default.TextFields, Color(0xFFFF9800)),
+    ActionCategory.MATH to CategoryStyle(Icons.Default.Calculate, Color(0xFF4CAF50)),
+    ActionCategory.INTERACTION to CategoryStyle(Icons.Default.TouchApp, Color(0xFFE91E63)),
+    ActionCategory.WEB to CategoryStyle(Icons.Default.Public, Color(0xFF2196F3)),
+    ActionCategory.APPS to CategoryStyle(Icons.Default.Apps, Color(0xFFF44336)),
+    ActionCategory.DEVICE to CategoryStyle(Icons.Default.PhoneAndroid, Color(0xFF607D8B)),
+    ActionCategory.COMMUNICATION to CategoryStyle(Icons.Default.Chat, Color(0xFF00BCD4)),
+)
+
+private fun ActionCategory.style(): CategoryStyle = CATEGORY_STYLES.getValue(this)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -148,13 +187,20 @@ private fun CategoryTabs(
         items = listOf(null) + categories,
         selected = selected,
         label = { it?.localizedTitle(context) ?: allLabel },
+        icon = { it?.style()?.icon },
         onSelect = onSelect,
     )
 }
 
 @Composable
-private fun <T> LazyRowChips(items: List<T>, selected: T, label: (T) -> String, onSelect: (T) -> Unit) {
-    androidx.compose.foundation.lazy.LazyRow(
+private fun <T> LazyRowChips(
+    items: List<T>,
+    selected: T,
+    label: (T) -> String,
+    icon: (T) -> ImageVector? = { null },
+    onSelect: (T) -> Unit,
+) {
+    LazyRow(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -163,6 +209,7 @@ private fun <T> LazyRowChips(items: List<T>, selected: T, label: (T) -> String, 
                 selected = item == selected,
                 onClick = { onSelect(item) },
                 label = { Text(label(item)) },
+                leadingIcon = icon(item)?.let { ic -> { Icon(ic, contentDescription = null, modifier = Modifier.size(18.dp)) } },
             )
         }
     }
@@ -171,7 +218,16 @@ private fun <T> LazyRowChips(items: List<T>, selected: T, label: (T) -> String, 
 @Composable
 private fun ActionRow(action: ActionDefinition, onClick: () -> Unit) {
     val context = LocalContext.current
+    val style = action.category.style()
     ListItem(
+        leadingContent = {
+            Box(
+                modifier = Modifier.size(36.dp).clip(CircleShape).background(style.color),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(style.icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
+            }
+        },
         headlineContent = { Text(action.localizedTitle(context)) },
         supportingContent = { Text(action.localizedDescription(context)) },
         modifier = Modifier.clickable(onClick = onClick),
