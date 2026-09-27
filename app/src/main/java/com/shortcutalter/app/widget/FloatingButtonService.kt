@@ -1,6 +1,9 @@
 package com.shortcutalter.app.widget
 
 import android.Manifest
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
+import android.animation.ValueAnimator
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.Service
@@ -18,6 +21,7 @@ import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
+import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.core.app.NotificationCompat
@@ -52,6 +56,15 @@ class FloatingButtonService : Service() {
     private lateinit var robotStyleListener: android.content.SharedPreferences.OnSharedPreferenceChangeListener
     private var expanded = false
 
+    /** True once the bubble has finished sliding to an edge and gone to sleep there — see
+     * [snapToNearestEdgeAndSleep]. A tap or long-press while this is true wakes it up first
+     * instead of acting immediately, so the bubble is never grabbed or tapped mid-flight. */
+    private var docked = false
+    private var isDragging = false
+    private var snapAnimator: ValueAnimator? = null
+    private val dockHandler = Handler(Looper.getMainLooper())
+    private val dockRunnable = Runnable { snapToNearestEdgeAndSleep() }
+
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onCreate() {
@@ -75,6 +88,8 @@ class FloatingButtonService : Service() {
 
     override fun onDestroy() {
         running = false
+        dockHandler.removeCallbacks(dockRunnable)
+        snapAnimator?.cancel()
         floatingButtonStore.unregisterRobotStyleListener(robotStyleListener)
         replyBubble.release()
         runCatching { windowManager.removeView(root) }
@@ -91,6 +106,17 @@ class FloatingButtonService : Service() {
 
     private fun showReplyBubble(text: String) {
         if (!::bubble.isInitialized) return
+        // A sleeping bubble is shrunk and parked half off-screen — waking it first (and
+        // waiting for that slide to finish) is what keeps the reply anchored to a robot
+        // the user can actually see, instead of pointing off the edge of the screen.
+        if (docked) {
+            wakeFromSleep { presentReplyBubble(text) }
+        } else {
+            presentReplyBubble(text)
+        }
+    }
+
+    private fun presentReplyBubble(text: String) {
         val location = IntArray(2)
         bubble.getLocationOnScreen(location)
         replyBubble.show(
@@ -152,7 +178,15 @@ class FloatingButtonService : Service() {
                 gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
             }
         }
-        replyBubble.onVisibilityChanged = { visible -> bubble.talking = visible }
+        replyBubble.onVisibilityChanged = { visible ->
+            bubble.talking = visible
+            // "عند اكمال الطلب" — once the reply has been shown and goes away again, the
+            // robot settles back to sleep at the nearest edge, unless it's mid-interaction.
+            if (!visible && !expanded && !isDragging) {
+                dockHandler.removeCallbacks(dockRunnable)
+                dockHandler.postDelayed(dockRunnable, DOCK_AFTER_REPLY_DELAY_MS)
+            }
+        }
         robotStyleListener = store.registerRobotStyleListener { style -> bubble.style = style }
         typeButton = circle(44, 0xFF3A3A3C.toInt(), 18f, "⌨").apply {
             visibility = View.GONE
@@ -186,7 +220,9 @@ class FloatingButtonService : Service() {
             dp(CANVAS_W),
             dp(CANVAS_H),
             overlayType(),
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+                WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
             PixelFormat.TRANSLUCENT,
         ).apply {
             gravity = Gravity.TOP or Gravity.START
@@ -205,7 +241,6 @@ class FloatingButtonService : Service() {
         var downRawY = 0f
         var downParamX = 0
         var downParamY = 0
-        var dragging = false
         var longPressTriggered = false
         val longPressHandler = Handler(Looper.getMainLooper())
         // Long-pressing the bubble jumps straight into voice mode — the same destination
@@ -214,6 +249,7 @@ class FloatingButtonService : Service() {
         val longPressRunnable = Runnable {
             longPressTriggered = true
             if (expanded) collapse()
+            if (docked) wakeFromSleep()
             startActivity(Intent(this, VoiceRunActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }
 
@@ -224,20 +260,32 @@ class FloatingButtonService : Service() {
                     downRawY = event.rawY
                     downParamX = params.x
                     downParamY = params.y
-                    dragging = false
+                    isDragging = false
                     longPressTriggered = false
+                    dockHandler.removeCallbacks(dockRunnable)
                     longPressHandler.postDelayed(longPressRunnable, android.view.ViewConfiguration.getLongPressTimeout().toLong())
                     true
                 }
                 MotionEvent.ACTION_MOVE -> {
                     val dx = (event.rawX - downRawX).toInt()
                     val dy = (event.rawY - downRawY).toInt()
-                    if (!dragging && (abs(dx) > TOUCH_SLOP_PX || abs(dy) > TOUCH_SLOP_PX)) {
-                        dragging = true
+                    if (!isDragging && (abs(dx) > TOUCH_SLOP_PX || abs(dy) > TOUCH_SLOP_PX)) {
+                        isDragging = true
                         longPressHandler.removeCallbacks(longPressRunnable)
                         replyBubble.hide()
+                        // Grabbing a sleeping bubble wakes it on the spot — its window
+                        // position tracks the finger from here on, so it can't stay
+                        // shrunk/dimmed/peeking off-screen while being dragged.
+                        if (docked) {
+                            snapAnimator?.cancel()
+                            docked = false
+                            bubble.sleeping = false
+                            bubble.alpha = IDLE_ALPHA
+                            bubble.scaleX = 1f
+                            bubble.scaleY = 1f
+                        }
                     }
-                    if (dragging) {
+                    if (isDragging) {
                         params.x = downParamX + dx
                         params.y = downParamY + dy
                         runCatching { windowManager.updateViewLayout(root, params) }
@@ -248,16 +296,21 @@ class FloatingButtonService : Service() {
                     longPressHandler.removeCallbacks(longPressRunnable)
                     when {
                         longPressTriggered -> {} // already handled by longPressRunnable
-                        dragging -> {
+                        isDragging -> {
                             store.x = params.x
                             store.y = params.y
+                            // "او سحبه على الحواف" — letting go always settles the bubble
+                            // against whichever edge is nearest and puts it to sleep there.
+                            snapToNearestEdgeAndSleep()
                         }
                         else -> toggleExpanded()
                     }
+                    isDragging = false
                     true
                 }
                 MotionEvent.ACTION_CANCEL -> {
                     longPressHandler.removeCallbacks(longPressRunnable)
+                    isDragging = false
                     true
                 }
                 else -> false
@@ -266,7 +319,119 @@ class FloatingButtonService : Service() {
     }
 
     private fun toggleExpanded() {
+        if (docked) {
+            wakeFromSleep()
+            return
+        }
         if (expanded) collapse() else expand()
+    }
+
+    /** Slides the bubble to rest flush against whichever of the four screen edges is
+     * nearest its current position, then shrinks and dims it and puts [RobotView.sleeping]
+     * on — "attached to the screen, waiting for your command" rather than sitting in the
+     * open wherever it was last left. A no-op while expanded or mid-drag. */
+    private fun snapToNearestEdgeAndSleep() {
+        if (!::root.isInitialized || expanded || isDragging) return
+        val metrics = resources.displayMetrics
+        val screenW = metrics.widthPixels
+        val screenH = metrics.heightPixels
+        val canvasW = dp(CANVAS_W)
+        val canvasH = dp(CANVAS_H)
+        val peekX = (canvasW * DOCK_PEEK_FRACTION).toInt()
+        val peekY = (canvasH * DOCK_PEEK_FRACTION).toInt()
+
+        val distLeft = params.x
+        val distRight = screenW - (params.x + canvasW)
+        val distTop = params.y
+        val distBottom = screenH - (params.y + canvasH)
+        val nearest = minOf(distLeft, distRight, distTop, distBottom)
+
+        val clampedX = params.x.coerceIn(0, (screenW - canvasW).coerceAtLeast(0))
+        val clampedY = params.y.coerceIn(0, (screenH - canvasH).coerceAtLeast(0))
+        val targetX: Int
+        val targetY: Int
+        when (nearest) {
+            distLeft -> {
+                targetX = -peekX
+                targetY = clampedY
+            }
+            distRight -> {
+                targetX = screenW - canvasW + peekX
+                targetY = clampedY
+            }
+            distTop -> {
+                targetX = clampedX
+                targetY = -peekY
+            }
+            else -> {
+                targetX = clampedX
+                targetY = screenH - canvasH + peekY
+            }
+        }
+
+        animateWindowTo(targetX, targetY) {
+            docked = true
+            bubble.sleeping = true
+            bubble.animate().alpha(DOCK_ALPHA).scaleX(DOCK_SCALE).scaleY(DOCK_SCALE).setDuration(ANIM_MS).start()
+        }
+    }
+
+    /** Slides a docked bubble back to a fully on-screen position at full size/brightness.
+     * Safe to call when not docked (a no-op besides invoking [onDone]). */
+    private fun wakeFromSleep(onDone: (() -> Unit)? = null) {
+        dockHandler.removeCallbacks(dockRunnable)
+        if (!docked) {
+            onDone?.invoke()
+            return
+        }
+        docked = false
+        bubble.sleeping = false
+        bubble.animate().cancel()
+        bubble.animate().alpha(IDLE_ALPHA).scaleX(1f).scaleY(1f).setDuration(ANIM_MS).start()
+
+        val metrics = resources.displayMetrics
+        val screenW = metrics.widthPixels
+        val screenH = metrics.heightPixels
+        val canvasW = dp(CANVAS_W)
+        val canvasH = dp(CANVAS_H)
+        val targetX = params.x.coerceIn(0, (screenW - canvasW).coerceAtLeast(0))
+        val targetY = params.y.coerceIn(0, (screenH - canvasH).coerceAtLeast(0))
+        animateWindowTo(targetX, targetY) {
+            floatingButtonStore.x = targetX
+            floatingButtonStore.y = targetY
+            onDone?.invoke()
+        }
+    }
+
+    /** Animates the overlay window's position from wherever it is now to ([targetX],
+     * [targetY]), driving [WindowManager.updateViewLayout] on every frame — a window's
+     * position isn't a normal View property [ViewPropertyAnimator] can tween, so this
+     * animates a plain 0..1 fraction and applies it to [params] by hand. Cancels any
+     * snap/dock animation already running. */
+    private fun animateWindowTo(targetX: Int, targetY: Int, onEnd: (() -> Unit)? = null) {
+        snapAnimator?.cancel()
+        val startX = params.x
+        val startY = params.y
+        val animator = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = SNAP_ANIM_MS
+            interpolator = DecelerateInterpolator()
+            addUpdateListener { anim ->
+                val f = anim.animatedValue as Float
+                params.x = startX + ((targetX - startX) * f).toInt()
+                params.y = startY + ((targetY - startY) * f).toInt()
+                runCatching { windowManager.updateViewLayout(root, params) }
+            }
+            addListener(object : AnimatorListenerAdapter() {
+                override fun onAnimationEnd(animation: Animator) {
+                    params.x = targetX
+                    params.y = targetY
+                    runCatching { windowManager.updateViewLayout(root, params) }
+                    onEnd?.invoke()
+                }
+            })
+        }
+        snapAnimator = animator
+        animator.start()
     }
 
     private fun expand() {
@@ -374,6 +539,22 @@ class FloatingButtonService : Service() {
         // dp. The robot, bottom-center of the canvas under the 44dp buttons.
         const val ROBOT_W = 60
         const val ROBOT_H = 68
+
+        /** How long a drag-release or dock-to-sleep glide to the edge takes. */
+        const val SNAP_ANIM_MS = 220L
+
+        /** How long after a reply bubble goes away the robot waits before dozing off at
+         * the edge — long enough to not feel like it vanishes the instant it answers. */
+        const val DOCK_AFTER_REPLY_DELAY_MS = 900L
+
+        /** Docked (asleep) size/brightness — noticeably smaller and dimmer than
+         * [IDLE_ALPHA], so it reads as tucked away rather than merely idle. */
+        const val DOCK_SCALE = 0.62f
+        const val DOCK_ALPHA = 0.42f
+
+        /** Fraction of the canvas that stays hidden past the screen edge while docked, so
+         * only part of the robot peeks in — the "attached to the edge" look. */
+        const val DOCK_PEEK_FRACTION = 0.55f
     }
 
 }

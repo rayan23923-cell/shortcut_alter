@@ -65,6 +65,19 @@ class RobotView(context: Context) : View(context) {
             invalidate()
         }
 
+    /**
+     * True while the robot is docked at a screen edge with nothing to do: eyes close to a
+     * thin line and the scanning/blinking and waiting-dots stop, for a restful "asleep"
+     * look. Ignored while [talking] or [attentive] — those already say what the face should
+     * be doing. Dimming/shrinking the view itself is the caller's job (e.g. lowering
+     * [android.view.View.setAlpha]); this only changes what gets drawn on the face.
+     */
+    var sleeping: Boolean = false
+        set(value) {
+            field = value
+            invalidate()
+        }
+
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.style = Paint.Style.FILL }
     private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         this.style = Paint.Style.STROKE
@@ -323,14 +336,20 @@ class RobotView(context: Context) : View(context) {
         }
 
         // Eyes: scan left/right slowly, blink every few seconds, look straight at the user
-        // while attentive or talking, and open a little wider the louder the user speaks.
-        val look = if (attentive || talking) 0f else sin(t * TWO_PI / SCAN_PERIOD_S) * sw * 0.08f
+        // while attentive or talking, open a little wider the louder the user speaks, and
+        // close to a thin line while sleeping (which also cancels the scan and the blink).
+        val asleep = sleeping && !attentive && !talking
+        val look = if (attentive || talking || asleep) 0f else sin(t * TWO_PI / SCAN_PERIOD_S) * sw * 0.08f
         val blinkPhase = t % BLINK_EVERY_S
-        val openness = when {
-            blinkPhase < BLINK_S / 2 -> 1f - blinkPhase / (BLINK_S / 2)
-            blinkPhase < BLINK_S -> (blinkPhase - BLINK_S / 2) / (BLINK_S / 2)
-            else -> 1f
-        }.coerceIn(0.08f, 1f)
+        val openness = if (asleep) {
+            SLEEP_EYE_OPENNESS
+        } else {
+            when {
+                blinkPhase < BLINK_S / 2 -> 1f - blinkPhase / (BLINK_S / 2)
+                blinkPhase < BLINK_S -> (blinkPhase - BLINK_S / 2) / (BLINK_S / 2)
+                else -> 1f
+            }.coerceIn(0.08f, 1f)
+        }
         val eyeY = screenRect.top + sh * 0.40f
         val eyeW = sw * (if (attentive) 0.20f else 0.17f) * (1f + 0.12f * lv)
         val eyeH = sh * (if (attentive) 0.40f else 0.34f) * (1f + 0.18f * lv) * openness
@@ -367,6 +386,12 @@ class RobotView(context: Context) : View(context) {
                 stroke.strokeWidth = 2f * u
                 rect.set(scx - sw * 0.18f, mouthY - sh * 0.22f, scx + sw * 0.18f, mouthY + sh * 0.06f)
                 canvas.drawArc(rect, 20f, 140f, false, stroke)
+            }
+            asleep -> {
+                // A short flat line: a resting mouth, neither smiling nor waiting.
+                stroke.color = withAlpha(s.eye, 0.7f)
+                stroke.strokeWidth = 2f * u
+                canvas.drawLine(scx - sw * 0.09f, mouthY, scx + sw * 0.09f, mouthY, stroke)
             }
             else -> {
                 val step = sw * 0.13f
@@ -418,6 +443,8 @@ class RobotView(context: Context) : View(context) {
         const val BLINK_EVERY_S = 3.5f
         const val BLINK_S = 0.18f
         const val DOTS_PERIOD_S = 1.2f
+        // A thin line rather than fully 0, so the eye shape still reads as an eye, not a gap.
+        const val SLEEP_EYE_OPENNESS = 0.10f
         const val FRAME_MS = 33L
     }
 }
