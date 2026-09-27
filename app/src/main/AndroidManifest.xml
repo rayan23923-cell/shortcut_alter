@@ -429,5 +429,22 @@
                 android:name="android.accessibilityservice"
                 android:resource="@xml/screenshot_accessibility_service" />
         </service>
+
+        <!-- Volume-button robot wake (see VolumeWakeAccessibilityService's doc comment) —
+             same required pattern as the screenshot service above: only the system can
+             bind to it, and "Volume button wake" for this app must be turned on separately
+             in Settings > Accessibility, a special permission with no runtime dialog. -->
+        <service
+            android:name=".trigger.VolumeWakeAccessibilityService"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/volume_wake_accessibility_service" />
+        </service>
     </application>
 </manifest>

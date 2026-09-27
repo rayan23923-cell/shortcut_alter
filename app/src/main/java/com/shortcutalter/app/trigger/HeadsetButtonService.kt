@@ -55,6 +55,7 @@ class HeadsetButtonService : Service() {
                             if (downAt != 0L && event.eventTime - downAt >= LONG_PRESS_MS) {
                                 startActivity(
                                     Intent(this@HeadsetButtonService, VoiceRunActivity::class.java)
+                                        .putExtra(VoiceRunActivity.EXTRA_ANNOUNCE_READY, true)
                                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                                 )
                             }

@@ -27,6 +27,7 @@ import com.shortcutalter.app.trigger.AppThemeMode
 import com.shortcutalter.app.trigger.QuickRunStore
 import com.shortcutalter.app.trigger.ShakeTriggerStore
 import com.shortcutalter.app.trigger.ThemeStore
+import com.shortcutalter.app.trigger.VolumeWakeStore
 import com.shortcutalter.app.trigger.TtsStore
 import com.shortcutalter.app.trigger.TtsVoiceGender
 import com.shortcutalter.app.trigger.VoiceBorderStore
@@ -61,13 +62,17 @@ class SettingsViewModel(
     private val quickRunStore: QuickRunStore,
     private val ttsStore: TtsStore,
     private val headsetButtonStore: HeadsetButtonStore,
+    private val volumeWakeStore: VolumeWakeStore,
     private val ensureOverlayPermission: suspend () -> Boolean,
     private val onStartFloatingButton: () -> Unit,
     private val onStopFloatingButton: () -> Unit,
     private val onStartHeadsetButtonService: () -> Unit,
     private val onStopHeadsetButtonService: () -> Unit,
+    private val onStartShakeService: () -> Unit,
+    private val onStopShakeService: () -> Unit,
     private val isScreenshotAccessEnabled: () -> Boolean,
     private val onOpenAccessibilitySettings: () -> Unit,
+    private val isVolumeWakeAccessEnabled: () -> Boolean,
     private val isRingerAccessEnabled: () -> Boolean,
     private val onOpenRingerAccessSettings: () -> Unit,
     private val aiSettingsStore: AiSettingsStore,
@@ -108,6 +113,11 @@ class SettingsViewModel(
         private set
 
     var headsetButtonEnabled by mutableStateOf(headsetButtonStore.enabled)
+        private set
+
+    var wakeOnShakeEnabled by mutableStateOf(shakeTriggerStore.wakeRobotEnabled)
+        private set
+    var volumeWakeEnabled by mutableStateOf(volumeWakeStore.enabled)
         private set
 
     /** Phase 15 of docs/SMART_AI_PLAN.md — which [AiProvider] backs "Create with AI"/the
@@ -178,6 +188,11 @@ class SettingsViewModel(
 
     fun openAccessibilitySettings() = onOpenAccessibilitySettings()
 
+    /** Same special-permission shape again — "Volume button wake" needs its own
+     * Accessibility toggle, checked separately from [volumeWakeEnabled] (this app's own
+     * Settings switch): both must be on for a volume press to actually wake the robot. */
+    fun volumeWakeAccessEnabled(): Boolean = isVolumeWakeAccessEnabled()
+
     /** Same shape as [screenshotAccessEnabled]/[openAccessibilitySettings] — "Do Not
      * Disturb access" for "Set Ringer Mode" instead of the accessibility service. */
     fun ringerAccessEnabled(): Boolean = isRingerAccessEnabled()
@@ -217,6 +232,27 @@ class SettingsViewModel(
         headsetButtonStore.enabled = enabled
         headsetButtonEnabled = enabled
         if (enabled) onStartHeadsetButtonService() else onStopHeadsetButtonService()
+    }
+
+    /** Independent of any shortcut assigned to shake (see `LibraryViewModel.setShakeTriggerShortcut`)
+     * — either one alone, or both together, should keep [com.shortcutalter.app.trigger.ShakeDetectorService]
+     * running, so this only stops it when neither is set. */
+    fun toggleWakeOnShake(enabled: Boolean) {
+        shakeTriggerStore.wakeRobotEnabled = enabled
+        wakeOnShakeEnabled = enabled
+        if (enabled) {
+            onStartShakeService()
+        } else if (shakeTriggerStore.get() == null) {
+            onStopShakeService()
+        }
+    }
+
+    /** No foreground service of this app's own to start/stop — [VolumeWakeAccessibilityService]
+     * is already running (or not) per the system Accessibility toggle; this just flips
+     * whether it acts on a volume press once it's running. */
+    fun toggleVolumeWake(enabled: Boolean) {
+        volumeWakeStore.enabled = enabled
+        volumeWakeEnabled = enabled
     }
 
     /** All of the setters below take effect the next time the relevant feature runs — read
@@ -456,13 +492,17 @@ class SettingsViewModel(
         private val quickRunStore: QuickRunStore,
         private val ttsStore: TtsStore,
         private val headsetButtonStore: HeadsetButtonStore,
+        private val volumeWakeStore: VolumeWakeStore,
         private val ensureOverlayPermission: suspend () -> Boolean,
         private val onStartFloatingButton: () -> Unit,
         private val onStopFloatingButton: () -> Unit,
         private val onStartHeadsetButtonService: () -> Unit,
         private val onStopHeadsetButtonService: () -> Unit,
+        private val onStartShakeService: () -> Unit,
+        private val onStopShakeService: () -> Unit,
         private val isScreenshotAccessEnabled: () -> Boolean,
         private val onOpenAccessibilitySettings: () -> Unit,
+        private val isVolumeWakeAccessEnabled: () -> Boolean,
         private val isRingerAccessEnabled: () -> Boolean,
         private val onOpenRingerAccessSettings: () -> Unit,
         private val aiSettingsStore: AiSettingsStore,
@@ -482,13 +522,17 @@ class SettingsViewModel(
                 quickRunStore,
                 ttsStore,
                 headsetButtonStore,
+                volumeWakeStore,
                 ensureOverlayPermission,
                 onStartFloatingButton,
                 onStopFloatingButton,
                 onStartHeadsetButtonService,
                 onStopHeadsetButtonService,
+                onStartShakeService,
+                onStopShakeService,
                 isScreenshotAccessEnabled,
                 onOpenAccessibilitySettings,
+                isVolumeWakeAccessEnabled,
                 isRingerAccessEnabled,
                 onOpenRingerAccessSettings,
                 aiSettingsStore,

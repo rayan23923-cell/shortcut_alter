@@ -267,6 +267,17 @@
     <string name="settings_tts_pitch_desc">مدى ارتفاع أو انخفاض صوت التغذية الراجعة — %1$sx.</string>
     <string name="settings_headset_title">أمر صوتي عبر زر السماعة</string>
     <string name="settings_headset_desc">اضغط مطولاً زر التشغيل/الإيقاف بالسماعة لتشغيل اختصار بالصوت، تماماً مثل الضغط المطول على الزر العائم. يلتقط الزر بموثوقية فقط عند عدم تشغيل صوت آخر فعلياً.</string>
+
+    <string name="settings_section_robot_wake">أوضاع إيقاظ الروبوت</string>
+    <string name="settings_wake_shake_title">الإيقاظ بالهز</string>
+    <string name="settings_wake_shake_desc">هز الهاتف يوقظ الروبوت ويشغّل المايك — يستخدم نفس شدة الاهتزاز فوك. مستقل عن أي اختصار محدد للهز.</string>
+    <string name="settings_wake_volume_title">الإيقاظ بزر الصوت</string>
+    <string name="settings_wake_volume_desc">اضغط زر رفع أو خفض الصوت ليصحى الروبوت ويشغّل المايك. يحتاج تفعيل \"الإيقاظ بزر الصوت\" مرة وحدة من الإعدادات ▸ إمكانية الوصول، وبهاي الحالة الزر ما يغير مستوى الصوت لأنه يستخدم لإيقاظ الروبوت بدلاً من ذلك.</string>
+    <string name="settings_wake_volume_access_title">الإيقاظ بزر الصوت (إمكانية الوصول)</string>
+    <string name="settings_wake_volume_access_desc">يسمح للتطبيق يلاحظ ضغطة زر الصوت عشان يوقظ الروبوت منها.</string>
+    <string name="settings_wake_power_button_note">الضغط المستمر على زر القفل/الطاقة ما ممكن نستخدمه لإيقاظ الروبوت — أندرويد يحجز هذا الزر للنظام نفسه وما يوصل لأي تطبيق أبداً.</string>
+    <string name="volume_wake_service_description">يسمح لتطبيق Shortcut Alter يوقظ الروبوت لما تضغط زر الصوت. ما يقرأ محتوى الشاشة.</string>
+
     <string name="settings_voice_packs_title">حزم لغة الأوامر الصوتية</string>
     <string name="settings_voice_packs_desc">أي اللغات/اللهجات يُطابَق معها اسم اختصار مكتوب أو منطوق.</string>
 

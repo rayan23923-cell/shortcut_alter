@@ -298,6 +298,17 @@
     <string name="settings_tts_pitch_desc">How high or low the spoken feedback sounds — %1$sx.</string>
     <string name="settings_headset_title">Voice command via headset button</string>
     <string name="settings_headset_desc">Hold the headset\'s play/pause or hook button to run a shortcut by voice, the same as long-pressing the floating button. Only catches the button reliably when nothing else is actively playing audio.</string>
+
+    <string name="settings_section_robot_wake">Robot wake modes</string>
+    <string name="settings_wake_shake_title">Wake on shake</string>
+    <string name="settings_wake_shake_desc">Shake the phone to wake the robot and start listening — uses the same shake sensitivity above. Independent of any shortcut assigned to shake.</string>
+    <string name="settings_wake_volume_title">Wake on volume button</string>
+    <string name="settings_wake_volume_desc">Press either volume button to wake the robot and start listening. Needs \"Volume button wake\" turned on once in Settings ▸ Accessibility, and consumes the button press (it won\'t also change the volume) while this is on.</string>
+    <string name="settings_wake_volume_access_title">Volume button wake (Accessibility)</string>
+    <string name="settings_wake_volume_access_desc">Lets the app see volume button presses so it can wake the robot from them.</string>
+    <string name="settings_wake_power_button_note">A long-press of the power/lock button can\'t be used to wake the robot — Android reserves that button for the system itself and never delivers it to any app.</string>
+    <string name="volume_wake_service_description">Lets Shortcut Alter wake the robot when you press a volume button. Doesn\'t read screen content.</string>
+
     <string name="settings_voice_packs_title">Voice command language packs</string>
     <string name="settings_voice_packs_desc">Which languages/dialects a typed or spoken shortcut name is matched against.</string>
 

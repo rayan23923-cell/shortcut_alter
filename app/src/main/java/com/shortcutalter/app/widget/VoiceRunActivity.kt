@@ -106,9 +106,16 @@ class VoiceRunActivity : ComponentActivity() {
     private val feedback by lazy { VoiceFeedback(this) }
     private val speechEngineStore by lazy { SpeechEngineStore(this) }
 
+    /** Set from [EXTRA_ANNOUNCE_READY] — true when this was launched by a physical wake
+     * trigger (shake, volume button, headset button) rather than a direct tap, so it's
+     * worth confirming out loud that the robot actually woke up before the mic starts. A
+     * plain tap on the floating bubble/notification needs no such announcement — the user
+     * already knows they just triggered it. */
+    private var announceReady = false
+
     private val requestMic = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) {
-            startListening()
+            beginListening()
         } else {
             Toast.makeText(this, getString(R.string.voice_needs_mic), Toast.LENGTH_SHORT).show()
             finish()
@@ -138,6 +145,7 @@ class VoiceRunActivity : ComponentActivity() {
             finish()
             return
         }
+        announceReady = intent.getBooleanExtra(EXTRA_ANNOUNCE_READY, false)
         val borderStore = VoiceBorderStore(this)
         val floatingButtonStore = FloatingButtonStore(this)
         setContent {
@@ -157,10 +165,20 @@ class VoiceRunActivity : ComponentActivity() {
             }
         }
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
-            startListening()
+            beginListening()
         } else {
             requestMic.launch(Manifest.permission.RECORD_AUDIO)
         }
+    }
+
+    /** Speaks the wake greeting first (if this was launched by a physical trigger), then
+     * starts the mic — greeting before listening, not over it, so the mic doesn't pick up
+     * the robot's own voice as the start of a command. */
+    private fun beginListening() = lifecycleScope.launch {
+        if (announceReady) {
+            feedback.speakAndAwait(VoiceMessages.readyGreeting(Locale.getDefault()), Locale.getDefault())
+        }
+        startListening()
     }
 
     /** Builds whichever [SpeechSession] Settings has selected (see [SpeechEngineStore])
@@ -273,8 +291,13 @@ class VoiceRunActivity : ComponentActivity() {
         super.onDestroy()
     }
 
-    private companion object {
-        const val RAW_TEXT_HOLD_MS = 550L
+    companion object {
+        private const val RAW_TEXT_HOLD_MS = 550L
+
+        /** Boolean extra: when true, this launch speaks [VoiceMessages.readyGreeting]
+         * before starting the mic — set by every physical wake trigger (shake, volume
+         * button, headset button), left unset by a direct tap on the bubble/notification. */
+        const val EXTRA_ANNOUNCE_READY = "announce_ready"
     }
 }
 

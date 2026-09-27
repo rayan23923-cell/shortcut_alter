@@ -209,6 +209,49 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit, onOpenVoice
                 },
             )
 
+            SectionHeader(stringResource(R.string.settings_section_robot_wake))
+
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.settings_wake_shake_title)) },
+                supportingContent = { Text(stringResource(R.string.settings_wake_shake_desc)) },
+                trailingContent = {
+                    Switch(checked = viewModel.wakeOnShakeEnabled, onCheckedChange = viewModel::toggleWakeOnShake)
+                },
+            )
+
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.settings_wake_volume_title)) },
+                supportingContent = { Text(stringResource(R.string.settings_wake_volume_desc)) },
+                trailingContent = {
+                    Switch(checked = viewModel.volumeWakeEnabled, onCheckedChange = viewModel::toggleVolumeWake)
+                },
+            )
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.settings_wake_volume_access_title)) },
+                supportingContent = {
+                    Column {
+                        Text(stringResource(R.string.settings_wake_volume_access_desc))
+                        if (!viewModel.volumeWakeAccessEnabled()) {
+                            Text(
+                                stringResource(R.string.settings_not_enabled_yet),
+                                color = MaterialTheme.colorScheme.error,
+                                style = MaterialTheme.typography.bodySmall,
+                            )
+                        }
+                    }
+                },
+                trailingContent = {
+                    TextButton(onClick = viewModel::openAccessibilitySettings) { Text(stringResource(R.string.settings_open_settings)) }
+                },
+            )
+
+            Text(
+                stringResource(R.string.settings_wake_power_button_note),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            )
+
             ListItem(
                 headlineContent = { Text(stringResource(R.string.settings_voice_packs_title)) },
                 supportingContent = { Text(stringResource(R.string.settings_voice_packs_desc)) },
