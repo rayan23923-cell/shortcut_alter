@@ -11,7 +11,7 @@ import com.shortcutalter.app.R
  * [QuickRunOutcome.SmartHandled.resultText] already gave its own feedback elsewhere (e.g. a
  * placed call, an alarm opened) and has nothing further to report back. */
 fun QuickRunOutcome.notificationText(context: Context, query: String): String? = when (this) {
-    is QuickRunOutcome.Ran -> context.getString(R.string.quickrun_ran, shortcut.name)
+    is QuickRunOutcome.Ran -> resultText ?: context.getString(R.string.quickrun_ran, shortcut.name)
     is QuickRunOutcome.QueuedForUnlock -> context.getString(R.string.quickrun_queued, shortcut.name)
     is QuickRunOutcome.SmartHandled -> resultText
     QuickRunOutcome.NoMatch -> context.getString(R.string.quickrun_no_match, query)

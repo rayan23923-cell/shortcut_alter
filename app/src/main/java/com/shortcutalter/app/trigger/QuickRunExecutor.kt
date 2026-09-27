@@ -5,6 +5,7 @@ import android.content.Context
 import com.shortcutalter.app.ShortcutAlterApp
 import com.shortcutalter.app.nlu.IraqiIntentCommand
 import com.shortcutalter.app.widget.HeadlessUserInteraction
+import com.shortcutalter.core.engine.RunResult
 import com.shortcutalter.core.engine.Value
 
 /**
@@ -56,7 +57,11 @@ object QuickRunExecutor {
         }
 
         container.recentRunsStore.recordRun(shortcut.id)
-        container.runner.run(shortcut, HeadlessUserInteraction(context), Value.Empty)
-        return QuickRunOutcome.Ran(shortcut)
+        val result = container.runner.run(shortcut, HeadlessUserInteraction(context), Value.Empty)
+        // Same "a non-empty result is worth surfacing even with no explicit Show Result
+        // step" rule the editor's RunResultDialog already applies — otherwise a shortcut
+        // like "Get Current Weather" run by voice reads as nothing happened at all.
+        val resultText = (result as? RunResult.Success)?.output?.takeIf { !it.isEmpty() }?.asText()?.takeIf { it.isNotBlank() }
+        return QuickRunOutcome.Ran(shortcut, resultText)
     }
 }

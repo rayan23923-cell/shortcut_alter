@@ -262,7 +262,7 @@ class VoiceRunActivity : ComponentActivity() {
         delay(RAW_TEXT_HOLD_MS)
         val outcome = QuickRunExecutor.execute(this@VoiceRunActivity, text)
         val message = when (outcome) {
-            is QuickRunOutcome.Ran -> VoiceMessages.ran(locale, outcome.shortcut.name)
+            is QuickRunOutcome.Ran -> outcome.resultText ?: VoiceMessages.ran(locale, outcome.shortcut.name)
             is QuickRunOutcome.QueuedForUnlock -> VoiceMessages.queuedForUnlock(locale, outcome.shortcut.name)
             is QuickRunOutcome.SmartHandled -> outcome.resultText ?: VoiceMessages.smartHandled(locale)
             QuickRunOutcome.NoMatch -> VoiceMessages.noMatch(locale, text)
