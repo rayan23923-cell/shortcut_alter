@@ -45,12 +45,11 @@ sealed interface AiGenerateResult {
  * against that same registry before any step is accepted — an unknown `type` is dropped
  * silently rather than breaking the whole draft.
  */
-private const val MAX_PHRASES = 40
-
 class AiShortcutGenerator(
     private val context: Context,
     private val settingsStore: AiSettingsStore,
     private val actionRegistry: ActionRegistry,
+    private val phraseGenerator: VoicePhraseGenerator,
 ) {
     /** Which provider a request goes to: Gemini whenever its key is set (whatever Settings
      * selects), else the selected provider if it has a key. With neither — or when the
@@ -81,7 +80,11 @@ class AiShortcutGenerator(
         if (result.steps.isEmpty()) {
             return@withContext AiGenerateResult.Failure("Couldn't turn that into any recognizable steps — try rephrasing it")
         }
-        result
+        if (result.voicePhrases.isNotEmpty()) return@withContext result
+        // The model left the phrases out (it sometimes does, especially on a long catalog
+        // prompt) — ask for them on their own rather than saving a shortcut with none.
+        val titles = result.steps.mapNotNull { actionRegistry.definition(it.type)?.title }
+        result.copy(voicePhrases = phraseGenerator.generate(result.name.ifBlank { prompt }, titles))
     }
 
     /** Offline fallback: the same Iraqi Arabic intent catalog voice commands already use
@@ -113,11 +116,9 @@ class AiShortcutGenerator(
             }
             if (obj != null && obj["steps"] is JsonArray) {
                 val name = (obj["name"] as? JsonPrimitive)?.content?.trim().orEmpty()
-                val phrases = (obj["phrases"] as? JsonArray).orEmpty()
-                    .mapNotNull { (it as? JsonPrimitive)?.content?.trim() }
-                    .filter { it.isNotEmpty() }
-                    .distinctBy { it.lowercase() }
-                    .take(MAX_PHRASES)
+                val phrases = VoicePhraseGenerator.clean(
+                    (obj["phrases"] as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.content },
+                )
                 return AiGenerateResult.Success(parseSteps(obj["steps"] as JsonArray), name, phrases)
             }
         }
@@ -163,7 +164,7 @@ class AiShortcutGenerator(
             DATE_TIME params are "yyyy-MM-dd HH:mm" (today is ${java.time.LocalDate.now()}); HOUR is 0-23 and
             MINUTE is 0-59. If the request can't be mapped to any of these actions at all, use "steps": [].
 
-            "phrases": 20 to $MAX_PHRASES different ways a person would SAY this command out loud to run
+            "phrases": 20 to ${VoicePhraseGenerator.MAX_PHRASES} different ways a person would SAY this command out loud to run
             it, so voice recognition catches it however it's phrased. Cover Iraqi Arabic first and most
             (Baghdadi, southern/Basrawi, Moslawi — e.g. "افتحلي", "شغللي", "سويلي", "ابي/اريد", "شوفلي",
             "دزلي"), then Gulf, Levantine, Egyptian, Maghrebi and Modern Standard Arabic, then a few
