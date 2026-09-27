@@ -270,6 +270,11 @@
     <string name="settings_vosk_language_desc">Download a small speech model once to recognize this language with no internet connection.</string>
     <string name="settings_whisper_model_title">Whisper model size</string>
     <string name="settings_whisper_model_desc">Download a Whisper model once — bigger models are more accurate but slower to transcribe with.</string>
+    <string name="settings_whisper_language_title">Whisper language</string>
+    <string name="settings_whisper_language_desc">Pick the language you speak commands in. Auto-detect often guesses wrong on short commands.</string>
+    <string name="whisper_language_auto">Auto-detect</string>
+    <string name="whisper_language_ar">Arabic</string>
+    <string name="whisper_language_en">English</string>
     <string name="offline_model_size_hint">~%1$d MB</string>
     <string name="offline_model_download">Download</string>
     <string name="offline_model_delete">Delete</string>

@@ -40,6 +40,8 @@ import kotlin.math.sqrt
 class WhisperSpeechSession(
     private val context: Context,
     private val modelInfo: WhisperModelInfo,
+    /** [SpeechEngineStore.whisperLanguage]: "auto", or a code Whisper takes as-is. */
+    private val language: String = SpeechEngineStore.WHISPER_LANGUAGE_AUTO,
 ) : SpeechSession {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var audioRecord: AudioRecord? = null
@@ -183,7 +185,7 @@ class WhisperSpeechSession(
                 return
             }
 
-            val result = Whisper.transcribe(model, wavFile.absolutePath, WhisperConfig(language = "auto"))
+            val result = Whisper.transcribe(model, wavFile.absolutePath, WhisperConfig(language = language))
             val text = result.text.trim()
             if (text.isBlank()) listener.onError(SpeechErrorKind.NO_MATCH) else listener.onFinalText(text)
         } finally {

@@ -135,6 +135,8 @@ class SettingsViewModel(
 
     var whisperModelId by mutableStateOf(speechEngineStore.whisperModelId)
         private set
+    var whisperLanguage by mutableStateOf(speechEngineStore.whisperLanguage)
+        private set
     var whisperModelStates by mutableStateOf(
         WhisperModelCatalog.models.associate { model ->
             model.id to OfflineModelUiState(isDownloaded = WhisperModelManager.isDownloaded(appContext, model))
@@ -330,6 +332,11 @@ class SettingsViewModel(
     fun chooseWhisperModel(id: String) {
         speechEngineStore.whisperModelId = id
         whisperModelId = id
+    }
+
+    fun chooseWhisperLanguage(code: String) {
+        speechEngineStore.whisperLanguage = code
+        whisperLanguage = code
     }
 
     /** No-ops if [model] is already downloading — same rationale as [downloadVoskModel]. */
