@@ -88,6 +88,7 @@ object ActionCatalogLocalization {
         "web.share" to (R.string.act_web_share_title to R.string.act_web_share_desc),
         "web.get_contents" to (R.string.act_web_get_contents_title to R.string.act_web_get_contents_desc),
         "apps.open_app" to (R.string.act_apps_open_app_title to R.string.act_apps_open_app_desc),
+        "apps.open_two_split" to (R.string.act_apps_open_two_split_title to R.string.act_apps_open_two_split_desc),
         "weather.current" to (R.string.act_weather_current_title to R.string.act_weather_current_desc),
         "weather.forecast" to (R.string.act_weather_forecast_title to R.string.act_weather_forecast_desc),
         "media.record_audio" to (R.string.act_media_record_audio_title to R.string.act_media_record_audio_desc),
