@@ -62,7 +62,11 @@ class IraqiIntentMatcher private constructor(config: IraqiNormalizerConfig) {
     private fun tokenize(normalized: String): List<String> =
         normalized.split(" ").filter { it.isNotBlank() }
 
-    data class Match(val intent: IraqiIntent, val remainder: String)
+    /** [confidence] is a plain heuristic, not a calibrated probability — see its own note
+     * below. It exists so a caller can log it (or, once real usage data justifies picking
+     * a threshold, gate on it) without the matcher itself deciding what "low confidence"
+     * means. */
+    data class Match(val intent: IraqiIntent, val remainder: String, val confidence: Double)
 
     /** The longest pattern whose tokens are a prefix of [text]'s (normalized) tokens wins;
      * ties broken by the intent's own `priority`. Whatever tokens are left over after the
@@ -88,7 +92,23 @@ class IraqiIntentMatcher private constructor(config: IraqiNormalizerConfig) {
             }
         }
         val matched = best ?: return null
-        return Match(matched.intent, queryTokens.subList(bestLen, queryTokens.size).joinToString(" "))
+        val remainderTokens = queryTokens.subList(bestLen, queryTokens.size)
+        return Match(matched.intent, remainderTokens.joinToString(" "), confidence(matched.intent, bestLen, remainderTokens.size))
+    }
+
+    /** A grounded but deliberately simple heuristic, not a trained/calibrated score (this
+     * matcher has no model to produce one — see this class's own doc comment). Leftover
+     * tokens are *expected* for an intent that takes an entity (a name, a place, ...), so
+     * they say nothing about match quality there — full confidence. For an intent that
+     * takes none, leftover tokens after the matched pattern are the one real signal this
+     * rule-based matcher has: either the speaker said something extra, or the prefix match
+     * only coincidentally matched part of a longer, unrelated sentence. Confidence drops in
+     * proportion to how much of the query that leftover is. Never used to gate execution by
+     * itself yet — only logged — until real transcripts show where a sensible cutoff is. */
+    private fun confidence(intent: IraqiIntent, matchedTokens: Int, remainderTokens: Int): Double {
+        if (intent.entities.required.isNotEmpty() || intent.entities.optional.isNotEmpty()) return 1.0
+        if (remainderTokens == 0) return 1.0
+        return matchedTokens.toDouble() / (matchedTokens + remainderTokens)
     }
 
     companion object {

@@ -86,4 +86,23 @@ class IraqiIntentMatcherTest {
     fun `no match returns null rather than a wrong guess`() {
         assertNull(matcher.match("شنو الساعة هسه"))
     }
+
+    @Test
+    fun `an intent that expects an entity is full-confidence even with leftover tokens`() {
+        val match = matcher.match("افتح يوتيوب")
+        assertEquals(1.0, match?.confidence)
+    }
+
+    @Test
+    fun `an entity-less intent with no leftover tokens is full-confidence`() {
+        val match = matcher.match("افتح الكاميرا")
+        assertEquals(1.0, match?.confidence)
+    }
+
+    @Test
+    fun `an entity-less intent drops confidence in proportion to leftover tokens`() {
+        val match = matcher.match("افتح الكاميرا الحين")
+        assertEquals("OPEN_CAMERA", match?.intent?.id)
+        assertEquals(2.0 / 3.0, match?.confidence)
+    }
 }

@@ -1,0 +1,2855 @@
+{
+  "$schema_note": "Generated from app/src/main/assets/iraqi_normalizer_master.json + IraqiIntentActionMapper.kt — edit the source catalog/mapper and regenerate, don't hand-edit action/wired fields here.",
+  "generated_from": {
+    "catalog": "app/src/main/assets/iraqi_normalizer_master.json",
+    "mapper": "app/src/main/java/com/shortcutalter/app/nlu/IraqiIntentActionMapper.kt"
+  },
+  "commands": [
+    {
+      "intent": "OPEN_CAMERA",
+      "canonical_name": "الكاميرا",
+      "category": "camera",
+      "action": [
+        "device.take_photo"
+      ],
+      "wired": true,
+      "examples": [
+        "افتح الكاميرا",
+        "افتحلي الكاميرا",
+        "شغل الكاميرا",
+        "شغللي الكاميرا",
+        "روح للكاميرا",
+        "وديني للكاميرا",
+        "جيب الكاميرا",
+        "افتح الكامره"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 3,
+      "safety": "none"
+    },
+    {
+      "intent": "OPEN_FRONT_CAMERA",
+      "canonical_name": "الكاميرا الامامية",
+      "category": "camera",
+      "action": null,
+      "wired": false,
+      "examples": [
+        "افتح الكاميرا الامامية",
+        "افتح الامامية",
+        "شغل الكاميرا الامامية",
+        "افتح السيلفي",
+        "شغل السيلفي",
+        "افتح كاميرا السيلفي",
+        "بدلها للامامية",
+        "افتح كاميرا الوجه"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 3,
+      "safety": "none"
+    },
+    {
+      "intent": "TAKE_PHOTO",
+      "canonical_name": "التقاط صورة",
+      "category": "camera",
+      "action": [
+        "device.take_photo"
+      ],
+      "wired": true,
+      "examples": [
+        "صور",
+        "صورلي",
+        "التقط صورة",
+        "التقطلي صورة",
+        "خذ صورة",
+        "خذلي صورة",
+        "صورة",
+        "سوي صورة"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 3,
+      "safety": "none"
+    },
+    {
+      "intent": "RECORD_VIDEO",
+      "canonical_name": "تسجيل فيديو",
+      "category": "camera",
+      "action": null,
+      "wired": false,
+      "examples": [
+        "سجل فيديو",
+        "سجللي فيديو",
+        "صور فيديو",
+        "ابدأ تصوير فيديو",
+        "شغل تصوير الفيديو",
+        "اريد فيديو",
+        "صورلي فيديو",
+        "ابدأ التسجيل"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 3,
+      "safety": "none"
+    },
+    {
+      "intent": "OPEN_APP",
+      "canonical_name": "التطبيقات",
+      "category": "apps",
+      "action": [
+        "apps.open_app"
+      ],
+      "wired": true,
+      "examples": [
+        "افتح",
+        "افتحلي",
+        "شغل",
+        "شغللي",
+        "روح لـ",
+        "روح الى",
+        "روح على",
+        "ادخل"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [
+          "app"
+        ],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 4,
+      "safety": "none"
+    },
+    {
+      "intent": "OPEN_URL",
+      "canonical_name": "فتح رابط",
+      "category": "apps",
+      "action": [
+        "web.open_url"
+      ],
+      "wired": true,
+      "examples": [
+        "افتح الرابط",
+        "افتح الموقع",
+        "روح للموقع",
+        "روح للرابط",
+        "افتحلي الرابط",
+        "دشني الموقع",
+        "خشني الرابط",
+        "وديني للموقع"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [
+          "url"
+        ],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 3,
+      "safety": "none"
+    },
+    {
+      "intent": "OPEN_BROWSER",
+      "canonical_name": "المتصفح",
+      "category": "apps",
+      "action": [
+        "web.open_url"
+      ],
+      "wired": true,
+      "examples": [
+        "افتح المتصفح",
+        "افتح الانترنت",
+        "روح للمتصفح",
+        "شغل المتصفح",
+        "افتحلي المتصفح",
+        "دشني على النت",
+        "خشني عالانترنت",
+        "افتح البراوزر"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 3,
+      "safety": "none"
+    },
+    {
+      "intent": "VOLUME_UP",
+      "canonical_name": "رفع الصوت",
+      "category": "volume",
+      "action": [
+        "device.adjust_volume"
+      ],
+      "wired": true,
+      "examples": [
+        "ارفع الصوت",
+        "علي الصوت",
+        "عليلي الصوت",
+        "زيد الصوت",
+        "زود الصوت",
+        "كبر الصوت",
+        "خلي الصوت اعلى",
+        "ارفع الفوليوم",
+        "ارفعلي الصوت",
+        "زيد الفليوم",
+        "زيد الفاليوم",
+        "زود الفوليوم",
+        "كبرلي الصوت",
+        "خله يعلى الصوت",
+        "فوليوم اعلى",
+        "صوت اعلى",
+        "زيدلي الصوت",
+        "كبر الفوليوم",
+        "كبرلي الفوليوم",
+        "زيد فوليوم الجهاز"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 3,
+      "safety": "none"
+    },
+    {
+      "intent": "VOLUME_DOWN",
+      "canonical_name": "خفض الصوت",
+      "category": "volume",
+      "action": [
+        "device.adjust_volume"
+      ],
+      "wired": true,
+      "examples": [
+        "وطي الصوت",
+        "وطيلي الصوت",
+        "نزل الصوت",
+        "نقص الصوت",
+        "قلل الصوت",
+        "وطي الفوليوم",
+        "نزل الفوليوم",
+        "الصوت جوه",
+        "نزل الفليوم",
+        "نزل الفاليوم",
+        "وطي الفليوم",
+        "وطي الفاليوم",
+        "خفف الصوت",
+        "خفف الفوليوم",
+        "نزلي الصوت",
+        "قلللي الصوت",
+        "وطيلي الفوليوم"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 3,
+      "safety": "none"
+    },
+    {
+      "intent": "SET_VOLUME",
+      "canonical_name": "تعيين مستوى الصوت",
+      "category": "volume",
+      "action": [
+        "device.set_volume"
+      ],
+      "wired": true,
+      "examples": [
+        "خلي الصوت على",
+        "خلي الفوليوم على",
+        "ضبط الصوت على",
+        "اضبط الصوت على",
+        "اريد الصوت على",
+        "خلي الصوت بنسبة",
+        "خلي الفليوم على",
+        "خلي الفاليوم على",
+        "اضبط الفوليوم على"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [
+          "percent"
+        ],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 3,
+      "safety": "none"
+    },
+    {
+      "intent": "MUTE",
+      "canonical_name": "كتم الصوت",
+      "category": "volume",
+      "action": [
+        "device.set_volume"
+      ],
+      "wired": true,
+      "examples": [
+        "كتم الصوت",
+        "سوي ميوت",
+        "ميوت",
+        "طفي الصوت",
+        "سكت الصوت",
+        "بدون صوت"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 3,
+      "safety": "none"
+    },
+    {
+      "intent": "UNMUTE",
+      "canonical_name": "إلغاء كتم الصوت",
+      "category": "volume",
+      "action": [
+        "device.set_volume"
+      ],
+      "wired": true,
+      "examples": [
+        "شغل الصوت",
+        "رجع الصوت",
+        "افتح الصوت",
+        "الغ الميوت",
+        "شيل الميوت"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 3,
+      "safety": "none"
+    },
+    {
+      "intent": "OPEN_SOUND_SETTINGS",
+      "canonical_name": "إعدادات الصوت",
+      "category": "volume",
+      "action": null,
+      "wired": false,
+      "examples": [
+        "افتح اعدادات الصوت",
+        "اعدادات الصوت",
+        "ضبط الصوت",
+        "خيارات الصوت",
+        "شغل اعدادات الصوت",
+        "روح لاعدادات الصوت",
+        "افتحلي اعدادات الصوت",
+        "خيارات النغمات"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "intent": "PLAY_MEDIA",
+      "canonical_name": "تشغيل الوسائط",
+      "category": "media",
+      "action": [
+        "media.control"
+      ],
+      "wired": true,
+      "examples": [
+        "شغل",
+        "شغل الموسيقى",
+        "شغل الاغاني",
+        "شغل اغاني",
+        "شغل المقطع",
+        "شغل الفيديو",
+        "ابدأ التشغيل",
+        "بلاي"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [],
+        "optional": [
+          "media_query"
+        ]
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 3,
+      "safety": "none"
+    },
+    {
+      "intent": "PAUSE_MEDIA",
+      "canonical_name": "إيقاف مؤقت",
+      "category": "media",
+      "action": [
+        "media.control"
+      ],
+      "wired": true,
+      "examples": [
+        "وقف",
+        "وقف الاغنية",
+        "وقف الموسيقى",
+        "وقف الفيديو",
+        "سوي بوز",
+        "بوز",
+        "إيقاف مؤقت",
+        "وقف التشغيل"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 3,
+      "safety": "none"
+    },
+    {
+      "intent": "RESUME_MEDIA",
+      "canonical_name": "استئناف التشغيل",
+      "category": "media",
+      "action": [
+        "media.control"
+      ],
+      "wired": true,
+      "examples": [
+        "كمل",
+        "كمل الاغنية",
+        "كمل الموسيقى",
+        "كمل الفيديو",
+        "رجع شغل",
+        "استأنف"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 3,
+      "safety": "none"
+    },
+    {
+      "intent": "NEXT_MEDIA",
+      "canonical_name": "المقطع التالي",
+      "category": "media",
+      "action": [
+        "media.control"
+      ],
+      "wired": true,
+      "examples": [
+        "التالي",
+        "الاغنية الجاية",
+        "شغل اللي بعدها",
+        "روح للي بعدها",
+        "المقطع الجاي",
+        "تخطي",
+        "سكيب",
+        "نكس"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 3,
+      "safety": "none"
+    },
+    {
+      "intent": "PREVIOUS_MEDIA",
+      "canonical_name": "المقطع السابق",
+      "category": "media",
+      "action": [
+        "media.control"
+      ],
+      "wired": true,
+      "examples": [
+        "السابق",
+        "الاغنية السابقة",
+        "رجع الاغنية",
+        "رجع للمقطع السابق",
+        "روح للي قبلها",
+        "بريفيوس",
+        "رجعها",
+        "ارجع اغنية"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 3,
+      "safety": "none"
+    },
+    {
+      "intent": "PLAY_MEDIA_SEARCH",
+      "canonical_name": "تشغيل أغنية محددة",
+      "category": "media",
+      "action": null,
+      "wired": false,
+      "examples": [
+        "شغل اغنية",
+        "شغللي اغنية",
+        "شغل اغنية اسمها",
+        "شغل موسيقى",
+        "شغل اغاني لـ"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [
+          "media_query"
+        ],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 3,
+      "safety": "none"
+    },
+    {
+      "intent": "DIAL_CONTACT",
+      "canonical_name": "الاتصال بجهة اتصال",
+      "category": "calls",
+      "action": [
+        "communication.get_contact",
+        "communication.call"
+      ],
+      "wired": true,
+      "examples": [
+        "اتصل بـ",
+        "دق على",
+        "دز اتصال لـ",
+        "اريد اتصل بـ",
+        "افتح اتصال",
+        "اتصل على",
+        "اتصال بـ",
+        "دك على"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [
+          "contact"
+        ],
+        "optional": []
+      },
+      "dangerous": true,
+      "requires_confirmation": true,
+      "priority": 4,
+      "safety": "none"
+    },
+    {
+      "intent": "CALL_CONTACT",
+      "canonical_name": "إجراء مكالمة مباشرة",
+      "category": "calls",
+      "action": [
+        "communication.get_contact",
+        "communication.call"
+      ],
+      "wired": true,
+      "examples": [
+        "اتصل مباشرة بـ",
+        "دق مباشرة على",
+        "اتصل هسه بـ",
+        "سوي مكالمة لـ",
+        "اتصل عليه"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [
+          "contact"
+        ],
+        "optional": []
+      },
+      "dangerous": true,
+      "requires_confirmation": true,
+      "priority": 4,
+      "safety": "confirmation_recommended"
+    },
+    {
+      "intent": "DIAL_NUMBER",
+      "canonical_name": "طلب رقم",
+      "category": "calls",
+      "action": [
+        "communication.call"
+      ],
+      "wired": true,
+      "examples": [
+        "اتصل بالرقم",
+        "دق على الرقم",
+        "افتح الرقم",
+        "اتصال للرقم"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [
+          "phone_number"
+        ],
+        "optional": []
+      },
+      "dangerous": true,
+      "requires_confirmation": true,
+      "priority": 3,
+      "safety": "none"
+    },
+    {
+      "intent": "SEND_SMS",
+      "canonical_name": "إرسال رسالة SMS",
+      "category": "messaging",
+      "action": null,
+      "wired": false,
+      "examples": [
+        "دز رسالة",
+        "دزلي رسالة",
+        "ارسل رسالة",
+        "ابعث رسالة",
+        "مسج لـ",
+        "دز مسج لـ",
+        "ارسل مسج",
+        "اكتب رسالة لـ"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [
+          "contact",
+          "message_text"
+        ],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 3,
+      "safety": "confirmation_recommended"
+    },
+    {
+      "intent": "COMPOSE_SMS",
+      "canonical_name": "كتابة رسالة SMS",
+      "category": "messaging",
+      "action": null,
+      "wired": false,
+      "examples": [
+        "اكتب رسالة",
+        "جهز رسالة",
+        "سوي رسالة",
+        "افتح رسالة جديدة",
+        "اكتبلي مسج",
+        "جهزلي مسج"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [
+          "contact",
+          "message_text"
+        ],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "intent": "WHATSAPP_MESSAGE",
+      "canonical_name": "رسالة واتساب",
+      "category": "messaging",
+      "action": null,
+      "wired": false,
+      "examples": [
+        "دز واتساب",
+        "دز رسالة واتساب",
+        "ارسل واتساب",
+        "راسل على الواتساب",
+        "اكتب واتساب لـ",
+        "مسج واتساب"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [
+          "contact",
+          "message_text"
+        ],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 3,
+      "safety": "none"
+    },
+    {
+      "intent": "TELEGRAM_MESSAGE",
+      "canonical_name": "رسالة تليغرام",
+      "category": "messaging",
+      "action": null,
+      "wired": false,
+      "examples": [
+        "دز تليغرام",
+        "ارسل تليغرام",
+        "راسل بالتليغرام",
+        "رسالة تليغرام"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [
+          "contact",
+          "message_text"
+        ],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 3,
+      "safety": "none"
+    },
+    {
+      "intent": "OPEN_WIFI_SETTINGS",
+      "canonical_name": "إعدادات الواي فاي",
+      "category": "connectivity",
+      "action": [
+        "device.wifi_panel"
+      ],
+      "wired": true,
+      "examples": [
+        "افتح الواي فاي",
+        "افتح الوايفاي",
+        "اعدادات الواي فاي",
+        "روح للواي فاي",
+        "فتح wifi",
+        "واي فاي"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 3,
+      "safety": "none"
+    },
+    {
+      "intent": "OPEN_BLUETOOTH_SETTINGS",
+      "canonical_name": "إعدادات البلوتوث",
+      "category": "connectivity",
+      "action": [
+        "device.bluetooth_panel"
+      ],
+      "wired": true,
+      "examples": [
+        "افتح البلوتوث",
+        "اعدادات البلوتوث",
+        "روح للبلوتوث",
+        "فتح البلوث",
+        "فتح البلوتوث",
+        "خيارات البلوتوث",
+        "شغل اعدادات البلوتوث",
+        "افتحلي البلوتوث"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 3,
+      "safety": "none"
+    },
+    {
+      "intent": "REQUEST_BLUETOOTH_ENABLE",
+      "canonical_name": "طلب تشغيل البلوتوث",
+      "category": "connectivity",
+      "action": [
+        "device.bluetooth_panel"
+      ],
+      "wired": true,
+      "examples": [
+        "شغل البلوتوث",
+        "شغل البلوث",
+        "فعل البلوتوث",
+        "خلي البلوتوث شغال",
+        "اريد البلوتوث يشتغل",
+        "ولع البلوتوث",
+        "شغللي البلوتوث",
+        "فعللي البلوث"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 3,
+      "safety": "none"
+    },
+    {
+      "intent": "OPEN_NETWORK_SETTINGS",
+      "canonical_name": "إعدادات الشبكة",
+      "category": "connectivity",
+      "action": [
+        "device.internet_panel"
+      ],
+      "wired": true,
+      "examples": [
+        "افتح الشبكة",
+        "اعدادات الشبكة",
+        "اعدادات الانترنت",
+        "خيارات الاتصال",
+        "الشبكات والانترنت",
+        "افتح اعدادات الشبكة",
+        "روح لاعدادات النت",
+        "خيارات الشبكة"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "intent": "SET_BRIGHTNESS",
+      "canonical_name": "تعيين السطوع",
+      "category": "display",
+      "action": [
+        "device.set_brightness"
+      ],
+      "wired": true,
+      "examples": [
+        "ارفع السطوع",
+        "علي السطوع",
+        "زيد السطوع",
+        "نزل السطوع",
+        "وطي السطوع",
+        "قلل السطوع",
+        "خلي السطوع على",
+        "اضبط السطوع على"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [
+          "percent"
+        ],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 3,
+      "safety": "none"
+    },
+    {
+      "intent": "OPEN_DISPLAY_SETTINGS",
+      "canonical_name": "إعدادات الشاشة",
+      "category": "display",
+      "action": null,
+      "wired": false,
+      "examples": [
+        "افتح اعدادات الشاشة",
+        "اعدادات الشاشة",
+        "خيارات الشاشة",
+        "ضبط الشاشة",
+        "اعدادات العرض",
+        "سطوع الشاشة",
+        "افتح العرض",
+        "الشاشة"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "intent": "SET_FLASHLIGHT_ON",
+      "canonical_name": "تشغيل الكشاف",
+      "category": "flashlight",
+      "action": [
+        "device.torch"
+      ],
+      "wired": true,
+      "examples": [
+        "شغل الفلاش",
+        "شغل الكشاف",
+        "افتح الفلاش",
+        "ولع الفلاش",
+        "ولع الكشاف",
+        "شغل ضوة الفلاش",
+        "شغل الضوء"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 3,
+      "safety": "none"
+    },
+    {
+      "intent": "SET_FLASHLIGHT_OFF",
+      "canonical_name": "إيقاف الكشاف",
+      "category": "flashlight",
+      "action": [
+        "device.torch"
+      ],
+      "wired": true,
+      "examples": [
+        "طفي الفلاش",
+        "طفي الكشاف",
+        "سكر الفلاش",
+        "اطفي الضوء",
+        "طفي ضوة الفلاش",
+        "اطفيلي الفلاش",
+        "خلص طفي الكشاف",
+        "سد الفلاش"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 3,
+      "safety": "none"
+    },
+    {
+      "intent": "TOGGLE_FLASHLIGHT",
+      "canonical_name": "تبديل الكشاف",
+      "category": "flashlight",
+      "action": null,
+      "wired": false,
+      "examples": [
+        "بدل الفلاش",
+        "قلب الفلاش",
+        "غير حالة الفلاش",
+        "بدل حالة الكشاف",
+        "اعكس الفلاش",
+        "غير الفلاش",
+        "حول حالة الفلاش",
+        "سوي تبديل للفلاش"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "intent": "OPEN_DND_SETTINGS",
+      "canonical_name": "إعدادات عدم الإزعاج",
+      "category": "dnd",
+      "action": null,
+      "wired": false,
+      "examples": [
+        "افتح عدم الازعاج",
+        "اعدادات عدم الازعاج",
+        "افتح الدو نت ديسترب",
+        "افتح الصامت",
+        "خيارات عدم الازعاج",
+        "روح لعدم الازعاج",
+        "افتحلي وضع الصامت",
+        "اعدادات الوضع الصامت"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "intent": "SET_DND",
+      "canonical_name": "تفعيل عدم الإزعاج",
+      "category": "dnd",
+      "action": null,
+      "wired": false,
+      "examples": [
+        "فعل عدم الازعاج",
+        "شغل عدم الازعاج",
+        "خلي الجهاز لا يزعج",
+        "شغل الصامت",
+        "خلي الجهاز صامت",
+        "فعل الدو نت ديسترب",
+        "حط الموبايل صامت",
+        "سكر الاشعارات هسه"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 3,
+      "safety": "none"
+    },
+    {
+      "intent": "DISABLE_DND",
+      "canonical_name": "إلغاء عدم الإزعاج",
+      "category": "dnd",
+      "action": null,
+      "wired": false,
+      "examples": [
+        "طفي عدم الازعاج",
+        "الغ عدم الازعاج",
+        "رجع الاشعارات",
+        "طفي الصامت",
+        "شيل الدو نت ديسترب",
+        "الغيلي وضع الصامت",
+        "رجع اشعاراتي",
+        "خلص الصامت"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 3,
+      "safety": "none"
+    },
+    {
+      "intent": "OPEN_MAP",
+      "canonical_name": "فتح الخرائط",
+      "category": "maps",
+      "action": [
+        "device.run_intent"
+      ],
+      "wired": true,
+      "examples": [
+        "افتح الخرائط",
+        "افتح مابس",
+        "شغل الخرائط",
+        "افتح جوجل ماب",
+        "افتح غوغل مابس",
+        "روح للخرائط"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 3,
+      "safety": "none"
+    },
+    {
+      "intent": "NAVIGATE_TO_PLACE",
+      "canonical_name": "الملاحة إلى مكان",
+      "category": "maps",
+      "action": [
+        "device.run_intent"
+      ],
+      "wired": true,
+      "examples": [
+        "وديني لـ",
+        "وصلني لـ",
+        "اريد اروح لـ",
+        "خذني لـ",
+        "سوي طريق لـ",
+        "دلني على",
+        "ارشدني لـ",
+        "ملاحة الى"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [
+          "place"
+        ],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 3,
+      "safety": "none"
+    },
+    {
+      "intent": "SEARCH_PLACE",
+      "canonical_name": "البحث عن مكان",
+      "category": "maps",
+      "action": [
+        "location.maps_link",
+        "web.open_url"
+      ],
+      "wired": true,
+      "examples": [
+        "دور على",
+        "ابحث عن",
+        "لكيلي",
+        "طلعلي",
+        "وين",
+        "ابحثلي عن",
+        "دورلي على"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [
+          "place_or_query"
+        ],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 3,
+      "safety": "none"
+    },
+    {
+      "intent": "OPEN_SETTINGS",
+      "canonical_name": "فتح الإعدادات",
+      "category": "settings",
+      "action": null,
+      "wired": false,
+      "examples": [
+        "افتح الاعدادات",
+        "شغل الاعدادات",
+        "روح للاعدادات",
+        "افتح الضبط",
+        "اعدادات الجهاز",
+        "ضبط الجهاز"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "intent": "OPEN_BATTERY_SETTINGS",
+      "canonical_name": "إعدادات البطارية",
+      "category": "settings",
+      "action": null,
+      "wired": false,
+      "examples": [
+        "افتح البطارية",
+        "اعدادات البطارية",
+        "حالة البطارية",
+        "خيارات البطارية",
+        "شوفلي البطارية",
+        "افتحلي حالة الشحن",
+        "نسبة البطارية",
+        "روح لاعدادات البطارية"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "intent": "OPEN_LOCATION_SETTINGS",
+      "canonical_name": "إعدادات الموقع",
+      "category": "settings",
+      "action": null,
+      "wired": false,
+      "examples": [
+        "افتح الموقع",
+        "اعدادات الموقع",
+        "شغل اعدادات الموقع",
+        "خيارات الموقع",
+        "الجي بي اس",
+        "شغل الجي بي اس",
+        "افتحلي خدمة الموقع",
+        "فعل تحديد الموقع"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "intent": "SET_ALARM",
+      "canonical_name": "ضبط منبه",
+      "category": "alarms",
+      "action": [
+        "device.set_alarm"
+      ],
+      "wired": true,
+      "examples": [
+        "سوي منبه",
+        "ضبط منبه",
+        "حط منبه",
+        "دز منبه",
+        "نبهني",
+        "ذكرني اصحى",
+        "سويلي منبه"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [
+          "time"
+        ],
+        "optional": [
+          "optional_label"
+        ]
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 3,
+      "safety": "confirmation_recommended"
+    },
+    {
+      "intent": "OPEN_ALARM_APP",
+      "canonical_name": "فتح المنبه",
+      "category": "alarms",
+      "action": null,
+      "wired": false,
+      "examples": [
+        "افتح المنبه",
+        "افتح الساعة",
+        "شغل الساعة",
+        "روح للمنبهات",
+        "افتحلي المنبهات",
+        "شوف المنبهات",
+        "خشني على الساعة",
+        "روح لتطبيق الساعة"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "intent": "SET_TIMER",
+      "canonical_name": "مؤقت",
+      "category": "alarms",
+      "action": [
+        "device.set_timer"
+      ],
+      "wired": true,
+      "examples": [
+        "سوي تايمر",
+        "حط مؤقت",
+        "شغل مؤقت",
+        "عد تنازلي",
+        "نبهني بعد",
+        "مؤقت لمدة"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [
+          "duration"
+        ],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 3,
+      "safety": "none"
+    },
+    {
+      "intent": "OPEN_CALENDAR",
+      "canonical_name": "فتح التقويم",
+      "category": "calendar_contacts",
+      "action": [
+        "apps.open_app"
+      ],
+      "wired": true,
+      "examples": [
+        "افتح التقويم",
+        "شغل التقويم",
+        "افتح الكالندر",
+        "روح للتقويم",
+        "افتحلي التقويم",
+        "شوفلي التقويم",
+        "خشني على الكالندر",
+        "وريني المواعيد"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "intent": "CREATE_CALENDAR_EVENT",
+      "canonical_name": "إنشاء موعد",
+      "category": "calendar_contacts",
+      "action": [
+        "calendar.add_event"
+      ],
+      "wired": true,
+      "examples": [
+        "سوي موعد",
+        "ضيف موعد",
+        "حط موعد",
+        "سجل موعد",
+        "انشئ حدث",
+        "ذكرني بموعد"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [
+          "title",
+          "date",
+          "time"
+        ],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 3,
+      "safety": "none"
+    },
+    {
+      "intent": "OPEN_CONTACTS",
+      "canonical_name": "فتح جهات الاتصال",
+      "category": "calendar_contacts",
+      "action": null,
+      "wired": false,
+      "examples": [
+        "افتح جهات الاتصال",
+        "افتح الاسماء",
+        "شغل الاسماء",
+        "روح لجهات الاتصال",
+        "افتح الكونتاكت",
+        "افتحلي دفتر العناوين",
+        "شوفلي الاسماء",
+        "وديني لجهات الاتصال"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "intent": "FIND_CONTACT",
+      "canonical_name": "البحث عن جهة اتصال",
+      "category": "calendar_contacts",
+      "action": [
+        "communication.get_contact"
+      ],
+      "wired": true,
+      "examples": [
+        "دور على اسم",
+        "ابحث عن شخص",
+        "لكيلي رقم",
+        "طلع رقم",
+        "وين رقم",
+        "ابحثلي عن"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [
+          "contact"
+        ],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 3,
+      "safety": "none"
+    },
+    {
+      "intent": "WEB_SEARCH",
+      "canonical_name": "بحث ويب",
+      "category": "web_files_notifications",
+      "action": [
+        "web.open_url"
+      ],
+      "wired": true,
+      "examples": [
+        "ابحث عن",
+        "دور على",
+        "لكيلي",
+        "ابحثلي عن",
+        "سوي بحث عن",
+        "شوفلي",
+        "طلعلي معلومات عن"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [
+          "search_query"
+        ],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 3,
+      "safety": "none"
+    },
+    {
+      "intent": "OPEN_GALLERY",
+      "canonical_name": "فتح الصور",
+      "category": "web_files_notifications",
+      "action": null,
+      "wired": false,
+      "examples": [
+        "افتح الصور",
+        "افتح المعرض",
+        "شغل المعرض",
+        "روح للصور",
+        "افتح الاستوديو"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "intent": "OPEN_FILES",
+      "canonical_name": "فتح الملفات",
+      "category": "web_files_notifications",
+      "action": null,
+      "wired": false,
+      "examples": [
+        "افتح الملفات",
+        "مدير الملفات",
+        "ملفاتي",
+        "روح للملفات",
+        "افتحلي الملفات",
+        "شوفلي ملفاتي",
+        "خشني على الملفات",
+        "وديني لمدير الملفات"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "intent": "OPEN_NOTIFICATION_SETTINGS",
+      "canonical_name": "إعدادات الإشعارات",
+      "category": "web_files_notifications",
+      "action": null,
+      "wired": false,
+      "examples": [
+        "افتح الاشعارات",
+        "اعدادات الاشعارات",
+        "خيارات الاشعارات",
+        "ضبط الاشعارات",
+        "افتحلي اعدادات الاشعارات",
+        "روح لاعدادات التنبيهات",
+        "خيارات التنبيهات",
+        "شغل اعدادات الاشعارات"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "intent": "SHOW_NOTIFICATION",
+      "canonical_name": "إظهار إشعار",
+      "category": "web_files_notifications",
+      "action": [
+        "interaction.notify"
+      ],
+      "wired": true,
+      "examples": [
+        "طلع إشعار",
+        "سوي إشعار",
+        "ذكرني بإشعار",
+        "اعرض إشعار",
+        "نبهني بإشعار"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [
+          "notification_text"
+        ],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "intent": "RUN_SHORTCUT",
+      "canonical_name": "تشغيل اختصار",
+      "category": "shortcut_control",
+      "action": [
+        "scripting.run_shortcut"
+      ],
+      "wired": true,
+      "examples": [
+        "شغل الاختصار",
+        "نفذ الاختصار",
+        "نفذلي",
+        "شغللي",
+        "سويها",
+        "نفذ",
+        "ابدأ الاختصار",
+        "شغل الأمر"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [
+          "shortcut_name"
+        ],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 3,
+      "safety": "none"
+    },
+    {
+      "intent": "STOP_EXECUTION",
+      "canonical_name": "إيقاف التنفيذ",
+      "category": "shortcut_control",
+      "action": null,
+      "wired": false,
+      "examples": [
+        "وقف التنفيذ",
+        "الغ الأمر",
+        "كنسل",
+        "الغيه",
+        "خلاص وقف",
+        "لا تسوي",
+        "بطل نفذها",
+        "خلص بطلها"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 3,
+      "safety": "none"
+    },
+    {
+      "intent": "REPEAT_LAST",
+      "canonical_name": "تكرار آخر أمر",
+      "category": "shortcut_control",
+      "action": null,
+      "wired": false,
+      "examples": [
+        "كرر",
+        "كررها",
+        "عيدها",
+        "عيد آخر أمر",
+        "سوي نفس الشي",
+        "نفس الأمر",
+        "كرر الأمر الأخير",
+        "رجع سويها مرة ثانية"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "intent": "CONFIRM",
+      "canonical_name": "تأكيد",
+      "category": "shortcut_control",
+      "action": null,
+      "wired": false,
+      "examples": [
+        "اي",
+        "إي",
+        "نعم",
+        "اي نعم",
+        "تمام",
+        "موافق",
+        "زين",
+        "ماشي"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "intent": "CANCEL",
+      "canonical_name": "إلغاء",
+      "category": "shortcut_control",
+      "action": null,
+      "wired": false,
+      "examples": [
+        "لا",
+        "الغ",
+        "إلغاء",
+        "كنسل",
+        "لا تسويها",
+        "وقفها",
+        "متريد",
+        "بطل"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "intent": "ADD_NOTE",
+      "canonical_name": "الملاحظات",
+      "category": "productivity",
+      "action": [
+        "notes.add"
+      ],
+      "wired": true,
+      "examples": [
+        "سوي ملاحظة",
+        "ضيف ملاحظة",
+        "اكتب ملاحظة",
+        "حط ملاحظة",
+        "سجل ملاحظة",
+        "اكتبلي ملاحظة",
+        "ذكرني بملاحظة",
+        "ضيفلي ملاحظة",
+        "سجلّلي ملاحظة",
+        "دونلي ملاحظة",
+        "اكتب ملاحظة الحين",
+        "سوي ملاحظة الحين"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [
+          "note_text"
+        ],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 3,
+      "safety": "none"
+    },
+    {
+      "intent": "ADD_TASK",
+      "canonical_name": "المهام",
+      "category": "productivity",
+      "action": [
+        "tasks.add"
+      ],
+      "wired": true,
+      "examples": [
+        "ضيف مهمة",
+        "سوي مهمة",
+        "حط مهمة",
+        "اضافة مهمة",
+        "سجل مهمة",
+        "ضيفلي مهمة",
+        "اكتب مهمة",
+        "ذكرني بمهمة",
+        "ضيف عالقائمة",
+        "حط بقائمة المهام",
+        "اكتبلي مهمة",
+        "سجلّلي مهمة"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [
+          "task_text"
+        ],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 3,
+      "safety": "none"
+    },
+    {
+      "intent": "ADD_CONTACT_FAVORITE",
+      "canonical_name": "المفضلة",
+      "category": "calendar_contacts",
+      "action": [
+        "communication.add_favorite"
+      ],
+      "wired": true,
+      "examples": [
+        "ضيف للمفضلة",
+        "حط بالمفضلة",
+        "اضفه للمفضلة",
+        "ضيفلي للمفضلة",
+        "سوي مفضل",
+        "خله من المفضلة"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [
+          "contact"
+        ],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "intent": "BLOCK_NUMBER",
+      "canonical_name": "حظر رقم",
+      "category": "calls",
+      "action": [
+        "communication.block_number"
+      ],
+      "wired": true,
+      "examples": [
+        "احظر الرقم",
+        "احجب الرقم",
+        "سد الرقم",
+        "بلوك الرقم",
+        "امنع الرقم",
+        "حظرلي الرقم"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [
+          "phone_number"
+        ],
+        "optional": []
+      },
+      "dangerous": true,
+      "requires_confirmation": true,
+      "priority": 3,
+      "safety": "confirmation_recommended"
+    },
+    {
+      "intent": "UNBLOCK_NUMBER",
+      "canonical_name": "إلغاء حظر رقم",
+      "category": "calls",
+      "action": [
+        "communication.unblock_number"
+      ],
+      "wired": true,
+      "examples": [
+        "الغ حظر الرقم",
+        "فك حظر الرقم",
+        "شيل الحظر عن الرقم",
+        "الغيلي الحظر",
+        "فكلي الحظر عن الرقم"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [
+          "phone_number"
+        ],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "intent": "GET_BATTERY_LEVEL",
+      "canonical_name": "نسبة البطارية",
+      "category": "settings",
+      "action": [
+        "device.battery_level",
+        "interaction.show_result"
+      ],
+      "wired": true,
+      "examples": [
+        "كم نسبة البطارية",
+        "شكد البطارية",
+        "قوللي نسبة البطارية",
+        "كم باقي بالبطارية",
+        "شكد شاحن الموبايل",
+        "شكد باقي شحن",
+        "كم فاضل بالبطارية",
+        "شكد نسبة الشحن"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "intent": "CHECK_IS_CHARGING",
+      "canonical_name": "حالة الشحن",
+      "category": "settings",
+      "action": [
+        "device.is_charging"
+      ],
+      "wired": true,
+      "examples": [
+        "هل الموبايل يشحن",
+        "الموبايل يشحن لو لا",
+        "اشوف يشحن لو لا",
+        "قوللي اذا يشحن",
+        "هل جهازي بالشحن",
+        "موصول شاحن لو لا",
+        "اكو شاحن مركب",
+        "الموبايل مربوط شاحن لو لا"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "intent": "COPY_TO_CLIPBOARD",
+      "canonical_name": "نسخ للحافظة",
+      "category": "web_files_notifications",
+      "action": [
+        "device.copy"
+      ],
+      "wired": true,
+      "examples": [
+        "انسخ النص",
+        "انسخلي هذا",
+        "خله بالكليبورد",
+        "سوي نسخ للنص",
+        "انسخ هذا الكلام"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [],
+        "optional": [
+          "message_text"
+        ]
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "intent": "GET_CLIPBOARD",
+      "canonical_name": "محتوى الحافظة",
+      "category": "web_files_notifications",
+      "action": [
+        "device.paste"
+      ],
+      "wired": true,
+      "examples": [
+        "شنو بالكليبورد",
+        "جيب الي نسخته",
+        "الصق الي بالكليبورد",
+        "شنو الي منسوخ",
+        "طلعلي الكليبورد"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "intent": "VIBRATE_DEVICE",
+      "canonical_name": "اهتزاز",
+      "category": "settings",
+      "action": [
+        "device.vibrate"
+      ],
+      "wired": true,
+      "examples": [
+        "خلي الموبايل يهتز",
+        "هز الموبايل",
+        "سوي اهتزاز",
+        "فعل الاهتزاز",
+        "اهتز الجهاز"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 1,
+      "safety": "none"
+    },
+    {
+      "intent": "TAKE_SCREENSHOT",
+      "canonical_name": "لقطة شاشة",
+      "category": "web_files_notifications",
+      "action": [
+        "device.take_screenshot"
+      ],
+      "wired": true,
+      "examples": [
+        "خذ لقطة شاشة",
+        "خذلي سكرين شوت",
+        "صور الشاشة",
+        "التقط سكرين شوت",
+        "سكرين شوت هسه"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "intent": "SET_RINGER_MODE",
+      "canonical_name": "وضع الرنة",
+      "category": "volume",
+      "action": [
+        "device.set_ringer_mode"
+      ],
+      "wired": true,
+      "examples": [
+        "خلي الرنة على",
+        "حول وضع الرنة الى",
+        "خلي الموبايل على",
+        "اضبط وضع الرنة على",
+        "غير وضع الصوت الى"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [
+          "ringer_mode"
+        ],
+        "optional": []
+      },
+      "dangerous": true,
+      "requires_confirmation": true,
+      "priority": 3,
+      "safety": "none"
+    },
+    {
+      "intent": "RECORD_VOICE_NOTE",
+      "canonical_name": "تسجيل صوتي",
+      "category": "web_files_notifications",
+      "action": [
+        "media.record_audio"
+      ],
+      "wired": true,
+      "examples": [
+        "سجل صوت",
+        "سجللي ملاحظة صوتية",
+        "ابدأ تسجيل صوتي",
+        "سجل مذكرة صوتية",
+        "سويلي تسجيل صوت"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [],
+        "optional": [
+          "duration"
+        ]
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "intent": "SPEAK_TEXT",
+      "canonical_name": "نطق النص",
+      "category": "web_files_notifications",
+      "action": [
+        "media.speak_text"
+      ],
+      "wired": true,
+      "examples": [
+        "اقرا هذا النص",
+        "اقرالي",
+        "انطق هذا الكلام",
+        "اقراها بصوت عالي",
+        "خلي الموبايل يحجي هذا"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [
+          "message_text"
+        ],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "intent": "SCAN_BARCODE",
+      "canonical_name": "مسح باركود",
+      "category": "web_files_notifications",
+      "action": [
+        "device.take_photo",
+        "media.scan_barcode"
+      ],
+      "wired": true,
+      "examples": [
+        "امسح الباركود",
+        "اسكن الباركود",
+        "امسحلي الكيو ار",
+        "اقرا الباركود",
+        "سوي سكان للكود"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "intent": "GENERATE_QR_CODE",
+      "canonical_name": "توليد كيو ار",
+      "category": "web_files_notifications",
+      "action": [
+        "media.generate_qr_code"
+      ],
+      "wired": true,
+      "examples": [
+        "سوي كود كيو ار",
+        "اعمل كيو ار كود",
+        "ولدلي كود كيو ار",
+        "حول هذا لكيو ار",
+        "اصنع باركود لهذا"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [
+          "qr_content"
+        ],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "intent": "RECOGNIZE_TEXT_OCR",
+      "canonical_name": "استخراج نص من صورة",
+      "category": "web_files_notifications",
+      "action": [
+        "device.take_photo",
+        "media.recognize_text"
+      ],
+      "wired": true,
+      "examples": [
+        "اقرا النص من الصورة",
+        "طلع النص من الصورة",
+        "استخرج الكتابة من الصورة",
+        "حول الصورة لنص",
+        "اقرالي الكتابة بالصورة"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "intent": "PICK_PHOTO",
+      "canonical_name": "اختيار صورة",
+      "category": "web_files_notifications",
+      "action": [
+        "media.pick_photo"
+      ],
+      "wired": true,
+      "examples": [
+        "اختار صورة",
+        "اختارلي صورة من المعرض",
+        "جيب صورة من المعرض",
+        "دور على صورة بالمعرض",
+        "انتقيلي صورة"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "intent": "SAVE_TO_GALLERY",
+      "canonical_name": "حفظ بالمعرض",
+      "category": "web_files_notifications",
+      "action": null,
+      "wired": false,
+      "examples": [
+        "حفظ الصورة بالمعرض",
+        "خزن الصورة",
+        "حط الصورة بالمعرض",
+        "احفظلي الصورة",
+        "سيف الصورة"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "intent": "DESCRIBE_IMAGE",
+      "canonical_name": "وصف صورة",
+      "category": "web_files_notifications",
+      "action": [
+        "device.take_photo",
+        "vision.describe_image"
+      ],
+      "wired": true,
+      "examples": [
+        "وصفلي هذي الصورة",
+        "شنو بالصورة",
+        "قوللي شنو موجود بالصورة",
+        "حللي هذي الصورة",
+        "اشرحلي الصورة"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "intent": "TRANSLATE_TEXT",
+      "canonical_name": "ترجمة نص",
+      "category": "web_files_notifications",
+      "action": [
+        "text.translate"
+      ],
+      "wired": true,
+      "examples": [
+        "ترجم هذا النص",
+        "ترجملي هذا الكلام",
+        "سوي ترجمة لهذا",
+        "حول لي هذا الكلام",
+        "ترجملي هذا"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [
+          "message_text"
+        ],
+        "optional": [
+          "language"
+        ]
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 3,
+      "safety": "none"
+    },
+    {
+      "intent": "GET_CURRENT_WEATHER",
+      "canonical_name": "الطقس الحالي",
+      "category": "web_files_notifications",
+      "action": [
+        "device.get_location",
+        "weather.current"
+      ],
+      "wired": true,
+      "examples": [
+        "شلون الجو اليوم",
+        "كم درجة الحرارة",
+        "شنو حالة الطقس",
+        "جيبلي حالة الجو",
+        "قوللي كم الحرارة هسه"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [],
+        "optional": [
+          "place"
+        ]
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "intent": "GET_WEATHER_FORECAST",
+      "canonical_name": "توقعات الطقس",
+      "category": "web_files_notifications",
+      "action": [
+        "device.get_location",
+        "weather.forecast"
+      ],
+      "wired": true,
+      "examples": [
+        "شلون بيكون الجو باجر",
+        "توقعات الطقس",
+        "جيبلي توقع الجو",
+        "شنو حالة الجو الجاية",
+        "كيف بيكون الطقس بعد يومين"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [],
+        "optional": [
+          "place"
+        ]
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "intent": "GET_CURRENT_LOCATION",
+      "canonical_name": "الموقع الحالي",
+      "category": "maps",
+      "action": [
+        "device.get_location"
+      ],
+      "wired": true,
+      "examples": [
+        "وين موقعي هسه",
+        "جيبلي موقعي الحالي",
+        "شنو احداثياتي هسه",
+        "حدد موقعي الحالي",
+        "وين انا هسه"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "intent": "GET_ADDRESS_FROM_LOCATION",
+      "canonical_name": "العنوان من الموقع",
+      "category": "maps",
+      "action": null,
+      "wired": false,
+      "examples": [
+        "شنو عنوان هذا الموقع",
+        "طلعلي العنوان من الموقع",
+        "حول الموقع لعنوان",
+        "شنو اسم هذا المكان بالضبط"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "intent": "GET_MAPS_LINK",
+      "canonical_name": "رابط خرائط",
+      "category": "maps",
+      "action": [
+        "location.maps_link",
+        "web.open_url"
+      ],
+      "wired": true,
+      "examples": [
+        "سوي رابط خرائط لـ",
+        "اعمل لينك خرائط لـ",
+        "جيبلي رابط الموقع على الخرائط لـ",
+        "حول هذا المكان لرابط"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [
+          "place"
+        ],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "intent": "GET_DIRECTIONS_LINK",
+      "canonical_name": "رابط اتجاهات",
+      "category": "maps",
+      "action": [
+        "location.directions_link",
+        "web.open_url"
+      ],
+      "wired": true,
+      "examples": [
+        "سوي رابط اتجاهات لـ",
+        "اعمل لينك اتجاهات لـ",
+        "جيبلي رابط الطريق لـ",
+        "سوي مسار الى"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [
+          "place"
+        ],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "intent": "FIND_CALENDAR_EVENTS",
+      "canonical_name": "البحث عن مواعيد",
+      "category": "calendar_contacts",
+      "action": null,
+      "wired": false,
+      "examples": [
+        "شنو مواعيدي اليوم",
+        "عندي شنو مواعيد",
+        "دور على مواعيدي",
+        "وريني مواعيد اليوم",
+        "شنو عندي بالتقويم"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [],
+        "optional": [
+          "date"
+        ]
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "intent": "SEND_EMAIL",
+      "canonical_name": "إرسال ايميل",
+      "category": "messaging",
+      "action": null,
+      "wired": false,
+      "examples": [
+        "ارسل ايميل لـ",
+        "دز ايميل لـ",
+        "ابعث بريد الكتروني لـ",
+        "اكتب ايميل لـ"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [
+          "contact",
+          "title",
+          "message_text"
+        ],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 3,
+      "safety": "confirmation_recommended"
+    },
+    {
+      "intent": "SHARE_CONTENT",
+      "canonical_name": "مشاركة",
+      "category": "web_files_notifications",
+      "action": null,
+      "wired": false,
+      "examples": [
+        "شارك هذا",
+        "شيرلي هذا",
+        "سوي مشاركة لهذا",
+        "ارسل هذا لتطبيق ثاني",
+        "شير هذا الملف"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "intent": "GET_URL_CONTENTS",
+      "canonical_name": "محتوى رابط",
+      "category": "web_files_notifications",
+      "action": [
+        "web.get_contents"
+      ],
+      "wired": true,
+      "examples": [
+        "جيب محتوى الرابط",
+        "طلعلي محتوى الموقع",
+        "اقرا محتوى الرابط",
+        "حمل محتوى الصفحة"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [
+          "url"
+        ],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "intent": "MAKE_PDF",
+      "canonical_name": "إنشاء PDF",
+      "category": "web_files_notifications",
+      "action": null,
+      "wired": false,
+      "examples": [
+        "حول هذا لملف PDF",
+        "اعمل PDF من هذا",
+        "سوي ملف بي دي اف",
+        "حولها لبي دي اف"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "intent": "CALCULATE_MATH",
+      "canonical_name": "حساب",
+      "category": "utility",
+      "action": [
+        "math.calculate"
+      ],
+      "wired": true,
+      "examples": [
+        "احسبلي",
+        "سويلي حساب",
+        "كم يساوي",
+        "احسب",
+        "طلعلي نتيجة",
+        "حلها حسابيًا",
+        "اجمع",
+        "اجمعلي",
+        "اطرح",
+        "اطرحلي",
+        "انقصلي",
+        "اضرب",
+        "اضربلي",
+        "اقسم",
+        "اقسملي",
+        "كم ناتج",
+        "شكد يطلع",
+        "شكد الناتج"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [
+          "math_expression"
+        ],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "intent": "GET_CURRENT_TIME",
+      "canonical_name": "الوقت الحالي",
+      "category": "utility",
+      "action": [
+        "date.current"
+      ],
+      "wired": true,
+      "examples": [
+        "كم الساعة",
+        "شنو الساعة",
+        "قوللي الساعة",
+        "شكد الساعة الحين",
+        "شكد الساعة هسه",
+        "عطني الوقت",
+        "شنو الوقت"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "intent": "EMERGENCY_SOS",
+      "canonical_name": "نداء طوارئ",
+      "category": "safety",
+      "action": [
+        "communication.call",
+        "communication.send_message"
+      ],
+      "wired": true,
+      "examples": [
+        "طوارئ",
+        "حالة طوارئ",
+        "استغاثة",
+        "نجدة",
+        "ساعدوني",
+        "اس او اس",
+        "شغل وضع الطوارئ",
+        "ارسل نجدة",
+        "احتاج مساعدة عاجلة",
+        "اتصل بالطوارئ",
+        "سوي طوارئ",
+        "فعل الطوارئ",
+        "خطر ساعدوني"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "dangerous": true,
+      "requires_confirmation": true,
+      "priority": 5,
+      "safety": "confirmation_recommended"
+    },
+    {
+      "intent": "LIST_TTS_VOICES",
+      "canonical_name": "الاصوات المتوفرة للنطق",
+      "category": "web_files_notifications",
+      "action": [
+        "media.list_voices"
+      ],
+      "wired": true,
+      "examples": [
+        "شنو الاصوات المتوفرة",
+        "عدد الاصوات الموجودة",
+        "شنو اصوات النطق",
+        "جيبلي الاصوات المتوفرة",
+        "شنو اصوات القراءة الموجودة"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "intent": "GET_VOLUME_LEVEL",
+      "canonical_name": "مستوى الصوت الحالي",
+      "category": "settings",
+      "action": [
+        "device.get_volume",
+        "interaction.show_result"
+      ],
+      "wired": true,
+      "examples": [
+        "شكد الصوت",
+        "كم مستوى الصوت",
+        "شنو مستوى الصوت هسه",
+        "قوللي شكد الصوت",
+        "شكد نسبة الصوت"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "intent": "PICK_TEXT_FILE",
+      "canonical_name": "فتح ملف نصي",
+      "category": "web_files_notifications",
+      "action": [
+        "file.pick"
+      ],
+      "wired": true,
+      "examples": [
+        "افتح ملف نصي",
+        "اختار ملف",
+        "جيب ملف من الجهاز",
+        "افتحلي ملف",
+        "اختارلي ملف نصي"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "intent": "EXTRACT_ZIP_FILE",
+      "canonical_name": "فك ضغط ملف",
+      "category": "web_files_notifications",
+      "action": [
+        "file.unzip"
+      ],
+      "wired": true,
+      "examples": [
+        "فك ضغط الملف",
+        "فك الملف المضغوط",
+        "استخرج الملف من الزب",
+        "فكلي الارشيف",
+        "فك ملف الزب"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "intent": "GENERATE_RANDOM_NUMBER",
+      "canonical_name": "رقم عشوائي",
+      "category": "web_files_notifications",
+      "action": [
+        "math.random"
+      ],
+      "wired": true,
+      "examples": [
+        "اعطيني رقم عشوائي",
+        "طلعلي رقم عشوائي",
+        "سوي رقم عشوائي",
+        "اختار رقم عشوائي",
+        "جيبلي رقم عشوائي"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 2,
+      "safety": "none"
+    },
+    {
+      "intent": "TOGGLE_AIRPLANE_MODE",
+      "canonical_name": "وضع الطيران",
+      "category": "connectivity",
+      "action": [
+        "device.airplane_mode_settings"
+      ],
+      "wired": true,
+      "examples": [
+        "شغل وضع الطيران",
+        "طفي وضع الطيران",
+        "شغل الطيران",
+        "طفي الطيران",
+        "الغي وضع الطيران",
+        "فعل وضع الطيران"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 3,
+      "safety": "none"
+    },
+    {
+      "intent": "TOGGLE_MOBILE_DATA",
+      "canonical_name": "بيانات الجوال",
+      "category": "connectivity",
+      "action": [
+        "device.internet_panel"
+      ],
+      "wired": true,
+      "examples": [
+        "شغل الداتا",
+        "طفي الداتا",
+        "شغل البيانات",
+        "طفي البيانات",
+        "شغل بيانات الجوال",
+        "طفي بيانات الجوال",
+        "فتح النت"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 3,
+      "safety": "none"
+    },
+    {
+      "intent": "POWER_MENU",
+      "canonical_name": "قائمة التشغيل",
+      "category": "phone_modes",
+      "action": [
+        "device.power_menu"
+      ],
+      "wired": true,
+      "examples": [
+        "عيد تشغيل الموبايل",
+        "اعادة تشغيل",
+        "سوي ريستارت",
+        "طفي الموبايل",
+        "طلعلي قائمة الاطفاء",
+        "ريستارت الموبايل"
+      ],
+      "common_asr_errors": [],
+      "entities": {
+        "required": [],
+        "optional": []
+      },
+      "dangerous": false,
+      "requires_confirmation": false,
+      "priority": 3,
+      "safety": "none"
+    }
+  ]
+}

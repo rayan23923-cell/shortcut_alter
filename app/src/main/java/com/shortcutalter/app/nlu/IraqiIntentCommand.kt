@@ -19,7 +19,13 @@ object IraqiIntentCommand {
      * fall through to the AI fallback or "no match" in that case, but stop (whether or not
      * the ephemeral shortcut itself actually succeeded) for [QuickCommandResult.Matched]. */
     suspend fun tryHandle(context: Context, query: String): QuickCommandResult {
-        val match = IraqiIntentMatcher.load(context).match(query) ?: return QuickCommandResult.NotMatched
+        val matcher = IraqiIntentMatcher.load(context)
+        val normalized = matcher.normalize(query)
+        val match = matcher.match(query) ?: run {
+            VoicePipelineLog.logNoMatch(context, query, normalized)
+            return QuickCommandResult.NotMatched
+        }
+        VoicePipelineLog.logMatch(query, normalized, match)
 
         // EMERGENCY_SOS deliberately never goes through IraqiIntentActionMapper/
         // runEphemeralShortcut like every other intent here — see EmergencySosExecutor's
@@ -30,11 +36,13 @@ object IraqiIntentCommand {
             val result = EmergencySosExecutor.run(context, EmergencySettingsStore(context))
             val message = emergencyResultMessage(result)
             QuickRunNotification.post(context, message)
+            VoicePipelineLog.logExecution(match.intent.id, message)
             return QuickCommandResult.Matched(message)
         }
 
         val steps = IraqiIntentActionMapper.buildSteps(match.intent.id, match.remainder) ?: return QuickCommandResult.NotMatched
         val resultText = runEphemeralShortcut(context, "Iraqi Voice Command", steps)
+        VoicePipelineLog.logExecution(match.intent.id, resultText)
         return QuickCommandResult.Matched(resultText)
     }
 
