@@ -137,9 +137,27 @@ class AiShortcutGenerator(
             val obj = element as? JsonObject ?: return@mapNotNull null
             val type = (obj["type"] as? JsonPrimitive)?.content ?: return@mapNotNull null
             if (actionRegistry.definition(type) == null) return@mapNotNull null
-            val params = (obj["params"] as? JsonObject)?.mapValues { (_, v) -> v.jsonPrimitive.content }.orEmpty()
+            val params = (obj["params"] as? JsonObject)
+                ?.mapValues { (_, v) -> sanitizePlaceholders(v.jsonPrimitive.content) }
+                .orEmpty()
             ActionStep(id = UUID.randomUUID().toString(), type = type, params = params)
         }
+
+    /** The engine only ever resolves the literal `{{input}}` placeholder (the previous
+     * step's result) — there is no `{{battery_level}}` or similarly-named variable it
+     * knows how to fill in, whatever a param's own key or description might suggest.
+     * [Interpolator][com.shortcutalter.core.engine.Interpolator] silently resolves any
+     * other `{{name}}` to empty rather than erroring, so a model that invents one (despite
+     * [systemPrompt] telling it not to) would otherwise produce a shortcut that quietly
+     * loses data instead of failing loudly — the same "never trust a hallucinated
+     * identifier" rule this class already applies to a step's `type`, applied here to a
+     * step's params instead of dropping the whole step. */
+    private fun sanitizePlaceholders(text: String): String =
+        PLACEHOLDER.replace(text) { match -> if (match.groupValues[1] == "input") match.value else "{{input}}" }
+
+    private companion object {
+        private val PLACEHOLDER = Regex("""\{\{\s*([A-Za-z_][A-Za-z0-9_]*)\s*\}\}""")
+    }
 
     private fun systemPrompt(): String {
         val catalog = actionRegistry.catalog.joinToString("\n") { definition ->
@@ -163,6 +181,10 @@ class AiShortcutGenerator(
             "steps": use only the param keys listed for that type. Omit a param to use its default.
             DATE_TIME params are "yyyy-MM-dd HH:mm" (today is ${java.time.LocalDate.now()}); HOUR is 0-23 and
             MINUTE is 0-59. If the request can't be mapped to any of these actions at all, use "steps": [].
+            The ONLY placeholder a param value can contain is the literal "{{input}}", meaning the
+            immediately preceding step's result — there is no other variable (never write
+            "{{battery_level}}", "{{contact_name}}", or any other {{name}}; only "{{input}}" is ever
+            filled in, anything else stays literally empty).
 
             "phrases": 20 to ${VoicePhraseGenerator.MAX_PHRASES} different ways a person would SAY this command out loud to run
             it, so voice recognition catches it however it's phrased. Cover Iraqi Arabic first and most
