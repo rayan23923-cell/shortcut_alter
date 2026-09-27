@@ -237,8 +237,12 @@ class FloatingButtonService : Service() {
             PixelFormat.TRANSLUCENT,
         ).apply {
             gravity = Gravity.TOP or Gravity.START
-            x = store.x
-            y = store.y
+            // Clamped defensively: a value saved before the drag-time clamp above existed
+            // (or from a build that predates it) can still be sitting in prefs, and loading
+            // it verbatim would place the whole window off-screen with nothing to tap.
+            val metrics = resources.displayMetrics
+            x = store.x.coerceIn(0, (metrics.widthPixels - dp(CANVAS_W)).coerceAtLeast(0))
+            y = store.y.coerceIn(0, (metrics.heightPixels - dp(CANVAS_H)).coerceAtLeast(0))
         }
 
         setupDragAndTap(store)
@@ -311,6 +315,15 @@ class FloatingButtonService : Service() {
                     when {
                         longPressTriggered -> {} // already handled by longPressRunnable
                         isDragging -> {
+                            // Clamp before persisting: an unclamped drag can let params.x/y
+                            // land past the screen edge (e.g. flung past 0 or the max), and
+                            // a value like that saved as-is would load fully off-screen next
+                            // launch, with nothing left on-screen to tap to recover it.
+                            val metrics = resources.displayMetrics
+                            val canvasW = dp(CANVAS_W)
+                            val canvasH = dp(CANVAS_H)
+                            params.x = params.x.coerceIn(0, (metrics.widthPixels - canvasW).coerceAtLeast(0))
+                            params.y = params.y.coerceIn(0, (metrics.heightPixels - canvasH).coerceAtLeast(0))
                             store.x = params.x
                             store.y = params.y
                             // Reset before snapping: snapToNearestEdgeAndSleep() guards on
@@ -354,8 +367,21 @@ class FloatingButtonService : Service() {
         val screenH = metrics.heightPixels
         val canvasW = dp(CANVAS_W)
         val canvasH = dp(CANVAS_H)
-        val peekX = (canvasW * DOCK_PEEK_FRACTION).toInt()
-        val peekY = (canvasH * DOCK_PEEK_FRACTION).toInt()
+        // The canvas is padded well past the robot itself (room for the corner buttons
+        // and a comfortable drag/tap hit-box), so basing the peek fraction on the full
+        // canvas mostly just hides that invisible padding and barely touches the robot —
+        // it needs to reach past the robot's own near-edge margin before it starts
+        // covering any of the robot, or "asleep at the edge" won't read as the robot
+        // actually being tucked in.
+        val robotW = dp(ROBOT_W)
+        val robotH = dp(ROBOT_H)
+        // The robot sits horizontally centered but bottom-anchored in the canvas (see
+        // buildViews' Gravity.BOTTOM|CENTER_HORIZONTAL), so only the horizontal peek needs
+        // to account for the margin on its near side; vertically the robot already starts
+        // right at the canvas edge on both the top and bottom docking directions.
+        val marginX = (canvasW - robotW) / 2
+        val peekX = marginX + (robotW * DOCK_PEEK_FRACTION).toInt()
+        val peekY = (robotH * DOCK_PEEK_FRACTION).toInt()
 
         val distLeft = params.x
         val distRight = screenW - (params.x + canvasW)
