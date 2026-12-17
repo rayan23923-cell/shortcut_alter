@@ -873,4 +873,6 @@
     <string name="glass_apps_empty">Add app</string>
     <string name="glass_contacts_empty">Add</string>
     <string name="glass_config_font_default">Default</string>
+    <string name="prayer_adjust_title">Correct prayer times</string>
+    <string name="prayer_adjust_desc">Move a prayer earlier or later by minutes to match your local mosque. Applies to every prayer widget and voice answers.</string>
 </resources>

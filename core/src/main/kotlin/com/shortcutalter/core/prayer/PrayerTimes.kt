@@ -171,3 +171,15 @@ private fun dAtan2(y: Double, x: Double) = deg(atan2(y, x))
 private fun dAcot(x: Double) = deg(atan(1 / x))
 private fun fixAngle(a: Double) = a - 360.0 * floor(a / 360.0)
 private fun fixHour(a: Double) = a - 24.0 * floor(a / 24.0)
+
+/**
+ * Manual correction, as mosques and local calendars often differ from the calculation by a
+ * few minutes: each prayer moved by its offset in minutes (positive = later). Offsets are
+ * clamped to ±60 minutes.
+ */
+fun PrayerTimes.adjusted(offsets: Map<Prayer, Int>): PrayerTimes {
+    if (offsets.values.all { it == 0 }) return this
+    return copy(
+        times = times.mapValues { (p, t) -> t.plusMinutes((offsets[p] ?: 0).coerceIn(-60, 60).toLong()) },
+    )
+}

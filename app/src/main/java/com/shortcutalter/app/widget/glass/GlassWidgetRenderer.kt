@@ -29,6 +29,7 @@ import com.shortcutalter.core.prayer.PrayerCalculator
 import com.shortcutalter.core.prayer.PrayerMethod
 import com.shortcutalter.core.prayer.PrayerTimes
 import com.shortcutalter.core.prayer.Qibla
+import com.shortcutalter.core.prayer.adjusted
 import java.time.Duration
 import java.time.LocalDate
 import java.time.ZonedDateTime
@@ -586,10 +587,10 @@ object GlassWidgetRenderer {
         },
     )
 
-    private fun prayerTimesFor(place: WidgetPlace, date: LocalDate, methodName: String): PrayerTimes {
+    private fun prayerTimesFor(place: WidgetPlace, date: LocalDate, methodName: String, adjustments: Map<Prayer, Int> = emptyMap()): PrayerTimes {
         val method = runCatching { PrayerMethod.valueOf(methodName) }.getOrDefault(PrayerMethod.MWL)
         val offsetHours = place.zone.rules.getOffset(date.atTime(12, 0)).totalSeconds / 3600.0
-        return PrayerCalculator.compute(date, place.lat, place.lon, offsetHours, method)
+        return PrayerCalculator.compute(date, place.lat, place.lon, offsetHours, method).adjusted(adjustments)
     }
 
     private fun prayer(r: Ctx): RemoteViews {
@@ -598,13 +599,13 @@ object GlassWidgetRenderer {
         val views = r.views(pick(listOf(R.layout.widget_g_prayer_0, R.layout.widget_g_prayer_1, R.layout.widget_g_prayer_2), r.config.layout))
         val place = WidgetPlace.resolve(context, r.config.cityId)
         val now = ZonedDateTime.now(place.zone)
-        val today = prayerTimesFor(place, now.toLocalDate(), r.config.prayerMethod)
+        val today = prayerTimesFor(place, now.toLocalDate(), r.config.prayerMethod, PrayerAdjustments.get(context))
         val nextToday = today.next(now.toLocalTime())
         val (nextPrayer, nextAt) = if (nextToday != null) {
             nextToday to now.toLocalDate().atTime(today[nextToday]).atZone(place.zone)
         } else {
             val tomorrow = now.toLocalDate().plusDays(1)
-            Prayer.FAJR to tomorrow.atTime(prayerTimesFor(place, tomorrow, r.config.prayerMethod)[Prayer.FAJR]).atZone(place.zone)
+            Prayer.FAJR to tomorrow.atTime(prayerTimesFor(place, tomorrow, r.config.prayerMethod, PrayerAdjustments.get(context))[Prayer.FAJR]).atZone(place.zone)
         }
         val timeFormat = DateTimeFormatter.ofPattern(if (DateFormat.is24HourFormat(context)) "HH:mm" else "h:mm", r.locale)
 

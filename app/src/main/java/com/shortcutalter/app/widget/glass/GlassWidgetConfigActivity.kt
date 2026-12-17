@@ -165,6 +165,8 @@ private fun GlassWidgetCustomizer(
     onCancel: () -> Unit,
 ) {
     var config by remember { mutableStateOf(initial) }
+    // Bumped when an app-wide setting the preview reads (prayer corrections) changes.
+    var adjustTick by remember { mutableStateOf(0) }
     fun updateStyle(transform: (GlassWidgetStyle) -> GlassWidgetStyle) {
         config = config.copy(style = transform(config.style))
     }
@@ -197,7 +199,9 @@ private fun GlassWidgetCustomizer(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             item {
-                RemoteWidgetPreview(kind, config, Modifier.fillMaxWidth().height(previewHeight(kind, config.layout)))
+                androidx.compose.runtime.key(adjustTick) {
+                    RemoteWidgetPreview(kind, config, Modifier.fillMaxWidth().height(previewHeight(kind, config.layout)))
+                }
             }
 
             if (kind.layoutCount > 1) {
@@ -241,7 +245,10 @@ private fun GlassWidgetCustomizer(
             when (kind) {
                 GlassWidgetKind.NOTE -> item { TextSection(config, R.string.glass_config_note, R.string.glass_config_note_title, R.string.glass_note_placeholder) { config = it } }
                 GlassWidgetKind.QUOTE -> item { TextSection(config, R.string.glass_config_quote, R.string.glass_config_quote_caption, R.string.glass_config_quote_hint) { config = it } }
-                GlassWidgetKind.PRAYER -> item { PlaceSection(config, withMethod = true) { config = it } }
+                GlassWidgetKind.PRAYER -> {
+                    item { PlaceSection(config, withMethod = true) { config = it } }
+                    item { PrayerAdjustSection { adjustTick++ } }
+                }
                 GlassWidgetKind.QIBLA -> item { PlaceSection(config, withMethod = false) { config = it } }
                 GlassWidgetKind.PHOTO -> item { PhotoSection(widgetId, config) { config = it } }
                 else -> Unit
@@ -587,6 +594,41 @@ private fun ContactsSection(config: GlassWidgetConfig, onChange: (GlassWidgetCon
                 },
                 onClear = { set(index, "") },
             )
+        }
+    }
+}
+
+/** Per-prayer correction in minutes (app-wide: every prayer widget and voice answers). */
+@Composable
+private fun PrayerAdjustSection(onChanged: () -> Unit) {
+    val context = LocalContext.current
+    var offsets by remember { mutableStateOf(PrayerAdjustments.get(context)) }
+    Section(stringResource(R.string.prayer_adjust_title)) {
+        Text(
+            stringResource(R.string.prayer_adjust_desc),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(6.dp))
+        com.shortcutalter.core.prayer.Prayer.entries.forEach { prayer ->
+            val value = offsets[prayer] ?: 0
+            fun change(delta: Int) {
+                PrayerAdjustments.set(context, prayer, value + delta)
+                offsets = PrayerAdjustments.get(context)
+                GlassWidgets.refreshKind(context, GlassWidgetKind.PRAYER)
+                onChanged()
+            }
+            Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(GlassWidgetRenderer.prayerName(context, prayer), modifier = Modifier.weight(1f))
+                OutlinedButton(onClick = { change(-1) }, enabled = value > -60, contentPadding = PaddingValues(0.dp), modifier = Modifier.size(40.dp)) { Text("−") }
+                Text(
+                    if (value == 0) "0" else (if (value > 0) "+" else "−") + kotlin.math.abs(value),
+                    fontWeight = FontWeight.Bold,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    modifier = Modifier.width(56.dp),
+                )
+                OutlinedButton(onClick = { change(1) }, enabled = value < 60, contentPadding = PaddingValues(0.dp), modifier = Modifier.size(40.dp)) { Text("+") }
+            }
         }
     }
 }

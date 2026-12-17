@@ -15,6 +15,8 @@ import com.shortcutalter.app.widget.glass.WidgetPlace
 import com.shortcutalter.core.prayer.Prayer
 import com.shortcutalter.core.prayer.PrayerCalculator
 import com.shortcutalter.core.prayer.PrayerMethod
+import com.shortcutalter.core.prayer.adjusted
+import com.shortcutalter.app.widget.glass.PrayerAdjustments
 import java.time.Duration
 import java.time.LocalDate
 import java.time.ZonedDateTime
@@ -59,11 +61,15 @@ object WamidVoiceIntents {
         val config = ids?.firstOrNull()?.let { GlassWidgetStore(context).get(it) }
         val place = WidgetPlace.resolve(context, config?.cityId.orEmpty())
         val method = runCatching { PrayerMethod.valueOf(config?.prayerMethod ?: "MWL") }.getOrDefault(PrayerMethod.MWL)
+        adjustments = PrayerAdjustments.get(context)
         return place to method
     }
 
+    private var adjustments: Map<Prayer, Int> = emptyMap()
+
     private fun times(place: WidgetPlace, method: PrayerMethod, date: LocalDate) =
         PrayerCalculator.compute(date, place.lat, place.lon, place.zone.rules.getOffset(date.atTime(12, 0)).totalSeconds / 3600.0, method)
+            .adjusted(adjustments)
 
     private val order = listOf(Prayer.FAJR, Prayer.SUNRISE, Prayer.DHUHR, Prayer.ASR, Prayer.MAGHRIB, Prayer.ISHA)
 
