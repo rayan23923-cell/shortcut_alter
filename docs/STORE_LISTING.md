@@ -4,13 +4,13 @@ Rules followed: no other app's or brand's name (no iOS, iPhone, Apple, Glassify,
 
 ## English (en-US)
 
-**Title (≤30):** Shortcut Alter: Glass Widgets
+**Title (≤30):** Wamid: Shortcuts & Widgets
 
 **Short description (≤80):** Build voice shortcuts and automations, plus glass widgets for your home screen.
 
 **Full description:**
 
-Shortcut Alter turns repetitive phone tasks into one tap, one widget, or one voice command.
+Wamid turns repetitive phone tasks into one tap, one widget, or one voice command.
 
 BUILD YOUR OWN SHORTCUTS
 • Chain actions step by step: calls, messages, flashlight, Wi-Fi and Bluetooth panels, alarms, calendar, QR and text scanning, translation, web requests and more.
@@ -20,6 +20,9 @@ BUILD YOUR OWN SHORTCUTS
 VOICE COMMANDS
 • Say a phrase to run a shortcut, with Arabic (including Iraqi dialect phrasing) and English support.
 • Uses your phone's Google speech recognition.
+
+SHORTCUT STORE
+• 560+ ready-made shortcuts in 18 categories: prayer times, weather, timers, translation, conversions, health, study and more. Add any of them in one tap and edit freely.
 
 GLASS WIDGETS
 • Frosted-glass home-screen widgets: clock, day and year progress, battery and system, countdown, and a shortcut dock.
@@ -35,13 +38,13 @@ PRIVATE BY DESIGN
 
 ## العربية (ar)
 
-**العنوان (≤30):** Shortcut Alter: ودجتات زجاجية
+**العنوان (≤30):** وميض: اختصارات وودجتات
 
 **الوصف المختصر (≤80):** أنشئ اختصارات وأوامر صوتية وأتمتة، مع ودجتات زجاجية لشاشتك الرئيسية.
 
 **الوصف الكامل:**
 
-يحوّل Shortcut Alter مهام الهاتف المتكررة إلى لمسة واحدة أو ودجت أو أمر صوتي.
+يحوّل وميض مهام الهاتف المتكررة إلى لمسة واحدة أو ودجت أو أمر صوتي.
 
 أنشئ اختصاراتك بنفسك
 • اربط الإجراءات خطوة بخطوة: مكالمات، رسائل، كشّاف، لوحات الواي فاي والبلوتوث، منبّهات، تقويم، مسح QR والنصوص، ترجمة، طلبات ويب والمزيد.
@@ -51,6 +54,9 @@ PRIVATE BY DESIGN
 الأوامر الصوتية
 • قل عبارة لتشغيل اختصار، بالعربية (ومنها صيغ اللهجة العراقية) والإنجليزية.
 • يستخدم التعرّف على الكلام من Google في هاتفك.
+
+متجر الاختصارات
+• أكثر من 560 اختصارًا جاهزًا في 18 فئة: مواقيت الصلاة، الطقس، المؤقتات، الترجمة، التحويلات، الصحة، الدراسة وغيرها. أضف أيًا منها بلمسة وعدّله كما تريد.
 
 ودجتات زجاجية
 • ودجتات بتأثير الزجاج المصنفر: ساعة، تقدّم اليوم والسنة، البطارية والنظام، عدّ تنازلي، وشريط اختصارات.
@@ -68,4 +74,5 @@ PRIVATE BY DESIGN
 - Category: Productivity / الإنتاجية
 - Contains ads: No
 - Privacy policy URL: https://github.com/rayan23923-cell/shortcut_alter/blob/main/docs/PRIVACY_POLICY.md
-- Graphics still needed (owner): 512×512 icon, 1024×500 feature graphic, 2–8 phone screenshots.
+- App icon 512×512: docs/store/icon-512.png
+- Graphics still needed (owner): 1024×500 feature graphic, 2–8 phone screenshots.

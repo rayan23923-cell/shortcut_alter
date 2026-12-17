@@ -19,7 +19,7 @@ class AlarmActions(private val context: Context) {
             listOf(
                 ParamSpec("hour", "Hour (0-23)", ParamKind.HOUR, "7"),
                 ParamSpec("minute", "Minute (0-59)", ParamKind.MINUTE, "0"),
-                ParamSpec("label", "Label", default = "Shortcut Alter"),
+                ParamSpec("label", "Label", default = "Wamid"),
                 ParamSpec("days", "Repeat on (optional — Mon,Wed,Fri or الأحد,الاثنين — blank = one-time)"),
             ),
         ),
@@ -43,7 +43,7 @@ class AlarmActions(private val context: Context) {
             "device.set_timer", "Set Timer", ActionCategory.DEVICE, "Starts a timer in the Clock app.",
             listOf(
                 ParamSpec("seconds", "Seconds", ParamKind.NUMBER, "60"),
-                ParamSpec("label", "Label", default = "Shortcut Alter"),
+                ParamSpec("label", "Label", default = "Wamid"),
             ),
         ),
     ) { input, ctx ->

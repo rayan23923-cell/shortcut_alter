@@ -7,6 +7,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.MoreHoriz
+import androidx.compose.material.icons.filled.Storefront
 import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
@@ -46,6 +47,7 @@ import com.shortcutalter.app.ui.settings.SettingsViewModel
 import com.shortcutalter.app.ui.voice.VoiceCommandsCatalogScreen
 import com.shortcutalter.app.ui.widgets.WidgetsScreen
 import com.shortcutalter.app.ui.glasswidgets.GlassWidgetGalleryScreen
+import com.shortcutalter.app.ui.store.StoreScreen
 import com.shortcutalter.app.widget.VoiceRunActivity
 import kotlinx.coroutines.launch
 
@@ -59,6 +61,7 @@ private object Routes {
     const val DETAIL = "detail/{id}"
     const val WIDGETS = "widgets"
     const val GLASS_WIDGETS = "glass_widgets"
+    const val STORE = "store"
     const val MESSAGES = "messages"
     const val SETTINGS = "settings"
     const val VOICE_COMMANDS_CATALOG = "voice_commands_catalog"
@@ -69,7 +72,7 @@ private object Routes {
     /** The three permanent bottom-nav destinations (UI Redesign Phase ب,
      * docs/UI_REDESIGN_PLAN.md) — every other route (editor, picker, settings...) is
      * reached by drilling in from one of these, so the nav bar hides there instead. */
-    val topLevel = setOf(HOME, LIBRARY, GLASS_WIDGETS, MORE)
+    val topLevel = setOf(HOME, LIBRARY, STORE, GLASS_WIDGETS, MORE)
 }
 
 @Composable
@@ -121,6 +124,7 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
                     items = listOf(
                         GlassNavItem(Routes.HOME, Icons.Default.Home, stringResource(R.string.nav_home)),
                         GlassNavItem(Routes.LIBRARY, Icons.Default.Bolt, stringResource(R.string.nav_shortcuts)),
+                        GlassNavItem(Routes.STORE, Icons.Default.Storefront, stringResource(R.string.nav_store)),
                         GlassNavItem(Routes.GLASS_WIDGETS, Icons.Default.Widgets, stringResource(R.string.nav_widgets)),
                         GlassNavItem(Routes.MORE, Icons.Default.MoreHoriz, stringResource(R.string.nav_more)),
                     ),
@@ -176,6 +180,13 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
                 )
             }
 
+            composable(Routes.STORE) {
+                StoreScreen(
+                    repository = container.repository,
+                    registry = container.actionRegistry,
+                    onOpenEditor = { id -> navController.navigate(Routes.editor(id)) },
+                )
+            }
             composable(Routes.GLASS_WIDGETS) {
                 GlassWidgetGalleryScreen()
             }

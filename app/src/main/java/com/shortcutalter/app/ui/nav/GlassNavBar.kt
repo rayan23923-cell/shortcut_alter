@@ -45,7 +45,7 @@ data class GlassNavItem(val route: String, val icon: ImageVector, val label: Str
  * The floating glass pill that replaces Material's full-width NavigationBar: it hovers
  * above the gesture bar with margin on every side, and the selected tab expands into an
  * accent-gradient capsule showing its label — unselected tabs are icon-only, which is what
- * lets four destinations fit comfortably on a small phone.
+ * lets five destinations fit comfortably on a small phone.
  */
 @Composable
 fun GlassNavBar(items: List<GlassNavItem>, selectedRoute: String?, onSelect: (String) -> Unit) {
@@ -53,7 +53,7 @@ fun GlassNavBar(items: List<GlassNavItem>, selectedRoute: String?, onSelect: (St
         modifier = Modifier
             .fillMaxWidth()
             .windowInsetsPadding(WindowInsets.navigationBars)
-            .padding(horizontal = 20.dp, vertical = 12.dp)
+            .padding(horizontal = 14.dp, vertical = 12.dp)
             .glass(GlassDefaults.PillShape)
             .height(64.dp)
             .padding(horizontal = 8.dp),
@@ -83,7 +83,7 @@ private fun GlassNavTab(item: GlassNavItem, selected: Boolean, onClick: () -> Un
                 role = Role.Tab,
                 onClick = onClick,
             )
-            .padding(horizontal = 14.dp, vertical = 10.dp),
+            .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(item.icon, contentDescription = item.label, tint = iconTint, modifier = Modifier.size(22.dp))

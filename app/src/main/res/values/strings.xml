@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Shortcut Alter</string>
+    <string name="app_name">Wamid</string>
 
     <!-- i18n: shared/common chrome reused across screens. -->
     <string name="common_ok">OK</string>
@@ -242,7 +242,7 @@
     <string name="detail_run">Run Shortcut</string>
 
     <!-- i18n: OnboardingScreen chrome. -->
-    <string name="onboarding_app_name">My Shortcuts</string>
+    <string name="onboarding_app_name">Wamid</string>
     <string name="onboarding_subtitle">Voice commands for an easier life</string>
     <string name="onboarding_body">Use your voice to run your shortcuts and get things done quickly and easily.</string>
     <string name="onboarding_start">Start Now</string>
@@ -598,7 +598,7 @@
     <string name="glass_gallery_subtitle">Add them to your home screen, then tap or long-press a widget to customize its tint, opacity, text and accent.</string>
     <string name="glass_gallery_add">Add to home screen</string>
     <string name="glass_gallery_placed">%1$d on home screen</string>
-    <string name="glass_gallery_pin_unsupported">Your launcher can\'t add widgets from apps. Long-press the home screen → Widgets → Shortcut Alter.</string>
+    <string name="glass_gallery_pin_unsupported">Your launcher can\'t add widgets from apps. Long-press the home screen → Widgets → Wamid.</string>
     <string name="glass_config_title">Customize widget</string>
     <string name="glass_config_save">Save</string>
     <string name="glass_config_tint">Glass tint</string>
@@ -618,7 +618,7 @@
     <string name="home_greeting_evening">Good evening</string>
     <string name="home_glance_time">Now</string>
     <string name="more_glass_widgets_desc">Clock, progress, battery, countdown and shortcut dock for your home screen</string>
-    <string name="more_hosted_widgets_desc">Host other apps\' widgets inside Shortcut Alter</string>
+    <string name="more_hosted_widgets_desc">Host other apps\' widgets inside Wamid</string>
 
     <!-- Play policy: prominent disclosures, AI review/report, privacy policy. -->
     <!-- Where in-app reports (AI results) are emailed. Fill in before publishing. -->
@@ -627,17 +627,17 @@
     <string name="disclosure_continue">Continue</string>
     <string name="disclosure_not_now">Not now</string>
     <string name="disclosure_contacts_title">Access to your contacts</string>
-    <string name="disclosure_contacts_body">Shortcut Alter reads a contact only when a shortcut step you added asks for one (for example \"Get contact\" or \"Call\"), or when Emergency SOS needs your favorite contacts. Contacts stay on your phone: they are never uploaded or shared by the app.</string>
+    <string name="disclosure_contacts_body">Wamid reads a contact only when a shortcut step you added asks for one (for example \"Get contact\" or \"Call\"), or when Emergency SOS needs your favorite contacts. Contacts stay on your phone: they are never uploaded or shared by the app.</string>
     <string name="disclosure_location_title">Access to your location</string>
-    <string name="disclosure_location_body">Shortcut Alter reads your location only when a shortcut step asks for it (\"Get location\", a Wi-Fi trigger, or Emergency SOS). It is used on your phone and, for Emergency SOS only, included in the message to the contacts you chose. It is never collected by the app or sent anywhere else.</string>
+    <string name="disclosure_location_body">Wamid reads your location only when a shortcut step asks for it (\"Get location\", a Wi-Fi trigger, or Emergency SOS). It is used on your phone and, for Emergency SOS only, included in the message to the contacts you chose. It is never collected by the app or sent anywhere else.</string>
     <string name="disclosure_microphone_title">Access to the microphone</string>
-    <string name="disclosure_microphone_body">The microphone is used only while you speak a voice command or record audio in a shortcut. Voice commands are turned into text by Google\'s speech recognition service on your phone. Shortcut Alter does not store or upload your recordings.</string>
+    <string name="disclosure_microphone_body">The microphone is used only while you speak a voice command or record audio in a shortcut. Voice commands are turned into text by Google\'s speech recognition service on your phone. Wamid does not store or upload your recordings.</string>
     <string name="disclosure_calendar_title">Access to your calendar</string>
-    <string name="disclosure_calendar_body">Shortcut Alter reads or adds calendar events only when a shortcut step you created does so. Your calendar data stays on your phone.</string>
+    <string name="disclosure_calendar_body">Wamid reads or adds calendar events only when a shortcut step you created does so. Your calendar data stays on your phone.</string>
     <string name="disclosure_camera_title">Access to the camera</string>
     <string name="disclosure_camera_body">The camera is used only to turn the flashlight on or off, or to take a photo when a shortcut step asks for one. Photos stay on your phone.</string>
     <string name="disclosure_phone_title">Make phone calls</string>
-    <string name="disclosure_phone_body">Shortcut Alter places a call only when a shortcut step or Emergency SOS asks it to, to the number you chose.</string>
+    <string name="disclosure_phone_body">Wamid places a call only when a shortcut step or Emergency SOS asks it to, to the number you chose.</string>
     <string name="disclosure_overlay_title">Show the floating button</string>
     <string name="disclosure_overlay_body">To show the floating shortcut button over other apps, Android needs you to allow \"Display over other apps\" on the next screen. The button only shows what you place on it and reads nothing from other apps.</string>
     <string name="disclosure_notification_access_title">Read notifications to run shortcuts</string>
@@ -652,9 +652,20 @@
     <string name="ai_report_reason_other">Something else</string>
     <string name="ai_report_details">Details (optional)</string>
     <string name="ai_report_send">Send report</string>
-    <string name="ai_report_subject">Shortcut Alter: AI result report</string>
+    <string name="ai_report_subject">Wamid: AI result report</string>
     <string name="ai_report_thanks">Thanks — send the email to finish your report.</string>
     <string name="ai_report_no_email">No email app found to send the report.</string>
     <string name="more_privacy_policy">Privacy policy</string>
     <string name="more_privacy_policy_desc">What the app accesses and why</string>
+    <string name="nav_store">Store</string>
+    <string name="store_title">Shortcut Store</string>
+    <string name="store_subtitle">%1$d ready shortcuts in %2$d categories</string>
+    <string name="store_search_hint">Search shortcuts…</string>
+    <string name="store_all">All</string>
+    <string name="store_add">Add</string>
+    <string name="store_added">Added</string>
+    <string name="store_add_edit">Add &amp; edit</string>
+    <string name="store_steps">Steps (%d)</string>
+    <string name="store_added_toast">“%s” added to your shortcuts</string>
+    <string name="store_no_results">No shortcuts match your search.</string>
 </resources>

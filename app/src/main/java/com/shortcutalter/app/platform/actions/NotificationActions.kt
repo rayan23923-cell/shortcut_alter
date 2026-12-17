@@ -32,7 +32,7 @@ class NotificationActions(private val context: Context, private val permissions:
         ActionDefinition(
             "interaction.notify", "Show Notification", ActionCategory.INTERACTION, "Posts a notification.",
             listOf(
-                ParamSpec("title", "Title", default = "Shortcut Alter"),
+                ParamSpec("title", "Title", default = "Wamid"),
                 ParamSpec("text", "Text", ParamKind.MULTILINE, "{{input}}"),
             ),
         ),

@@ -212,7 +212,8 @@
     <string name="detail_no_actions">لا توجد إجراءات بعد</string>
     <string name="detail_run">تشغيل الاختصار</string>
 
-    <string name="onboarding_app_name">اختصاراتي</string>
+    <string name="onboarding_app_name">وميض</string>
+    <string name="app_name">وميض</string>
     <string name="onboarding_subtitle">أوامر صوتية لحياة أسهل</string>
     <string name="onboarding_body">استخدم صوتك لتشغيل اختصاراتك وإنجاز مهامك بسرعة وسهولة.</string>
     <string name="onboarding_start">ابدأ الآن</string>
@@ -558,7 +559,7 @@
     <string name="glass_gallery_subtitle">أضفها إلى الشاشة الرئيسية، ثم اضغط على الويدجت أو اضغط مطوّلاً لتخصيص اللون والشفافية والنص واللون المميّز.</string>
     <string name="glass_gallery_add">إضافة للشاشة الرئيسية</string>
     <string name="glass_gallery_placed">%1$d على الشاشة الرئيسية</string>
-    <string name="glass_gallery_pin_unsupported">المشغّل لديك لا يدعم الإضافة من التطبيقات. اضغط مطوّلاً على الشاشة الرئيسية ← الأدوات ← Shortcut Alter.</string>
+    <string name="glass_gallery_pin_unsupported">المشغّل لديك لا يدعم الإضافة من التطبيقات. اضغط مطوّلاً على الشاشة الرئيسية ← الأدوات ← وميض.</string>
     <string name="glass_config_title">تخصيص الويدجت</string>
     <string name="glass_config_save">حفظ</string>
     <string name="glass_config_tint">لون الزجاج</string>
@@ -578,23 +579,23 @@
     <string name="home_greeting_evening">مساء الخير</string>
     <string name="home_glance_time">الآن</string>
     <string name="more_glass_widgets_desc">ساعة وتقدّم الوقت والبطارية وعدّ تنازلي وDock اختصارات لشاشتك الرئيسية</string>
-    <string name="more_hosted_widgets_desc">استضافة ويدجت التطبيقات الأخرى داخل Shortcut Alter</string>
+    <string name="more_hosted_widgets_desc">استضافة ويدجت التطبيقات الأخرى داخل وميض</string>
 
     <!-- سياسات Play: الإفصاح عن الأذونات، مراجعة نتائج الذكاء الاصطناعي والإبلاغ عنها، سياسة الخصوصية. -->
     <string name="disclosure_continue">متابعة</string>
     <string name="disclosure_not_now">ليس الآن</string>
     <string name="disclosure_contacts_title">الوصول إلى جهات الاتصال</string>
-    <string name="disclosure_contacts_body">يقرأ Shortcut Alter جهة الاتصال فقط عندما تطلبها خطوة أضفتها في اختصار (مثل \"جلب جهة اتصال\" أو \"اتصال\")، أو عندما تحتاج ميزة طوارئ SOS جهاتك المفضلة. تبقى جهات الاتصال على هاتفك ولا يرفعها التطبيق أو يشاركها.</string>
+    <string name="disclosure_contacts_body">يقرأ وميض جهة الاتصال فقط عندما تطلبها خطوة أضفتها في اختصار (مثل \"جلب جهة اتصال\" أو \"اتصال\")، أو عندما تحتاج ميزة طوارئ SOS جهاتك المفضلة. تبقى جهات الاتصال على هاتفك ولا يرفعها التطبيق أو يشاركها.</string>
     <string name="disclosure_location_title">الوصول إلى موقعك</string>
-    <string name="disclosure_location_body">يقرأ Shortcut Alter موقعك فقط عندما تطلبه خطوة في اختصار (\"جلب الموقع\" أو مشغّل Wi‑Fi أو طوارئ SOS). يُستخدم على هاتفك، ويُضاف في طوارئ SOS فقط إلى الرسالة المرسلة للجهات التي اخترتها. لا يجمعه التطبيق ولا يرسله لأي مكان آخر.</string>
+    <string name="disclosure_location_body">يقرأ وميض موقعك فقط عندما تطلبه خطوة في اختصار (\"جلب الموقع\" أو مشغّل Wi‑Fi أو طوارئ SOS). يُستخدم على هاتفك، ويُضاف في طوارئ SOS فقط إلى الرسالة المرسلة للجهات التي اخترتها. لا يجمعه التطبيق ولا يرسله لأي مكان آخر.</string>
     <string name="disclosure_microphone_title">الوصول إلى الميكروفون</string>
-    <string name="disclosure_microphone_body">يُستخدم الميكروفون فقط أثناء نطقك لأمر صوتي أو تسجيل صوت في اختصار. تحوّل خدمة التعرّف على الكلام من Google الأوامر الصوتية إلى نص. لا يخزّن Shortcut Alter تسجيلاتك ولا يرفعها.</string>
+    <string name="disclosure_microphone_body">يُستخدم الميكروفون فقط أثناء نطقك لأمر صوتي أو تسجيل صوت في اختصار. تحوّل خدمة التعرّف على الكلام من Google الأوامر الصوتية إلى نص. لا يخزّن وميض تسجيلاتك ولا يرفعها.</string>
     <string name="disclosure_calendar_title">الوصول إلى التقويم</string>
-    <string name="disclosure_calendar_body">يقرأ Shortcut Alter أحداث التقويم أو يضيفها فقط عندما تفعل ذلك خطوة أنشأتها في اختصار. تبقى بيانات التقويم على هاتفك.</string>
+    <string name="disclosure_calendar_body">يقرأ وميض أحداث التقويم أو يضيفها فقط عندما تفعل ذلك خطوة أنشأتها في اختصار. تبقى بيانات التقويم على هاتفك.</string>
     <string name="disclosure_camera_title">الوصول إلى الكاميرا</string>
     <string name="disclosure_camera_body">تُستخدم الكاميرا فقط لتشغيل الفلاش أو إطفائه، أو لالتقاط صورة عندما تطلبها خطوة في اختصار. تبقى الصور على هاتفك.</string>
     <string name="disclosure_phone_title">إجراء المكالمات</string>
-    <string name="disclosure_phone_body">يجري Shortcut Alter مكالمة فقط عندما تطلبها خطوة في اختصار أو ميزة طوارئ SOS، وإلى الرقم الذي اخترته.</string>
+    <string name="disclosure_phone_body">يجري وميض مكالمة فقط عندما تطلبها خطوة في اختصار أو ميزة طوارئ SOS، وإلى الرقم الذي اخترته.</string>
     <string name="disclosure_overlay_title">إظهار الزر العائم</string>
     <string name="disclosure_overlay_body">لإظهار زر الاختصارات العائم فوق التطبيقات الأخرى، يحتاج أندرويد أن تسمح بـ \"الظهور فوق التطبيقات الأخرى\" في الشاشة التالية. الزر يعرض ما تضعه عليه فقط ولا يقرأ أي شيء من التطبيقات الأخرى.</string>
     <string name="disclosure_notification_access_title">قراءة الإشعارات لتشغيل الاختصارات</string>
@@ -609,9 +610,20 @@
     <string name="ai_report_reason_other">سبب آخر</string>
     <string name="ai_report_details">تفاصيل (اختياري)</string>
     <string name="ai_report_send">إرسال البلاغ</string>
-    <string name="ai_report_subject">Shortcut Alter: بلاغ عن نتيجة ذكاء اصطناعي</string>
+    <string name="ai_report_subject">وميض: بلاغ عن نتيجة ذكاء اصطناعي</string>
     <string name="ai_report_thanks">شكراً — أرسل البريد لإكمال البلاغ.</string>
     <string name="ai_report_no_email">لا يوجد تطبيق بريد لإرسال البلاغ.</string>
     <string name="more_privacy_policy">سياسة الخصوصية</string>
     <string name="more_privacy_policy_desc">ما يصل إليه التطبيق ولماذا</string>
+    <string name="nav_store">المتجر</string>
+    <string name="store_title">متجر الاختصارات</string>
+    <string name="store_subtitle">%1$d اختصار جاهز في %2$d فئة</string>
+    <string name="store_search_hint">ابحث عن اختصار…</string>
+    <string name="store_all">الكل</string>
+    <string name="store_add">إضافة</string>
+    <string name="store_added">أُضيف</string>
+    <string name="store_add_edit">إضافة وتعديل</string>
+    <string name="store_steps">الخطوات (%d)</string>
+    <string name="store_added_toast">أُضيف «%s» إلى اختصاراتك</string>
+    <string name="store_no_results">لا توجد اختصارات تطابق بحثك.</string>
 </resources>

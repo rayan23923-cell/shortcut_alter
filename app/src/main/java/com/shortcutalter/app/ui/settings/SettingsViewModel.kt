@@ -137,7 +137,7 @@ class SettingsViewModel(
             floatingButtonEnabled = true
             onStartFloatingButton()
         } else {
-            overlayPermissionError = "Shortcut Alter needs the \"Display over other apps\" " +
+            overlayPermissionError = "Wamid needs the \"Display over other apps\" " +
                 "permission for the floating button — turn it on in the screen that just " +
                 "opened, then try again."
         }
