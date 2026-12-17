@@ -644,6 +644,7 @@
     <string name="glass_config_note">الملاحظة</string>
     <string name="glass_config_note_title">العنوان</string>
     <string name="glass_config_photo">الصورة</string>
+    <string name="glass_config_font">الخط العربي (%d خطاً)</string>
     <string name="glass_config_photo_caption">تعليق (اختياري)</string>
     <string name="glass_config_photo_pick">اختر صورة</string>
     <string name="glass_config_quote">النص</string>

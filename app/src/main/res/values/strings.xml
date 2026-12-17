@@ -686,6 +686,7 @@
     <string name="glass_config_note">Note</string>
     <string name="glass_config_note_title">Title</string>
     <string name="glass_config_photo">Photo</string>
+    <string name="glass_config_font">Arabic font (%d)</string>
     <string name="glass_config_photo_caption">Caption (optional)</string>
     <string name="glass_config_photo_pick">Choose a photo</string>
     <string name="glass_config_quote">Text</string>

@@ -209,6 +209,61 @@ def dates():
     ]), padding="16dp"))
 
 
+# ---- Arabic calligraphy (Amiri, OFL) day/month names ---------------------------------
+
+CAL = "@font/amiri_bold"
+
+
+def big(id, h="0dp", weight="1", **kw):
+    """Calligraphy line. The renderer draws it into a bitmap in the font the user picked
+    (RemoteViews can't switch a TextView's font at runtime); fitCenter scales it to the widget."""
+    a = {"id": f"@+id/{id}", "layout_width": "match_parent", "layout_height": h, "layout_weight": weight,
+         "scaleType": "fitCenter", "adjustViewBounds": "false", "importantForAccessibility": "yes"}
+    a.update(kw)
+    a = {k: v for k, v in a.items() if v is not None}
+    return f"<ImageView{attrs(a)} />"
+
+
+def calligraphy():
+    # DATE 4: weekday in calligraphy + numeric date.
+    write_layout("widget_g_date_4", glass(col([
+        big("cal_big"),
+        tv("cal_small", 13, DIM, layout_marginTop="2dp", gravity="center"),
+    ], h="match_parent", gravity="center_horizontal"), padding="12dp"))
+    # DATE 5: big day number beside the month name.
+    write_layout("widget_g_date_5", glass(col([
+        row([
+            tv("cal_num", 54, font=CAL, includeFontPadding="true"),
+            big("cal_big", h="match_parent", layout_width="0dp", layout_weight="1"),
+        ], h="0dp", layout_weight="1", gravity="center_vertical"),
+        tv("cal_small", 12, DIM, gravity="center"),
+    ], h="match_parent", gravity="center_horizontal"), padding="12dp"))
+    # DATE 6: weekday, then the full date in naskh, then the Hijri date.
+    write_layout("widget_g_date_6", glass(col([
+        big("cal_big"),
+        tv("cal_line", 20, font=CAL, includeFontPadding="true", gravity="center"),
+        tv("cal_small", 12, DIM, layout_marginTop="2dp", gravity="center"),
+    ], h="match_parent", gravity="center_horizontal"), padding="12dp"))
+    # DATE 7: square tile: weekday, big number, month in calligraphy.
+    write_layout("widget_g_date_7", glass(col([
+        tv("cal_small", 13, DIM, gravity="center"),
+        tv("cal_num", 58, font=CAL, includeFontPadding="true", gravity="center"),
+        big("cal_big"),
+    ], h="match_parent", gravity="center"), padding="12dp"))
+    # HIJRI 2: Hijri month in calligraphy + day and year.
+    write_layout("widget_g_hijri_2", glass(col([
+        big("cal_big"),
+        tv("cal_line", 20, font=CAL, includeFontPadding="true", gravity="center"),
+        tv("cal_small", 11, DIM, layout_marginTop="2dp", gravity="center"),
+    ], h="match_parent", gravity="center_horizontal"), padding="12dp"))
+    # HIJRI 3: weekday in calligraphy + the full Hijri date.
+    write_layout("widget_g_hijri_3", glass(col([
+        big("cal_big"),
+        tv("cal_line", 22, font=CAL, includeFontPadding="true", gravity="center"),
+        tv("cal_small", 11, DIM, layout_marginTop="2dp", gravity="center"),
+    ], h="match_parent", gravity="center_horizontal"), padding="12dp"))
+
+
 # ---- Second layouts of the original kinds -------------------------------------------
 
 
@@ -515,6 +570,7 @@ def infos():
 if __name__ == "__main__":
     clocks()
     dates()
+    calligraphy()
     originals()
     notes()
     prayers()

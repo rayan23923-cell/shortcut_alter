@@ -41,10 +41,6 @@ object WidgetContent {
 
     fun dhikrOfDay(date: LocalDate): Dhikr = adhkar[Math.floorMod(date.toEpochDay(), adhkar.size.toLong()).toInt()]
 
-    private val hijriMonthsAr = listOf(
-        "محرّم", "صفر", "ربيع الأول", "ربيع الآخر", "جمادى الأولى", "جمادى الآخرة",
-        "رجب", "شعبان", "رمضان", "شوّال", "ذو القعدة", "ذو الحجة",
-    )
     private val hijriMonthsEn = listOf(
         "Muharram", "Safar", "Rabi al-Awwal", "Rabi al-Thani", "Jumada al-Ula", "Jumada al-Akhirah",
         "Rajab", "Shaban", "Ramadan", "Shawwal", "Dhu al-Qadah", "Dhu al-Hijjah",
@@ -52,7 +48,7 @@ object WidgetContent {
 
     data class Hijri(val day: Int, val month: Int, val year: Int) {
         fun monthName(locale: Locale): String =
-            (if (locale.language == "ar") hijriMonthsAr else hijriMonthsEn)[month - 1]
+            if (locale.language == "ar") CalligraphyNames.plain(CalligraphyNames.hijriMonth(month)) else hijriMonthsEn[month - 1]
     }
 
     /** Umm al-Qura date for [date]. Falls back to null outside the supported range. */

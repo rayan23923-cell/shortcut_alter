@@ -78,16 +78,17 @@ fun GlassWidgetKind.nameRes(): Int = when (this) {
 private fun WidgetDesign.wide(): Boolean = when (kind) {
     GlassWidgetKind.PROGRESS, GlassWidgetKind.DOCK, GlassWidgetKind.QUOTE, GlassWidgetKind.MEDIA, GlassWidgetKind.NOTE -> true
     GlassWidgetKind.PRAYER -> layout != 1
-    GlassWidgetKind.DATE -> layout >= 2
+    GlassWidgetKind.DATE -> layout in 2..6
+    GlassWidgetKind.HIJRI -> layout >= 1
     GlassWidgetKind.CLOCK -> layout == 4 || layout == 2 || layout == 9
-    GlassWidgetKind.SYSTEM, GlassWidgetKind.COUNTDOWN, GlassWidgetKind.HIJRI, GlassWidgetKind.QIBLA -> layout == 1
+    GlassWidgetKind.SYSTEM, GlassWidgetKind.COUNTDOWN, GlassWidgetKind.QIBLA -> layout == 1
     GlassWidgetKind.PHOTO -> false
 }
 
 /** Preview height per design, close to the widget's real proportions. */
 fun previewHeight(kind: GlassWidgetKind, layout: Int): Dp = when (kind) {
     GlassWidgetKind.CLOCK -> if (layout == 8) 170.dp else 140.dp
-    GlassWidgetKind.DATE -> when (layout) { 2 -> 250.dp; 3 -> 140.dp; else -> 160.dp }
+    GlassWidgetKind.DATE -> when (layout) { 2 -> 250.dp; 3 -> 140.dp; 7 -> 170.dp; else -> 160.dp }
     GlassWidgetKind.PROGRESS -> if (layout == 0) 230.dp else 170.dp
     GlassWidgetKind.SYSTEM -> if (layout == 0) 190.dp else 130.dp
     GlassWidgetKind.COUNTDOWN -> if (layout == 0) 170.dp else 120.dp
@@ -96,7 +97,7 @@ fun previewHeight(kind: GlassWidgetKind, layout: Int): Dp = when (kind) {
     GlassWidgetKind.PRAYER -> when (layout) { 0 -> 250.dp; 1 -> 190.dp; else -> 130.dp }
     GlassWidgetKind.QIBLA -> if (layout == 0) 190.dp else 120.dp
     GlassWidgetKind.QUOTE -> 160.dp
-    GlassWidgetKind.HIJRI -> if (layout == 0) 190.dp else 120.dp
+    GlassWidgetKind.HIJRI -> when (layout) { 0 -> 190.dp; 1 -> 120.dp; else -> 160.dp }
     GlassWidgetKind.PHOTO -> 170.dp
     GlassWidgetKind.MEDIA -> if (layout == 0) 140.dp else 90.dp
 }

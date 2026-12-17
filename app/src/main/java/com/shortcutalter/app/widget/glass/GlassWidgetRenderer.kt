@@ -147,7 +147,10 @@ object GlassWidgetRenderer {
 
     // ---- Date --------------------------------------------------------------------------
 
-    private val dateLayouts = listOf(R.layout.widget_g_date_0, R.layout.widget_g_date_1, R.layout.widget_g_date_2, R.layout.widget_g_date_3)
+    private val dateLayouts = listOf(
+        R.layout.widget_g_date_0, R.layout.widget_g_date_1, R.layout.widget_g_date_2, R.layout.widget_g_date_3,
+        R.layout.widget_g_date_4, R.layout.widget_g_date_5, R.layout.widget_g_date_6, R.layout.widget_g_date_7,
+    )
 
     private val calCells = listOf(
         R.id.cal_0, R.id.cal_1, R.id.cal_2, R.id.cal_3, R.id.cal_4, R.id.cal_5, R.id.cal_6,
@@ -162,18 +165,65 @@ object GlassWidgetRenderer {
     private val weekNums = listOf(R.id.week_num_0, R.id.week_num_1, R.id.week_num_2, R.id.week_num_3, R.id.week_num_4, R.id.week_num_5, R.id.week_num_6)
     private val weekDots = listOf(R.id.week_dot_0, R.id.week_dot_1, R.id.week_dot_2, R.id.week_dot_3, R.id.week_dot_4, R.id.week_dot_5, R.id.week_dot_6)
 
+    /** Draws a calligraphy name into the layout's cal_big ImageView in the widget's chosen font. */
+    private fun calName(r: Ctx, views: RemoteViews, text: String) {
+        val font = WidgetFonts.byKey(r.config.fontKey)
+        views.setImageViewBitmap(R.id.cal_big, WidgetFonts.render(r.context, text, font, primaryText(r.style)))
+        views.setContentDescription(R.id.cal_big, CalligraphyNames.plain(text))
+    }
+
     private fun date(r: Ctx): RemoteViews {
         val style = r.style
         val views = r.views(pick(dateLayouts, r.config.layout))
         val today = LocalDate.now()
         val firstDay = WeekFields.of(r.locale).firstDayOfWeek
         views.setTextViewText(R.id.date_day, WidgetContent.number(today.dayOfMonth, r.locale))
-        views.setTextViewText(R.id.date_weekday, today.dayOfWeek.getDisplayName(TextStyle.FULL, r.locale))
-        views.setTextViewText(R.id.date_month, today.format(DateTimeFormatter.ofPattern("LLLL yyyy", r.locale)))
+        val arabic = r.locale.language == "ar"
+        views.setTextViewText(
+            R.id.date_weekday,
+            if (arabic) CalligraphyNames.plain(CalligraphyNames.weekday(today.dayOfWeek)) else today.dayOfWeek.getDisplayName(TextStyle.FULL, r.locale),
+        )
+        views.setTextViewText(
+            R.id.date_month,
+            if (arabic) {
+                "${CalligraphyNames.plain(CalligraphyNames.gregorianMonth(today.monthValue, r.locale))} ${WidgetContent.number(today.year, r.locale)}"
+            } else {
+                today.format(DateTimeFormatter.ofPattern("LLLL yyyy", r.locale))
+            },
+        )
         colorTexts(views, style, listOf(R.id.date_day, R.id.date_month), listOf())
         views.setTextColor(R.id.date_weekday, style.accentOn())
 
         when (r.config.layout) {
+            in 4..7 -> {
+                val m = today.monthValue
+                val y = CalligraphyNames.digits(today.year)
+                val d = CalligraphyNames.digits(today.dayOfMonth)
+                val hijri = WidgetContent.hijri(today)
+                val hijriText = hijri?.let { "${CalligraphyNames.digits(it.day)} ${CalligraphyNames.plain(CalligraphyNames.hijriMonth(it.month))} ${CalligraphyNames.digits(it.year)} هـ" }.orEmpty()
+                when (r.config.layout) {
+                    4 -> {
+                        calName(r, views, CalligraphyNames.weekday(today.dayOfWeek))
+                        views.setTextViewText(R.id.cal_small, "$y/${CalligraphyNames.digits(m)}/$d")
+                    }
+                    5 -> {
+                        views.setTextViewText(R.id.cal_num, d)
+                        calName(r, views, CalligraphyNames.gregorianMonth(m))
+                        views.setTextViewText(R.id.cal_small, "${CalligraphyNames.gregorianMonthAlt(m)} · $y")
+                    }
+                    6 -> {
+                        calName(r, views, CalligraphyNames.weekday(today.dayOfWeek))
+                        views.setTextViewText(R.id.cal_line, "$d ${CalligraphyNames.plain(CalligraphyNames.gregorianMonth(m))} $y")
+                        views.setTextViewText(R.id.cal_small, hijriText)
+                    }
+                    else -> {
+                        views.setTextViewText(R.id.cal_small, CalligraphyNames.plain(CalligraphyNames.weekday(today.dayOfWeek)))
+                        views.setTextViewText(R.id.cal_num, d)
+                        calName(r, views, CalligraphyNames.gregorianMonth(m))
+                    }
+                }
+                colorTexts(views, style, listOf(R.id.cal_num, R.id.cal_line), listOf(R.id.cal_small))
+            }
             2 -> {
                 views.setTextColor(R.id.date_weekday, dimText(style))
                 calHeaders.forEachIndexed { i, id ->
@@ -502,8 +552,24 @@ object GlassWidgetRenderer {
 
     private fun hijri(r: Ctx): RemoteViews {
         val style = r.style
-        val views = r.views(pick(listOf(R.layout.widget_g_hijri_0, R.layout.widget_g_hijri_1), r.config.layout))
+        val views = r.views(
+            pick(listOf(R.layout.widget_g_hijri_0, R.layout.widget_g_hijri_1, R.layout.widget_g_hijri_2, R.layout.widget_g_hijri_3), r.config.layout),
+        )
         val today = LocalDate.now()
+        if (r.config.layout >= 2) {
+            WidgetContent.hijri(today)?.let { h ->
+                val year = "${CalligraphyNames.digits(h.year)} هـ"
+                if (r.config.layout == 2) {
+                    calName(r, views, CalligraphyNames.hijriMonth(h.month))
+                    views.setTextViewText(R.id.cal_line, "${CalligraphyNames.digits(h.day)} · $year")
+                } else {
+                    calName(r, views, CalligraphyNames.weekday(today.dayOfWeek))
+                    views.setTextViewText(R.id.cal_line, "${CalligraphyNames.digits(h.day)} ${CalligraphyNames.plain(CalligraphyNames.hijriMonth(h.month))} $year")
+                }
+            }
+            views.setTextViewText(R.id.cal_small, formatDate(today))
+            colorTexts(views, style, listOf(R.id.cal_line), listOf(R.id.cal_small))
+        }
         WidgetContent.hijri(today)?.let { h ->
             views.setTextViewText(R.id.hijri_day, WidgetContent.number(h.day, r.locale))
             views.setTextViewText(R.id.hijri_month, h.monthName(r.locale))

@@ -9,7 +9,7 @@ package com.shortcutalter.app.widget.glass
  */
 enum class GlassWidgetKind(val layoutCount: Int) {
     CLOCK(10),
-    DATE(4),
+    DATE(8),
     PROGRESS(2),
     SYSTEM(2),
     COUNTDOWN(2),
@@ -18,7 +18,7 @@ enum class GlassWidgetKind(val layoutCount: Int) {
     PRAYER(3),
     QIBLA(2),
     QUOTE(3),
-    HIJRI(2),
+    HIJRI(4),
     PHOTO(1),
     MEDIA(2),
 }
@@ -112,6 +112,8 @@ data class GlassWidgetConfig(
     val prayerMethod: String = "MWL",
     /** PHOTO: absolute path of the cropped copy kept in the app's files. */
     val photoPath: String = "",
+    /** DATE/HIJRI calligraphy layouts: a [WidgetFonts] key. */
+    val fontKey: String = WidgetFonts.DEFAULT_KEY,
 ) {
     companion object {
         const val DOCK_SLOTS = 4
