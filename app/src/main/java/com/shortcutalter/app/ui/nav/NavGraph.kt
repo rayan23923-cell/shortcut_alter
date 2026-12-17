@@ -76,7 +76,7 @@ private object Routes {
 }
 
 @Composable
-fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostController = rememberNavController()) {
+fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostController = rememberNavController(), openTab: String? = null) {
     val context = LocalContext.current
     // Every shortcut saved from the editor without voice phrases (built by hand, or an AI
     // draft whose reply left them out) gets them filled in the background.
@@ -135,6 +135,11 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
         },
     ) { bottomPadding ->
         val startDestination = remember { if (container.onboardingStore.completed) Routes.HOME else Routes.ONBOARDING }
+        androidx.compose.runtime.LaunchedEffect(openTab) {
+            if (openTab != null && openTab in Routes.topLevel && container.onboardingStore.completed) {
+                navController.navigateTopLevel(openTab)
+            }
+        }
         NavHost(
             navController,
             startDestination = startDestination,

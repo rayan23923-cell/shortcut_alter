@@ -84,3 +84,11 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     androidTestImplementation(platform(libs.compose.bom))
 }
+
+// Show full assertion messages in CI logs (the widget render test lists every failing design).
+tasks.withType<Test>().configureEach {
+    testLogging {
+        events("failed")
+        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+    }
+}

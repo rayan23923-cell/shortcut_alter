@@ -738,4 +738,11 @@
         <item>شمال غرب</item>
         <item>شمال شمال غرب</item>
     </string-array>
+    <string name="settings_header_subtitle">اختصارات وودجتات · الإصدار %1$s</string>
+    <string name="settings_group_speech">الردود المنطوقة</string>
+    <string name="settings_group_listening">الاستماع والمشغّلات</string>
+    <string name="voice_prayer_times">مواقيت الصلاة في %1$s: %2$s</string>
+    <string name="voice_next_prayer">الصلاة القادمة %1$s الساعة %2$s، بعد %3$d ساعة و%4$d دقيقة</string>
+    <string name="voice_hijri_date">اليوم %1$d %2$s %3$d هـ</string>
+    <string name="voice_hijri_unavailable">التاريخ الهجري غير متاح على هذا الجهاز</string>
 </resources>

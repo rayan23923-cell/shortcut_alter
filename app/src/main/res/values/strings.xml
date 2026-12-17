@@ -780,4 +780,11 @@
         <item>NW</item>
         <item>NNW</item>
     </string-array>
+    <string name="settings_header_subtitle">Shortcuts &amp; widgets · version %1$s</string>
+    <string name="settings_group_speech">Spoken replies</string>
+    <string name="settings_group_listening">Listening &amp; triggers</string>
+    <string name="voice_prayer_times">Prayer times in %1$s: %2$s</string>
+    <string name="voice_next_prayer">Next is %1$s at %2$s, in %3$d h %4$d min</string>
+    <string name="voice_hijri_date">Today is %1$d %2$s %3$d AH</string>
+    <string name="voice_hijri_unavailable">The Hijri date isn\'t available on this device</string>
 </resources>

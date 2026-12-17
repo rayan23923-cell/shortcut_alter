@@ -44,6 +44,15 @@ import com.shortcutalter.app.platform.permissions.PermissionDisclosure
  * the engine and its actions never import an Activity type.
  */
 class MainActivity : ComponentActivity() {
+    /** A top-level tab to jump to (voice commands like "open the widgets"); see [EXTRA_OPEN_TAB]. */
+    private val openTab = androidx.compose.runtime.mutableStateOf<String?>(null)
+
+    companion object {
+        const val EXTRA_OPEN_TAB = "open_tab"
+        const val TAB_WIDGETS = "glass_widgets"
+        const val TAB_STORE = "store"
+    }
+
     private var pendingGrant: Channel<Boolean>? = null
     private var pendingCapture: Channel<Boolean>? = null
     private var pendingWriteSettings: Channel<Boolean>? = null
@@ -119,6 +128,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        openTab.value = intent?.getStringExtra(EXTRA_OPEN_TAB)
         enableEdgeToEdge()
         val container = (application as ShortcutAlterApp).container
         container.disclosurePresenter = { kind -> showDisclosure(kind) }
@@ -229,7 +239,7 @@ class MainActivity : ComponentActivity() {
             }
             ShortcutAlterTheme(mode = themeMode) {
                 Surface(modifier = Modifier.fillMaxSize()) {
-                    ShortcutAlterNavGraph(container)
+                    ShortcutAlterNavGraph(container, openTab = openTab.value)
                 }
             }
         }
@@ -256,6 +266,7 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        intent.getStringExtra(EXTRA_OPEN_TAB)?.let { openTab.value = it }
         handleNfcIntent(intent)
     }
 
