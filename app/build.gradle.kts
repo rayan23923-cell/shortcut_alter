@@ -20,7 +20,23 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // Fixed key for the CI test APK, so each new test build installs over the previous one
+    // instead of failing as an "invalid package" (CI would otherwise make a new random debug
+    // key every run). Public test key only: the Play release is signed with a separate key.
+    signingConfigs {
+        getByName("debug") {
+            storeFile = file("test-signing.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+    }
+
     buildTypes {
+        debug {
+            // Phones only: drops x86 native libraries from the test APK to make it smaller.
+            ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
+        }
         release {
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
