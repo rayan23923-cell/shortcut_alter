@@ -85,7 +85,9 @@ object GlassWidgetRenderer {
         fun click(views: RemoteViews, id: Int, intent: PendingIntent) {
             if (!preview) views.setOnClickPendingIntent(id, intent)
         }
-        fun string(id: Int, vararg args: Any) = context.getString(id, *args)
+        // getString(id, *emptyArray) still runs String.format, which throws on a "%s"
+        // meant for the widget (the Chronometer's format), so no-arg calls skip it.
+        fun string(id: Int, vararg args: Any): String = if (args.isEmpty()) context.getString(id) else context.getString(id, *args)
     }
 
     private fun pick(layouts: List<Int>, index: Int) = layouts[index.coerceIn(0, layouts.lastIndex)]
