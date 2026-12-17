@@ -110,7 +110,6 @@
 
     <string name="voice_needs_mic">يحتاج إلى إذن الميكروفون للاستماع</string>
     <string name="voice_no_recognizer">لا يوجد نظام تعرّف على الصوت متاح بهذا الجهاز</string>
-    <string name="voice_offline_model_missing">نموذج التعرّف الصوتي غير المتصل غير مُنزَّل بعد — اذهب للإعدادات لتنزيله، أو ارجع للتعرّف الصوتي الافتراضي</string>
     <string name="voice_listening">جارٍ الاستماع…</string>
     <string name="voice_speak_now">تحدّث الآن بوضوح</string>
     <string name="voice_preparing">جارٍ التحضير…</string>
@@ -251,20 +250,6 @@
     <string name="settings_voice_packs_title">حزم لغة الأوامر الصوتية</string>
     <string name="settings_voice_packs_desc">أي اللغات/اللهجات يُطابَق معها اسم اختصار مكتوب أو منطوق.</string>
 
-    <string name="settings_speech_engine_title">التعرّف على الصوت</string>
-    <string name="settings_speech_engine_desc">كيف يتحوّل صوتك إلى نص عند استخدام أمر صوتي.</string>
-    <string name="speech_engine_system">النظام (قد يحتاج انترنت)</string>
-    <string name="speech_engine_vosk_offline">محلي (Vosk) — يعمل بدون انترنت</string>
-    <string name="speech_engine_whisper_offline">محلي (Whisper) — يعمل بدون انترنت</string>
-    <string name="settings_vosk_language_title">لغة النموذج غير المتصل</string>
-    <string name="settings_vosk_language_desc">نزّل نموذج تعرّف صوتي صغير مرة واحدة للتعرّف على هذه اللغة بلا أي اتصال انترنت.</string>
-    <string name="settings_whisper_model_title">حجم نموذج Whisper</string>
-    <string name="settings_whisper_model_desc">نزّل نموذج Whisper مرة واحدة — النماذج الأكبر أدق لكنها أبطأ في التفريغ.</string>
-    <string name="offline_model_size_hint">~%1$d ميجابايت</string>
-    <string name="offline_model_download">تنزيل</string>
-    <string name="offline_model_delete">حذف</string>
-    <string name="offline_model_downloaded">تم التنزيل</string>
-    <string name="offline_model_downloading">جاري التنزيل…</string>
     <string name="settings_theme_title">المظهر</string>
     <string name="settings_theme_desc">اتبع إعداد النظام، أو فرض الوضع الفاتح/الداكن.</string>
     <string name="settings_floating_button_title">الزر العائم للاختصارات</string>
@@ -594,4 +579,39 @@
     <string name="home_glance_time">الآن</string>
     <string name="more_glass_widgets_desc">ساعة وتقدّم الوقت والبطارية وعدّ تنازلي وDock اختصارات لشاشتك الرئيسية</string>
     <string name="more_hosted_widgets_desc">استضافة ويدجت التطبيقات الأخرى داخل Shortcut Alter</string>
+
+    <!-- سياسات Play: الإفصاح عن الأذونات، مراجعة نتائج الذكاء الاصطناعي والإبلاغ عنها، سياسة الخصوصية. -->
+    <string name="disclosure_continue">متابعة</string>
+    <string name="disclosure_not_now">ليس الآن</string>
+    <string name="disclosure_contacts_title">الوصول إلى جهات الاتصال</string>
+    <string name="disclosure_contacts_body">يقرأ Shortcut Alter جهة الاتصال فقط عندما تطلبها خطوة أضفتها في اختصار (مثل \"جلب جهة اتصال\" أو \"اتصال\")، أو عندما تحتاج ميزة طوارئ SOS جهاتك المفضلة. تبقى جهات الاتصال على هاتفك ولا يرفعها التطبيق أو يشاركها.</string>
+    <string name="disclosure_location_title">الوصول إلى موقعك</string>
+    <string name="disclosure_location_body">يقرأ Shortcut Alter موقعك فقط عندما تطلبه خطوة في اختصار (\"جلب الموقع\" أو مشغّل Wi‑Fi أو طوارئ SOS). يُستخدم على هاتفك، ويُضاف في طوارئ SOS فقط إلى الرسالة المرسلة للجهات التي اخترتها. لا يجمعه التطبيق ولا يرسله لأي مكان آخر.</string>
+    <string name="disclosure_microphone_title">الوصول إلى الميكروفون</string>
+    <string name="disclosure_microphone_body">يُستخدم الميكروفون فقط أثناء نطقك لأمر صوتي أو تسجيل صوت في اختصار. تحوّل خدمة التعرّف على الكلام من Google الأوامر الصوتية إلى نص. لا يخزّن Shortcut Alter تسجيلاتك ولا يرفعها.</string>
+    <string name="disclosure_calendar_title">الوصول إلى التقويم</string>
+    <string name="disclosure_calendar_body">يقرأ Shortcut Alter أحداث التقويم أو يضيفها فقط عندما تفعل ذلك خطوة أنشأتها في اختصار. تبقى بيانات التقويم على هاتفك.</string>
+    <string name="disclosure_camera_title">الوصول إلى الكاميرا</string>
+    <string name="disclosure_camera_body">تُستخدم الكاميرا فقط لتشغيل الفلاش أو إطفائه، أو لالتقاط صورة عندما تطلبها خطوة في اختصار. تبقى الصور على هاتفك.</string>
+    <string name="disclosure_phone_title">إجراء المكالمات</string>
+    <string name="disclosure_phone_body">يجري Shortcut Alter مكالمة فقط عندما تطلبها خطوة في اختصار أو ميزة طوارئ SOS، وإلى الرقم الذي اخترته.</string>
+    <string name="disclosure_overlay_title">إظهار الزر العائم</string>
+    <string name="disclosure_overlay_body">لإظهار زر الاختصارات العائم فوق التطبيقات الأخرى، يحتاج أندرويد أن تسمح بـ \"الظهور فوق التطبيقات الأخرى\" في الشاشة التالية. الزر يعرض ما تضعه عليه فقط ولا يقرأ أي شيء من التطبيقات الأخرى.</string>
+    <string name="disclosure_notification_access_title">قراءة الإشعارات لتشغيل الاختصارات</string>
+    <string name="disclosure_notification_access_body">مشغّل \"الرسائل\" يشغّل اختصاراً عند وصول إشعار يطابق قاعدتك. لذلك يحتاج أندرويد أن تمنح \"الوصول إلى الإشعارات\" في الشاشة التالية. تُفحص الإشعارات على هاتفك فقط مقابل قواعدك، ولا يُخزَّن محتواها ولا يُرسل لأي مكان.</string>
+    <string name="ai_review_title">أُنشئ بالذكاء الاصطناعي — راجعه قبل الحفظ</string>
+    <string name="ai_review_body">تحقق من كل خطوة: قد يخطئ الذكاء الاصطناعي، وبعض الخطوات تتصل أو ترسل أو تغيّر الإعدادات.</string>
+    <string name="ai_report_action">إبلاغ</string>
+    <string name="ai_report_title">الإبلاغ عن نتيجة الذكاء الاصطناعي</string>
+    <string name="ai_report_reason_wrong">خطوات خاطئة أو غير مفيدة</string>
+    <string name="ai_report_reason_harmful">ضارة أو خطيرة</string>
+    <string name="ai_report_reason_offensive">محتوى مسيء</string>
+    <string name="ai_report_reason_other">سبب آخر</string>
+    <string name="ai_report_details">تفاصيل (اختياري)</string>
+    <string name="ai_report_send">إرسال البلاغ</string>
+    <string name="ai_report_subject">Shortcut Alter: بلاغ عن نتيجة ذكاء اصطناعي</string>
+    <string name="ai_report_thanks">شكراً — أرسل البريد لإكمال البلاغ.</string>
+    <string name="ai_report_no_email">لا يوجد تطبيق بريد لإرسال البلاغ.</string>
+    <string name="more_privacy_policy">سياسة الخصوصية</string>
+    <string name="more_privacy_policy_desc">ما يصل إليه التطبيق ولماذا</string>
 </resources>

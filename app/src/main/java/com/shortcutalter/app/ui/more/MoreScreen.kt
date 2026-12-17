@@ -1,5 +1,7 @@
 package com.shortcutalter.app.ui.more
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -18,6 +20,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.PrivacyTip
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -35,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -55,6 +59,8 @@ fun MoreScreen(
     onOpenMessages: () -> Unit,
     onOpenSettings: () -> Unit,
 ) {
+    val context = LocalContext.current
+    val privacyUrl = stringResource(R.string.privacy_policy_url)
     Scaffold(
         containerColor = Color.Transparent,
         topBar = {
@@ -101,6 +107,20 @@ fun MoreScreen(
                         title = stringResource(R.string.common_settings),
                         subtitle = null,
                         onClick = onOpenSettings,
+                    )
+                    MoreRow(
+                        icon = Icons.Default.PrivacyTip,
+                        tint = Color(0xFFFFB547),
+                        title = stringResource(R.string.more_privacy_policy),
+                        subtitle = stringResource(R.string.more_privacy_policy_desc),
+                        onClick = {
+                            runCatching {
+                                context.startActivity(
+                                    Intent(Intent.ACTION_VIEW, Uri.parse(privacyUrl))
+                                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                                )
+                            }
+                        },
                     )
                 }
             }

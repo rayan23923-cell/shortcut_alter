@@ -31,6 +31,11 @@ import com.shortcutalter.core.model.NfcTagBinding
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
+import kotlin.coroutines.resume
+import com.shortcutalter.app.platform.permissions.PermissionDisclosure
 
 /**
  * Owns the (at most one of each) ActivityResultLaunchers a process may have and turns
@@ -115,7 +120,12 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val container = (application as ShortcutAlterApp).container
-        container.permissionRequester = { permission ->
+        container.disclosurePresenter = { kind -> showDisclosure(kind) }
+        container.permissionRequester = request@{ permission ->
+            // Play's prominent-disclosure rule: our own explanation first, and no system
+            // dialog at all if the user declines it.
+            val disclosure = PermissionDisclosure.forPermission(permission)
+            if (disclosure != null && !showDisclosure(disclosure)) return@request false
             val channel = Channel<Boolean>()
             pendingGrant = channel
             requestPermission.launch(permission)
@@ -180,7 +190,8 @@ class MainActivity : ComponentActivity() {
             bindAppWidget.launch(intent)
             channel.receive()
         }
-        container.overlayPermissionRequester = {
+        container.overlayPermissionRequester = overlay@{
+            if (!showDisclosure(PermissionDisclosure.Kind.OVERLAY)) return@overlay false
             val channel = Channel<Boolean>()
             pendingOverlayPermission = channel
             val intent = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))
@@ -249,6 +260,20 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         handleNfcIntent(intent)
+    }
+
+    /** Shows a [PermissionDisclosure] and suspends until the user answers it. */
+    private suspend fun showDisclosure(kind: PermissionDisclosure.Kind): Boolean = withContext(Dispatchers.Main) {
+        suspendCancellableCoroutine { cont ->
+            val dialog = android.app.AlertDialog.Builder(this@MainActivity)
+                .setTitle(kind.title)
+                .setMessage(kind.body)
+                .setPositiveButton(R.string.disclosure_continue) { _, _ -> if (cont.isActive) cont.resume(true) }
+                .setNegativeButton(R.string.disclosure_not_now) { _, _ -> if (cont.isActive) cont.resume(false) }
+                .setOnCancelListener { if (cont.isActive) cont.resume(false) }
+                .show()
+            cont.invokeOnCancellation { dialog.dismiss() }
+        }
     }
 
     /**

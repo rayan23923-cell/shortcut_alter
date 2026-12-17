@@ -1,0 +1,101 @@
+# Privacy Policy — Shortcut Alter / سياسة الخصوصية
+
+_Last updated: 17 December 2026 · آخر تحديث: 17 ديسمبر 2026_
+
+> **Contact / التواصل:** _support email to be added before publishing_ — يُضاف بريد الدعم قبل النشر.
+
+---
+
+## English
+
+Shortcut Alter ("the app") lets you build and run personal automations ("shortcuts") and place glass-style widgets on your home screen. This policy explains what data the app touches and where it goes.
+
+### 1. What stays on your device
+Everything you create in the app — shortcuts, widget settings, run history, saved messages, preferences — is stored **only on your device**. The developer runs no server and does not collect, sell, or share any of it. There is no analytics or advertising SDK in the app.
+
+### 2. Permissions and why they are used
+The app asks for a permission only when a shortcut you built needs it, after an in-app explanation. Each permission is used only for the action you chose:
+
+| Permission | Used for |
+|---|---|
+| Microphone | Voice commands (see section 3) |
+| Contacts | Finding a contact for call/message actions you add |
+| Location | Location-based actions and triggers you add |
+| Calendar | Reading or adding calendar events from your shortcuts |
+| Camera | Scanning QR codes / text and the flashlight action |
+| Phone | Placing a call from a shortcut |
+| Display over other apps | Showing a shortcut's result on top of the current app |
+| Notification access | Message triggers and the saved-messages screen, read on device only |
+| Screen capture | The "Take screenshot" action, after the system's own consent prompt each time |
+| Notifications, Bluetooth, Wi-Fi state, NFC, alarms, system settings | The matching actions in your shortcuts |
+
+None of this data is uploaded by the app except as described in sections 3 and 4.
+
+### 3. Voice recognition
+Voice commands use **Google's speech recognition service on your device** (the Android system recognizer). Your voice is processed by Google according to [Google's Privacy Policy](https://policies.google.com/privacy). The app receives only the recognized text and does not store or send audio anywhere.
+
+### 4. Optional AI features
+If you choose to enable the AI assistant and enter **your own API key** (Anthropic Claude or Google Gemini), the text you type or say to the assistant is sent directly from your device to that provider to generate a shortcut. The key is stored encrypted on your device. Those requests are governed by the provider's policy ([Anthropic](https://www.anthropic.com/legal/privacy), [Google](https://policies.google.com/privacy)). AI features are off until you add a key. AI-generated shortcuts are shown for your review before saving, and you can report harmful or wrong output from inside the app.
+
+### 5. Other network use
+Actions you build that fetch a web page or open a link connect only to the address you entered. On-device ML Kit features (barcode, text recognition, translation, language detection) may download their models from Google once.
+
+### 6. Backups
+Backup files you export are saved where you choose. The app does not upload them.
+
+### 7. Children
+The app is not directed at children under 13.
+
+### 8. Deleting your data
+Uninstalling the app, or clearing its storage in Android settings, deletes all of its data. Remove an API key from Settings at any time.
+
+### 9. Changes
+Updates to this policy will be published at this same address.
+
+---
+
+## العربية
+
+يتيح لك تطبيق Shortcut Alter («التطبيق») إنشاء أتمتة شخصية («اختصارات») وتشغيلها، ووضع ودجتات زجاجية على الشاشة الرئيسية. توضّح هذه السياسة البيانات التي يتعامل معها التطبيق وأين تذهب.
+
+### ١. ما يبقى على جهازك
+كل ما تنشئه في التطبيق من اختصارات وإعدادات ودجتات وسجل تشغيل ورسائل محفوظة وتفضيلات يُخزَّن **على جهازك فقط**. المطوّر لا يشغّل أي خادم، ولا يجمع أي شيء من هذه البيانات أو يبيعه أو يشاركه. لا يحتوي التطبيق على أي أداة تحليلات أو إعلانات.
+
+### ٢. الأذونات وسبب استخدامها
+لا يطلب التطبيق أي إذن إلا عندما يحتاجه اختصار أنشأته أنت، وبعد شرح داخل التطبيق. يُستخدم كل إذن للإجراء الذي اخترته فقط:
+
+| الإذن | الاستخدام |
+|---|---|
+| الميكروفون | الأوامر الصوتية (انظر البند ٣) |
+| جهات الاتصال | إيجاد جهة الاتصال لإجراءات الاتصال والرسائل التي تضيفها |
+| الموقع | الإجراءات والمشغّلات المعتمدة على الموقع التي تضيفها |
+| التقويم | قراءة أحداث التقويم أو إضافتها من اختصاراتك |
+| الكاميرا | مسح رموز QR والنصوص، وإجراء الكشّاف |
+| الهاتف | إجراء مكالمة من اختصار |
+| الظهور فوق التطبيقات | عرض نتيجة الاختصار فوق التطبيق الحالي |
+| الوصول للإشعارات | مشغّلات الرسائل وشاشة الرسائل المحفوظة، وتُقرأ على الجهاز فقط |
+| تصوير الشاشة | إجراء «لقطة شاشة»، بعد موافقة النظام في كل مرة |
+| الإشعارات والبلوتوث وحالة الواي فاي و NFC والمنبّهات وإعدادات النظام | الإجراءات المقابلة في اختصاراتك |
+
+لا يرفع التطبيق أيًا من هذه البيانات إلا كما هو موضّح في البندين ٣ و ٤.
+
+### ٣. التعرّف على الصوت
+تستخدم الأوامر الصوتية **خدمة التعرّف على الكلام من Google على جهازك** (أداة التعرّف الخاصة بنظام أندرويد). تعالج Google صوتك وفق [سياسة خصوصية Google](https://policies.google.com/privacy). يستلم التطبيق النص المتعرَّف عليه فقط، ولا يخزّن الصوت ولا يرسله إلى أي مكان.
+
+### ٤. ميزات الذكاء الاصطناعي الاختيارية
+إذا فعّلت المساعد الذكي وأدخلت **مفتاح API الخاص بك** (Anthropic Claude أو Google Gemini)، يُرسَل النص الذي تكتبه أو تقوله للمساعد مباشرة من جهازك إلى ذلك المزوّد لإنشاء اختصار. يُخزَّن المفتاح مشفّرًا على جهازك. تخضع هذه الطلبات لسياسة المزوّد ([Anthropic](https://www.anthropic.com/legal/privacy)، [Google](https://policies.google.com/privacy)). تبقى ميزات الذكاء الاصطناعي معطّلة حتى تضيف مفتاحًا. تُعرض الاختصارات المولَّدة بالذكاء الاصطناعي عليك للمراجعة قبل الحفظ، ويمكنك الإبلاغ عن أي نتيجة ضارة أو خاطئة من داخل التطبيق.
+
+### ٥. استخدامات الشبكة الأخرى
+الإجراءات التي تنشئها لجلب صفحة ويب أو فتح رابط تتصل بالعنوان الذي أدخلته فقط. قد تنزّل ميزات ML Kit العاملة على الجهاز (الباركود، التعرّف على النص، الترجمة، كشف اللغة) نماذجها من Google مرة واحدة.
+
+### ٦. النسخ الاحتياطي
+ملفات النسخ الاحتياطي التي تصدّرها تُحفظ في المكان الذي تختاره، ولا يرفعها التطبيق.
+
+### ٧. الأطفال
+التطبيق غير موجّه للأطفال دون 13 عامًا.
+
+### ٨. حذف بياناتك
+إلغاء تثبيت التطبيق، أو مسح بياناته من إعدادات أندرويد، يحذف جميع بياناته. ويمكنك حذف مفتاح API من الإعدادات في أي وقت.
+
+### ٩. التغييرات
+تُنشر أي تحديثات لهذه السياسة على العنوان نفسه.

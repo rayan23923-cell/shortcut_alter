@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -212,7 +213,6 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
                 val settingsViewModel: SettingsViewModel = viewModel(
                     factory = SettingsViewModel.Factory(
                         container.appContext,
-                        container.speechEngineStore,
                         container.floatingButtonStore,
                         container.voiceBorderStore,
                         container.shakeTriggerStore,
@@ -261,6 +261,9 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
 
             composable(Routes.EDITOR) { backStackEntry ->
                 val id = backStackEntry.arguments?.getString("id").orEmpty()
+                // Read before `blank` below consumes pendingAiDraft: an AI draft gets the
+                // review/report banner (Play's AI-generated content policy).
+                val aiGenerated = rememberSaveable(id) { container.pendingAiDraft?.id == id }
                 val blank = remember(id) {
                     container.pendingAiDraft?.takeIf { it.id == id }?.also { container.pendingAiDraft = null }
                         ?: libraryViewModel.createBlank().copy(id = id)
@@ -272,6 +275,7 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
                     viewModel = editorViewModel,
                     onOpenPicker = { navController.navigate(Routes.picker(id)) },
                     onBack = { navController.popBackStack() },
+                    aiGenerated = aiGenerated,
                 )
             }
 

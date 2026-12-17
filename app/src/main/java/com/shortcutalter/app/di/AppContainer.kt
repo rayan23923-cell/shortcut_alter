@@ -22,8 +22,8 @@ import com.shortcutalter.app.platform.FilePicker
 import com.shortcutalter.app.platform.PhotoCapture
 import com.shortcutalter.app.platform.PhotoPicker
 import com.shortcutalter.app.platform.PlatformActionRegistry
+import com.shortcutalter.app.platform.permissions.PermissionDisclosure
 import com.shortcutalter.app.platform.permissions.PermissionGate
-import com.shortcutalter.app.speech.SpeechEngineStore
 import com.shortcutalter.app.trigger.AiSettingsStore
 import com.shortcutalter.app.trigger.AirplaneModeTriggerStore
 import com.shortcutalter.app.trigger.BluetoothEventStore
@@ -58,6 +58,7 @@ import com.shortcutalter.core.model.Shortcut
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import java.io.File
 
 /**
@@ -67,9 +68,7 @@ import java.io.File
  * a second build variant or a scoped (per-screen) dependency shows up.
  */
 class AppContainer(context: Context) {
-    /** Safe to retain past any single Activity's lifetime, unlike [context] itself —
-     * needed by [SettingsViewModel.Factory] for the offline-speech-model calls
-     * ([VoskModelManager]) it makes directly rather than through a dedicated store. */
+    /** Safe to retain past any single Activity's lifetime, unlike [context] itself. */
     val appContext: Context = context.applicationContext
 
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -138,7 +137,6 @@ class AppContainer(context: Context) {
 
     val voiceLanguageStore = VoiceLanguageStore(context)
 
-    val speechEngineStore = SpeechEngineStore(context)
 
     val onboardingStore = OnboardingStore(context)
 
@@ -194,8 +192,19 @@ class AppContainer(context: Context) {
      * themselves and toggles it on, so this just re-checks the live state on demand. */
     val isNotificationAccessEnabled: () -> Boolean = { NotificationTriggerService.isEnabled(context) }
 
+    /** Set by MainActivity: shows a Play "prominent disclosure" and returns whether the
+     * user agreed. Null (no activity on screen) = no UI to explain in, so don't proceed. */
+    var disclosurePresenter: (suspend (PermissionDisclosure.Kind) -> Boolean)? = null
+
+    private val uiScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
     val openNotificationAccessSettings: () -> Unit = {
-        context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        uiScope.launch {
+            val agreed = disclosurePresenter?.invoke(PermissionDisclosure.Kind.NOTIFICATION_ACCESS) ?: false
+            if (agreed) {
+                context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            }
+        }
     }
 
     /** Same special-permission shape again, for "Set Ringer Mode"'s "Do Not Disturb

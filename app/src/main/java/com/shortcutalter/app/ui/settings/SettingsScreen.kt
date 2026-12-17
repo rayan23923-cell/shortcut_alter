@@ -19,7 +19,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -41,9 +40,6 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.shortcutalter.app.R
 import com.shortcutalter.app.i18n.localizedLabel
-import com.shortcutalter.app.speech.SpeechEngineKind
-import com.shortcutalter.app.speech.VoskModelCatalog
-import com.shortcutalter.app.speech.WhisperModelCatalog
 import com.shortcutalter.app.trigger.AiProvider
 import com.shortcutalter.app.trigger.QuickRunStore
 import com.shortcutalter.app.trigger.ShakeTriggerStore
@@ -183,83 +179,6 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit, onOpenVoice
                         selected = pack.code in viewModel.enabledVoicePacks,
                         onClick = { viewModel.toggleVoicePack(pack.code, pack.code !in viewModel.enabledVoicePacks) },
                         label = { Text(pack.displayName) },
-                    )
-                }
-            }
-
-            ListItem(
-                headlineContent = { Text(stringResource(R.string.settings_speech_engine_title)) },
-                supportingContent = { Text(stringResource(R.string.settings_speech_engine_desc)) },
-            )
-            LazyRow(modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 8.dp)) {
-                items(listOf(SpeechEngineKind.SYSTEM, SpeechEngineKind.VOSK_OFFLINE, SpeechEngineKind.WHISPER_OFFLINE)) { kind ->
-                    FilterChip(
-                        modifier = Modifier.padding(end = 8.dp),
-                        selected = viewModel.speechEngineKind == kind,
-                        onClick = { viewModel.chooseSpeechEngine(kind) },
-                        label = {
-                            Text(
-                                stringResource(
-                                    when (kind) {
-                                        SpeechEngineKind.SYSTEM -> R.string.speech_engine_system
-                                        SpeechEngineKind.VOSK_OFFLINE -> R.string.speech_engine_vosk_offline
-                                        SpeechEngineKind.WHISPER_OFFLINE -> R.string.speech_engine_whisper_offline
-                                    },
-                                ),
-                            )
-                        },
-                    )
-                }
-            }
-
-            if (viewModel.speechEngineKind == SpeechEngineKind.VOSK_OFFLINE) {
-                ListItem(
-                    headlineContent = { Text(stringResource(R.string.settings_vosk_language_title)) },
-                    supportingContent = { Text(stringResource(R.string.settings_vosk_language_desc)) },
-                )
-                LazyRow(modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp)) {
-                    items(VoskModelCatalog.models) { model ->
-                        FilterChip(
-                            modifier = Modifier.padding(end = 8.dp),
-                            selected = viewModel.voskModelId == model.id,
-                            onClick = { viewModel.chooseVoskModel(model.id) },
-                            label = { Text(model.displayName) },
-                        )
-                    }
-                }
-                VoskModelCatalog.byId(viewModel.voskModelId)?.let { model ->
-                    OfflineModelDownloadRow(
-                        qualityNote = model.qualityNote,
-                        state = viewModel.voskModelStates[model.id],
-                        approxSizeMb = model.approxSizeMb,
-                        onDownload = { viewModel.downloadVoskModel(model) },
-                        onDelete = { viewModel.deleteVoskModel(model) },
-                    )
-                }
-            }
-
-            if (viewModel.speechEngineKind == SpeechEngineKind.WHISPER_OFFLINE) {
-                ListItem(
-                    headlineContent = { Text(stringResource(R.string.settings_whisper_model_title)) },
-                    supportingContent = { Text(stringResource(R.string.settings_whisper_model_desc)) },
-                )
-                LazyRow(modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp)) {
-                    items(WhisperModelCatalog.models) { model ->
-                        FilterChip(
-                            modifier = Modifier.padding(end = 8.dp),
-                            selected = viewModel.whisperModelId == model.id,
-                            onClick = { viewModel.chooseWhisperModel(model.id) },
-                            label = { Text(model.displayName) },
-                        )
-                    }
-                }
-                WhisperModelCatalog.byId(viewModel.whisperModelId)?.let { model ->
-                    OfflineModelDownloadRow(
-                        qualityNote = model.qualityNote,
-                        state = viewModel.whisperModelStates[model.id],
-                        approxSizeMb = model.approxSizeMb,
-                        onDownload = { viewModel.downloadWhisperModel(model) },
-                        onDelete = { viewModel.deleteWhisperModel(model) },
                     )
                 }
             }
@@ -452,58 +371,6 @@ private fun EmergencySection(viewModel: SettingsViewModel) {
             TextButton(onClick = viewModel::grantEmergencyPermissions) { Text(stringResource(R.string.settings_emergency_grant_permissions)) }
         },
     )
-}
-
-/** The qualityNote/progress/download-or-delete block shared by the Vosk and Whisper model
- * pickers above — same shape ([OfflineModelUiState]) for both, just a different catalog. */
-@Composable
-private fun OfflineModelDownloadRow(
-    qualityNote: String?,
-    state: OfflineModelUiState?,
-    approxSizeMb: Int,
-    onDownload: () -> Unit,
-    onDelete: () -> Unit,
-) {
-    Column(modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 8.dp)) {
-        qualityNote?.let {
-            Text(it, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(bottom = 4.dp))
-        }
-        when {
-            state?.isDownloading == true -> {
-                LinearProgressIndicator(
-                    progress = { state.progress },
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
-                )
-                Text(stringResource(R.string.offline_model_downloading), style = MaterialTheme.typography.bodySmall)
-            }
-            state?.isDownloaded == true -> {
-                Row {
-                    Text(
-                        stringResource(R.string.offline_model_downloaded),
-                        modifier = Modifier.padding(top = 12.dp, end = 8.dp),
-                    )
-                    TextButton(onClick = onDelete) {
-                        Text(stringResource(R.string.offline_model_delete))
-                    }
-                }
-            }
-            else -> {
-                Row {
-                    Button(onClick = onDownload) {
-                        Text(stringResource(R.string.offline_model_download))
-                    }
-                    Text(
-                        stringResource(R.string.offline_model_size_hint, approxSizeMb),
-                        modifier = Modifier.padding(start = 8.dp, top = 12.dp),
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                }
-            }
-        }
-        state?.error?.let {
-            Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-        }
-    }
 }
 
 @Composable

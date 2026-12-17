@@ -1,0 +1,71 @@
+# Google Play store listing — draft
+
+Rules followed: no other app's or brand's name (no iOS, iPhone, Apple, Glassify, etc.), no "best/#1" claims, no keyword stuffing, no emoji in the title. Title ≤ 30 chars, short description ≤ 80 chars.
+
+## English (en-US)
+
+**Title (≤30):** Shortcut Alter: Glass Widgets
+
+**Short description (≤80):** Build voice shortcuts and automations, plus glass widgets for your home screen.
+
+**Full description:**
+
+Shortcut Alter turns repetitive phone tasks into one tap, one widget, or one voice command.
+
+BUILD YOUR OWN SHORTCUTS
+• Chain actions step by step: calls, messages, flashlight, Wi-Fi and Bluetooth panels, alarms, calendar, QR and text scanning, translation, web requests and more.
+• Add conditions, variables and repeats for real automations.
+• Run on a schedule, when the charger is connected, when a message arrives, or from a Quick Settings tile.
+
+VOICE COMMANDS
+• Say a phrase to run a shortcut, with Arabic (including Iraqi dialect phrasing) and English support.
+• Uses your phone's Google speech recognition.
+
+GLASS WIDGETS
+• Frosted-glass home-screen widgets: clock, day and year progress, battery and system, countdown, and a shortcut dock.
+• Choose tint, opacity, text color and accent; preview live before placing.
+
+OPTIONAL AI HELPER
+• Describe what you want in plain words and get a draft shortcut to review and edit.
+• Works with your own Anthropic or Gemini API key; off until you add one. Report any wrong or harmful result from inside the app.
+
+PRIVATE BY DESIGN
+• Your shortcuts and settings stay on your device. No ads, no analytics.
+• Each permission is requested only when a shortcut needs it, with a clear explanation first.
+
+## العربية (ar)
+
+**العنوان (≤30):** Shortcut Alter: ودجتات زجاجية
+
+**الوصف المختصر (≤80):** أنشئ اختصارات وأوامر صوتية وأتمتة، مع ودجتات زجاجية لشاشتك الرئيسية.
+
+**الوصف الكامل:**
+
+يحوّل Shortcut Alter مهام الهاتف المتكررة إلى لمسة واحدة أو ودجت أو أمر صوتي.
+
+أنشئ اختصاراتك بنفسك
+• اربط الإجراءات خطوة بخطوة: مكالمات، رسائل، كشّاف، لوحات الواي فاي والبلوتوث، منبّهات، تقويم، مسح QR والنصوص، ترجمة، طلبات ويب والمزيد.
+• أضف شروطًا ومتغيّرات وتكرارًا لأتمتة حقيقية.
+• شغّلها بجدول زمني، أو عند توصيل الشاحن، أو عند وصول رسالة، أو من مربع الإعدادات السريعة.
+
+الأوامر الصوتية
+• قل عبارة لتشغيل اختصار، بالعربية (ومنها صيغ اللهجة العراقية) والإنجليزية.
+• يستخدم التعرّف على الكلام من Google في هاتفك.
+
+ودجتات زجاجية
+• ودجتات بتأثير الزجاج المصنفر: ساعة، تقدّم اليوم والسنة، البطارية والنظام، عدّ تنازلي، وشريط اختصارات.
+• اختر اللون والشفافية ولون النص واللون المميّز، مع معاينة مباشرة قبل الإضافة.
+
+مساعد ذكي اختياري
+• صف ما تريده بكلمات بسيطة لتحصل على مسودة اختصار تراجعها وتعدّلها.
+• يعمل بمفتاح Anthropic أو Gemini الخاص بك، ومعطّل حتى تضيف مفتاحًا. يمكنك الإبلاغ عن أي نتيجة خاطئة أو ضارة من داخل التطبيق.
+
+خصوصيتك أولًا
+• اختصاراتك وإعداداتك تبقى على جهازك. بلا إعلانات وبلا تحليلات.
+• يُطلب كل إذن فقط عندما يحتاجه اختصار، مع شرح واضح قبله.
+
+## Listing metadata
+- Category: Productivity / الإنتاجية
+- Contains ads: No
+- Privacy policy URL: https://github.com/rayan23923-cell/shortcut_alter/blob/main/docs/PRIVACY_POLICY.md
+- Graphics still needed (owner): 512×512 icon, 1024×500 feature graphic, 2–8 phone screenshots.

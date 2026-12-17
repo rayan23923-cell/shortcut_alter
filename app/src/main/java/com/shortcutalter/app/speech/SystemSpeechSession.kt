@@ -12,8 +12,7 @@ import java.util.Locale
  * [SpeechSession] wrapping Android's built-in [SpeechRecognizer], driven directly (not via
  * the implicit `ACTION_RECOGNIZE_SPEECH` dialog) exactly as
  * [com.shortcutalter.app.widget.VoiceRunActivity] always did before [SpeechSession] existed
- * — this is that same logic, only moved out so [VoskSpeechSession] can sit behind the same
- * interface as an offline alternative.
+ * — this is that same logic, moved behind the [SpeechSession] interface.
  *
  * [languageTag] (a BCP-47 tag like "ar-IQ" or "en-US") overrides the device locale when
  * the caller knows which language the user is about to speak — e.g. the "Create with AI"

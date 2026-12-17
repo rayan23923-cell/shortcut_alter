@@ -47,17 +47,9 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import com.shortcutalter.app.R
 import com.shortcutalter.app.speech.SpeechErrorKind
-import com.shortcutalter.app.speech.SpeechEngineKind
-import com.shortcutalter.app.speech.SpeechEngineStore
 import com.shortcutalter.app.speech.SpeechSession
 import com.shortcutalter.app.speech.SpeechSessionListener
 import com.shortcutalter.app.speech.SystemSpeechSession
-import com.shortcutalter.app.speech.VoskModelCatalog
-import com.shortcutalter.app.speech.VoskModelManager
-import com.shortcutalter.app.speech.VoskSpeechSession
-import com.shortcutalter.app.speech.WhisperModelCatalog
-import com.shortcutalter.app.speech.WhisperModelManager
-import com.shortcutalter.app.speech.WhisperSpeechSession
 import com.shortcutalter.app.trigger.QuickRunExecutor
 import com.shortcutalter.app.trigger.QuickRunOutcome
 import com.shortcutalter.app.trigger.VoiceBorderStore
@@ -83,18 +75,11 @@ class VoiceRunActivity : ComponentActivity() {
     private var heardText by mutableStateOf("")
     private var isListening by mutableStateOf(false)
     // Guards against a second onFinalText/onError callback after the first one already
-    // resolved and started tearing the session down. Needed for two real, observed cases:
-    // (1) Vosk's SpeechService can call onResult() more than once for one utterance (its
-    // own doc comment already notes this); each call used to re-run resolveAndFinish, i.e.
-    // re-execute the matched shortcut a second time. (2) session?.stop() doesn't cancel a
-    // callback the engine already had in flight — a trailing onError (e.g. from the mic
-    // closing) could still land *after* onFinalText's success message had already been
-    // shown/spoken, overwriting it with an error the user never actually hit. @Volatile
-    // since WhisperSpeechSession's callbacks arrive from its own IO-dispatcher coroutine,
-    // not the main thread the other two engines use.
+    // resolved: session?.stop() doesn't cancel a callback the recognizer already had in
+    // flight, so a trailing onError (e.g. from the mic closing) could otherwise land after
+    // onFinalText's success message and overwrite it with an error the user never hit.
     @Volatile private var resultHandled = false
     private val feedback by lazy { VoiceFeedback(this) }
-    private val speechEngineStore by lazy { SpeechEngineStore(this) }
 
     private val requestMic = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) {
@@ -107,24 +92,9 @@ class VoiceRunActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // Only the system engine depends on Android's own recognizer service being present
-        // at all — the offline engines bring their own model, so that check would wrongly
-        // block offline mode on a device/ROM with no Google/system recognizer installed.
-        val engineKind = speechEngineStore.engineKind
-        if (engineKind == SpeechEngineKind.SYSTEM && !SpeechRecognizer.isRecognitionAvailable(this)) {
+        // Voice commands use Google's (the system's) speech recognizer only.
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) {
             Toast.makeText(this, getString(R.string.voice_no_recognizer), Toast.LENGTH_SHORT).show()
-            finish()
-            return
-        }
-        val offlineModelReady = when (engineKind) {
-            SpeechEngineKind.SYSTEM -> true
-            SpeechEngineKind.VOSK_OFFLINE -> VoskModelCatalog.byId(speechEngineStore.voskModelId)
-                ?.let { VoskModelManager.isDownloaded(this, it) } ?: false
-            SpeechEngineKind.WHISPER_OFFLINE -> WhisperModelCatalog.byId(speechEngineStore.whisperModelId)
-                ?.let { WhisperModelManager.isDownloaded(this, it) } ?: false
-        }
-        if (!offlineModelReady) {
-            Toast.makeText(this, getString(R.string.voice_offline_model_missing), Toast.LENGTH_LONG).show()
             finish()
             return
         }
@@ -148,29 +118,11 @@ class VoiceRunActivity : ComponentActivity() {
         }
     }
 
-    /** Builds whichever [SpeechSession] Settings has selected (see [SpeechEngineStore])
-     * and starts it — the engine choice is read fresh here rather than cached in
-     * `onCreate`, so a session always reflects whatever was picked most recently. */
+    /** Starts a listening session on the system (Google) speech recognizer. */
     private fun startListening() = lifecycleScope.launch {
-        val newSession = when (speechEngineStore.engineKind) {
-            SpeechEngineKind.SYSTEM -> SystemSpeechSession(this@VoiceRunActivity)
-            SpeechEngineKind.VOSK_OFFLINE -> {
-                val model = VoskModelCatalog.byId(speechEngineStore.voskModelId)
-                    ?: VoskModelCatalog.models.first()
-                VoskSpeechSession(this@VoiceRunActivity, model)
-            }
-            SpeechEngineKind.WHISPER_OFFLINE -> {
-                val model = WhisperModelCatalog.byId(speechEngineStore.whisperModelId)
-                    ?: WhisperModelCatalog.models.first()
-                WhisperSpeechSession(this@VoiceRunActivity, model)
-            }
-        }
+        val newSession = SystemSpeechSession(this@VoiceRunActivity)
         session = newSession
-        // The offline engines' start() suspends through their (sometimes multi-second)
-        // model-load before returning — see SpeechSession.start's own doc comment. Until
-        // it returns, the mic isn't actually capturing yet, so the overlay showed "Speak
-        // now" while anything the user said that early was simply never heard. isListening
-        // flips only once start() actually returns, i.e. once the mic is genuinely live.
+        // isListening flips only once start() returns, i.e. once the mic is genuinely live.
         newSession.start(object : SpeechSessionListener {
             override fun onPartialText(text: String) {
                 heardText = text
@@ -179,11 +131,8 @@ class VoiceRunActivity : ComponentActivity() {
             override fun onFinalText(text: String) {
                 if (resultHandled) return
                 resultHandled = true
-                // Android's SpeechRecognizer auto-stops itself once it delivers a final
-                // result, but Vosk's SpeechService keeps the mic open (it's built for
-                // continuous listening) — stopped explicitly here so it doesn't keep
-                // capturing audio through the "resolve the match, speak the outcome"
-                // phase that follows, for both engines alike.
+                // Stopped explicitly so the mic is closed through the "resolve the
+                // match, speak the outcome" phase that follows.
                 session?.stop()
                 heardText = text
                 resolveAndFinish(text)
@@ -281,9 +230,8 @@ private fun ListeningOverlay(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             if (heardText.isBlank()) {
-                // Before isListening, the offline engines are still loading their model
-                // off the mic thread — a distinct message, not "Speak now", since talking
-                // now would go unheard (see the isListening flip in startListening()).
+                // Before isListening the recognizer is still starting — a distinct
+                // message, not "Speak now", since talking now would go unheard.
                 Text(
                     stringResource(if (isListening) R.string.voice_listening else R.string.voice_preparing),
                     color = Color.White,
