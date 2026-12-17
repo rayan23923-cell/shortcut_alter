@@ -164,6 +164,9 @@
             <intent-filter>
                 <action android:name="android.nfc.action.TAG_DISCOVERED" />
             </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
         </activity>
 
         <!-- The system share sheet (not this app) launches this, so it must be exported —
@@ -369,6 +372,10 @@
             android:name=".player.PlayerActivity"
             android:exported="false"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:theme="@style/Theme.ShortcutAlter" />
+        <activity
+            android:name=".ui.qr.QrScannerActivity"
+            android:exported="false"
             android:theme="@style/Theme.ShortcutAlter" />
         <activity
             android:name=".ui.qibla.QiblaActivity"

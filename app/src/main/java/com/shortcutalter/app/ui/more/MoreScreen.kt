@@ -21,6 +21,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Explore
+import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material.icons.filled.PrivacyTip
@@ -50,6 +51,7 @@ import androidx.compose.ui.unit.dp
 import com.shortcutalter.app.R
 import com.shortcutalter.app.player.PlayerActivity
 import com.shortcutalter.app.ui.qibla.QiblaActivity
+import com.shortcutalter.app.ui.qr.QrScannerActivity
 import com.shortcutalter.app.ui.theme.GlassCard
 
 /**
@@ -116,6 +118,14 @@ fun MoreScreen(
                         title = stringResource(R.string.qibla_title),
                         subtitle = stringResource(R.string.more_qibla_desc),
                         onClick = { context.startActivity(Intent(context, QiblaActivity::class.java)) },
+                    )
+                    HairlineDivider()
+                    MoreRow(
+                        icon = Icons.Default.QrCodeScanner,
+                        tint = Color(0xFF6F8FAF),
+                        title = stringResource(R.string.qr_title),
+                        subtitle = stringResource(R.string.more_qr_desc),
+                        onClick = { context.startActivity(Intent(context, QrScannerActivity::class.java)) },
                     )
                 }
             }

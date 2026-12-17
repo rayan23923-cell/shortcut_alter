@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Long-press the app icon: jump straight into the QR scanner. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="scan_qr"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_qr"
+        android:shortcutShortLabel="@string/shortcut_scan_qr">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.shortcutalter.app"
+            android:targetClass="com.shortcutalter.app.ui.qr.QrScannerActivity" />
+    </shortcut>
+</shortcuts>
