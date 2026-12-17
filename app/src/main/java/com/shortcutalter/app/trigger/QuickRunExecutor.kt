@@ -3,6 +3,7 @@ package com.shortcutalter.app.trigger
 import android.app.KeyguardManager
 import android.content.Context
 import com.shortcutalter.app.ShortcutAlterApp
+import com.shortcutalter.app.nlu.ContextualSearchCommand
 import com.shortcutalter.app.nlu.IraqiIntentCommand
 import com.shortcutalter.app.widget.HeadlessUserInteraction
 import com.shortcutalter.core.engine.Value
@@ -37,8 +38,16 @@ object QuickRunExecutor {
         val enabledPacks = VoiceLanguageStore(context).enabledCodes
         val shortcuts = container.repository.shortcuts.value
 
+        // "افتح يوتيوب على الصيصان": an app plus what to find in it goes straight to that
+        // app's search, before fuzzy shortcut matching could grab just the app name.
+        val contextual = ContextualSearchCommand.parse(query)
+        if (contextual != null && contextual.query.isNotBlank() &&
+            ContextualSearchCommand.launch(context, contextual)
+        ) return QuickRunOutcome.SmartHandled
+
         val shortcut = QuickRunMatcher.match(query, shortcuts, fuzzySensitivity, enabledPacks) ?: run {
             if (SmartCommand.tryHandle(context, query)) return QuickRunOutcome.SmartHandled
+            if (contextual != null && ContextualSearchCommand.launch(context, contextual)) return QuickRunOutcome.SmartHandled
             if (IraqiIntentCommand.tryHandle(context, query)) return QuickRunOutcome.SmartHandled
             val aiMatchedName = container.aiCommandFallback.resolve(query, shortcuts.map { it.name })
             shortcuts.firstOrNull { it.name.equals(aiMatchedName, ignoreCase = true) }

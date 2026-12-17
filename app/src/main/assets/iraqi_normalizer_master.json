@@ -3208,6 +3208,47 @@
    ]
   },
   {
+   "id": "APP_SEARCH",
+   "category": "web_files_notifications",
+   "name_ar": "بحث داخل تطبيق",
+   "canonical": "افتح يوتيوب على",
+   "patterns": [
+    "افتح يوتيوب على",
+    "شغل يوتيوب على",
+    "دور باليوتيوب على",
+    "افتح سبوتيفاي على",
+    "ابحث بكوكل عن",
+    "افتح الخرائط على",
+    "وديني على",
+    "افتح المتجر على",
+    "دور بالتيك توك على"
+   ],
+   "generation_templates": [
+    "افتح يوتيوب على {search_query}",
+    "دورلي على {search_query} باليوتيوب",
+    "شغل سبوتيفاي على {search_query}",
+    "ابحث بكوكل عن {search_query}",
+    "افتح خرائط كوكل على {search_query}",
+    "وديني على {search_query}",
+    "افتح انستا على {search_query}"
+   ],
+   "entities": {
+    "required": [
+     "search_query"
+    ],
+    "optional": []
+   },
+   "priority": 2,
+   "safety": "none",
+   "conflicts_with": [
+    "WEB_SEARCH",
+    "OPEN_APP"
+   ],
+   "negative_examples": [
+    "اغلق يوتيوب"
+   ]
+  },
+  {
    "id": "OPEN_GALLERY",
    "category": "web_files_notifications",
    "name_ar": "فتح الصور",
