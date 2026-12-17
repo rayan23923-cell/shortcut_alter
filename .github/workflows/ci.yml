@@ -55,6 +55,14 @@ jobs:
           "$BT/aapt2" dump badging shortcut-alter-test.apk | head -5
           unzip -l shortcut-alter-test.apk | sort -k1 -n -r | head -15
           sha256sum shortcut-alter-test.apk
+      # Contact sheet of widget designs drawn by WidgetScreenshotTest (for review without a phone).
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          path: app/build/widget-shots/widget-sound.png
+          archive: false
+          if-no-files-found: ignore
+          retention-days: 14
       - uses: actions/upload-artifact@v7
         with:
           path: shortcut-alter-test.apk
