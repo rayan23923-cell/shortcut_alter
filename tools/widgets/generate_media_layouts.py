@@ -133,7 +133,7 @@ def soundfx():
         row([
             img("fx_icon", "20dp", "20dp", "@drawable/sym_campaign"),
             tv("fx_title", 14, font="sans-serif-medium", w="0dp", layout_weight="1", layout_marginStart="8dp"),
-            tv("fx_boost_value", 22, font="sans-serif-medium", layout_marginEnd="8dp"),
+            tv("fx_boost_value", 22, font="sans-serif-medium", layout_marginHorizontal="8dp"),
             img("fx_power", "32dp", "32dp", "@drawable/sym_power_settings_new", padding="6dp", background=CIRCLE),
         ], gravity="center_vertical"),
         tv("fx_boost_label", 11, DIM, layout_marginTop="6dp"),
