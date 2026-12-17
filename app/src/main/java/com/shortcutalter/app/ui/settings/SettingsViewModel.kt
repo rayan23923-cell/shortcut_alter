@@ -111,6 +111,7 @@ class SettingsViewModel(
     var emergencyIncludeLocationEnabled by mutableStateOf(emergencySettingsStore.includeLocationEnabled)
         private set
     var emergencyPermissionsGranted by mutableStateOf(checkEmergencyPermissionsGranted())
+        private set
 
     /** Settings › Permissions: one row per kind of access (label res id to granted). */
     var permissionStatus by mutableStateOf(computePermissionStatus())
@@ -131,7 +132,6 @@ class SettingsViewModel(
             .filter { com.shortcutalter.app.platform.permissions.PermissionGate.appliesOnThisDevice(it) }
             .groupBy { com.shortcutalter.app.platform.permissions.PermissionGate.labelRes(it) }
             .map { (label, perms) -> label to perms.all { permissionGate.isGranted(it) } }
-        private set
 
     /** No request-and-result flow exists for this (special, Settings-only permission) —
      * just re-checks the live state on demand, e.g. right before rendering. "Do Not
