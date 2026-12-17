@@ -85,6 +85,22 @@ val LightGlass = GlassColors(
     accentSecondary = Color(0xFF1E88E5),
 )
 
+/** "Midnight": a calm, near-black neutral theme — grey frosted panes with hairline
+ * edges, barely-there grey light instead of the colourful aurora, and a single blue
+ * accent reserved for selected states. */
+val MidnightGlass = GlassColors(
+    isDark = true,
+    baseTop = Color(0xFF171717),
+    baseBottom = Color(0xFF0D0D0D),
+    orbs = listOf(Color(0xFF2C2C2E), Color(0xFF1F2733), Color(0xFF262626), Color(0xFF1E2A2E)),
+    fillTop = Color.White.copy(alpha = 0.07f),
+    fillBottom = Color.White.copy(alpha = 0.035f),
+    edgeBright = Color.White.copy(alpha = 0.16f),
+    edgeDim = Color.White.copy(alpha = 0.05f),
+    accent = Color(0xFF2F8CFF),
+    accentSecondary = Color(0xFF3D7BFF),
+)
+
 val LocalGlass = staticCompositionLocalOf { DarkGlass }
 
 object GlassDefaults {

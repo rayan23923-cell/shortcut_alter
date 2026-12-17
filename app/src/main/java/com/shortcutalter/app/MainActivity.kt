@@ -221,6 +221,7 @@ class MainActivity : ComponentActivity() {
                 AppThemeMode.AUTO -> systemDark
                 AppThemeMode.LIGHT -> false
                 AppThemeMode.DARK -> true
+                AppThemeMode.MIDNIGHT -> true
             }
             // Glass redesign: the aurora backdrop runs edge to edge, under transparent
             // system bars whose icon colour follows the app's own light/dark choice (not

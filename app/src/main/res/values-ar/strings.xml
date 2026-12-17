@@ -626,4 +626,5 @@
     <string name="store_steps">الخطوات (%d)</string>
     <string name="store_added_toast">أُضيف «%s» إلى اختصاراتك</string>
     <string name="store_no_results">لا توجد اختصارات تطابق بحثك.</string>
+    <string name="enum_theme_midnight">داكن هادئ</string>
 </resources>

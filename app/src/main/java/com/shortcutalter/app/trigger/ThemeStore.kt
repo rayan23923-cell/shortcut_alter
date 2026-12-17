@@ -9,6 +9,7 @@ enum class AppThemeMode(val label: String) {
     AUTO("Automatic"),
     LIGHT("Light"),
     DARK("Dark"),
+    MIDNIGHT("Midnight"),
 }
 
 /**

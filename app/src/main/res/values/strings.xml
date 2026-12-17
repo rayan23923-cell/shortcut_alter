@@ -668,4 +668,5 @@
     <string name="store_steps">Steps (%d)</string>
     <string name="store_added_toast">“%s” added to your shortcuts</string>
     <string name="store_no_results">No shortcuts match your search.</string>
+    <string name="enum_theme_midnight">Midnight</string>
 </resources>
