@@ -33,6 +33,12 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;35.0.0" "build-tools;36.0.0"
       - uses: gradle/actions/setup-gradle@v4
+      # Robolectric downloads its Android jar from Maven Central at test time; keep it
+      # cached so a rate-limited download (HTTP 429) can't fail the build.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-android-all-14
       - run: ./gradlew :app:testDebugUnitTest :app:assembleDebug --console=plain
       # Release build with R8 (unsigned) so shrinker and keep-rule problems show up
       # on every PR instead of first at Play upload time.
