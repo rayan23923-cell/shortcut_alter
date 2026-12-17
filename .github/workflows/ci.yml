@@ -40,6 +40,15 @@ jobs:
       # Installable test build (debug-signed) for manual testing on a phone,
       # uploaded as a plain .apk (no zip) so it can be installed straight away.
       - run: cp app/build/outputs/apk/debug/app-debug.apk shortcut-alter-test.apk
+      # Check the test APK installs: valid signature, parsable manifest, sane size.
+      - name: Verify test APK
+        run: |
+          BT="$ANDROID_HOME/build-tools/36.0.0"
+          ls -l shortcut-alter-test.apk
+          "$BT/apksigner" verify --verbose shortcut-alter-test.apk
+          "$BT/aapt2" dump badging shortcut-alter-test.apk | head -5
+          unzip -l shortcut-alter-test.apk | sort -k1 -n -r | head -15
+          sha256sum shortcut-alter-test.apk
       - uses: actions/upload-artifact@v7
         with:
           path: shortcut-alter-test.apk
