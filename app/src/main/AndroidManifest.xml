@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!--
         Every permission below is claimed by exactly one platform action in
@@ -15,6 +16,7 @@
     <uses-permission android:name="android.permission.WRITE_CONTACTS" /> <!-- communication.add_favorite -->
     <uses-permission android:name="android.permission.CALL_PHONE" /> <!-- communication.call -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" /> <!-- device.get_location -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" /> <!-- device.get_location -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" /> <!-- media.record_audio -->
     <uses-permission android:name="android.permission.READ_CALENDAR" /> <!-- calendar.find_events -->
     <uses-permission android:name="android.permission.WRITE_CALENDAR" /> <!-- calendar.add_event -->
@@ -373,6 +375,17 @@
             android:exported="false"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:theme="@style/Theme.ShortcutAlter" />
+        <activity
+            android:name=".platform.permissions.PermissionRequestActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.ShortcutAlter.Transparent" />
+        <!-- ZXing's scanner screen: follow the phone's rotation (the library defaults to landscape). -->
+        <activity
+            android:name="com.journeyapps.barcodescanner.CaptureActivity"
+            android:screenOrientation="fullSensor"
+            tools:replace="screenOrientation" />
         <activity
             android:name=".ui.qr.QrScannerActivity"
             android:exported="false"

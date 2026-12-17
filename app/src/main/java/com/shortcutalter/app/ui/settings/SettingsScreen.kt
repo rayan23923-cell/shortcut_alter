@@ -69,6 +69,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -490,6 +491,28 @@ private fun VoiceTab(viewModel: SettingsViewModel, onOpenVoiceCommandsCatalog: (
 
 @Composable
 private fun GeneralTab(viewModel: SettingsViewModel) {
+    LaunchedEffect(Unit) { viewModel.refreshPermissions() }
+    SettingsGroup(stringResource(R.string.settings_permissions_title), footer = stringResource(R.string.settings_permissions_desc)) {
+        val missing = viewModel.permissionStatus.count { !it.second }
+        SettingsRow(
+            Icons.Default.Shield, TileGray, stringResource(R.string.settings_permissions_title),
+            if (missing == 0) stringResource(R.string.settings_permission_granted) else null,
+            trailing = if (missing > 0) {
+                { TextButton(onClick = viewModel::grantAllPermissions) { Text(stringResource(R.string.settings_permissions_grant_all)) } }
+            } else {
+                null
+            },
+        )
+        viewModel.permissionStatus.forEach { (label, granted) ->
+            RowDivider()
+            SettingsRow(
+                if (granted) Icons.Default.Check else Icons.Default.Key,
+                if (granted) TileSage else TileGray,
+                stringResource(label).replaceFirstChar { it.titlecase() },
+                stringResource(if (granted) R.string.settings_permission_granted else R.string.settings_permission_missing),
+            )
+        }
+    }
     SettingsGroup(stringResource(R.string.settings_section_general)) {
         SettingsRow(
             Icons.Default.TouchApp, TileBlue, stringResource(R.string.settings_floating_button_title), stringResource(R.string.settings_floating_button_desc),

@@ -5,6 +5,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Apps
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
@@ -107,7 +110,16 @@ private fun ruleDescription(rule: NotificationRule): String {
     val appPackage = rule.appPackage
     val keyword = rule.keyword
     val parts = buildList {
-        if (!appPackage.isNullOrBlank()) add(stringResource(R.string.messages_rule_app, appPackage))
+        if (!appPackage.isNullOrBlank()) {
+            val context = androidx.compose.ui.platform.LocalContext.current
+            val name = remember(appPackage) {
+                runCatching {
+                    val pm = context.packageManager
+                    pm.getApplicationLabel(pm.getApplicationInfo(appPackage, 0)).toString()
+                }.getOrDefault(appPackage)
+            }
+            add(stringResource(R.string.messages_rule_app, name))
+        }
         if (!keyword.isNullOrBlank()) add(stringResource(R.string.messages_rule_contains, keyword))
     }
     return if (parts.isEmpty()) stringResource(R.string.messages_rule_every_notification) else parts.joinToString(", ")
@@ -172,13 +184,44 @@ private fun NotificationRuleDialog(
                     }
                 }
                 Spacer(Modifier.height(8.dp))
-                OutlinedTextField(
-                    value = appPackage,
-                    onValueChange = { appPackage = it },
-                    label = { Text(stringResource(R.string.messages_app_package_label)) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
+                // Pick the app from a list (icon + name) instead of typing its package name.
+                var pickingApp by remember { mutableStateOf(false) }
+                val context = androidx.compose.ui.platform.LocalContext.current
+                val appName = remember(appPackage) {
+                    if (appPackage.isBlank()) "" else runCatching {
+                        val pm = context.packageManager
+                        pm.getApplicationLabel(pm.getApplicationInfo(appPackage, 0)).toString()
+                    }.getOrDefault(appPackage)
+                }
+                Box {
+                    OutlinedTextField(
+                        value = appName.ifBlank { stringResource(R.string.app_picker_any) },
+                        onValueChange = {},
+                        readOnly = true,
+                        label = { Text(stringResource(R.string.messages_app_label)) },
+                        trailingIcon = {
+                            if (appPackage.isNotBlank()) {
+                                IconButton(onClick = { appPackage = "" }) { Icon(Icons.Default.Close, stringResource(R.string.common_remove)) }
+                            } else {
+                                Icon(Icons.Default.Apps, null)
+                            }
+                        },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    // Transparent layer so a tap anywhere on the field opens the list.
+                    Box(
+                        Modifier.matchParentSize().padding(end = 48.dp)
+                            .clickable { pickingApp = true },
+                    )
+                }
+                if (pickingApp) {
+                    com.shortcutalter.app.ui.editor.AppPickerDialog(
+                        onPick = { appPackage = it; pickingApp = false },
+                        onDismiss = { pickingApp = false },
+                        returnPackage = true,
+                    )
+                }
                 Spacer(Modifier.height(8.dp))
                 OutlinedTextField(
                     value = keyword,

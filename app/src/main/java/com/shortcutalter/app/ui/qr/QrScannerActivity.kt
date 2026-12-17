@@ -89,11 +89,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.google.mlkit.vision.barcode.BarcodeScanning
-import com.google.mlkit.vision.barcode.common.Barcode
-import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
-import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import com.google.mlkit.vision.common.InputImage
+import com.journeyapps.barcodescanner.ScanContract
+import com.journeyapps.barcodescanner.ScanOptions
 import com.shortcutalter.app.R
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
 import com.shortcutalter.app.ShortcutAlterApp
 import com.shortcutalter.app.ui.theme.GlassCard
 import com.shortcutalter.app.ui.theme.ShortcutAlterTheme
@@ -105,8 +106,8 @@ import java.util.Date
 /**
  * QR and barcode scanner that works like a phone camera's: it recognises what the code holds
  * (link, Wi-Fi, contact, phone, SMS, e-mail, place, event, product, text) and offers the
- * matching action. Live scanning uses Google's code scanner, which runs in Play services and
- * needs no CAMERA permission; codes in a photo are read on-device with ML Kit.
+ * matching action. Live scanning uses the open-source ZXing scanner (no Play services needed,
+ * works on every device); codes in a photo are read on-device with ML Kit.
  */
 class QrScannerActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -141,15 +142,27 @@ private fun QrScannerScreen(autoStart: Boolean, onBack: () -> Unit) {
         items = history.load()
     }
 
+    val scanner = rememberLauncherForActivityResult(ScanContract()) { result ->
+        result.contents?.let(::found)
+    }
+    val scope = rememberCoroutineScope()
+    val gate = remember { (context.applicationContext as ShortcutAlterApp).container.permissionGate }
+
     fun scanLive() {
-        val activity = context as? ComponentActivity ?: return
-        val options = GmsBarcodeScannerOptions.Builder()
-            .setBarcodeFormats(Barcode.FORMAT_ALL_FORMATS)
-            .enableAutoZoom()
-            .build()
-        GmsBarcodeScanning.getClient(activity, options).startScan()
-            .addOnSuccessListener { code -> code.rawValue?.let(::found) }
-            .addOnFailureListener { toast(context, R.string.qr_scan_unavailable) }
+        scope.launch {
+            // Our own explanation first, then Android's camera dialog (Play disclosure rule).
+            val allowed = runCatching { gate.ensure("media.scan_qr") }.isSuccess
+            if (!allowed) { toast(context, R.string.qr_scan_unavailable); return@launch }
+            runCatching {
+                scanner.launch(
+                    ScanOptions()
+                        .setDesiredBarcodeFormats(ScanOptions.ALL_CODE_TYPES)
+                        .setPrompt(context.getString(R.string.qr_scan_prompt))
+                        .setBeepEnabled(false)
+                        .setOrientationLocked(false),
+                )
+            }.onFailure { toast(context, R.string.qr_scan_unavailable) }
+        }
     }
 
     val pickImage = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->

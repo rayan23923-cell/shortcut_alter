@@ -132,16 +132,6 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         val container = (application as ShortcutAlterApp).container
         container.disclosurePresenter = { kind -> showDisclosure(kind) }
-        container.permissionRequester = request@{ permission ->
-            // Play's prominent-disclosure rule: our own explanation first, and no system
-            // dialog at all if the user declines it.
-            val disclosure = PermissionDisclosure.forPermission(permission)
-            if (disclosure != null && !showDisclosure(disclosure)) return@request false
-            val channel = Channel<Boolean>()
-            pendingGrant = channel
-            requestPermission.launch(permission)
-            channel.receive()
-        }
         container.photoCaptureRequester = { outputUri: Uri ->
             val channel = Channel<Boolean>()
             pendingCapture = channel

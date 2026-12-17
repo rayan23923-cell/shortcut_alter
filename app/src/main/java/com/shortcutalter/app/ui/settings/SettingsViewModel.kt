@@ -111,6 +111,26 @@ class SettingsViewModel(
     var emergencyIncludeLocationEnabled by mutableStateOf(emergencySettingsStore.includeLocationEnabled)
         private set
     var emergencyPermissionsGranted by mutableStateOf(checkEmergencyPermissionsGranted())
+
+    /** Settings › Permissions: one row per kind of access (label res id to granted). */
+    var permissionStatus by mutableStateOf(computePermissionStatus())
+        private set
+
+    fun refreshPermissions() {
+        permissionStatus = computePermissionStatus()
+        emergencyPermissionsGranted = checkEmergencyPermissionsGranted()
+    }
+
+    fun grantAllPermissions() = viewModelScope.launch {
+        runCatching { permissionGate.ensureAll() }
+        refreshPermissions()
+    }
+
+    private fun computePermissionStatus(): List<Pair<Int, Boolean>> =
+        PlatformCapabilities.all.flatMap { it.permissions }.distinct()
+            .filter { com.shortcutalter.app.platform.permissions.PermissionGate.appliesOnThisDevice(it) }
+            .groupBy { com.shortcutalter.app.platform.permissions.PermissionGate.labelRes(it) }
+            .map { (label, perms) -> label to perms.all { permissionGate.isGranted(it) } }
         private set
 
     /** No request-and-result flow exists for this (special, Settings-only permission) —

@@ -75,12 +75,13 @@ class AppContainer(context: Context) {
 
     val permissionGate = PermissionGate(
         appContext = context,
-        request = { permission -> permissionRequester?.invoke(permission) ?: false },
+        request = { permissions -> permissionRequester?.invoke(permissions) },
         requestWriteSettings = { writeSettingsRequester?.invoke() ?: false },
     )
 
-    /** Set by MainActivity once its ActivityResultLauncher exists; nullable so core tests need no Activity. */
-    var permissionRequester: (suspend (String) -> Boolean)? = null
+    /** Optional in-app requester; when null, PermissionGate uses PermissionRequestActivity,
+     * which works from widgets, tiles and voice runs as well as from inside the app. */
+    var permissionRequester: (suspend (List<String>) -> Boolean)? = null
 
     /** Set by MainActivity once its ActivityResultLauncher exists; nullable so core tests need no Activity. */
     var writeSettingsRequester: (suspend () -> Boolean)? = null
