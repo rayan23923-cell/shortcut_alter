@@ -25,6 +25,8 @@ object GlassWidgets {
         GlassWidgetKind.HIJRI -> GlassHijriWidget::class.java
         GlassWidgetKind.PHOTO -> GlassPhotoWidget::class.java
         GlassWidgetKind.MEDIA -> GlassMediaWidget::class.java
+        GlassWidgetKind.APPS -> GlassAppsWidget::class.java
+        GlassWidgetKind.CONTACTS -> GlassContactsWidget::class.java
     }
 
     /** Which kind a placed widget id belongs to, or null if it isn't one of ours. */

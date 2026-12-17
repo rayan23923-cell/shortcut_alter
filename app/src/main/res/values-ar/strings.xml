@@ -820,4 +820,14 @@
     <string name="app_picker_pick">اختيار التطبيق</string>
     <string name="qr_scan_prompt">وجّه الكاميرا نحو رمز الكيوار أو الباركود</string>
     <string name="messages_app_label">التطبيق (اختياري)</string>
+    <string name="glass_widget_apps_name">تطبيقات زجاجية</string>
+    <string name="glass_widget_apps_desc">أربعة تطبيقات تختارها، كل واحد بضغطة.</string>
+    <string name="glass_widget_contacts_name">جهات اتصال زجاجية</string>
+    <string name="glass_widget_contacts_desc">أربعة أشخاص تختارهم: اضغط للاتصال.</string>
+    <string name="glass_config_apps">التطبيقات</string>
+    <string name="glass_config_contacts">جهات الاتصال</string>
+    <string name="glass_config_slot_empty">خانة فارغة %1$d</string>
+    <string name="glass_config_slot_clear">إفراغ</string>
+    <string name="glass_apps_empty">أضف تطبيقاً</string>
+    <string name="glass_contacts_empty">أضف</string>
 </resources>

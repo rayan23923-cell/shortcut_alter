@@ -358,6 +358,28 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/glass_widget_media" />
         </receiver>
+        <receiver
+            android:name=".widget.glass.GlassAppsWidget"
+            android:exported="false"
+            android:label="@string/glass_widget_apps_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_widget_apps" />
+        </receiver>
+        <receiver
+            android:name=".widget.glass.GlassContactsWidget"
+            android:exported="false"
+            android:label="@string/glass_widget_contacts_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_widget_contacts" />
+        </receiver>
         <!-- Gallery "Add": the launcher calls back here with the new widget id so the
              chosen design (layout + finish) is applied to it. -->
         <receiver android:name=".widget.glass.WidgetPinReceiver" android:exported="false" />

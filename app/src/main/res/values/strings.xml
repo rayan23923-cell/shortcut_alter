@@ -862,4 +862,14 @@
     <string name="app_picker_pick">Choose app</string>
     <string name="qr_scan_prompt">Point the camera at a QR code or barcode</string>
     <string name="messages_app_label">App (optional)</string>
+    <string name="glass_widget_apps_name">Glass Apps</string>
+    <string name="glass_widget_apps_desc">Four apps you choose, each one tap away.</string>
+    <string name="glass_widget_contacts_name">Glass Contacts</string>
+    <string name="glass_widget_contacts_desc">Four people you choose: tap to call.</string>
+    <string name="glass_config_apps">Apps</string>
+    <string name="glass_config_contacts">Contacts</string>
+    <string name="glass_config_slot_empty">Empty slot %1$d</string>
+    <string name="glass_config_slot_clear">Clear</string>
+    <string name="glass_apps_empty">Add app</string>
+    <string name="glass_contacts_empty">Add</string>
 </resources>

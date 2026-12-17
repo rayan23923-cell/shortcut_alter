@@ -44,6 +44,8 @@ class GlassQuoteWidget : GlassWidgetProvider(GlassWidgetKind.QUOTE)
 class GlassHijriWidget : GlassWidgetProvider(GlassWidgetKind.HIJRI)
 class GlassPhotoWidget : GlassWidgetProvider(GlassWidgetKind.PHOTO)
 class GlassMediaWidget : GlassWidgetProvider(GlassWidgetKind.MEDIA)
+class GlassAppsWidget : GlassWidgetProvider(GlassWidgetKind.APPS)
+class GlassContactsWidget : GlassWidgetProvider(GlassWidgetKind.CONTACTS)
 
 /**
  * Receives the launcher's "widget placed" callback from [GlassWidgets.requestPin] and

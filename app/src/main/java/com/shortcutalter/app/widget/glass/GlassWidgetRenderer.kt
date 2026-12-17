@@ -68,10 +68,12 @@ object GlassWidgetRenderer {
             GlassWidgetKind.HIJRI -> hijri(r)
             GlassWidgetKind.PHOTO -> photo(r)
             GlassWidgetKind.MEDIA -> media(r)
+            GlassWidgetKind.APPS -> apps(r)
+            GlassWidgetKind.CONTACTS -> contacts(r)
         }
         // Any widget (except the dock, whose slots are shortcuts already) can run a
         // shortcut when tapped instead of its default action.
-        if (!preview && kind != GlassWidgetKind.DOCK && config.tapShortcutId.isNotBlank()) {
+        if (!preview && kind !in SLOT_KINDS && config.tapShortcutId.isNotBlank()) {
             views.setOnClickPendingIntent(R.id.glass_root, runIntent(context, widgetId * DOCK_REQUEST_STRIDE + TAP_SLOT, config.tapShortcutId))
         }
         return views
@@ -427,6 +429,95 @@ object GlassWidgetRenderer {
         return views
     }
 
+    // ---- Apps & contacts (same 4-slot dock layouts) -------------------------------------
+
+    private fun apps(r: Ctx): RemoteViews {
+        val context = r.context
+        val style = r.style
+        val views = r.views(pick(listOf(R.layout.widget_glass_dock, R.layout.widget_g_dock_1), r.config.layout))
+        val pm = context.packageManager
+        dockSlots.forEachIndexed { index, slot ->
+            val pkg = r.config.appPackages.getOrNull(index)?.takeIf { it.isNotBlank() }
+            val launch = pkg?.let { runCatching { pm.getLaunchIntentForPackage(it) }.getOrNull() }
+            if (pkg != null && launch != null) {
+                val label = runCatching { pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString() }.getOrDefault(pkg)
+                val icon = runCatching { appIconBitmap(pm.getApplicationIcon(pkg)) }.getOrNull()
+                views.setViewVisibility(slot.glyph, View.GONE)
+                views.setViewVisibility(slot.icon, View.VISIBLE)
+                if (icon != null) views.setImageViewBitmap(slot.icon, icon)
+                // No tint on a real app icon.
+                views.setInt(slot.icon, "setColorFilter", 0)
+                views.setInt(slot.circle, "setImageAlpha", 0)
+                views.setTextViewText(slot.label, label)
+                launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
+                r.click(
+                    views, slot.root,
+                    PendingIntent.getActivity(context, r.widgetId * DOCK_REQUEST_STRIDE + index, launch, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE),
+                )
+            } else {
+                emptySlot(r, views, slot, R.string.glass_apps_empty)
+            }
+            views.setTextColor(slot.label, primaryText(style))
+        }
+        return views
+    }
+
+    private fun contacts(r: Ctx): RemoteViews {
+        val context = r.context
+        val style = r.style
+        val views = r.views(pick(listOf(R.layout.widget_glass_dock, R.layout.widget_g_dock_1), r.config.layout))
+        val canCall = androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.CALL_PHONE) ==
+            android.content.pm.PackageManager.PERMISSION_GRANTED
+        dockSlots.forEachIndexed { index, slot ->
+            val entry = r.config.contacts.getOrNull(index)?.takeIf { it.isNotBlank() }
+            val name = entry?.substringBefore(CONTACT_SEP).orEmpty()
+            val number = entry?.substringAfter(CONTACT_SEP, "").orEmpty()
+            if (number.isNotBlank()) {
+                val shown = name.ifBlank { number }
+                bindGlyph(views, slot.glyph, slot.icon, initials(shown), GlassPalette.TEXT_LIGHT)
+                views.setInt(slot.circle, "setColorFilter", CONTACT_COLORS[Math.floorMod(shown.hashCode(), CONTACT_COLORS.size)] or OPAQUE)
+                views.setInt(slot.circle, "setImageAlpha", 235)
+                views.setTextViewText(slot.label, shown.substringBefore(' '))
+                // Direct call when the phone permission is granted, otherwise the dialer.
+                val call = Intent(if (canCall) Intent.ACTION_CALL else Intent.ACTION_DIAL, Uri.parse("tel:" + Uri.encode(number)))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                r.click(
+                    views, slot.root,
+                    PendingIntent.getActivity(context, r.widgetId * DOCK_REQUEST_STRIDE + index, call, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE),
+                )
+            } else {
+                emptySlot(r, views, slot, R.string.glass_contacts_empty)
+            }
+            views.setTextColor(slot.label, primaryText(style))
+        }
+        return views
+    }
+
+    private fun emptySlot(r: Ctx, views: RemoteViews, slot: DockSlot, label: Int) {
+        bindGlyph(views, slot.glyph, slot.icon, "ic:add", primaryText(r.style))
+        views.setTextViewText(slot.label, r.context.getString(label))
+        views.setInt(slot.circle, "setColorFilter", r.style.tint or OPAQUE)
+        views.setInt(slot.circle, "setImageAlpha", 60)
+        r.click(views, slot.root, configureIntent(r.context, r.widgetId))
+    }
+
+    private fun initials(name: String): String {
+        val parts = name.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
+        val first = parts.firstOrNull()?.firstOrNull { it.isLetterOrDigit() } ?: return "?"
+        val second = parts.getOrNull(1)?.firstOrNull { it.isLetterOrDigit() }
+        // Arabic letters don't join across a gap, so one letter reads better there.
+        return if (second != null && first.code < 0x0600) "$first$second".uppercase() else first.uppercase()
+    }
+
+    private fun appIconBitmap(drawable: android.graphics.drawable.Drawable): android.graphics.Bitmap {
+        val size = 96
+        val bitmap = android.graphics.Bitmap.createBitmap(size, size, android.graphics.Bitmap.Config.ARGB_8888)
+        val canvas = android.graphics.Canvas(bitmap)
+        drawable.setBounds(0, 0, size, size)
+        drawable.draw(canvas)
+        return bitmap
+    }
+
     // ---- Notes -------------------------------------------------------------------------
 
     private fun note(r: Ctx): RemoteViews {
@@ -690,6 +781,9 @@ object GlassWidgetRenderer {
         date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(Locale.getDefault()))
 
     private const val OPAQUE = 0xFF000000.toInt()
+    const val CONTACT_SEP = "\u001F"
+    private val SLOT_KINDS = setOf(GlassWidgetKind.DOCK, GlassWidgetKind.APPS, GlassWidgetKind.CONTACTS)
+    private val CONTACT_COLORS = intArrayOf(0x6F8FAF, 0x7E9F86, 0xB98A6E, 0x8F7F9F, 0x5F9A9A, 0xB07C86, 0xB7A06A)
     private const val PROGRESS_MAX = 1000
     private const val DOCK_REQUEST_STRIDE = 16
     private const val TAP_SLOT = 15

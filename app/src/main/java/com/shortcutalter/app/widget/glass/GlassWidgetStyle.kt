@@ -21,6 +21,8 @@ enum class GlassWidgetKind(val layoutCount: Int) {
     HIJRI(4),
     PHOTO(1),
     MEDIA(2),
+    APPS(2),
+    CONTACTS(2),
 }
 
 /**
@@ -114,6 +116,10 @@ data class GlassWidgetConfig(
     val photoPath: String = "",
     /** DATE/HIJRI calligraphy layouts: a [WidgetFonts] key. */
     val fontKey: String = WidgetFonts.DEFAULT_KEY,
+    /** APPS: up to [DOCK_SLOTS] package names, "" for an empty slot. */
+    val appPackages: List<String> = emptyList(),
+    /** CONTACTS: up to [DOCK_SLOTS] "name\u001Fnumber" entries, "" for an empty slot. */
+    val contacts: List<String> = emptyList(),
 ) {
     companion object {
         const val DOCK_SLOTS = 4

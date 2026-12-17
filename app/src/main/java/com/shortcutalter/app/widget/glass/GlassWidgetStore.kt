@@ -32,6 +32,8 @@ class GlassWidgetStore(context: Context) {
             prayerMethod = prefs.getString(p + "method", d.prayerMethod) ?: d.prayerMethod,
             photoPath = prefs.getString(p + "photo", "").orEmpty(),
             fontKey = prefs.getString(p + "font", null) ?: WidgetFonts.DEFAULT_KEY,
+            appPackages = prefs.getString(p + "apps", null)?.split(SEPARATOR) ?: emptyList(),
+            contacts = prefs.getString(p + "contacts", null)?.split(SEPARATOR) ?: emptyList(),
         )
     }
 
@@ -53,6 +55,8 @@ class GlassWidgetStore(context: Context) {
             putString(p + "method", config.prayerMethod)
             putString(p + "photo", config.photoPath)
             putString(p + "font", config.fontKey)
+            putString(p + "apps", config.appPackages.joinToString(SEPARATOR))
+            putString(p + "contacts", config.contacts.joinToString(SEPARATOR))
         }.apply()
     }
 

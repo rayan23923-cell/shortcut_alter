@@ -72,11 +72,13 @@ fun GlassWidgetKind.nameRes(): Int = when (this) {
     GlassWidgetKind.HIJRI -> R.string.glass_widget_hijri_name
     GlassWidgetKind.PHOTO -> R.string.glass_widget_photo_name
     GlassWidgetKind.MEDIA -> R.string.glass_widget_media_name
+    GlassWidgetKind.APPS -> R.string.glass_widget_apps_name
+    GlassWidgetKind.CONTACTS -> R.string.glass_widget_contacts_name
 }
 
 /** Wide designs take the full row in the gallery; the rest sit two per row. */
 private fun WidgetDesign.wide(): Boolean = when (kind) {
-    GlassWidgetKind.PROGRESS, GlassWidgetKind.DOCK, GlassWidgetKind.QUOTE, GlassWidgetKind.MEDIA, GlassWidgetKind.NOTE -> true
+    GlassWidgetKind.PROGRESS, GlassWidgetKind.DOCK, GlassWidgetKind.QUOTE, GlassWidgetKind.MEDIA, GlassWidgetKind.NOTE, GlassWidgetKind.APPS, GlassWidgetKind.CONTACTS -> true
     GlassWidgetKind.PRAYER -> layout != 1
     GlassWidgetKind.DATE -> layout in 2..6
     GlassWidgetKind.HIJRI -> layout >= 1
@@ -92,7 +94,7 @@ fun previewHeight(kind: GlassWidgetKind, layout: Int): Dp = when (kind) {
     GlassWidgetKind.PROGRESS -> if (layout == 0) 230.dp else 170.dp
     GlassWidgetKind.SYSTEM -> if (layout == 0) 190.dp else 130.dp
     GlassWidgetKind.COUNTDOWN -> if (layout == 0) 170.dp else 120.dp
-    GlassWidgetKind.DOCK -> 110.dp
+    GlassWidgetKind.DOCK, GlassWidgetKind.APPS, GlassWidgetKind.CONTACTS -> 110.dp
     GlassWidgetKind.NOTE -> 150.dp
     GlassWidgetKind.PRAYER -> when (layout) { 0 -> 250.dp; 1 -> 190.dp; else -> 130.dp }
     GlassWidgetKind.QIBLA -> if (layout == 0) 190.dp else 120.dp

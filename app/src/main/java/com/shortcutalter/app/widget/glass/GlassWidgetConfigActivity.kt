@@ -4,6 +4,8 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetManager.INVALID_APPWIDGET_ID
 import android.content.Intent
 import android.os.Bundle
+import androidx.core.graphics.drawable.toBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -248,7 +250,11 @@ private fun GlassWidgetCustomizer(
             if (kind == GlassWidgetKind.COUNTDOWN) {
                 item { CountdownSection(config) { config = it } }
             }
-            if (kind == GlassWidgetKind.DOCK) {
+            if (kind == GlassWidgetKind.APPS) {
+                item { AppsSection(config) { config = it } }
+            } else if (kind == GlassWidgetKind.CONTACTS) {
+                item { ContactsSection(config) { config = it } }
+            } else if (kind == GlassWidgetKind.DOCK) {
                 item { DockSection(config, shortcuts) { config = it } }
             } else {
                 item { TapSection(config, shortcuts) { config = it } }
@@ -461,6 +467,119 @@ private fun DockSection(config: GlassWidgetConfig, shortcuts: List<Shortcut>, on
             },
             confirmButton = { TextButton(onClick = { pickingSlot = null }) { Text(stringResource(R.string.common_cancel)) } },
         )
+    }
+}
+
+@Composable
+private fun SlotRow(index: Int, title: String?, leading: @Composable () -> Unit, onClick: () -> Unit, onClear: () -> Unit) {
+    ListItem(
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        leadingContent = leading,
+        headlineContent = { Text(title ?: stringResource(R.string.glass_config_slot_empty, index + 1)) },
+        trailingContent = if (title != null) {
+            { TextButton(onClick = onClear) { Text(stringResource(R.string.glass_config_slot_clear)) } }
+        } else {
+            null
+        },
+        modifier = Modifier.clip(MaterialTheme.shapes.medium).clickable(onClick = onClick),
+    )
+}
+
+/** APPS: pick up to four launchable apps (icon + name list, no package typing). */
+@Composable
+private fun AppsSection(config: GlassWidgetConfig, onChange: (GlassWidgetConfig) -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var pickingSlot by remember { mutableStateOf<Int?>(null) }
+    val slots = List(GlassWidgetConfig.DOCK_SLOTS) { config.appPackages.getOrNull(it).orEmpty() }
+    fun set(slot: Int, value: String) = onChange(config.copy(appPackages = slots.toMutableList().also { it[slot] = value }))
+    Section(stringResource(R.string.glass_config_apps)) {
+        slots.forEachIndexed { index, pkg ->
+            val pm = context.packageManager
+            val label = remember(pkg) {
+                if (pkg.isBlank()) null else runCatching { pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString() }.getOrNull()
+            }
+            val icon = remember(pkg) {
+                if (pkg.isBlank()) null else runCatching {
+                    pm.getApplicationIcon(pkg).toBitmap(96, 96).asImageBitmap()
+                }.getOrNull()
+            }
+            SlotRow(
+                index, label,
+                leading = {
+                    if (icon != null) androidx.compose.foundation.Image(icon, null, Modifier.size(36.dp))
+                    else Text("+", style = MaterialTheme.typography.titleLarge, modifier = Modifier.width(36.dp))
+                },
+                onClick = { pickingSlot = index },
+                onClear = { set(index, "") },
+            )
+        }
+    }
+    pickingSlot?.let { slot ->
+        com.shortcutalter.app.ui.editor.AppPickerDialog(
+            onPick = { set(slot, it); pickingSlot = null },
+            onDismiss = { pickingSlot = null },
+            returnPackage = true,
+        )
+    }
+}
+
+/**
+ * CONTACTS: pick up to four people from the system contact picker. Picking a phone row
+ * grants read access to just that row, so no contacts permission is needed; the name and
+ * number are kept with the widget.
+ */
+@Composable
+private fun ContactsSection(config: GlassWidgetConfig, onChange: (GlassWidgetConfig) -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var pickingSlot by remember { mutableStateOf<Int?>(null) }
+    val slots = List(GlassWidgetConfig.DOCK_SLOTS) { config.contacts.getOrNull(it).orEmpty() }
+    fun set(slot: Int, value: String) = onChange(config.copy(contacts = slots.toMutableList().also { it[slot] = value }))
+    val picker = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult(),
+    ) { result ->
+        val slot = pickingSlot
+        pickingSlot = null
+        val uri = result.data?.data ?: return@rememberLauncherForActivityResult
+        if (slot == null) return@rememberLauncherForActivityResult
+        runCatching {
+            context.contentResolver.query(
+                uri,
+                arrayOf(
+                    android.provider.ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME,
+                    android.provider.ContactsContract.CommonDataKinds.Phone.NUMBER,
+                ),
+                null, null, null,
+            )?.use { c ->
+                if (c.moveToFirst()) {
+                    val name = c.getString(0).orEmpty().replace(GlassWidgetRenderer.CONTACT_SEP, " ").replace("|", " ")
+                    val number = c.getString(1).orEmpty().replace("|", "")
+                    if (number.isNotBlank()) set(slot, name + GlassWidgetRenderer.CONTACT_SEP + number)
+                }
+            }
+        }
+    }
+    Section(stringResource(R.string.glass_config_contacts)) {
+        slots.forEachIndexed { index, entry ->
+            val name = entry.substringBefore(GlassWidgetRenderer.CONTACT_SEP).takeIf { entry.isNotBlank() }
+            SlotRow(
+                index, name?.ifBlank { entry.substringAfter(GlassWidgetRenderer.CONTACT_SEP) },
+                leading = {
+                    Box(
+                        Modifier.size(36.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(name?.firstOrNull()?.toString() ?: "+", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                    }
+                },
+                onClick = {
+                    pickingSlot = index
+                    runCatching {
+                        picker.launch(Intent(Intent.ACTION_PICK, android.provider.ContactsContract.CommonDataKinds.Phone.CONTENT_URI))
+                    }.onFailure { pickingSlot = null }
+                },
+                onClear = { set(index, "") },
+            )
+        }
     }
 }
 
