@@ -323,8 +323,8 @@
     <string name="enum_tts_gender_male">Male</string>
     <string name="enum_tts_gender_female">Female</string>
     <string name="enum_theme_auto">Automatic</string>
-    <string name="enum_theme_light">Light</string>
-    <string name="enum_theme_dark">Dark</string>
+    <string name="enum_theme_light">Aurora light</string>
+    <string name="enum_theme_dark">Aurora dark</string>
 
     <!-- i18n: MoreScreen chrome. -->
     <string name="more_title">More</string>
@@ -669,4 +669,10 @@
     <string name="store_added_toast">“%s” added to your shortcuts</string>
     <string name="store_no_results">No shortcuts match your search.</string>
     <string name="enum_theme_midnight">Midnight</string>
+    <string name="enum_theme_paper">Paper</string>
+    <string name="enum_theme_sand">Sand</string>
+    <string name="enum_theme_graphite">Graphite</string>
+    <string name="enum_theme_forest">Forest</string>
+    <string name="enum_theme_ocean">Ocean</string>
+    <string name="enum_theme_rose">Rose</string>
 </resources>

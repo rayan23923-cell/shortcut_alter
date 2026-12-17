@@ -7,6 +7,8 @@ blocks before anything is written. Run from the repo root:
     python3 tools/store/generate_catalog.py
 """
 import json, os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from emoji_icons import EMAP
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, "app/src/main/assets/store/catalog.json")
@@ -38,6 +40,25 @@ CATS = [
     ("safety", "الطوارئ والأمان", "Safety", "0xFFFF453A"),
 ]
 CAT_COLOR = {c[0]: c[3] for c in CATS}
+CAT_ICON = {"daily": "bolt", "time": "alarm", "faith": "mosque", "weather": "partly_cloudy_day", "travel": "map",
+            "comm": "chat", "apps": "smartphone", "web": "search", "text": "translate", "media": "photo_camera",
+            "math": "calculate", "health": "favorite", "work": "work", "study": "school", "fun": "casino",
+            "dev": "code", "files": "folder", "safety": "sos"}
+
+# A restrained, desaturated palette (no neon, no purple-to-blue gradients). Items in a
+# category walk through it from a different starting point, so neighbours differ
+# without the screen turning into a rainbow.
+PALETTE = ["0xFF6F8FAF", "0xFF7E9F86", "0xFFB98A6E", "0xFFB7A06A", "0xFF8F7F9F", "0xFF5F9A9A", "0xFFB07C86", "0xFF8A8F98"]
+
+# Emoji and pictographs: stripped from every shipped string so the UI uses icons only.
+EMOJI_RE = re.compile("[\U0001F000-\U0001FAFF\u2600-\u27BF\u2B00-\u2BFF\uFE0F\u200D\u20E3\u23E9-\u23FA\u231A\u231B\u24C2\u2934\u2935\u3030\u303D\u3297\u3299]")
+
+def clean(v):
+    if isinstance(v, dict):
+        return {k: clean(x) for k, x in v.items()}
+    if isinstance(v, str):
+        return re.sub(r"[ \t]{2,}", " ", EMOJI_RE.sub("", v)).strip(" ") if EMOJI_RE.search(v) else v
+    return v
 
 ITEMS = []
 
@@ -199,7 +220,7 @@ add("ramadan_suhoor", "faith", "منبّه السحور", "Suhoor alarm", "من�
 # ---------------------------------------------------------------- weather
 WEATHER_SHOW = [S("weather.current", latitude="{{lat}}", longitude="{{lon}}"), setv("w"), get("{{w}}", "temperature"), setv("tt"), get("{{w}}", "condition"), setv("cc"), get("{{w}}", "humidity"), setv("hh"), get("{{w}}", "wind_speed"), setv("ww")]
 add("weather_here", "weather", "الطقس الآن", "Weather now", "درجة الحرارة والحالة لموقعك الحالي.", "Current weather where you are.", "🌤️",
-    LOCATE + WEATHER_SHOW + [show("🌡️ {{tt}}°\n{{cc}}\n💧 {{hh}}٪  💨 {{ww}} كم/س", "🌡️ {{tt}}°\n{{cc}}\n💧 {{hh}}%  💨 {{ww}} km/h")])
+    LOCATE + WEATHER_SHOW + [show("الحرارة {{tt}}°\n{{cc}}\nالرطوبة {{hh}}٪ · الرياح {{ww}} كم/س", "Temperature {{tt}}°\n{{cc}}\nHumidity {{hh}}% · Wind {{ww}} km/h")])
 add("weather_speak", "weather", "قل لي الطقس", "Tell me the weather", "ينطق درجة الحرارة الحالية.", "Speaks the current temperature.", "🗣️",
     LOCATE + WEATHER_SHOW + [S("media.speak_text", text=L("درجة الحرارة {{tt}} درجة", "It's {{tt}} degrees"))])
 add("umbrella", "weather", "هل أحتاج مظلة؟", "Do I need an umbrella?", "يتحقق إن كانت الحالة ممطرة.", "Checks if it's raining.", "☂️",
@@ -678,10 +699,21 @@ if __name__ == "__main__":
     for it in ITEMS:
         if not it["desc"]["ar"]:
             it["desc"] = L("اختصار جاهز، أضفه وعدّله كما تريد.", "Ready-made shortcut; add it and tweak as you like.")
+    seen = {}
+    for it in ITEMS:
+        icon = EMAP.get(it["glyph"])
+        if icon is None:
+            print("no icon for", it["id"], it["glyph"]); sys.exit(1)
+        it["glyph"] = "ic:" + icon
+        n = seen.get(it["cat"], 0); seen[it["cat"]] = n + 1
+        it["color"] = PALETTE[(list(CAT_ICON).index(it["cat"]) + n) % len(PALETTE)]
+        it["name"] = clean(it["name"]); it["desc"] = clean(it["desc"])
+        for st in it["steps"]:
+            st["p"] = {k: clean(v) for k, v in st["p"].items()}
     counts = {}
     for it in ITEMS:
         counts[it["cat"]] = counts.get(it["cat"], 0) + 1
-    data = {"version": 1, "categories": [{"id": c[0], "name": L(c[1], c[2]), "color": c[3]} for c in CATS], "items": ITEMS}
+    data = {"version": 1, "categories": [{"id": c[0], "name": L(c[1], c[2]), "color": c[3], "icon": "ic:" + CAT_ICON[c[0]]} for c in CATS], "items": ITEMS}
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))

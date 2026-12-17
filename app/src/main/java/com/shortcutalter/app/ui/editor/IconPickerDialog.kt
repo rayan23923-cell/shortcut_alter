@@ -28,6 +28,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.shortcutalter.app.R
+import com.shortcutalter.app.ui.GlyphBadge
+import com.shortcutalter.app.ui.icons.GlyphIcon
+import com.shortcutalter.app.ui.icons.ShortcutIcons
 
 /**
  * The curated glyph set + color palette a shortcut's icon can be customized from — the
@@ -35,15 +38,13 @@ import com.shortcutalter.app.R
  * fixed (not system-emoji-picker-backed) glyph set since there's no equivalent API to
  * hook into on Android.
  */
-private val GLYPHS = listOf(
-    "⚡", "⭐", "❤️", "🔥", "🚀", "🎵", "📷", "📱", "💡", "🔔",
-    "☎️", "✉️", "📍", "🌤️", "⏰", "🔒", "🏠", "🚗", "☕", "🎮",
-    "📝", "📅", "🔍", "✈️", "🎬", "💰", "🛠️", "🌙", "☀️", "🎯",
-)
+/** Icons are bundled Material Symbols (see [ShortcutIcons]); colours are a muted,
+ * hand-tuned set that reads well on both light and dark glass. */
+private val GLYPHS = ShortcutIcons.pickerNames.map(ShortcutIcons::glyph)
 
 private val COLORS = listOf(
-    0xFF5E5CE6, 0xFFFF453A, 0xFFFF9F0A, 0xFFFFD60A, 0xFF32D74B,
-    0xFF64D2FF, 0xFF0A84FF, 0xFFBF5AF2, 0xFFFF375F, 0xFF8E8E93,
+    0xFF6F8FAF, 0xFF5F9A9A, 0xFF7E9F86, 0xFFB7A06A, 0xFFB98A6E,
+    0xFFB07C86, 0xFF8F7F9F, 0xFF4F6D8F, 0xFFC26B5A, 0xFF8A8F98,
 )
 
 @Composable
@@ -66,11 +67,8 @@ fun IconPickerDialog(
                         .padding(bottom = 16.dp)
                         .size(64.dp)
                         .align(Alignment.CenterHorizontally)
-                        .clip(CircleShape)
-                        .background(Color(color)),
-                    contentAlignment = Alignment.Center,
                 ) {
-                    Text(glyph, style = MaterialTheme.typography.headlineMedium)
+                    GlyphBadge(glyph, Color(color), 64.dp)
                 }
 
                 Text(stringResource(R.string.icon_picker_color), style = MaterialTheme.typography.labelLarge)
@@ -95,7 +93,7 @@ fun IconPickerDialog(
                 }
 
                 Text(stringResource(R.string.icon_picker_icon), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 12.dp))
-                LazyVerticalGrid(columns = GridCells.Fixed(6), modifier = Modifier.height(180.dp)) {
+                LazyVerticalGrid(columns = GridCells.Fixed(6), modifier = Modifier.height(220.dp)) {
                     items(GLYPHS) { g ->
                         Box(
                             modifier = Modifier
@@ -106,7 +104,7 @@ fun IconPickerDialog(
                                 .clickable { glyph = g },
                             contentAlignment = Alignment.Center,
                         ) {
-                            Text(g, style = MaterialTheme.typography.titleLarge)
+                            GlyphIcon(g, MaterialTheme.colorScheme.onSurface, 22.dp)
                         }
                     }
                 }

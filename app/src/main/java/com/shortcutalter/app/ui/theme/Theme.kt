@@ -70,30 +70,6 @@ private val LightColors = lightColorScheme(
     outlineVariant = Color(0xFF16142B).copy(alpha = 0.10f),
 )
 
-/** Neutral greys for [AppThemeMode.MIDNIGHT]; same transparency rules as [DarkColors]. */
-private val MidnightColors = darkColorScheme(
-    primary = MidnightGlass.accent,
-    onPrimary = Color.White,
-    primaryContainer = Color(0xFF1C2B40),
-    onPrimaryContainer = Color(0xFFD6E6FF),
-    secondary = Color(0xFFB0B0B5),
-    onSecondary = Color(0xFF151515),
-    tertiary = Color(0xFF8E8E93),
-    background = Color.Transparent,
-    onBackground = Color(0xFFEDEDED),
-    surface = Color.Transparent,
-    onSurface = Color(0xFFEDEDED),
-    onSurfaceVariant = Color(0xFF9A9A9F),
-    surfaceVariant = Color.White.copy(alpha = 0.06f),
-    surfaceContainerLowest = Color(0xFF0A0A0A),
-    surfaceContainerLow = Color(0xFF141414),
-    surfaceContainer = Color(0xFF1A1A1A),
-    surfaceContainerHigh = Color(0xFF1F1F1F),
-    surfaceContainerHighest = Color.White.copy(alpha = 0.06f),
-    outline = Color.White.copy(alpha = 0.20f),
-    outlineVariant = Color.White.copy(alpha = 0.10f),
-)
-
 private val GlassShapes = Shapes(
     extraSmall = RoundedCornerShape(10.dp),
     small = RoundedCornerShape(14.dp),
@@ -112,13 +88,8 @@ fun ShortcutAlterTheme(
     backdrop: Boolean = true,
     content: @Composable () -> Unit,
 ) {
-    val systemDark = isSystemInDarkTheme()
-    val (glass, colors) = when (mode) {
-        AppThemeMode.AUTO -> if (systemDark) DarkGlass to DarkColors else LightGlass to LightColors
-        AppThemeMode.LIGHT -> LightGlass to LightColors
-        AppThemeMode.DARK -> DarkGlass to DarkColors
-        AppThemeMode.MIDNIGHT -> MidnightGlass to MidnightColors
-    }
+    val (glass, scheme) = paletteFor(mode, isSystemInDarkTheme())
+    val colors = scheme ?: if (glass.isDark) DarkColors else LightColors
     CompositionLocalProvider(LocalGlass provides glass) {
         MaterialTheme(
             colorScheme = colors,

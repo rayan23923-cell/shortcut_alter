@@ -13,8 +13,10 @@ import android.os.Environment
 import android.os.StatFs
 import android.provider.AlarmClock
 import android.text.format.Formatter
+import android.view.View
 import android.widget.RemoteViews
 import com.shortcutalter.app.R
+import com.shortcutalter.app.ui.icons.ShortcutIcons
 import com.shortcutalter.app.ShortcutAlterApp
 import com.shortcutalter.app.widget.RunShortcutActivity
 import java.time.LocalDate
@@ -163,7 +165,7 @@ object GlassWidgetRenderer {
         val title = config.countdownTitle.ifBlank { context.getString(R.string.glass_countdown_default_title) }
 
         views.setTextViewText(R.id.countdown_title, title)
-        views.setTextViewText(R.id.countdown_days, if (days == 0L) "🎉" else kotlin.math.abs(days).toString())
+        views.setTextViewText(R.id.countdown_days, kotlin.math.abs(days).toString())
         views.setTextViewText(
             R.id.countdown_caption,
             context.getString(
@@ -184,13 +186,30 @@ object GlassWidgetRenderer {
     // ---- Dock --------------------------------------------------------------------------
 
     private val dockSlots = listOf(
-        DockSlot(R.id.dock_slot_0, R.id.dock_circle_0, R.id.dock_glyph_0, R.id.dock_label_0),
-        DockSlot(R.id.dock_slot_1, R.id.dock_circle_1, R.id.dock_glyph_1, R.id.dock_label_1),
-        DockSlot(R.id.dock_slot_2, R.id.dock_circle_2, R.id.dock_glyph_2, R.id.dock_label_2),
-        DockSlot(R.id.dock_slot_3, R.id.dock_circle_3, R.id.dock_glyph_3, R.id.dock_label_3),
+        DockSlot(R.id.dock_slot_0, R.id.dock_circle_0, R.id.dock_glyph_0, R.id.dock_icon_0, R.id.dock_label_0),
+        DockSlot(R.id.dock_slot_1, R.id.dock_circle_1, R.id.dock_glyph_1, R.id.dock_icon_1, R.id.dock_label_1),
+        DockSlot(R.id.dock_slot_2, R.id.dock_circle_2, R.id.dock_glyph_2, R.id.dock_icon_2, R.id.dock_label_2),
+        DockSlot(R.id.dock_slot_3, R.id.dock_circle_3, R.id.dock_glyph_3, R.id.dock_icon_3, R.id.dock_label_3),
     )
 
-    private data class DockSlot(val root: Int, val circle: Int, val glyph: Int, val label: Int)
+    private data class DockSlot(val root: Int, val circle: Int, val glyph: Int, val icon: Int, val label: Int)
+
+    /** Shows an `ic:` glyph as its bundled vector in [iconId] (tinted [color]), or a
+     * legacy emoji/text glyph in [textId] — whichever applies, hiding the other. */
+    fun bindGlyph(views: RemoteViews, textId: Int, iconId: Int, glyph: String, color: Int) {
+        val res = ShortcutIcons.drawableFor(glyph)
+        if (res != null) {
+            views.setViewVisibility(textId, View.GONE)
+            views.setViewVisibility(iconId, View.VISIBLE)
+            views.setImageViewResource(iconId, res)
+            views.setInt(iconId, "setColorFilter", color)
+        } else {
+            views.setViewVisibility(iconId, View.GONE)
+            views.setViewVisibility(textId, View.VISIBLE)
+            views.setTextViewText(textId, glyph)
+            views.setTextColor(textId, color)
+        }
+    }
 
     private fun dock(context: Context, widgetId: Int, config: GlassWidgetConfig): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_glass_dock)
@@ -201,19 +220,18 @@ object GlassWidgetRenderer {
         dockSlots.forEachIndexed { index, slot ->
             val shortcut = config.dockShortcutIds.getOrNull(index)?.takeIf { it.isNotBlank() }?.let { repository.get(it) }
             if (shortcut != null) {
-                views.setTextViewText(slot.glyph, shortcut.glyph)
+                bindGlyph(views, slot.glyph, slot.icon, shortcut.glyph, primaryText(style))
                 views.setTextViewText(slot.label, shortcut.name)
                 views.setInt(slot.circle, "setColorFilter", shortcut.color.toInt() or OPAQUE)
                 views.setInt(slot.circle, "setImageAlpha", 230)
                 views.setOnClickPendingIntent(slot.root, runIntent(context, widgetId * DOCK_REQUEST_STRIDE + index, shortcut.id))
             } else {
-                views.setTextViewText(slot.glyph, "+")
+                bindGlyph(views, slot.glyph, slot.icon, "ic:add", primaryText(style))
                 views.setTextViewText(slot.label, context.getString(R.string.glass_dock_empty))
                 views.setInt(slot.circle, "setColorFilter", style.tint or OPAQUE)
                 views.setInt(slot.circle, "setImageAlpha", 60)
                 views.setOnClickPendingIntent(slot.root, configureIntent(context, widgetId))
             }
-            views.setTextColor(slot.glyph, primaryText(style))
             views.setTextColor(slot.label, primaryText(style))
         }
         return views

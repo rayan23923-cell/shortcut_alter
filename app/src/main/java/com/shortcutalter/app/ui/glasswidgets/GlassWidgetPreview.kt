@@ -1,5 +1,8 @@
 package com.shortcutalter.app.ui.glasswidgets
 
+import com.shortcutalter.app.ui.icons.GlyphIcon
+import com.shortcutalter.app.ui.icons.ShortcutIcons
+
 import android.content.Context
 import android.os.BatteryManager
 import android.os.Environment
@@ -228,7 +231,7 @@ private fun BoxScope.CountdownContent(config: GlassWidgetConfig) {
             config.countdownTitle.ifBlank { stringResource(R.string.glass_countdown_default_title) },
             color = primary(style), fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
-        Text(if (days == 0L) "🎉" else kotlin.math.abs(days).toString(), color = Color(style.accent), fontSize = 48.sp, fontWeight = FontWeight.Light)
+        Text(kotlin.math.abs(days).toString(), color = Color(style.accent), fontSize = 48.sp, fontWeight = FontWeight.Light)
         Text(
             stringResource(
                 when {
@@ -251,7 +254,7 @@ private fun DockContent(config: GlassWidgetConfig, shortcuts: List<Shortcut>) {
             val shortcut = config.dockShortcutIds.getOrNull(index)?.let { id -> shortcuts.find { it.id == id } }
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(64.dp)) {
                 GlyphBubble(
-                    glyph = shortcut?.glyph ?: "+",
+                    glyph = shortcut?.glyph ?: "ic:add",
                     color = if (shortcut != null) Color(shortcut.color) else Color(style.tint).copy(alpha = 0.25f),
                     textColor = primary(style),
                 )
@@ -268,7 +271,7 @@ private fun DockContent(config: GlassWidgetConfig, shortcuts: List<Shortcut>) {
 @Composable
 private fun ShortcutContent(style: GlassWidgetStyle, shortcut: Shortcut?) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        GlyphBubble(shortcut?.glyph ?: "⚡", Color(shortcut?.color ?: 0xFF5E5CE6), primary(style), size = 36)
+        GlyphBubble(shortcut?.glyph ?: ShortcutIcons.DEFAULT, Color(shortcut?.color ?: 0xFF6F8FAF), primary(style), size = 36)
         Spacer(Modifier.width(10.dp))
         Text(
             shortcut?.name ?: stringResource(R.string.widget_tap_to_set_up),
@@ -288,7 +291,7 @@ fun GlyphBubble(glyph: String, color: Color, textColor: Color = Color.White, siz
             .border(1.dp, Color.White.copy(alpha = 0.4f), CircleShape),
         contentAlignment = Alignment.Center,
     ) {
-        Text(glyph, color = textColor, fontSize = (size * 0.42f).sp)
+        GlyphIcon(glyph, textColor, (size * 0.5f).dp)
     }
 }
 

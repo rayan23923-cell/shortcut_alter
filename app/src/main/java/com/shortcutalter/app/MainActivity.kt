@@ -24,6 +24,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shortcutalter.app.ui.nav.ShortcutAlterNavGraph
 import com.shortcutalter.app.trigger.AppThemeMode
 import com.shortcutalter.app.ui.theme.ShortcutAlterTheme
+import com.shortcutalter.app.ui.theme.glassFor
 import com.shortcutalter.app.widget.glass.GlassWidgets
 import com.shortcutalter.app.widget.HeadlessUserInteraction
 import com.shortcutalter.core.engine.Value
@@ -217,12 +218,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             val themeMode by container.themeStore.mode.collectAsStateWithLifecycle()
             val systemDark = isSystemInDarkTheme()
-            val dark = when (themeMode) {
-                AppThemeMode.AUTO -> systemDark
-                AppThemeMode.LIGHT -> false
-                AppThemeMode.DARK -> true
-                AppThemeMode.MIDNIGHT -> true
-            }
+            val dark = glassFor(themeMode, systemDark).isDark
             // Glass redesign: the aurora backdrop runs edge to edge, under transparent
             // system bars whose icon colour follows the app's own light/dark choice (not
             // only the system's), so a forced-dark app never gets dark-on-dark status icons.

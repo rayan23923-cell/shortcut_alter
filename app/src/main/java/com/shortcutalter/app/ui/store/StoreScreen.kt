@@ -69,6 +69,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shortcutalter.app.R
+import com.shortcutalter.app.ui.GlyphBadge
+import com.shortcutalter.app.ui.icons.GlyphIcon
+import androidx.compose.foundation.border
 import com.shortcutalter.app.data.ShortcutRepository
 import com.shortcutalter.app.i18n.localizedTitle
 import com.shortcutalter.app.ui.theme.LocalGlass
@@ -166,10 +169,10 @@ fun StoreScreen(
             item(span = { GridItemSpan(maxLineSpan) }) {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     item {
-                        CategoryChip(stringResource(R.string.store_all), data.items.size, Color(0xFF8F7BFF), category == null) { category = null }
+                        CategoryChip(stringResource(R.string.store_all), data.items.size, "ic:grid_view", category == null) { category = null }
                     }
                     items(data.categories, key = { it.id }) { c ->
-                        CategoryChip(c.name.get(arabic), data.itemsIn(c.id).size, Color(c.color), category == c.id) {
+                        CategoryChip(c.name.get(arabic), data.itemsIn(c.id).size, c.icon, category == c.id) {
                             category = if (category == c.id) null else c.id
                         }
                     }
@@ -230,18 +233,20 @@ private fun SearchField(value: String, onChange: (String) -> Unit) {
 }
 
 @Composable
-private fun CategoryChip(label: String, count: Int, tint: Color, selected: Boolean, onClick: () -> Unit) {
+private fun CategoryChip(label: String, count: Int, icon: String, selected: Boolean, onClick: () -> Unit) {
     val shape = RoundedCornerShape(50)
     Row(
         Modifier
             .clip(shape)
-            .then(if (selected) Modifier.background(tint.copy(alpha = 0.35f), shape) else Modifier.glass(shape))
+            .then(if (selected) Modifier.background(MaterialTheme.colorScheme.primary.copy(alpha = 0.16f), shape).border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f), shape) else Modifier.glass(shape))
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(8.dp).clip(CircleShape).background(tint))
-        Spacer(Modifier.width(8.dp))
+        if (icon.isNotEmpty()) {
+            GlyphIcon(icon, if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant, 18.dp)
+            Spacer(Modifier.width(8.dp))
+        }
         Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium)
         Spacer(Modifier.width(6.dp))
         Text("$count", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -250,14 +255,7 @@ private fun CategoryChip(label: String, count: Int, tint: Color, selected: Boole
 
 @Composable
 private fun GlyphTile(glyph: String, color: Long, size: Int) {
-    val tint = Color(color)
-    Box(
-        Modifier
-            .size(size.dp)
-            .clip(RoundedCornerShape((size * 0.3f).dp))
-            .background(Brush.linearGradient(listOf(tint.copy(alpha = 0.85f), tint.copy(alpha = 0.45f)))),
-        contentAlignment = Alignment.Center,
-    ) { Text(glyph, fontSize = (size * 0.48f).sp) }
+    GlyphBadge(glyph, Color(color), size.dp)
 }
 
 @Composable
@@ -272,7 +270,7 @@ private fun StoreCard(item: StoreItem, arabic: Boolean, isAdded: Boolean, onClic
                 Modifier
                     .size(34.dp)
                     .clip(CircleShape)
-                    .background(if (isAdded) Color(0xFF34C759).copy(alpha = 0.3f) else LocalGlass.current.fillTop)
+                    .background(if (isAdded) MaterialTheme.colorScheme.primary.copy(alpha = 0.22f) else LocalGlass.current.fillTop)
                     .clickable(enabled = !isAdded, onClick = onAdd),
                 contentAlignment = Alignment.Center,
             ) { Icon(if (isAdded) Icons.Default.Check else Icons.Default.Add, stringResource(R.string.store_add), Modifier.size(20.dp)) }
@@ -317,7 +315,7 @@ private fun StoreDetail(
                     Modifier.fillMaxWidth().glass(RoundedCornerShape(14.dp)).padding(horizontal = 12.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text("${index + 1}", style = MaterialTheme.typography.labelMedium, color = Color(item.color), modifier = Modifier.width(28.dp))
+                    Text("${index + 1}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, modifier = Modifier.width(28.dp))
                     Text(stepTitle(step.type), style = MaterialTheme.typography.bodyMedium)
                 }
             }

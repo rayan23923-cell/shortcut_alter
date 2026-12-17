@@ -16,7 +16,7 @@ data class StoreText(val ar: String, val en: String) {
     fun get(arabic: Boolean): String = if (arabic) ar.ifBlank { en } else en.ifBlank { ar }
 }
 
-data class StoreCategory(val id: String, val name: StoreText, val color: Long)
+data class StoreCategory(val id: String, val name: StoreText, val color: Long, val icon: String = "")
 
 /** One step template. A param value is either plain text or a [StoreText] picked by locale. */
 data class StoreStep(val type: String, val params: Map<String, StoreText>)
@@ -67,7 +67,7 @@ data class StoreCatalog(val version: Int, val categories: List<StoreCategory>, v
             val root = json.parseToJsonElement(text).jsonObject
             val categories = root.getValue("categories").jsonArray.map { el ->
                 val o = el.jsonObject
-                StoreCategory(o.str("id"), o.getValue("name").text(), parseColor(o.str("color")))
+                StoreCategory(o.str("id"), o.getValue("name").text(), parseColor(o.str("color")), o["icon"]?.jsonPrimitive?.content.orEmpty())
             }
             val items = root.getValue("items").jsonArray.map { el ->
                 val o = el.jsonObject

@@ -1,5 +1,16 @@
 package com.shortcutalter.app.ui.settings
 
+import com.shortcutalter.app.ui.theme.glassFor
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.border
+import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -196,6 +207,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit, onOpenVoice
                         selected = viewModel.themeMode == mode,
                         onClick = { viewModel.chooseThemeMode(mode) },
                         label = { Text(mode.localizedLabel(context)) },
+                        leadingIcon = { ThemeSwatch(mode) },
                     )
                 }
             }
@@ -404,3 +416,19 @@ private fun fuzzySensitivityLabel(level: Int): String = when (level) {
 }
 
 private fun formatOneDecimal(value: Float): String = (round(value * 10) / 10).toString()
+
+/** A small preview dot for a theme: its backdrop colour with its accent in the middle. */
+@Composable
+private fun ThemeSwatch(mode: AppThemeMode) {
+    val g = glassFor(mode, isSystemInDarkTheme())
+    Box(
+        Modifier
+            .size(18.dp)
+            .clip(CircleShape)
+            .background(Brush.verticalGradient(listOf(g.baseTop, g.baseBottom)))
+            .border(1.dp, Color.Gray.copy(alpha = 0.4f), CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(Modifier.size(8.dp).clip(CircleShape).background(g.accent))
+    }
+}

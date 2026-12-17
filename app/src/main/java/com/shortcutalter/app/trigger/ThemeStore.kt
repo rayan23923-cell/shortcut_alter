@@ -5,11 +5,20 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
+/** Theme choices. [LIGHT]/[DARK] keep their stored names for compatibility and are the
+ * original colourful "aurora glass"; the rest are calmer palettes. [AUTO] follows the
+ * system with [PAPER] (light) and [MIDNIGHT] (dark). */
 enum class AppThemeMode(val label: String) {
     AUTO("Automatic"),
-    LIGHT("Light"),
-    DARK("Dark"),
+    PAPER("Paper"),
     MIDNIGHT("Midnight"),
+    SAND("Sand"),
+    GRAPHITE("Graphite"),
+    FOREST("Forest"),
+    OCEAN("Ocean"),
+    ROSE("Rose"),
+    LIGHT("Aurora light"),
+    DARK("Aurora dark"),
 }
 
 /**

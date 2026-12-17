@@ -58,6 +58,13 @@
                     android:gravity="center"
                     android:textColor="@color/glass_widget_text"
                     android:textSize="20sp" />
+                <ImageView
+                    android:id="@+id/dock_icon_0"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:layout_gravity="center"
+                    android:importantForAccessibility="no"
+                    android:visibility="gone" />
             </FrameLayout>
             <TextView
                 android:id="@+id/dock_label_0"
@@ -97,6 +104,13 @@
                     android:gravity="center"
                     android:textColor="@color/glass_widget_text"
                     android:textSize="20sp" />
+                <ImageView
+                    android:id="@+id/dock_icon_1"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:layout_gravity="center"
+                    android:importantForAccessibility="no"
+                    android:visibility="gone" />
             </FrameLayout>
             <TextView
                 android:id="@+id/dock_label_1"
@@ -136,6 +150,13 @@
                     android:gravity="center"
                     android:textColor="@color/glass_widget_text"
                     android:textSize="20sp" />
+                <ImageView
+                    android:id="@+id/dock_icon_2"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:layout_gravity="center"
+                    android:importantForAccessibility="no"
+                    android:visibility="gone" />
             </FrameLayout>
             <TextView
                 android:id="@+id/dock_label_2"
@@ -175,6 +196,13 @@
                     android:gravity="center"
                     android:textColor="@color/glass_widget_text"
                     android:textSize="20sp" />
+                <ImageView
+                    android:id="@+id/dock_icon_3"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:layout_gravity="center"
+                    android:importantForAccessibility="no"
+                    android:visibility="gone" />
             </FrameLayout>
             <TextView
                 android:id="@+id/dock_label_3"

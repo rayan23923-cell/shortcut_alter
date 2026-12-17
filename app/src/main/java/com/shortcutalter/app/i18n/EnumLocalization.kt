@@ -32,5 +32,11 @@ fun AppThemeMode.localizedLabel(context: Context): String = context.getString(
         AppThemeMode.LIGHT -> R.string.enum_theme_light
         AppThemeMode.DARK -> R.string.enum_theme_dark
         AppThemeMode.MIDNIGHT -> R.string.enum_theme_midnight
+        AppThemeMode.PAPER -> R.string.enum_theme_paper
+        AppThemeMode.SAND -> R.string.enum_theme_sand
+        AppThemeMode.GRAPHITE -> R.string.enum_theme_graphite
+        AppThemeMode.FOREST -> R.string.enum_theme_forest
+        AppThemeMode.OCEAN -> R.string.enum_theme_ocean
+        AppThemeMode.ROSE -> R.string.enum_theme_rose
     },
 )

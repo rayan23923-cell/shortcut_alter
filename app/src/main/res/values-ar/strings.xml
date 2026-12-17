@@ -292,8 +292,8 @@
     <string name="enum_tts_gender_male">رجل</string>
     <string name="enum_tts_gender_female">امرأة</string>
     <string name="enum_theme_auto">تلقائي</string>
-    <string name="enum_theme_light">فاتح</string>
-    <string name="enum_theme_dark">داكن</string>
+    <string name="enum_theme_light">زجاجي فاتح</string>
+    <string name="enum_theme_dark">زجاجي داكن</string>
 
     <string name="more_title">المزيد</string>
     <string name="more_messages_desc">تشغيل اختصار عند وصول إشعار مطابق</string>
@@ -627,4 +627,10 @@
     <string name="store_added_toast">أُضيف «%s» إلى اختصاراتك</string>
     <string name="store_no_results">لا توجد اختصارات تطابق بحثك.</string>
     <string name="enum_theme_midnight">داكن هادئ</string>
+    <string name="enum_theme_paper">ورقي</string>
+    <string name="enum_theme_sand">رملي</string>
+    <string name="enum_theme_graphite">غرافيت</string>
+    <string name="enum_theme_forest">غابة</string>
+    <string name="enum_theme_ocean">محيط</string>
+    <string name="enum_theme_rose">وردي هادئ</string>
 </resources>
