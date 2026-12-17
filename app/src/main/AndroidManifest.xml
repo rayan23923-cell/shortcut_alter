@@ -93,6 +93,7 @@
         it's running. Required alongside plain FOREGROUND_SERVICE on API 34+.
     -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" /> <!-- media.record_audio -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" /> <!-- device.take_screenshot -->
 
     <!--
         Phase 13: the floating shortcut button (Settings screen, off by default). A
@@ -128,6 +129,10 @@
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+        <!-- The glass clock widget opens the user's alarm app on tap (if there is one). -->
+        <intent>
+            <action android:name="android.intent.action.SHOW_ALARMS" />
         </intent>
     </queries>
 
@@ -198,6 +203,76 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_info" />
         </receiver>
+
+        <!-- Glass widgets (docs/GLASS_DESIGN.md): clock, time progress, battery/storage,
+             countdown and a 4-shortcut dock. All share GlassWidgetConfigActivity for
+             customization; like WidgetConfigActivity it is launched by the launcher (not
+             this app), so it must be exported. -->
+        <receiver
+            android:name=".widget.glass.GlassClockWidget"
+            android:exported="false"
+            android:label="@string/glass_widget_clock_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_widget_clock" />
+        </receiver>
+        <receiver
+            android:name=".widget.glass.GlassProgressWidget"
+            android:exported="false"
+            android:label="@string/glass_widget_progress_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_widget_progress" />
+        </receiver>
+        <receiver
+            android:name=".widget.glass.GlassSystemWidget"
+            android:exported="false"
+            android:label="@string/glass_widget_system_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_widget_system" />
+        </receiver>
+        <receiver
+            android:name=".widget.glass.GlassCountdownWidget"
+            android:exported="false"
+            android:label="@string/glass_widget_countdown_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_widget_countdown" />
+        </receiver>
+        <receiver
+            android:name=".widget.glass.GlassDockWidget"
+            android:exported="false"
+            android:label="@string/glass_widget_dock_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_widget_dock" />
+        </receiver>
+        <activity
+            android:name=".widget.glass.GlassWidgetConfigActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.ShortcutAlter">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
 
         <!-- The system (not this app) launches this to let the user pick a shortcut when
              placing the widget, so it must be exported — like ShortcutTileService below,
@@ -372,21 +447,19 @@
             </intent-filter>
         </service>
 
-        <!-- "Take Screenshot" (see ScreenshotAccessibilityService's doc comment) — the
-             standard, required pattern for an accessibility service: only the system can
-             bind to it, and "Screenshot access" for this app must be turned on separately
-             in Settings > Accessibility, a special permission with no runtime dialog. -->
+        <!-- "Take Screenshot" via MediaProjection (see platform/screencapture/ScreenCapture):
+             an invisible consent trampoline + a short-lived mediaProjection foreground
+             service that grabs one frame. Replaces the old accessibility-service capture,
+             which Google Play doesn't allow for non-accessibility features. -->
+        <activity
+            android:name=".platform.screencapture.ScreenCaptureActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
         <service
-            android:name=".trigger.ScreenshotAccessibilityService"
-            android:exported="true"
-            android:label="@string/app_name"
-            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
-            <intent-filter>
-                <action android:name="android.accessibilityservice.AccessibilityService" />
-            </intent-filter>
-            <meta-data
-                android:name="android.accessibilityservice"
-                android:resource="@xml/screenshot_accessibility_service" />
-        </service>
+            android:name=".platform.screencapture.ScreenCaptureService"
+            android:exported="false"
+            android:foregroundServiceType="mediaProjection" />
     </application>
 </manifest>

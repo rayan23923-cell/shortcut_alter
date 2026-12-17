@@ -292,25 +292,6 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit, onOpenVoice
             )
 
             ListItem(
-                headlineContent = { Text(stringResource(R.string.settings_screenshot_title)) },
-                supportingContent = {
-                    Column {
-                        Text(stringResource(R.string.settings_screenshot_desc))
-                        if (!viewModel.screenshotAccessEnabled()) {
-                            Text(
-                                stringResource(R.string.settings_not_enabled_yet),
-                                color = MaterialTheme.colorScheme.error,
-                                style = MaterialTheme.typography.bodySmall,
-                            )
-                        }
-                    }
-                },
-                trailingContent = {
-                    TextButton(onClick = viewModel::openAccessibilitySettings) { Text(stringResource(R.string.settings_open_settings)) }
-                },
-            )
-
-            ListItem(
                 headlineContent = { Text(stringResource(R.string.settings_ringer_title)) },
                 supportingContent = {
                     Column {

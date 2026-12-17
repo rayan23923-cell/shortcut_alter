@@ -37,7 +37,6 @@ import com.shortcutalter.app.trigger.NotificationRuleRepository
 import com.shortcutalter.app.trigger.NotificationTriggerService
 import com.shortcutalter.app.trigger.OnboardingStore
 import com.shortcutalter.app.trigger.QuickRunStore
-import com.shortcutalter.app.trigger.ScreenshotAccessibilityService
 import com.shortcutalter.app.trigger.ShakeDetectorService
 import com.shortcutalter.app.trigger.ShakeTriggerStore
 import com.shortcutalter.app.trigger.TimeTriggerRepository
@@ -198,16 +197,8 @@ class AppContainer(context: Context) {
         context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 
-    /** Same special-permission shape as [isNotificationAccessEnabled]/[openNotificationAccessSettings]
-     * above, for "Take Screenshot"'s accessibility service instead of the notification listener. */
-    val isScreenshotAccessEnabled: () -> Boolean = { ScreenshotAccessibilityService.isEnabled() }
-
-    val openAccessibilitySettings: () -> Unit = {
-        context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-    }
-
     /** Same special-permission shape again, for "Set Ringer Mode"'s "Do Not Disturb
-     * access" instead of the notification listener/accessibility service. */
+     * access" instead of the notification listener. */
     val isRingerAccessEnabled: () -> Boolean = {
         context.getSystemService(android.app.NotificationManager::class.java).isNotificationPolicyAccessGranted
     }

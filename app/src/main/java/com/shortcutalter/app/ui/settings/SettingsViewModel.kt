@@ -63,8 +63,6 @@ class SettingsViewModel(
     private val onStopFloatingButton: () -> Unit,
     private val onStartHeadsetButtonService: () -> Unit,
     private val onStopHeadsetButtonService: () -> Unit,
-    private val isScreenshotAccessEnabled: () -> Boolean,
-    private val onOpenAccessibilitySettings: () -> Unit,
     private val isRingerAccessEnabled: () -> Boolean,
     private val onOpenRingerAccessSettings: () -> Unit,
     private val aiSettingsStore: AiSettingsStore,
@@ -161,14 +159,9 @@ class SettingsViewModel(
     var emergencyPermissionsGranted by mutableStateOf(checkEmergencyPermissionsGranted())
         private set
 
-    /** No request-and-result flow exists for this either (special, Settings-only
-     * permission) — just re-checks the live state on demand, e.g. right before rendering. */
-    fun screenshotAccessEnabled(): Boolean = isScreenshotAccessEnabled()
-
-    fun openAccessibilitySettings() = onOpenAccessibilitySettings()
-
-    /** Same shape as [screenshotAccessEnabled]/[openAccessibilitySettings] — "Do Not
-     * Disturb access" for "Set Ringer Mode" instead of the accessibility service. */
+    /** No request-and-result flow exists for this (special, Settings-only permission) —
+     * just re-checks the live state on demand, e.g. right before rendering. "Do Not
+     * Disturb access" for "Set Ringer Mode". */
     fun ringerAccessEnabled(): Boolean = isRingerAccessEnabled()
 
     fun openRingerAccessSettings() = onOpenRingerAccessSettings()
@@ -435,8 +428,6 @@ class SettingsViewModel(
         private val onStopFloatingButton: () -> Unit,
         private val onStartHeadsetButtonService: () -> Unit,
         private val onStopHeadsetButtonService: () -> Unit,
-        private val isScreenshotAccessEnabled: () -> Boolean,
-        private val onOpenAccessibilitySettings: () -> Unit,
         private val isRingerAccessEnabled: () -> Boolean,
         private val onOpenRingerAccessSettings: () -> Unit,
         private val aiSettingsStore: AiSettingsStore,
@@ -461,8 +452,6 @@ class SettingsViewModel(
                 onStopFloatingButton,
                 onStartHeadsetButtonService,
                 onStopHeadsetButtonService,
-                isScreenshotAccessEnabled,
-                onOpenAccessibilitySettings,
                 isRingerAccessEnabled,
                 onOpenRingerAccessSettings,
                 aiSettingsStore,

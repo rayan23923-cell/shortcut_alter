@@ -1,5 +1,4 @@
 <resources>
-    <string name="screenshot_service_description">تتيح لإجراء \"التقاط لقطة شاشة\" بتطبيق Shortcut Alter التقاط الشاشة. لا يقرأ محتوى الشاشة غير ذلك.</string>
 
     <string name="common_ok">حسناً</string>
     <string name="common_cancel">إلغاء</string>
@@ -248,8 +247,6 @@
     <string name="settings_theme_desc">اتبع إعداد النظام، أو فرض الوضع الفاتح/الداكن.</string>
     <string name="settings_floating_button_title">الزر العائم للاختصارات</string>
     <string name="settings_floating_button_desc">فقاعة قابلة للسحب يمكن وضعها في أي مكان بالشاشة، بأي تطبيق — مثل AssistiveTouch بآيفون — لكتابة أو نطق اسم اختصار.</string>
-    <string name="settings_screenshot_title">صلاحية لقطة الشاشة</string>
-    <string name="settings_screenshot_desc">تتيح لإجراء \"التقاط لقطة شاشة\" التقاط الشاشة.</string>
     <string name="settings_not_enabled_yet">لم يتم تفعيلها بعد.</string>
     <string name="settings_open_settings">فتح الإعدادات</string>
     <string name="settings_ringer_title">صلاحية الرنين</string>
@@ -515,4 +512,64 @@
     <string name="act_device_paste_desc">يقرأ نص الحافظة الحالي.</string>
     <string name="act_vision_describe_image_title">وصف صورة</string>
     <string name="act_vision_describe_image_desc">يستخدم الذكاء الاصطناعي لوصف محتوى صورة بلغة بسيطة.</string>
+
+    <string name="screen_capture_channel">التقاط الشاشة</string>
+    <string name="screen_capture_notif_text">جارٍ أخذ لقطة شاشة…</string>
+
+    <!-- التصميم الزجاجي: الويدجت الزجاجية والمعرض والتخصيص ولمحة الرئيسية. -->
+    <string name="nav_widgets">الويدجت</string>
+    <string name="glass_clock_date_format">EEEE، d MMMM</string>
+    <string name="glass_percent">%1$d%%</string>
+    <string name="glass_progress_title">تقدّم الوقت</string>
+    <string name="glass_progress_day">اليوم</string>
+    <string name="glass_progress_week">هذا الأسبوع</string>
+    <string name="glass_progress_month">هذا الشهر</string>
+    <string name="glass_progress_year">هذه السنة</string>
+    <string name="glass_system_battery">البطارية</string>
+    <string name="glass_system_charging">قيد الشحن</string>
+    <string name="glass_system_on_battery">على البطارية</string>
+    <string name="glass_system_storage">التخزين</string>
+    <string name="glass_system_storage_free">متاح %1$s</string>
+    <string name="glass_countdown_default_title">رأس السنة</string>
+    <string name="glass_countdown_days_left">يوم متبقٍ</string>
+    <string name="glass_countdown_today">إنه اليوم!</string>
+    <string name="glass_countdown_days_ago">يوم مضى</string>
+    <string name="glass_dock_empty">إضافة</string>
+    <string name="glass_widget_clock_name">ساعة زجاجية</string>
+    <string name="glass_widget_clock_desc">ساعة كبيرة وتاريخ على لوح زجاجي. اضغط لفتح المنبّهات.</string>
+    <string name="glass_widget_progress_name">تقدّم الوقت الزجاجي</string>
+    <string name="glass_widget_progress_desc">كم مضى من اليوم والأسبوع والشهر والسنة.</string>
+    <string name="glass_widget_system_name">البطارية والتخزين</string>
+    <string name="glass_widget_system_desc">مستوى البطارية وحالة الشحن والمساحة المتاحة. اضغط للتحديث.</string>
+    <string name="glass_widget_countdown_name">عدّ تنازلي زجاجي</string>
+    <string name="glass_widget_countdown_desc">الأيام المتبقية حتى تاريخ تختاره، بعنوان من اختيارك.</string>
+    <string name="glass_widget_dock_name">Dock الاختصارات</string>
+    <string name="glass_widget_dock_desc">أربعة من اختصاراتك في شريط زجاجي، كلٌّ منها بضغطة واحدة.</string>
+    <string name="glass_widget_shortcut_name">اختصار واحد</string>
+    <string name="glass_widget_shortcut_desc">اختصار واحد كزر زجاجي صغير.</string>
+    <string name="glass_gallery_title">الويدجت الزجاجية</string>
+    <string name="glass_gallery_subtitle">أضفها إلى الشاشة الرئيسية، ثم اضغط على الويدجت أو اضغط مطوّلاً لتخصيص اللون والشفافية والنص واللون المميّز.</string>
+    <string name="glass_gallery_add">إضافة للشاشة الرئيسية</string>
+    <string name="glass_gallery_placed">%1$d على الشاشة الرئيسية</string>
+    <string name="glass_gallery_pin_unsupported">المشغّل لديك لا يدعم الإضافة من التطبيقات. اضغط مطوّلاً على الشاشة الرئيسية ← الأدوات ← Shortcut Alter.</string>
+    <string name="glass_config_title">تخصيص الويدجت</string>
+    <string name="glass_config_save">حفظ</string>
+    <string name="glass_config_tint">لون الزجاج</string>
+    <string name="glass_config_opacity">الضبابية: %1$d%%</string>
+    <string name="glass_config_text">لون النص</string>
+    <string name="glass_config_text_light">فاتح</string>
+    <string name="glass_config_text_dark">داكن</string>
+    <string name="glass_config_accent">اللون المميّز</string>
+    <string name="glass_config_countdown">العدّ التنازلي</string>
+    <string name="glass_config_countdown_title">العنوان</string>
+    <string name="glass_config_dock">اختصارات الـ Dock</string>
+    <string name="glass_config_dock_slot_empty">الخانة %1$d — فارغة</string>
+    <string name="glass_config_dock_pick">اختر اختصاراً</string>
+    <string name="glass_config_dock_clear">اتركها فارغة</string>
+    <string name="home_greeting_morning">صباح الخير</string>
+    <string name="home_greeting_afternoon">نهارك سعيد</string>
+    <string name="home_greeting_evening">مساء الخير</string>
+    <string name="home_glance_time">الآن</string>
+    <string name="more_glass_widgets_desc">ساعة وتقدّم الوقت والبطارية وعدّ تنازلي وDock اختصارات لشاشتك الرئيسية</string>
+    <string name="more_hosted_widgets_desc">استضافة ويدجت التطبيقات الأخرى داخل Shortcut Alter</string>
 </resources>

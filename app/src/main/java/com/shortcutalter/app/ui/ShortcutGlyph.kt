@@ -1,6 +1,7 @@
 package com.shortcutalter.app.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -10,9 +11,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.shortcutalter.core.model.Shortcut
 
 /**
@@ -28,9 +31,13 @@ fun ShortcutGlyphBadge(shortcut: Shortcut, size: Dp = 40.dp, onClick: (() -> Uni
             .size(size)
             .clip(CircleShape)
             .background(Color(shortcut.color))
+            // Glass redesign: a top-lit sheen and a thin bright rim turn the flat colour
+            // disc into a glossy glass bead, matching the home-screen dock widget.
+            .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.35f), Color.Transparent)))
+            .border(1.dp, Color.White.copy(alpha = 0.45f), CircleShape)
             .let { m -> if (onClick != null) m.clickable(onClick = onClick) else m },
         contentAlignment = Alignment.Center,
     ) {
-        Text(shortcut.glyph)
+        Text(shortcut.glyph, fontSize = (size.value * 0.42f).sp)
     }
 }

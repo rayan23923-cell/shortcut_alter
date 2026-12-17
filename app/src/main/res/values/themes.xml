@@ -1,3 +1,7 @@
 <resources>
-    <style name="Theme.ShortcutAlter" parent="android:Theme.Material.Light.NoActionBar" />
+    <!-- Window background matches the glass backdrop's base so there's no white flash
+         before Compose draws its first frame. -->
+    <style name="Theme.ShortcutAlter" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/glass_window_bg</item>
+    </style>
 </resources>

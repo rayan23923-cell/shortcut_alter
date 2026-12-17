@@ -9,16 +9,22 @@ import android.os.Bundle
 import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.compose.setContent
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shortcutalter.app.ui.nav.ShortcutAlterNavGraph
+import com.shortcutalter.app.trigger.AppThemeMode
 import com.shortcutalter.app.ui.theme.ShortcutAlterTheme
+import com.shortcutalter.app.widget.glass.GlassWidgets
 import com.shortcutalter.app.widget.HeadlessUserInteraction
 import com.shortcutalter.core.engine.Value
 import com.shortcutalter.core.model.NfcTagBinding
@@ -107,6 +113,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         val container = (application as ShortcutAlterApp).container
         container.permissionRequester = { permission ->
             val channel = Channel<Boolean>()
@@ -198,6 +205,20 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             val themeMode by container.themeStore.mode.collectAsStateWithLifecycle()
+            val systemDark = isSystemInDarkTheme()
+            val dark = when (themeMode) {
+                AppThemeMode.AUTO -> systemDark
+                AppThemeMode.LIGHT -> false
+                AppThemeMode.DARK -> true
+            }
+            // Glass redesign: the aurora backdrop runs edge to edge, under transparent
+            // system bars whose icon colour follows the app's own light/dark choice (not
+            // only the system's), so a forced-dark app never gets dark-on-dark status icons.
+            LaunchedEffect(dark) {
+                val transparent = android.graphics.Color.TRANSPARENT
+                val style = if (dark) SystemBarStyle.dark(transparent) else SystemBarStyle.light(transparent, transparent)
+                enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+            }
             ShortcutAlterTheme(mode = themeMode) {
                 Surface(modifier = Modifier.fillMaxSize()) {
                     ShortcutAlterNavGraph(container)
@@ -214,6 +235,9 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         (application as ShortcutAlterApp).container.widgetHostController.host.startListening()
+        // Home-screen glass widgets show live data (battery, progress, shortcut names) —
+        // opening the app is a cheap, natural moment to bring them up to date.
+        GlassWidgets.refreshAll(this)
     }
 
     override fun onStop() {

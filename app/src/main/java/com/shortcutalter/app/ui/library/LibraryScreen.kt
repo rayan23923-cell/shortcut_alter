@@ -39,7 +39,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.foundation.shape.RoundedCornerShape
 import com.shortcutalter.app.R
+import com.shortcutalter.app.ui.theme.glassBorderStroke
 import com.shortcutalter.app.ui.RunPromptHost
 import com.shortcutalter.app.ui.RunResultDialog
 import com.shortcutalter.app.ui.ShortcutGlyphBadge
@@ -329,7 +331,12 @@ private fun ShortcutCard(
     onVoicePhrase: (Shortcut) -> Unit,
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
-    Card(onClick = { onOpenDetail(shortcut.id) }, modifier = Modifier.padding(4.dp).fillMaxWidth()) {
+    Card(
+        onClick = { onOpenDetail(shortcut.id) },
+        modifier = Modifier.padding(4.dp).fillMaxWidth(),
+        shape = RoundedCornerShape(22.dp),
+        border = glassBorderStroke(),
+    ) {
         Column(Modifier.padding(12.dp)) {
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                 ShortcutGlyphBadge(shortcut, size = 40.dp)

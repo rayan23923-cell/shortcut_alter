@@ -1,6 +1,5 @@
 <resources>
     <string name="app_name">Shortcut Alter</string>
-    <string name="screenshot_service_description">Lets Shortcut Alter\'s \"Take Screenshot\" action capture the screen. Doesn\'t read screen content otherwise.</string>
 
     <!-- i18n: shared/common chrome reused across screens. -->
     <string name="common_ok">OK</string>
@@ -279,8 +278,6 @@
     <string name="settings_theme_desc">Follow the system setting, or force light/dark mode.</string>
     <string name="settings_floating_button_title">Floating shortcut button</string>
     <string name="settings_floating_button_desc">A draggable bubble you can put anywhere on screen, in any app — like iPhone\'s AssistiveTouch — to type or say a shortcut\'s name.</string>
-    <string name="settings_screenshot_title">Screenshot access</string>
-    <string name="settings_screenshot_desc">Lets the \"Take Screenshot\" action capture the screen.</string>
     <string name="settings_not_enabled_yet">Not turned on yet.</string>
     <string name="settings_open_settings">Open Settings</string>
     <string name="settings_ringer_title">Ringer access</string>
@@ -555,4 +552,64 @@
     <string name="act_device_paste_desc">Reads the current clipboard text.</string>
     <string name="act_vision_describe_image_title">Describe Image</string>
     <string name="act_vision_describe_image_desc">Uses AI to describe what\'s in an image, in plain language.</string>
+
+    <string name="screen_capture_channel">Screen capture</string>
+    <string name="screen_capture_notif_text">Taking a screenshot…</string>
+
+    <!-- Glass redesign (docs/GLASS_DESIGN.md): glass widgets, gallery, customizer, home glance. -->
+    <string name="nav_widgets">Widgets</string>
+    <string name="glass_clock_date_format">EEEE, d MMMM</string>
+    <string name="glass_percent">%1$d%%</string>
+    <string name="glass_progress_title">Time progress</string>
+    <string name="glass_progress_day">Today</string>
+    <string name="glass_progress_week">This week</string>
+    <string name="glass_progress_month">This month</string>
+    <string name="glass_progress_year">This year</string>
+    <string name="glass_system_battery">Battery</string>
+    <string name="glass_system_charging">Charging</string>
+    <string name="glass_system_on_battery">On battery</string>
+    <string name="glass_system_storage">Storage</string>
+    <string name="glass_system_storage_free">%1$s free</string>
+    <string name="glass_countdown_default_title">New Year</string>
+    <string name="glass_countdown_days_left">days left</string>
+    <string name="glass_countdown_today">It\'s today!</string>
+    <string name="glass_countdown_days_ago">days ago</string>
+    <string name="glass_dock_empty">Add</string>
+    <string name="glass_widget_clock_name">Glass Clock</string>
+    <string name="glass_widget_clock_desc">Large clock and date on a frosted pane. Tap to open your alarms.</string>
+    <string name="glass_widget_progress_name">Glass Time Progress</string>
+    <string name="glass_widget_progress_desc">How much of today, this week, month and year has passed.</string>
+    <string name="glass_widget_system_name">Glass Battery &amp; Storage</string>
+    <string name="glass_widget_system_desc">Battery level, charging state and free storage. Tap to refresh.</string>
+    <string name="glass_widget_countdown_name">Glass Countdown</string>
+    <string name="glass_widget_countdown_desc">Days left until a date you choose, with your own title.</string>
+    <string name="glass_widget_dock_name">Glass Shortcut Dock</string>
+    <string name="glass_widget_dock_desc">Four of your shortcuts in a glass dock, each one a single tap away.</string>
+    <string name="glass_widget_shortcut_name">Single Shortcut</string>
+    <string name="glass_widget_shortcut_desc">One shortcut as a compact glass button.</string>
+    <string name="glass_gallery_title">Glass Widgets</string>
+    <string name="glass_gallery_subtitle">Add them to your home screen, then tap or long-press a widget to customize its tint, opacity, text and accent.</string>
+    <string name="glass_gallery_add">Add to home screen</string>
+    <string name="glass_gallery_placed">%1$d on home screen</string>
+    <string name="glass_gallery_pin_unsupported">Your launcher can\'t add widgets from apps. Long-press the home screen → Widgets → Shortcut Alter.</string>
+    <string name="glass_config_title">Customize widget</string>
+    <string name="glass_config_save">Save</string>
+    <string name="glass_config_tint">Glass tint</string>
+    <string name="glass_config_opacity">Frost: %1$d%%</string>
+    <string name="glass_config_text">Text colour</string>
+    <string name="glass_config_text_light">Light</string>
+    <string name="glass_config_text_dark">Dark</string>
+    <string name="glass_config_accent">Accent colour</string>
+    <string name="glass_config_countdown">Countdown</string>
+    <string name="glass_config_countdown_title">Title</string>
+    <string name="glass_config_dock">Dock shortcuts</string>
+    <string name="glass_config_dock_slot_empty">Slot %1$d — empty</string>
+    <string name="glass_config_dock_pick">Choose a shortcut</string>
+    <string name="glass_config_dock_clear">Leave empty</string>
+    <string name="home_greeting_morning">Good morning</string>
+    <string name="home_greeting_afternoon">Good afternoon</string>
+    <string name="home_greeting_evening">Good evening</string>
+    <string name="home_glance_time">Now</string>
+    <string name="more_glass_widgets_desc">Clock, progress, battery, countdown and shortcut dock for your home screen</string>
+    <string name="more_hosted_widgets_desc">Host other apps\' widgets inside Shortcut Alter</string>
 </resources>
