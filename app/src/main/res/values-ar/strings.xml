@@ -69,6 +69,18 @@
     <string name="lib_ai_dialog_label">ماذا يجب أن يفعل هذا الاختصار؟</string>
     <string name="lib_ai_generating">جارٍ الإنشاء…</string>
     <string name="lib_ai_generate_action">إنشاء</string>
+    <string name="lib_ai_voice_start">اطلب بصوتك</string>
+    <string name="lib_ai_voice_stop">إيقاف الاستماع</string>
+    <string name="lib_ai_voice_listening">أسمعك… احچي براحتك، السكتات ما توقفه. اضغط المايك حتى توقف، أو \"إنشاء\" من تخلص.</string>
+    <string name="lib_ai_voice_review">راجع النص — عدّله أو اضغط المايك وضيف عليه — وبعدين اضغط \"إنشاء\".</string>
+    <string name="lib_ai_voice_clear">مسح</string>
+    <string name="lib_ai_voice_lang_iraqi">عراقي</string>
+    <string name="lib_ai_voice_lang_english">English</string>
+    <string name="lib_ai_voice_unavailable">التعرّف على الكلام من Google غير متوفر على هذا الجهاز.</string>
+    <string name="lib_ai_voice_no_match">ما فهمت الكلام — اضغط المايك وحاول مرة ثانية.</string>
+    <string name="lib_ai_voice_network">التعرّف على الكلام يحتاج اتصال بالإنترنت.</string>
+    <string name="lib_ai_voice_permission">لازم تسمح بالمايكروفون حتى تطلب بصوتك.</string>
+    <string name="lib_ai_voice_failed">فشل التعرّف على الكلام — اضغط المايك وحاول مرة ثانية.</string>
     <string name="lib_wifi_dialog_title">تشغيل \"%1$s\" عند اتصال واي فاي</string>
     <string name="lib_wifi_dialog_desc">يعمل تلقائياً كلما اتصل هذا الجهاز بالشبكة المحدَّدة (فقط أثناء تشغيل التطبيق — انظر docs/ROADMAP.md).</string>
     <string name="lib_wifi_ssid_label">اسم الشبكة (SSID)</string>
@@ -85,6 +97,8 @@
     <string name="editor_move_up">تحريك لأعلى</string>
     <string name="editor_move_down">تحريك لأسفل</string>
     <string name="editor_param_uses_previous">يستخدم نتيجة الخطوة السابقة</string>
+    <string name="editor_param_time">الوقت</string>
+    <string name="editor_param_tap_to_pick">اضغط للاختيار</string>
     <string name="editor_param_type_instead">اكتب قيمة بدلاً من ذلك</string>
     <string name="editor_param_use_previous">استخدام نتيجة الخطوة السابقة</string>
     <string name="editor_param_done">تم</string>
@@ -186,6 +200,14 @@
     <string name="widget_tap_to_set_up">اضغط للإعداد</string>
 
     <string name="detail_title">تفاصيل الاختصار</string>
+    <string name="detail_voice_phrases_header">العبارات الصوتية (%1$d)</string>
+    <string name="detail_voice_phrases_desc">تكول أي وحدة منها يشتغل هذا الاختصار — باللهجة العراقية وباقي اللهجات العربية والإنكليزي.</string>
+    <string name="detail_voice_phrases_more">عرض الكل</string>
+    <string name="detail_voice_phrases_less">عرض أقل</string>
+    <string name="detail_voice_phrases_none">ماكو عبارات صوتية بعد.</string>
+    <string name="detail_voice_phrases_generate">توليد العبارات</string>
+    <string name="detail_voice_phrases_regenerate">إعادة التوليد</string>
+    <string name="detail_voice_phrases_failed">ما گدرت أولّد العبارات الصوتية — تأكد من الإنترنت ومن مفتاح Gemini بالإعدادات.</string>
     <string name="detail_deleted">تم حذف هذا الاختصار</string>
     <string name="detail_actions_header">الإجراءات</string>
     <string name="detail_no_actions">لا توجد إجراءات بعد</string>

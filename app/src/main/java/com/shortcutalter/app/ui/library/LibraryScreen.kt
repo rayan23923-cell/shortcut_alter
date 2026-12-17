@@ -1,5 +1,11 @@
 package com.shortcutalter.app.ui.library
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.speech.SpeechRecognizer
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -9,6 +15,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
@@ -36,12 +43,17 @@ import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.shortcutalter.app.R
 import com.shortcutalter.app.ui.theme.glassBorderStroke
+import com.shortcutalter.app.speech.SpeechErrorKind
+import com.shortcutalter.app.speech.SpeechSession
+import com.shortcutalter.app.speech.SpeechSessionListener
+import com.shortcutalter.app.speech.SystemSpeechSession
 import com.shortcutalter.app.ui.RunPromptHost
 import com.shortcutalter.app.ui.RunResultDialog
 import com.shortcutalter.app.ui.ShortcutGlyphBadge
@@ -49,6 +61,9 @@ import com.shortcutalter.core.engine.RunResult
 import com.shortcutalter.core.engine.Value
 import com.shortcutalter.core.model.Shortcut
 import com.shortcutalter.core.model.TimeTrigger
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -622,16 +637,133 @@ private fun VoicePhraseDialog(
     )
 }
 
+/** Languages the "Create with AI" mic can listen in — Google's recognizer is told which one
+ * up front, since Iraqi Arabic heard with an English model (or the reverse) comes out as
+ * nonsense. The BCP-47 tag is what [SystemSpeechSession] passes to `SpeechRecognizer`. */
+private enum class AiVoiceLanguage(val tag: String, val labelRes: Int) {
+    IRAQI("ar-IQ", R.string.lib_ai_voice_lang_iraqi),
+    ENGLISH("en-US", R.string.lib_ai_voice_lang_english),
+}
+
 @Composable
 private fun AiPromptDialog(
     generating: Boolean,
     onGenerate: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     var prompt by remember { mutableStateOf("") }
+    var voiceLanguage by remember {
+        mutableStateOf(if (Locale.getDefault().language == "ar") AiVoiceLanguage.IRAQI else AiVoiceLanguage.ENGLISH)
+    }
+    var session by remember { mutableStateOf<SpeechSession?>(null) }
+    var voiceError by remember { mutableStateOf<Int?>(null) }
+    var voiceLevel by remember { mutableStateOf(0f) }
+    var heardSomething by remember { mutableStateOf(false) }
+    // True from the mic tap until the user taps the mic again, Generate, or Cancel —
+    // Google's recognizer ends its own session at every pause, so while this is set each
+    // ended session is replaced by a fresh one instead of the mic going quiet.
+    var keepListening by remember { mutableStateOf(false) }
+    // Text already finalized in earlier takes; the field shows this plus the live partial.
+    var committed by remember { mutableStateOf("") }
+    // Back-to-back recognizer failures (busy, client error) — restarted silently a few
+    // times, then reported, so a broken recognizer can't spin forever.
+    var failStreak by remember { mutableStateOf(0) }
+    val listening = keepListening
+
+    fun joined(base: String, text: String) = listOf(base.trim(), text.trim()).filter { it.isNotEmpty() }.joinToString(" ")
+
+    fun releaseSession() {
+        session?.release()
+        session = null
+    }
+
+    fun stopListening() {
+        keepListening = false
+        voiceLevel = 0f
+        releaseSession()
+    }
+
+    // Google STT only fills the text field — nothing reaches the AI until Generate is
+    // tapped. Speech keeps being appended across pauses until listening is stopped.
+    fun listenOnce() {
+        val newSession = SystemSpeechSession(context, voiceLanguage.tag, longPauses = true)
+        session = newSession
+        fun restartIfStillWanted() {
+            releaseSession()
+            if (!keepListening) return
+            scope.launch {
+                // Give the previous recognizer a moment to let go of the mic, or the next
+                // one fails straight away with "recognizer busy" on some phones.
+                delay(RESTART_DELAY_MS)
+                if (keepListening && session == null) listenOnce()
+            }
+        }
+        scope.launch {
+            newSession.start(object : SpeechSessionListener {
+                override fun onPartialText(text: String) {
+                    if (session !== newSession) return
+                    failStreak = 0
+                    prompt = joined(committed, text)
+                }
+
+                override fun onFinalText(text: String) {
+                    if (session !== newSession) return
+                    committed = joined(committed, text)
+                    prompt = committed
+                    heardSomething = true
+                    failStreak = 0
+                    voiceLevel = 0f
+                    restartIfStillWanted()
+                }
+
+                override fun onLevelChanged(level: Float) {
+                    if (session === newSession) voiceLevel = level
+                }
+
+                override fun onError(kind: SpeechErrorKind, detail: String?) {
+                    if (session !== newSession) return
+                    prompt = committed
+                    voiceLevel = 0f
+                    if (kind == SpeechErrorKind.OTHER) failStreak++
+                    when {
+                        // Silence or an unclear bit mid-request is expected — just keep going.
+                        kind == SpeechErrorKind.NO_MATCH -> restartIfStillWanted()
+                        kind == SpeechErrorKind.OTHER && failStreak < MAX_FAIL_STREAK -> restartIfStillWanted()
+                        else -> {
+                            stopListening()
+                            voiceError = when (kind) {
+                                SpeechErrorKind.NETWORK -> R.string.lib_ai_voice_network
+                                SpeechErrorKind.PERMISSION -> R.string.lib_ai_voice_permission
+                                else -> R.string.lib_ai_voice_failed
+                            }
+                        }
+                    }
+                }
+            })
+        }
+    }
+
+    fun startListening() {
+        voiceError = null
+        if (!SpeechRecognizer.isRecognitionAvailable(context)) {
+            voiceError = R.string.lib_ai_voice_unavailable
+            return
+        }
+        committed = prompt.trim()
+        keepListening = true
+        listenOnce()
+    }
+
+    val requestMic = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) startListening() else voiceError = R.string.lib_ai_voice_permission
+    }
+
+    DisposableEffect(Unit) { onDispose { session?.release() } }
 
     AlertDialog(
-        onDismissRequest = { if (!generating) onDismiss() },
+        onDismissRequest = { if (!generating) { stopListening(); onDismiss() } },
         title = { Text(stringResource(R.string.lib_ai_dialog_title)) },
         text = {
             Column {
@@ -641,9 +773,60 @@ private fun AiPromptDialog(
                     value = prompt,
                     onValueChange = { prompt = it },
                     label = { Text(stringResource(R.string.lib_ai_dialog_label)) },
-                    enabled = !generating,
+                    enabled = !generating && !listening,
+                    trailingIcon = {
+                        Row {
+                        if (prompt.isNotEmpty() && !listening) {
+                            IconButton(onClick = { prompt = ""; heardSomething = false }, enabled = !generating) {
+                                Icon(Icons.Default.Clear, stringResource(R.string.lib_ai_voice_clear))
+                            }
+                        }
+                        IconButton(
+                            onClick = {
+                                when {
+                                    listening -> stopListening()
+                                    ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
+                                        PackageManager.PERMISSION_GRANTED -> startListening()
+                                    else -> requestMic.launch(Manifest.permission.RECORD_AUDIO)
+                                }
+                            },
+                            enabled = !generating,
+                        ) {
+                            Icon(
+                                if (listening) Icons.Default.MicOff else Icons.Default.Mic,
+                                stringResource(if (listening) R.string.lib_ai_voice_stop else R.string.lib_ai_voice_start),
+                                tint = if (listening) MaterialTheme.colorScheme.error else LocalContentColor.current,
+                            )
+                        }
+                        }
+                    },
                     modifier = Modifier.fillMaxWidth(),
                 )
+                Spacer(Modifier.height(8.dp))
+                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    AiVoiceLanguage.entries.forEach { lang ->
+                        FilterChip(
+                            selected = voiceLanguage == lang,
+                            onClick = { voiceLanguage = lang },
+                            label = { Text(stringResource(lang.labelRes)) },
+                            enabled = !listening && !generating,
+                        )
+                        Spacer(Modifier.width(8.dp))
+                    }
+                }
+                if (listening) {
+                    Spacer(Modifier.height(4.dp))
+                    Text(stringResource(R.string.lib_ai_voice_listening), color = MaterialTheme.colorScheme.primary)
+                    Spacer(Modifier.height(4.dp))
+                    LinearProgressIndicator(progress = { voiceLevel }, modifier = Modifier.fillMaxWidth())
+                } else if (heardSomething && !generating) {
+                    Spacer(Modifier.height(4.dp))
+                    Text(stringResource(R.string.lib_ai_voice_review), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                voiceError?.let {
+                    Spacer(Modifier.height(4.dp))
+                    Text(stringResource(it), color = MaterialTheme.colorScheme.error)
+                }
                 if (generating) {
                     Spacer(Modifier.height(12.dp))
                     Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
@@ -655,10 +838,12 @@ private fun AiPromptDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = { onGenerate(prompt) }, enabled = !generating && prompt.isNotBlank()) { Text(stringResource(R.string.lib_ai_generate_action)) }
+            TextButton(onClick = { stopListening(); onGenerate(prompt) }, enabled = !generating && prompt.isNotBlank()) {
+                Text(stringResource(R.string.lib_ai_generate_action))
+            }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, enabled = !generating) { Text(stringResource(R.string.common_cancel)) }
+            TextButton(onClick = { stopListening(); onDismiss() }, enabled = !generating) { Text(stringResource(R.string.common_cancel)) }
         },
     )
 }
@@ -751,3 +936,6 @@ private fun ScheduleDialog(
         },
     )
 }
+
+private const val RESTART_DELAY_MS = 250L
+private const val MAX_FAIL_STREAK = 5

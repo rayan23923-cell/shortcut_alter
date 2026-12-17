@@ -1,5 +1,9 @@
 package com.shortcutalter.app.ai
 
+import android.content.Context
+import com.shortcutalter.app.nlu.IraqiIntentActionMapper
+import com.shortcutalter.app.nlu.IraqiIntentMatcher
+import com.shortcutalter.app.trigger.AiProvider
 import com.shortcutalter.app.trigger.AiSettingsStore
 import com.shortcutalter.core.engine.ActionRegistry
 import com.shortcutalter.core.model.ActionStep
@@ -15,7 +19,17 @@ import java.util.UUID
 /** Outcome of [AiShortcutGenerator.generate] — never throws, so the caller (a ViewModel)
  * can show a plain error message without a try/catch around a suspend call. */
 sealed interface AiGenerateResult {
-    data class Success(val steps: List<ActionStep>) : AiGenerateResult
+    /** [name] and [voicePhrases] are best-effort — blank/empty when the model left them
+     * out (or replied in the older bare-array shape), and the caller falls back to the
+     * prompt text for the name. */
+    data class Success(
+        val steps: List<ActionStep>,
+        val name: String = "",
+        val voicePhrases: List<String> = emptyList(),
+        /** Built on the phone from the Iraqi command catalog because no AI provider could
+         * be reached, rather than by an AI. */
+        val builtOffline: Boolean = false,
+    ) : AiGenerateResult
     data class Failure(val message: String) : AiGenerateResult
 }
 
@@ -32,47 +46,100 @@ sealed interface AiGenerateResult {
  * silently rather than breaking the whole draft.
  */
 class AiShortcutGenerator(
+    private val context: Context,
     private val settingsStore: AiSettingsStore,
     private val actionRegistry: ActionRegistry,
+    private val phraseGenerator: VoicePhraseGenerator,
 ) {
+    /** Which provider a request goes to: Gemini whenever its key is set (whatever Settings
+     * selects), else the selected provider if it has a key. With neither — or when the
+     * provider can't be reached because the phone is offline — the request is built on
+     * the phone from the Iraqi command catalog instead, when it's one that catalog knows. */
     suspend fun generate(prompt: String): AiGenerateResult = withContext(Dispatchers.IO) {
         if (prompt.isBlank()) return@withContext AiGenerateResult.Failure("Describe what you want the shortcut to do first")
 
+        val provider = when {
+            settingsStore.geminiApiKey.isNotBlank() -> AiProvider.GEMINI
+            settingsStore.activeApiKey.isNotBlank() -> settingsStore.provider
+            else -> null
+        }
+        if (provider == null) {
+            return@withContext buildOffline(prompt)
+                ?: AiGenerateResult.Failure("Add your Gemini API key in Settings first — it's free at aistudio.google.com/apikey.")
+        }
+
         val reply = try {
-            AiRouter.sendMessage(settingsStore, systemPrompt(), prompt, maxTokens = 2048)
+            AiRouter.sendMessageVia(provider, settingsStore, systemPrompt(), prompt, maxTokens = 8192)
         } catch (e: AiRouter.AiRouterException) {
+            if (e.offline) buildOffline(prompt)?.let { return@withContext it }
             return@withContext AiGenerateResult.Failure(e.message ?: "Couldn't reach the AI provider")
         }
         if (reply.isBlank()) return@withContext AiGenerateResult.Failure("The AI provider didn't return a usable reply")
 
-        val steps = parseSteps(reply)
-        if (steps.isEmpty()) {
+        val result = parseReply(reply)
+        if (result.steps.isEmpty()) {
             return@withContext AiGenerateResult.Failure("Couldn't turn that into any recognizable steps — try rephrasing it")
         }
-        AiGenerateResult.Success(steps)
+        if (result.voicePhrases.isNotEmpty()) return@withContext result
+        // The model left the phrases out (it sometimes does, especially on a long catalog
+        // prompt) — ask for them on their own rather than saving a shortcut with none.
+        val titles = result.steps.mapNotNull { actionRegistry.definition(it.type)?.title }
+        result.copy(voicePhrases = phraseGenerator.generate(result.name.ifBlank { prompt }, titles))
     }
 
-    /** Only the raw `[...]` JSON array is trusted; anything the model wrapped it in
-     * (markdown fences, an explanatory sentence) is discarded rather than rejected
-     * outright, since chat models reliably ignore "only JSON, nothing else" sometimes. */
-    private fun parseSteps(reply: String): List<ActionStep> {
-        val start = reply.indexOf('[')
-        val end = reply.lastIndexOf(']')
-        if (start == -1 || end == -1 || end < start) return emptyList()
-        val arrayText = reply.substring(start, end + 1)
-        val array = try {
-            Json.parseToJsonElement(arrayText) as? JsonArray ?: return emptyList()
-        } catch (e: Exception) {
-            return emptyList()
+    /** Offline fallback: the same Iraqi Arabic intent catalog voice commands already use
+     * without a network. Null when the request isn't one of its commands. */
+    private fun buildOffline(prompt: String): AiGenerateResult.Success? {
+        val match = runCatching { IraqiIntentMatcher.load(context).match(prompt) }.getOrNull() ?: return null
+        if (match.intent.id == "EMERGENCY_SOS") return null
+        val steps = IraqiIntentActionMapper.buildSteps(match.intent.id, match.remainder)
+            ?.filter { actionRegistry.definition(it.type) != null }
+            ?.takeIf { it.isNotEmpty() }
+            ?: return null
+        return AiGenerateResult.Success(steps, name = prompt.trim().take(40), builtOffline = true)
+    }
+
+    /** Accepts the `{"name", "phrases", "steps"}` object the prompt asks for, or a bare
+     * `[...]` steps array (what this prompt used to ask for, and what a model sometimes
+     * still falls back to). Anything the model wrapped the JSON in (markdown fences, an
+     * explanatory sentence) is discarded rather than rejected outright, since chat models
+     * reliably ignore "only JSON, nothing else" sometimes. */
+    internal fun parseReply(reply: String): AiGenerateResult.Success {
+        val objStart = reply.indexOf('{')
+        val objEnd = reply.lastIndexOf('}')
+        val arrStart = reply.indexOf('[')
+        if (objStart != -1 && objEnd > objStart && (arrStart == -1 || objStart < arrStart)) {
+            val obj = try {
+                Json.parseToJsonElement(reply.substring(objStart, objEnd + 1)) as? JsonObject
+            } catch (e: Exception) {
+                null
+            }
+            if (obj != null && obj["steps"] is JsonArray) {
+                val name = (obj["name"] as? JsonPrimitive)?.content?.trim().orEmpty()
+                val phrases = VoicePhraseGenerator.clean(
+                    (obj["phrases"] as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.content },
+                )
+                return AiGenerateResult.Success(parseSteps(obj["steps"] as JsonArray), name, phrases)
+            }
         }
-        return array.mapNotNull { element ->
+        val arrEnd = reply.lastIndexOf(']')
+        if (arrStart == -1 || arrEnd < arrStart) return AiGenerateResult.Success(emptyList())
+        val array = try {
+            Json.parseToJsonElement(reply.substring(arrStart, arrEnd + 1)) as? JsonArray
+        } catch (e: Exception) {
+            null
+        } ?: return AiGenerateResult.Success(emptyList())
+        return AiGenerateResult.Success(parseSteps(array))
+    }
+
+    private fun parseSteps(array: JsonArray): List<ActionStep> =
+        array.mapNotNull { element ->
             val obj = element as? JsonObject ?: return@mapNotNull null
             val type = (obj["type"] as? JsonPrimitive)?.content ?: return@mapNotNull null
             if (actionRegistry.definition(type) == null) return@mapNotNull null
             val params = (obj["params"] as? JsonObject)?.mapValues { (_, v) -> v.jsonPrimitive.content }.orEmpty()
             ActionStep(id = UUID.randomUUID().toString(), type = type, params = params)
         }
-    }
 
     private fun systemPrompt(): String {
         val catalog = actionRegistry.catalog.joinToString("\n") { definition ->
@@ -88,10 +155,22 @@ class AiShortcutGenerator(
             Only use these exact action types, never invent new ones:
             $catalog
 
-            Reply with ONLY a JSON array, nothing else — no explanation, no markdown fences. Each
-            element is {"type": "<one of the types above>", "params": {"<param key>": "<text value>"}}.
-            Use only the param keys listed for that type. Omit a param to use its default. If the
-            request can't be mapped to any of these actions at all, reply with [].
+            Reply with ONLY a JSON object, nothing else — no explanation, no markdown fences:
+            {"name": "<short shortcut name, in the request's language>",
+             "phrases": ["<spoken command>", ...],
+             "steps": [{"type": "<one of the types above>", "params": {"<param key>": "<text value>"}}, ...]}
+
+            "steps": use only the param keys listed for that type. Omit a param to use its default.
+            DATE_TIME params are "yyyy-MM-dd HH:mm" (today is ${java.time.LocalDate.now()}); HOUR is 0-23 and
+            MINUTE is 0-59. If the request can't be mapped to any of these actions at all, use "steps": [].
+
+            "phrases": 20 to ${VoicePhraseGenerator.MAX_PHRASES} different ways a person would SAY this command out loud to run
+            it, so voice recognition catches it however it's phrased. Cover Iraqi Arabic first and most
+            (Baghdadi, southern/Basrawi, Moslawi — e.g. "افتحلي", "شغللي", "سويلي", "ابي/اريد", "شوفلي",
+            "دزلي"), then Gulf, Levantine, Egyptian, Maghrebi and Modern Standard Arabic, then a few
+            English ones. Include polite and short forms, with and without "لي/إلي". Write them the way a
+            speech recognizer would transcribe them (Arabic script, no tashkeel), each a short command
+            of 1-6 words, no duplicates.
         """.trimIndent()
     }
 }

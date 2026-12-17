@@ -72,6 +72,18 @@
     <string name="lib_ai_dialog_label">What should this shortcut do?</string>
     <string name="lib_ai_generating">Generating…</string>
     <string name="lib_ai_generate_action">Generate</string>
+    <string name="lib_ai_voice_start">Speak your request</string>
+    <string name="lib_ai_voice_stop">Stop listening</string>
+    <string name="lib_ai_voice_listening">Listening… keep talking, pauses are fine. Tap the mic to stop, or Generate when done.</string>
+    <string name="lib_ai_voice_review">Check the text — edit it, or tap the mic to add more — then tap Generate.</string>
+    <string name="lib_ai_voice_clear">Clear</string>
+    <string name="lib_ai_voice_lang_iraqi">Iraqi Arabic</string>
+    <string name="lib_ai_voice_lang_english">English</string>
+    <string name="lib_ai_voice_unavailable">Google speech recognition isn\'t available on this phone.</string>
+    <string name="lib_ai_voice_no_match">Didn\'t catch that — tap the mic and try again.</string>
+    <string name="lib_ai_voice_network">Speech recognition needs an internet connection.</string>
+    <string name="lib_ai_voice_permission">Microphone permission is needed to speak your request.</string>
+    <string name="lib_ai_voice_failed">Speech recognition failed — tap the mic and try again.</string>
     <string name="lib_wifi_dialog_title">Run \"%1$s\" on Wi-Fi connect</string>
     <string name="lib_wifi_dialog_desc">Runs automatically whenever this device connects to the given network (only while the app is running — see docs/ROADMAP.md).</string>
     <string name="lib_wifi_ssid_label">Network name (SSID)</string>
@@ -89,6 +101,8 @@
     <string name="editor_move_up">Move up</string>
     <string name="editor_move_down">Move down</string>
     <string name="editor_param_uses_previous">Uses the previous step\'s result</string>
+    <string name="editor_param_time">Time</string>
+    <string name="editor_param_tap_to_pick">Tap to pick</string>
     <string name="editor_param_type_instead">Type a value instead</string>
     <string name="editor_param_use_previous">Use the previous step\'s result</string>
     <string name="editor_param_done">Done</string>
@@ -215,6 +229,14 @@
 
     <!-- i18n: ShortcutDetailScreen chrome. -->
     <string name="detail_title">Shortcut Details</string>
+    <string name="detail_voice_phrases_header">Voice phrases (%1$d)</string>
+    <string name="detail_voice_phrases_desc">Saying any of these runs this shortcut — Iraqi and other Arabic dialects, and English.</string>
+    <string name="detail_voice_phrases_more">Show all</string>
+    <string name="detail_voice_phrases_less">Show fewer</string>
+    <string name="detail_voice_phrases_none">No voice phrases yet.</string>
+    <string name="detail_voice_phrases_generate">Generate phrases</string>
+    <string name="detail_voice_phrases_regenerate">Regenerate</string>
+    <string name="detail_voice_phrases_failed">Couldn\'t generate voice phrases — check your internet connection and your Gemini key in Settings.</string>
     <string name="detail_deleted">This shortcut was deleted</string>
     <string name="detail_actions_header">Actions</string>
     <string name="detail_no_actions">No actions yet</string>

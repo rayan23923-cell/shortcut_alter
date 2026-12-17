@@ -25,6 +25,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.shortcutalter.core.model.Shortcut
 import com.shortcutalter.app.R
 import com.shortcutalter.app.di.AppContainer
 import com.shortcutalter.app.ui.detail.ShortcutDetailScreen
@@ -73,6 +74,14 @@ private object Routes {
 @Composable
 fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostController = rememberNavController()) {
     val context = LocalContext.current
+    // Every shortcut saved from the editor without voice phrases (built by hand, or an AI
+    // draft whose reply left them out) gets them filled in the background.
+    val fillVoicePhrases: (Shortcut) -> Unit = { saved ->
+        container.voicePhraseGenerator.fillInBackground(
+            saved.id,
+            saved.actions.mapNotNull { container.actionRegistry.definition(it.type)?.title },
+        )
+    }
     val libraryViewModel: LibraryViewModel = viewModel(
         factory = LibraryViewModel.Factory(
             container.repository,
@@ -240,6 +249,7 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
                 val detailViewModel: ShortcutDetailViewModel = viewModel(
                     factory = ShortcutDetailViewModel.Factory(
                         container.repository, container.actionRegistry, container.runner, container.shortcutExporter, id,
+                        container.voicePhraseGenerator,
                     ),
                 )
                 ShortcutDetailScreen(
@@ -256,7 +266,7 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
                         ?: libraryViewModel.createBlank().copy(id = id)
                 }
                 val editorViewModel: EditorViewModel = viewModel(
-                    factory = EditorViewModel.Factory(container.repository, container.actionRegistry, container.runner, id, blank),
+                    factory = EditorViewModel.Factory(container.repository, container.actionRegistry, container.runner, id, blank, fillVoicePhrases),
                 )
                 EditorScreen(
                     viewModel = editorViewModel,
@@ -271,7 +281,7 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
                 val parentEntry = remember(backStackEntry) { navController.getBackStackEntry(Routes.editor(id)) }
                 val editorViewModel: EditorViewModel = viewModel(
                     parentEntry,
-                    factory = EditorViewModel.Factory(container.repository, container.actionRegistry, container.runner, id, libraryViewModel.createBlank().copy(id = id)),
+                    factory = EditorViewModel.Factory(container.repository, container.actionRegistry, container.runner, id, libraryViewModel.createBlank().copy(id = id), fillVoicePhrases),
                 )
                 val recentTypes by container.recentActionsStore.recentTypes.collectAsStateWithLifecycle(initialValue = emptyList())
                 val scope = rememberCoroutineScope()

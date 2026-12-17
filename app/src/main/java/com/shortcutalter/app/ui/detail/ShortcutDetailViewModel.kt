@@ -6,6 +6,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.shortcutalter.app.ai.VoicePhraseGenerator
 import com.shortcutalter.app.data.ShortcutExporter
 import com.shortcutalter.app.data.ShortcutRepository
 import com.shortcutalter.app.ui.ComposeUserInteraction
@@ -32,6 +33,7 @@ class ShortcutDetailViewModel(
     private val runner: ShortcutRunner,
     private val exporter: ShortcutExporter,
     shortcutId: String,
+    private val phraseGenerator: VoicePhraseGenerator? = null,
 ) : ViewModel() {
     val shortcut: StateFlow<Shortcut?> = repository.shortcuts
         .map { list -> list.find { it.id == shortcutId } }
@@ -54,6 +56,34 @@ class ShortcutDetailViewModel(
 
     fun dismissOutcome() { lastRunOutcome = null }
 
+    var generatingPhrases by mutableStateOf(false)
+        private set
+
+    val canGeneratePhrases: Boolean get() = phraseGenerator?.isAvailable == true
+
+    /** Builds (or rebuilds) this shortcut's dialect voice phrases on request — how a
+     * shortcut saved before phrases existed, or saved offline, gets them. */
+    fun generatePhrases() {
+        val generator = phraseGenerator ?: return
+        val current = shortcut.value ?: return
+        generatingPhrases = true
+        viewModelScope.launch {
+            val titles = current.actions.mapNotNull { actionRegistry.definition(it.type)?.title }
+            val phrases = generator.generate(current.name, titles)
+            if (phrases.isNotEmpty()) {
+                repository.get(current.id)?.let { repository.save(it.copy(voicePhrases = phrases)) }
+            } else {
+                phrasesFailed = true
+            }
+            generatingPhrases = false
+        }
+    }
+
+    var phrasesFailed by mutableStateOf(false)
+        private set
+
+    fun dismissPhrasesFailed() { phrasesFailed = false }
+
     fun delete(onDeleted: () -> Unit) = viewModelScope.launch {
         shortcut.value?.let { repository.delete(it.id) }
         onDeleted()
@@ -71,9 +101,10 @@ class ShortcutDetailViewModel(
         private val runner: ShortcutRunner,
         private val exporter: ShortcutExporter,
         private val shortcutId: String,
+        private val phraseGenerator: VoicePhraseGenerator? = null,
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T =
-            ShortcutDetailViewModel(repository, actionRegistry, runner, exporter, shortcutId) as T
+            ShortcutDetailViewModel(repository, actionRegistry, runner, exporter, shortcutId, phraseGenerator) as T
     }
 }

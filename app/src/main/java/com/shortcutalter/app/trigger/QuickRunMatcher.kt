@@ -52,11 +52,12 @@ object QuickRunMatcher {
         return fuzzyMatch(q, aliases, fuzzySensitivity)
     }
 
-    /** A shortcut's name, plus its voice phrase too if it has one. */
+    /** A shortcut's name, plus its voice phrase and dialect variants too if it has any. */
     private fun aliasesOf(shortcut: Shortcut): List<Pair<String, Shortcut>> = buildList {
         add(shortcut.name to shortcut)
         val phrase = shortcut.voicePhrase
         if (!phrase.isNullOrBlank()) add(phrase to shortcut)
+        shortcut.voicePhrases.filter { it.isNotBlank() }.forEach { add(it to shortcut) }
     }
 
     /** Strips filler words a spoken (or typed) run-command sentence carries around the
