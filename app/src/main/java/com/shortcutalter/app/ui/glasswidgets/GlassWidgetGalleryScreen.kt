@@ -74,6 +74,7 @@ fun GlassWidgetKind.nameRes(): Int = when (this) {
     GlassWidgetKind.MEDIA -> R.string.glass_widget_media_name
     GlassWidgetKind.APPS -> R.string.glass_widget_apps_name
     GlassWidgetKind.CONTACTS -> R.string.glass_widget_contacts_name
+    GlassWidgetKind.SCANNER -> R.string.glass_widget_scanner_name
 }
 
 /** Wide designs take the full row in the gallery; the rest sit two per row. */
@@ -84,7 +85,7 @@ private fun WidgetDesign.wide(): Boolean = when (kind) {
     GlassWidgetKind.HIJRI -> layout >= 1
     GlassWidgetKind.CLOCK -> layout == 4 || layout == 2 || layout == 9
     GlassWidgetKind.SYSTEM, GlassWidgetKind.COUNTDOWN, GlassWidgetKind.QIBLA -> layout == 1
-    GlassWidgetKind.PHOTO -> false
+    GlassWidgetKind.PHOTO, GlassWidgetKind.SCANNER -> false
 }
 
 /** Preview height per design, close to the widget's real proportions. */
@@ -101,6 +102,7 @@ fun previewHeight(kind: GlassWidgetKind, layout: Int): Dp = when (kind) {
     GlassWidgetKind.QUOTE -> 160.dp
     GlassWidgetKind.HIJRI -> when (layout) { 0 -> 190.dp; 1 -> 120.dp; else -> 160.dp }
     GlassWidgetKind.PHOTO -> 170.dp
+    GlassWidgetKind.SCANNER -> 150.dp
     GlassWidgetKind.MEDIA -> if (layout == 0) 140.dp else 90.dp
 }
 

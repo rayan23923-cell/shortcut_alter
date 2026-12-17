@@ -90,11 +90,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.common.InputImage
-import com.journeyapps.barcodescanner.ScanContract
-import com.journeyapps.barcodescanner.ScanOptions
 import com.shortcutalter.app.R
-import kotlinx.coroutines.launch
-import androidx.compose.runtime.rememberCoroutineScope
 import com.shortcutalter.app.ShortcutAlterApp
 import com.shortcutalter.app.ui.theme.GlassCard
 import com.shortcutalter.app.ui.theme.ShortcutAlterTheme
@@ -114,7 +110,7 @@ class QrScannerActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val container = (application as ShortcutAlterApp).container
-        val autoStart = savedInstanceState == null && intent?.getBooleanExtra(EXTRA_AUTO_SCAN, true) != false
+        val autoStart = intent?.getBooleanExtra(EXTRA_AUTO_SCAN, true) != false
         setContent {
             val themeMode by container.themeStore.mode.collectAsStateWithLifecycle()
             ShortcutAlterTheme(mode = themeMode) {
@@ -142,28 +138,11 @@ private fun QrScannerScreen(autoStart: Boolean, onBack: () -> Unit) {
         items = history.load()
     }
 
-    val scanner = rememberLauncherForActivityResult(ScanContract()) { result ->
-        result.contents?.let(::found)
-    }
-    val scope = rememberCoroutineScope()
-    val gate = remember { (context.applicationContext as ShortcutAlterApp).container.permissionGate }
+    // The camera is the main screen, like a phone's camera app; the list (result, history)
+    // is shown after a code is opened, or from the camera's history button.
+    var camera by rememberSaveable { mutableStateOf(autoStart) }
 
-    fun scanLive() {
-        scope.launch {
-            // Our own explanation first, then Android's camera dialog (Play disclosure rule).
-            val allowed = runCatching { gate.ensure("media.scan_qr") }.isSuccess
-            if (!allowed) { toast(context, R.string.qr_scan_unavailable); return@launch }
-            runCatching {
-                scanner.launch(
-                    ScanOptions()
-                        .setDesiredBarcodeFormats(ScanOptions.ALL_CODE_TYPES)
-                        .setPrompt(context.getString(R.string.qr_scan_prompt))
-                        .setBeepEnabled(false)
-                        .setOrientationLocked(false),
-                )
-            }.onFailure { toast(context, R.string.qr_scan_unavailable) }
-        }
-    }
+    fun scanLive() { camera = true }
 
     val pickImage = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) {
@@ -181,7 +160,15 @@ private fun QrScannerScreen(autoStart: Boolean, onBack: () -> Unit) {
         }
     }
 
-    LaunchedEffect(Unit) { if (autoStart) scanLive() }
+    if (camera) {
+        QrCamera(
+            onOpen = { value -> found(value); camera = false },
+            onGallery = { pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+            onHistory = { camera = false },
+            onBack = onBack,
+        )
+        return
+    }
 
     Scaffold(
         containerColor = Color.Transparent,
@@ -302,7 +289,7 @@ private fun TypeBadge(payload: QrPayload, small: Boolean) {
     ) { Icon(icon, null, tint = tint, modifier = Modifier.size(if (small) 20.dp else 26.dp)) }
 }
 
-private fun typeIcon(p: QrPayload): Pair<ImageVector, Color> = when (p) {
+internal fun typeIcon(p: QrPayload): Pair<ImageVector, Color> = when (p) {
     is QrPayload.Url -> Icons.Default.Link to Color(0xFF6F8FAF)
     is QrPayload.Wifi -> Icons.Default.Wifi to Color(0xFF5F9A9A)
     is QrPayload.Contact -> Icons.Default.Person to Color(0xFF9A86B0)
@@ -315,7 +302,7 @@ private fun typeIcon(p: QrPayload): Pair<ImageVector, Color> = when (p) {
     is QrPayload.Text -> Icons.Default.TextFields to Color(0xFF8A8F98)
 }
 
-private fun typeName(p: QrPayload): Int = when (p) {
+internal fun typeName(p: QrPayload): Int = when (p) {
     is QrPayload.Url -> R.string.qr_type_url
     is QrPayload.Wifi -> R.string.qr_type_wifi
     is QrPayload.Contact -> R.string.qr_type_contact
@@ -328,7 +315,7 @@ private fun typeName(p: QrPayload): Int = when (p) {
     is QrPayload.Text -> R.string.qr_type_text
 }
 
-private fun headline(p: QrPayload): String = when (p) {
+internal fun headline(p: QrPayload): String = when (p) {
     is QrPayload.Url -> p.host.ifBlank { p.url }
     is QrPayload.Wifi -> p.ssid
     is QrPayload.Contact -> p.name.ifBlank { p.phones.firstOrNull() ?: p.emails.firstOrNull().orEmpty() }

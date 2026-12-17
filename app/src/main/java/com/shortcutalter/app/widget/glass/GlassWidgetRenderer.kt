@@ -71,6 +71,7 @@ object GlassWidgetRenderer {
             GlassWidgetKind.MEDIA -> media(r)
             GlassWidgetKind.APPS -> apps(r)
             GlassWidgetKind.CONTACTS -> contacts(r)
+            GlassWidgetKind.SCANNER -> scanner(r)
         }
         // Any widget (except the dock, whose slots are shortcuts already) can run a
         // shortcut when tapped instead of its default action.
@@ -530,6 +531,31 @@ object GlassWidgetRenderer {
         return views
     }
 
+    private fun scanner(r: Ctx): RemoteViews {
+        val context = r.context
+        val style = r.style
+        val views = r.views(pick(listOf(R.layout.widget_g_scanner_0, R.layout.widget_g_scanner_1), r.config.layout))
+        views.setTextViewText(R.id.scan_label, r.string(R.string.glass_scan))
+        views.setTextColor(R.id.scan_label, primaryText(style))
+        views.setInt(R.id.scan_circle, "setColorFilter", style.accentOn() or OPAQUE)
+        views.setInt(R.id.scan_circle, "setImageAlpha", 220)
+        views.setInt(R.id.scan_icon, "setColorFilter", GlassPalette.TEXT_LIGHT)
+        val scan = Intent(context, com.shortcutalter.app.ui.qr.QrScannerActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        r.click(views, R.id.scan_btn, PendingIntent.getActivity(context, r.widgetId * DOCK_REQUEST_STRIDE, scan, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+        if (r.config.layout == 0) {
+            val on = TorchToggleReceiver.isOn(context)
+            views.setTextViewText(R.id.torch_label, r.string(R.string.glass_torch))
+            views.setTextColor(R.id.torch_label, primaryText(style))
+            views.setInt(R.id.torch_circle, "setColorFilter", (if (on) 0xF2C14E else style.tint) or OPAQUE)
+            views.setInt(R.id.torch_circle, "setImageAlpha", if (on) 235 else 90)
+            views.setInt(R.id.torch_icon, "setColorFilter", if (on) 0xFF2B2B2B.toInt() else primaryText(style))
+            val toggle = Intent(context, TorchToggleReceiver::class.java)
+            r.click(views, R.id.torch_btn, PendingIntent.getBroadcast(context, r.widgetId * DOCK_REQUEST_STRIDE + 1, toggle, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+        }
+        return views
+    }
+
     private fun emptySlot(r: Ctx, views: RemoteViews, slot: DockSlot, label: Int) {
         bindGlyph(views, slot.glyph, slot.icon, "ic:add", primaryText(r.style))
         views.setTextViewText(slot.label, r.context.getString(label))
@@ -822,7 +848,7 @@ object GlassWidgetRenderer {
     private val CALLIGRAPHY_LAYOUTS = setOf(
         "widget_g_date_4", "widget_g_date_5", "widget_g_date_6", "widget_g_date_7", "widget_g_hijri_2", "widget_g_hijri_3",
     )
-    private val SLOT_KINDS = setOf(GlassWidgetKind.DOCK, GlassWidgetKind.APPS, GlassWidgetKind.CONTACTS)
+    private val SLOT_KINDS = setOf(GlassWidgetKind.DOCK, GlassWidgetKind.APPS, GlassWidgetKind.CONTACTS, GlassWidgetKind.SCANNER)
     private val CONTACT_COLORS = intArrayOf(0x6F8FAF, 0x7E9F86, 0xB98A6E, 0x8F7F9F, 0x5F9A9A, 0xB07C86, 0xB7A06A)
     private const val PROGRESS_MAX = 1000
     private const val DOCK_REQUEST_STRIDE = 16

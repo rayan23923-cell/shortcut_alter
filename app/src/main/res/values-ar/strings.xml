@@ -833,4 +833,10 @@
     <string name="glass_config_font_default">الافتراضي</string>
     <string name="prayer_adjust_title">تصحيح أوقات الصلاة</string>
     <string name="prayer_adjust_desc">قدّم أو أخّر أي صلاة بالدقائق لتطابق مسجد منطقتك. يطبَّق على كل ودجتات الصلاة والأوامر الصوتية.</string>
+    <string name="glass_widget_scanner_name">ماسح كيوار زجاجي</string>
+    <string name="glass_widget_scanner_desc">امسح رمز كيوار بضغطة، مع زر للفلاش.</string>
+    <string name="glass_scan">مسح</string>
+    <string name="glass_torch">الفلاش</string>
+    <string name="qr_camera_needed">الماسح يحتاج الكاميرا لقراءة رموز الكيوار. وتقدر تمسح رمزاً من صورة أيضاً.</string>
+    <string name="qr_allow_camera">السماح بالكاميرا</string>
 </resources>

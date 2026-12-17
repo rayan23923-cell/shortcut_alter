@@ -380,6 +380,19 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/glass_widget_contacts" />
         </receiver>
+        <receiver
+            android:name=".widget.glass.GlassScannerWidget"
+            android:exported="false"
+            android:label="@string/glass_widget_scanner_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_widget_scanner" />
+        </receiver>
+        <!-- Flashlight button of the scanner widget. -->
+        <receiver android:name=".widget.glass.TorchToggleReceiver" android:exported="false" />
         <!-- Gallery "Add": the launcher calls back here with the new widget id so the
              chosen design (layout + finish) is applied to it. -->
         <receiver android:name=".widget.glass.WidgetPinReceiver" android:exported="false" />
@@ -403,11 +416,6 @@
             android:excludeFromRecents="true"
             android:taskAffinity=""
             android:theme="@style/Theme.ShortcutAlter.Transparent" />
-        <!-- ZXing's scanner screen: follow the phone's rotation (the library defaults to landscape). -->
-        <activity
-            android:name="com.journeyapps.barcodescanner.CaptureActivity"
-            android:screenOrientation="fullSensor"
-            tools:replace="screenOrientation" />
         <activity
             android:name=".ui.qr.QrScannerActivity"
             android:exported="false"

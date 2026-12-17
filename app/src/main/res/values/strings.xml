@@ -875,4 +875,10 @@
     <string name="glass_config_font_default">Default</string>
     <string name="prayer_adjust_title">Correct prayer times</string>
     <string name="prayer_adjust_desc">Move a prayer earlier or later by minutes to match your local mosque. Applies to every prayer widget and voice answers.</string>
+    <string name="glass_widget_scanner_name">Glass QR Scanner</string>
+    <string name="glass_widget_scanner_desc">Scan a QR code in one tap, with a flashlight button.</string>
+    <string name="glass_scan">Scan</string>
+    <string name="glass_torch">Flashlight</string>
+    <string name="qr_camera_needed">The scanner needs the camera to read QR codes. You can still scan a code from a photo.</string>
+    <string name="qr_allow_camera">Allow camera</string>
 </resources>
