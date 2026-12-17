@@ -83,7 +83,7 @@ object GlassWidgetRenderer {
     private class Ctx(val context: Context, val widgetId: Int, val config: GlassWidgetConfig, val preview: Boolean) {
         val style get() = config.style
         val locale: Locale = Locale.getDefault()
-        fun views(layoutRes: Int) = RemoteViews(context.packageName, layoutRes).also { applyChrome(it, style) }
+        fun views(layoutRes: Int) = RemoteViews(context.packageName, fontVariant(context, layoutRes, config.fontKey)).also { applyChrome(it, style) }
         fun click(views: RemoteViews, id: Int, intent: PendingIntent) {
             if (!preview) views.setOnClickPendingIntent(id, intent)
         }
@@ -166,6 +166,17 @@ object GlassWidgetRenderer {
     private val weekNames = listOf(R.id.week_name_0, R.id.week_name_1, R.id.week_name_2, R.id.week_name_3, R.id.week_name_4, R.id.week_name_5, R.id.week_name_6)
     private val weekNums = listOf(R.id.week_num_0, R.id.week_num_1, R.id.week_num_2, R.id.week_num_3, R.id.week_num_4, R.id.week_num_5, R.id.week_num_6)
     private val weekDots = listOf(R.id.week_dot_0, R.id.week_dot_1, R.id.week_dot_2, R.id.week_dot_3, R.id.week_dot_4, R.id.week_dot_5, R.id.week_dot_6)
+
+    /** The build-generated copy of [layoutRes] set in the widget's chosen font ("" = as designed). */
+    private fun fontVariant(context: Context, layoutRes: Int, fontKey: String): Int {
+        if (fontKey.isBlank()) return layoutRes
+        val res = context.resources
+        return runCatching {
+            val name = res.getResourceEntryName(layoutRes) + "__" + res.getResourceEntryName(WidgetFonts.byKey(fontKey).res)
+            @Suppress("DiscouragedApi")
+            res.getIdentifier(name, "layout", context.packageName)
+        }.getOrDefault(0).takeIf { it != 0 } ?: layoutRes
+    }
 
     /** Draws a calligraphy name into the layout's cal_big ImageView in the widget's chosen font. */
     private fun calName(r: Ctx, views: RemoteViews, text: String) {

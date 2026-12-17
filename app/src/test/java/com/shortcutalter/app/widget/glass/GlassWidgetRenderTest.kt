@@ -44,4 +44,23 @@ class GlassWidgetRenderTest {
         val failures = check(preview = false) + check(preview = true)
         assertTrue("${failures.size} failures:\n" + failures.distinct().take(40).joinToString("\n"), failures.isEmpty())
     }
+
+    @Test
+    fun `every design inflates in every Arabic font`() {
+        val failures = mutableListOf<String>()
+        val res = context.resources
+        WidgetFonts.all.forEach { font ->
+            WidgetDesigns.all.filter { it.kind != GlassWidgetKind.DOCK && it.finish == GlassPalette.finishes.first() }.forEach { design ->
+                val config = design.config().copy(fontKey = font.key)
+                runCatching {
+                    GlassWidgetRenderer.render(context, design.kind, 42, config, preview = true).apply(context, FrameLayout(context))
+                }.onFailure { e -> failures += "${design.id} font=${font.key}: ${e.javaClass.simpleName}: ${e.message}" }
+            }
+            // The build must have generated this font's copy of the layouts.
+            @Suppress("DiscouragedApi")
+            val id = res.getIdentifier("widget_g_date_0__" + res.getResourceEntryName(font.res), "layout", context.packageName)
+            if (id == 0) failures += "missing generated layouts for ${font.key}"
+        }
+        assertTrue("${failures.size} failures:\n" + failures.distinct().take(40).joinToString("\n"), failures.isEmpty())
+    }
 }

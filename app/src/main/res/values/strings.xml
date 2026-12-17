@@ -872,4 +872,5 @@
     <string name="glass_config_slot_clear">Clear</string>
     <string name="glass_apps_empty">Add app</string>
     <string name="glass_contacts_empty">Add</string>
+    <string name="glass_config_font_default">Default</string>
 </resources>

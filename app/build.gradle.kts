@@ -109,3 +109,57 @@ tasks.withType<Test>().configureEach {
         exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
     }
 }
+
+/**
+ * RemoteViews can't switch a widget's typeface at runtime, so every glass widget layout gets
+ * one generated copy per Arabic font (res/font/cal_*.ttf and amiri_bold): the same XML with
+ * every TextView/TextClock/Chronometer set to that font. GlassWidgetRenderer picks
+ * "<layout>__<font>" for a widget whose font isn't the default. Generated at build time, so
+ * the ~1,300 copies never live in the repo.
+ */
+abstract class WidgetFontVariantsTask : DefaultTask() {
+    @get:InputDirectory
+    abstract val layoutDir: DirectoryProperty
+
+    @get:InputDirectory
+    abstract val fontDir: DirectoryProperty
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun generate() {
+        val out = outputDir.get().asFile.resolve("layout")
+        out.deleteRecursively()
+        out.mkdirs()
+        val fonts = fontDir.get().asFile.listFiles().orEmpty()
+            .map { it.nameWithoutExtension }
+            .filter { it.startsWith("cal_") || it == "amiri_bold" }
+            .sorted()
+        val element = Regex("""<(TextView|TextClock|Chronometer)\b([^>]*?)(/?>)""")
+        val family = Regex("""\s*android:fontFamily="[^"]*"""")
+        layoutDir.get().asFile.listFiles().orEmpty()
+            .filter { it.name.matches(Regex("""widget_g(lass)?_.*\.xml""")) }
+            .forEach { file ->
+                val xml = file.readText()
+                for (font in fonts) {
+                    val text = element.replace(xml) { m ->
+                        val attrs = m.groupValues[2].replace(family, "").trimEnd()
+                        "<${m.groupValues[1]}$attrs\n    android:fontFamily=\"@font/$font\"${if (m.groupValues[3] == "/>") " />" else ">"}"
+                    }
+                    out.resolve("${file.nameWithoutExtension}__$font.xml").writeText(text)
+                }
+            }
+    }
+}
+
+val widgetFontVariants = tasks.register<WidgetFontVariantsTask>("widgetFontVariants") {
+    layoutDir.set(layout.projectDirectory.dir("src/main/res/layout"))
+    fontDir.set(layout.projectDirectory.dir("src/main/res/font"))
+}
+
+androidComponents {
+    onVariants { variant ->
+        variant.sources.res?.addGeneratedSourceDirectory(widgetFontVariants, WidgetFontVariantsTask::outputDir)
+    }
+}

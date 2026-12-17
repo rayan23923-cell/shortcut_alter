@@ -830,4 +830,5 @@
     <string name="glass_config_slot_clear">إفراغ</string>
     <string name="glass_apps_empty">أضف تطبيقاً</string>
     <string name="glass_contacts_empty">أضف</string>
+    <string name="glass_config_font_default">الافتراضي</string>
 </resources>

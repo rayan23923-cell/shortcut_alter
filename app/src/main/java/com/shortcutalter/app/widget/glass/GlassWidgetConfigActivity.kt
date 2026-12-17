@@ -235,7 +235,7 @@ private fun GlassWidgetCustomizer(
                     }
                 }
             }
-            if ((kind == GlassWidgetKind.DATE && config.layout >= 4) || (kind == GlassWidgetKind.HIJRI && config.layout >= 2)) {
+            if (kind != GlassWidgetKind.PHOTO) {
                 item { FontSection(config) { config = it } }
             }
             when (kind) {
@@ -317,40 +317,48 @@ private fun FontSection(config: GlassWidgetConfig, onChange: (GlassWidgetConfig)
     val arabic = LocalConfiguration.current.locales[0].language == "ar"
     Section(stringResource(R.string.glass_config_font, WidgetFonts.all.size)) {
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            item(key = "default") {
+                FontChip(
+                    sample = "١٢:٣٠",
+                    family = null,
+                    name = stringResource(R.string.glass_config_font_default),
+                    selected = config.fontKey.isBlank(),
+                ) { onChange(config.copy(fontKey = "")) }
+            }
             items(WidgetFonts.all, key = { it.key }) { font ->
-                val selected = WidgetFonts.byKey(config.fontKey).key == font.key
+                val selected = config.fontKey.isNotBlank() && WidgetFonts.byKey(config.fontKey).key == font.key
                 val family = remember(font.key) { FontFamily(Font(font.res, FontWeight.Bold)) }
-                Column(
-                    Modifier
-                        .width(104.dp)
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.16f) else Color.White.copy(alpha = 0.05f))
-                        .border(
-                            if (selected) 2.dp else 1.dp,
-                            if (selected) MaterialTheme.colorScheme.primary else Color.White.copy(alpha = 0.12f),
-                            RoundedCornerShape(16.dp),
-                        )
-                        .clickable { onChange(config.copy(fontKey = font.key)) }
-                        .padding(vertical = 10.dp, horizontal = 6.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Text(
-                        "الجُمُعَـــة",
-                        fontFamily = family,
-                        fontSize = 26.sp,
-                        maxLines = 1,
-                        softWrap = false,
-                        modifier = Modifier.height(52.dp),
-                    )
-                    Text(
-                        if (arabic) font.nameAr else font.nameEn,
-                        style = MaterialTheme.typography.labelSmall,
-                        maxLines = 1,
-                        color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                FontChip("الجُمُعَـــة", family, if (arabic) font.nameAr else font.nameEn, selected) {
+                    onChange(config.copy(fontKey = font.key))
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun FontChip(sample: String, family: FontFamily?, name: String, selected: Boolean, onClick: () -> Unit) {
+    Column(
+        Modifier
+            .width(104.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.16f) else Color.White.copy(alpha = 0.05f))
+            .border(
+                if (selected) 2.dp else 1.dp,
+                if (selected) MaterialTheme.colorScheme.primary else Color.White.copy(alpha = 0.12f),
+                RoundedCornerShape(16.dp),
+            )
+            .clickable(onClick = onClick)
+            .padding(vertical = 10.dp, horizontal = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(sample, fontFamily = family, fontSize = 26.sp, maxLines = 1, softWrap = false, modifier = Modifier.height(52.dp))
+        Text(
+            name,
+            style = MaterialTheme.typography.labelSmall,
+            maxLines = 1,
+            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 

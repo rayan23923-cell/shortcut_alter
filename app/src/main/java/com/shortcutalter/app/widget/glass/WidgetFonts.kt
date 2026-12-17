@@ -28,7 +28,8 @@ data class WidgetFont(
  * renderer draws the name into a bitmap with [render] and the layout shows it in an ImageView.
  */
 object WidgetFonts {
-    const val DEFAULT_KEY = "amiri"
+    /** "" = each widget's own designed font (Amiri for the calligraphy names). */
+    const val DEFAULT_KEY = ""
 
     val all: List<WidgetFont> = listOf(
         WidgetFont("amiri", R.font.amiri_bold, "الأميري", "Amiri", WidgetFont.Family.NASKH),
