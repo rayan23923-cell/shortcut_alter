@@ -1,6 +1,7 @@
 package com.shortcutalter.app.ui.theme
 
 import androidx.compose.material3.Typography
+import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -14,6 +15,7 @@ import com.shortcutalter.app.R
  * rhythm. Bundled as a single variable font; each weight is an instance of its wght axis
  * (160-700), which needs API 26 — the app's minSdk.
  */
+@OptIn(ExperimentalTextApi::class)
 private fun readex(weight: FontWeight) = Font(
     R.font.readex_pro,
     weight = weight,
