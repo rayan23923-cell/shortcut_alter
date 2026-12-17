@@ -47,6 +47,7 @@ class GlassMediaWidget : GlassWidgetProvider(GlassWidgetKind.MEDIA)
 class GlassAppsWidget : GlassWidgetProvider(GlassWidgetKind.APPS)
 class GlassContactsWidget : GlassWidgetProvider(GlassWidgetKind.CONTACTS)
 class GlassScannerWidget : GlassWidgetProvider(GlassWidgetKind.SCANNER)
+class GlassSoundFxWidget : GlassWidgetProvider(GlassWidgetKind.SOUNDFX)
 
 /**
  * Receives the launcher's "widget placed" callback from [GlassWidgets.requestPin] and

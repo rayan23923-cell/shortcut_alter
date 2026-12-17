@@ -52,6 +52,7 @@ import com.shortcutalter.app.R
 import com.shortcutalter.app.player.PlayerActivity
 import com.shortcutalter.app.ui.qibla.QiblaActivity
 import com.shortcutalter.app.ui.qr.QrScannerActivity
+import androidx.compose.material.icons.filled.GraphicEq
 import com.shortcutalter.app.ui.theme.GlassCard
 
 /**
@@ -126,6 +127,14 @@ fun MoreScreen(
                         title = stringResource(R.string.qr_title),
                         subtitle = stringResource(R.string.more_qr_desc),
                         onClick = { context.startActivity(Intent(context, QrScannerActivity::class.java)) },
+                    )
+                    HairlineDivider()
+                    MoreRow(
+                        icon = androidx.compose.material.icons.Icons.Default.GraphicEq,
+                        tint = Color(0xFFB98A6E),
+                        title = stringResource(R.string.fx_title),
+                        subtitle = stringResource(R.string.more_fx_desc),
+                        onClick = { context.startActivity(Intent(context, com.shortcutalter.app.audio.SoundFxActivity::class.java)) },
                     )
                 }
             }

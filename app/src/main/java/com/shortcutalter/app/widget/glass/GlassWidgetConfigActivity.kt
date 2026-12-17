@@ -251,6 +251,7 @@ private fun GlassWidgetCustomizer(
                 }
                 GlassWidgetKind.QIBLA -> item { PlaceSection(config, withMethod = false) { config = it } }
                 GlassWidgetKind.PHOTO -> item { PhotoSection(widgetId, config) { config = it } }
+                GlassWidgetKind.MEDIA, GlassWidgetKind.SOUNDFX -> item { MediaSection() }
                 else -> Unit
             }
 
@@ -756,5 +757,36 @@ private fun TapSection(config: GlassWidgetConfig, shortcuts: List<Shortcut>, onC
             },
             confirmButton = { TextButton(onClick = { picking = false }) { Text(stringResource(R.string.common_cancel)) } },
         )
+    }
+}
+
+/** Media widgets: optional notification access (to show other apps' song and seek in it)
+ * and a shortcut to the sound effects screen. */
+@Composable
+private fun MediaSection() {
+    val context = LocalContext.current
+    val granted = remember { com.shortcutalter.app.trigger.NotificationTriggerService.isEnabled(context) }
+    Section(stringResource(R.string.glass_media_section)) {
+        Text(
+            stringResource(if (granted) R.string.glass_media_access_on else R.string.glass_media_access_desc),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (!granted) {
+                OutlinedButton(onClick = {
+                    runCatching {
+                        context.startActivity(
+                            android.content.Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
+                                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
+                        )
+                    }
+                }) { Text(stringResource(R.string.glass_media_grant)) }
+            }
+            Button(onClick = {
+                context.startActivity(android.content.Intent(context, com.shortcutalter.app.audio.SoundFxActivity::class.java))
+            }) { Text(stringResource(R.string.fx_title)) }
+        }
     }
 }

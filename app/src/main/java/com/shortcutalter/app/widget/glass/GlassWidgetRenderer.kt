@@ -24,6 +24,9 @@ import com.shortcutalter.app.widget.RunShortcutActivity
 import com.shortcutalter.app.player.MediaKeyReceiver
 import com.shortcutalter.app.player.PlayerActivity
 import com.shortcutalter.app.player.PlayerState
+import com.shortcutalter.app.player.NowPlaying
+import com.shortcutalter.app.audio.SoundFx
+import com.shortcutalter.app.audio.SoundFxActivity
 import com.shortcutalter.core.prayer.Prayer
 import com.shortcutalter.core.prayer.PrayerCalculator
 import com.shortcutalter.core.prayer.PrayerMethod
@@ -72,6 +75,7 @@ object GlassWidgetRenderer {
             GlassWidgetKind.APPS -> apps(r)
             GlassWidgetKind.CONTACTS -> contacts(r)
             GlassWidgetKind.SCANNER -> scanner(r)
+            GlassWidgetKind.SOUNDFX -> soundFx(r)
         }
         // Any widget (except the dock, whose slots are shortcuts already) can run a
         // shortcut when tapped instead of its default action.
@@ -764,28 +768,163 @@ object GlassWidgetRenderer {
 
     // ---- Media -------------------------------------------------------------------------
 
+    private val mediaLayouts = listOf(
+        R.layout.widget_g_media_0, R.layout.widget_g_media_1, R.layout.widget_g_media_2, R.layout.widget_g_media_3,
+        R.layout.widget_g_media_4, R.layout.widget_g_media_5, R.layout.widget_g_media_6, R.layout.widget_g_media_7,
+    )
+    private val seekZones = intArrayOf(
+        R.id.media_seek_0, R.id.media_seek_1, R.id.media_seek_2, R.id.media_seek_3, R.id.media_seek_4,
+        R.id.media_seek_5, R.id.media_seek_6, R.id.media_seek_7, R.id.media_seek_8, R.id.media_seek_9,
+    )
+    private val volZones = intArrayOf(
+        R.id.media_vol_0, R.id.media_vol_1, R.id.media_vol_2, R.id.media_vol_3, R.id.media_vol_4,
+        R.id.media_vol_5, R.id.media_vol_6, R.id.media_vol_7, R.id.media_vol_8, R.id.media_vol_9,
+    )
+    private val fxBoostZones = intArrayOf(
+        R.id.fx_boost_0, R.id.fx_boost_1, R.id.fx_boost_2, R.id.fx_boost_3, R.id.fx_boost_4,
+        R.id.fx_boost_5, R.id.fx_boost_6, R.id.fx_boost_7, R.id.fx_boost_8, R.id.fx_boost_9,
+    )
+    private val fxVolZones = intArrayOf(
+        R.id.fx_vol_0, R.id.fx_vol_1, R.id.fx_vol_2, R.id.fx_vol_3, R.id.fx_vol_4,
+        R.id.fx_vol_5, R.id.fx_vol_6, R.id.fx_vol_7, R.id.fx_vol_8, R.id.fx_vol_9,
+    )
+
     private fun media(r: Ctx): RemoteViews {
         val context = r.context
         val style = r.style
-        val views = r.views(pick(listOf(R.layout.widget_g_media_0, R.layout.widget_g_media_1), r.config.layout))
-        val state = PlayerState.state.value
-        val track = state.current
-        if (state.active && track != null) {
-            views.setTextViewText(R.id.media_title, track.title)
-            views.setTextViewText(R.id.media_artist, r.string(R.string.player_track_of, state.index + 1, state.queue.size))
+        val layout = r.config.layout.coerceIn(0, mediaLayouts.lastIndex)
+        val views = r.views(mediaLayouts[layout])
+        val info = NowPlaying.current(context)
+        val hasTrack = info.title != null
+        if (hasTrack) {
+            views.setTextViewText(R.id.media_title, info.title)
+            val sub = when {
+                info.own -> PlayerState.state.value.let { r.string(R.string.player_track_of, it.index + 1, it.queue.size) }
+                !info.artist.isNullOrBlank() -> info.artist
+                else -> info.appLabel.orEmpty()
+            }
+            views.setTextViewText(R.id.media_artist, sub)
         } else {
             views.setTextViewText(R.id.media_title, r.string(R.string.glass_media_idle_title))
             views.setTextViewText(R.id.media_artist, r.string(R.string.glass_media_idle_subtitle))
         }
-        views.setImageViewResource(R.id.media_play, if (state.active && state.playing) R.drawable.sym_pause else R.drawable.sym_play_arrow)
+        views.setImageViewResource(R.id.media_play, if (info.playing) R.drawable.sym_pause else R.drawable.sym_play_arrow)
         colorTexts(views, style, listOf(R.id.media_title), listOf(R.id.media_artist))
-        listOf(R.id.media_icon, R.id.media_prev, R.id.media_play, R.id.media_next).forEach { tintIcon(views, style, it) }
-        r.click(views, R.id.media_prev, MediaKeyReceiver.intent(context, MediaKeyReceiver.PREVIOUS))
+        val ink = primaryText(style)
+        val accent = style.accentOn() or OPAQUE
+        when (layout) {
+            0 -> listOf(R.id.media_icon, R.id.media_prev, R.id.media_play, R.id.media_next)
+            1 -> listOf(R.id.media_prev, R.id.media_play, R.id.media_next)
+            2 -> listOf(R.id.media_icon, R.id.media_prev, R.id.media_play, R.id.media_next)
+            3 -> listOf(R.id.media_play, R.id.media_next)
+            4 -> listOf(R.id.media_prev, R.id.media_play, R.id.media_next)
+            5 -> listOf(R.id.media_play, R.id.media_prev, R.id.media_next)
+            6 -> listOf(R.id.media_prev, R.id.media_play, R.id.media_next, R.id.media_vol_icon, R.id.media_fx)
+            else -> listOf(R.id.media_prev, R.id.media_play, R.id.media_next, R.id.media_fx, R.id.media_volup)
+        }.forEach { tintIcon(views, style, it) }
+
+        if (layout == 2 || layout == 4 || layout == 7) {
+            accentBar(views, R.id.media_progress, if (r.preview && !hasTrack) 0.35f else info.fraction, style)
+            seekZones.forEachIndexed { i, id -> r.click(views, id, MediaKeyReceiver.intent(context, MediaKeyReceiver.SEEK, i)) }
+        }
+        if (layout == 2 || layout == 7) {
+            views.setTextViewText(R.id.media_pos, mmss(info.positionMs))
+            views.setTextViewText(R.id.media_dur, if (info.durationMs > 0) mmss(info.durationMs) else "--:--")
+            colorTexts(views, style, emptyList(), listOf(R.id.media_pos, R.id.media_dur))
+        }
+        if (layout == 3 || layout == 7) {
+            val seed = (info.title ?: "wamid").hashCode()
+            val step = info.positionMs / 1500
+            views.setImageViewBitmap(R.id.media_viz, MediaArt.visualizer(560, 150, seed, step, info.playing || r.preview, accent, ink))
+        }
+        if (layout == 4) {
+            views.setImageViewBitmap(R.id.media_disc, MediaArt.disc(240, info.art, if (r.preview && !hasTrack) 0.35f else info.fraction, accent, ink))
+        }
+        if (layout == 6) {
+            accentBar(views, R.id.media_volume, volumeFraction(context), style)
+            volZones.forEachIndexed { i, id -> r.click(views, id, MediaKeyReceiver.intent(context, MediaKeyReceiver.VOLUME, i)) }
+        }
+        if (layout == 6 || layout == 7) {
+            r.click(views, R.id.media_fx, fxIntent(context, r.widgetId))
+        }
+        if (layout == 7) {
+            r.click(views, R.id.media_volup, MediaKeyReceiver.intent(context, MediaKeyReceiver.VOLUME_UP))
+        }
+        if (layout != 3) r.click(views, R.id.media_prev, MediaKeyReceiver.intent(context, MediaKeyReceiver.PREVIOUS))
         r.click(views, R.id.media_play, MediaKeyReceiver.intent(context, MediaKeyReceiver.TOGGLE))
         r.click(views, R.id.media_next, MediaKeyReceiver.intent(context, MediaKeyReceiver.NEXT))
         val open = Intent(context, PlayerActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         r.click(views, R.id.glass_root, PendingIntent.getActivity(context, r.widgetId, open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
         return views
+    }
+
+    // ---- Sound effects -----------------------------------------------------------------
+
+    private fun soundFx(r: Ctx): RemoteViews {
+        val context = r.context
+        val style = r.style
+        val layout = r.config.layout.coerceIn(0, 1)
+        val views = r.views(if (layout == 0) R.layout.widget_g_soundfx_0 else R.layout.widget_g_soundfx_1)
+        val s = SoundFx.load(context)
+        val on = s.enabled || r.preview
+        val accent = style.accentOn() or OPAQUE
+        val ink = primaryText(style)
+        views.setTextViewText(R.id.fx_title, r.string(if (layout == 0) R.string.fx_title else R.string.fx_booster))
+        views.setTextColor(R.id.fx_title, ink)
+        tintIcon(views, style, R.id.fx_icon)
+        views.setInt(R.id.fx_power, "setColorFilter", if (on) accent else dimText(style))
+        r.click(views, R.id.fx_power, MediaKeyReceiver.intent(context, MediaKeyReceiver.FX_POWER))
+        if (layout == 0) {
+            val info = SoundFx.bands()
+            views.setImageViewBitmap(
+                R.id.fx_curve,
+                MediaArt.eqCurve(600, 200, SoundFx.bandLevels(s), info.minMb, info.maxMb, on, accent, ink),
+            )
+            views.setTextViewText(R.id.fx_preset, SoundFx.presetName(context, s.preset))
+            views.setTextViewText(R.id.fx_bass, r.string(R.string.fx_bass_short, s.bass / 10))
+            views.setTextViewText(R.id.fx_virt, r.string(R.string.fx_virt_short, s.virtualizer / 10))
+            colorTexts(views, style, listOf(R.id.fx_preset, R.id.fx_bass, R.id.fx_virt), emptyList())
+            views.setInt(R.id.fx_preset_btn_icon, "setColorFilter", if (on) accent else ink)
+            views.setInt(R.id.fx_bass_btn_icon, "setColorFilter", if (on && s.bass > 0) accent else ink)
+            views.setInt(R.id.fx_virt_btn_icon, "setColorFilter", if (on && s.virtualizer > 0) accent else ink)
+            r.click(views, R.id.fx_preset_btn, MediaKeyReceiver.intent(context, MediaKeyReceiver.FX_PRESET))
+            r.click(views, R.id.fx_bass_btn, MediaKeyReceiver.intent(context, MediaKeyReceiver.FX_BASS))
+            r.click(views, R.id.fx_virt_btn, MediaKeyReceiver.intent(context, MediaKeyReceiver.FX_VIRT))
+            r.click(views, R.id.fx_curve, fxIntent(context, r.widgetId))
+        } else {
+            views.setTextViewText(R.id.fx_boost_value, "+${s.boostPercent}%")
+            views.setTextColor(R.id.fx_boost_value, if (on && s.boostMb > 0) accent else ink)
+            views.setTextViewText(R.id.fx_boost_label, r.string(R.string.fx_boost))
+            views.setTextViewText(R.id.fx_vol_label, r.string(R.string.fx_volume))
+            val all = com.shortcutalter.app.audio.SoundFxService.running
+            views.setTextViewText(R.id.fx_all, r.string(if (all) R.string.fx_all_apps_on else R.string.fx_all_apps_off))
+            colorTexts(views, style, listOf(R.id.fx_all), listOf(R.id.fx_boost_label, R.id.fx_vol_label))
+            views.setInt(R.id.fx_all_icon, "setColorFilter", if (all) accent else ink)
+            accentBar(views, R.id.fx_boost_bar, if (r.preview && s.boostMb == 0) 0.45f else s.boostPercent / 100f, style)
+            accentBar(views, R.id.fx_volume, volumeFraction(context), style)
+            fxBoostZones.forEachIndexed { i, id -> r.click(views, id, MediaKeyReceiver.intent(context, MediaKeyReceiver.FX_BOOST, (i * 100 + 4) / 9)) }
+            fxVolZones.forEachIndexed { i, id -> r.click(views, id, MediaKeyReceiver.intent(context, MediaKeyReceiver.VOLUME, i)) }
+            r.click(views, R.id.fx_all_btn, MediaKeyReceiver.intent(context, MediaKeyReceiver.FX_ALL_APPS))
+        }
+        r.click(views, R.id.glass_root, fxIntent(context, r.widgetId))
+        return views
+    }
+
+    private fun fxIntent(context: Context, widgetId: Int): PendingIntent {
+        val open = Intent(context, SoundFxActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            .setData(Uri.parse("shortcutalter://sound-fx/$widgetId"))
+        return PendingIntent.getActivity(context, widgetId * DOCK_REQUEST_STRIDE + 2, open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+    }
+
+    private fun volumeFraction(context: Context): Float {
+        val audio = context.getSystemService(android.media.AudioManager::class.java) ?: return 0f
+        val max = audio.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC).coerceAtLeast(1)
+        return audio.getStreamVolume(android.media.AudioManager.STREAM_MUSIC).toFloat() / max
+    }
+
+    private fun mmss(ms: Long): String {
+        val total = (ms / 1000).coerceAtLeast(0)
+        return String.format(Locale.US, "%d:%02d", total / 60, total % 60)
     }
 
     // ---- Shared bits -------------------------------------------------------------------

@@ -97,6 +97,7 @@ class PlayerService : Service() {
                 PlayerState.update { it.copy(playing = true, durationMs = mp.duration) }
                 publish()
             }
+            runCatching { com.shortcutalter.app.audio.SoundFx.attach(this@PlayerService, audioSessionId, ownPlayer = true) }
             setOnCompletionListener { skip(1, wrap = false) }
             setOnErrorListener { _, _, _ -> skip(1, wrap = false); true }
             runCatching {
@@ -167,7 +168,11 @@ class PlayerService : Service() {
     }
 
     private fun releasePlayer() {
-        player?.let { runCatching { it.stop() }; it.release() }
+        player?.let {
+            runCatching { com.shortcutalter.app.audio.SoundFx.detach(it.audioSessionId) }
+            runCatching { it.stop() }
+            it.release()
+        }
         player = null
     }
 

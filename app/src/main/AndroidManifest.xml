@@ -98,6 +98,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" /> <!-- device.take_screenshot -->
     <!-- The built-in player (player/PlayerService) keeps audio playing in the background. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" /> <!-- media.player -->
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" /> <!-- media.sound_fx -->
 
     <!--
         Phase 13: the floating shortcut button (Settings screen, off by default). A
@@ -391,6 +392,17 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/glass_widget_scanner" />
         </receiver>
+        <receiver
+            android:name=".widget.glass.GlassSoundFxWidget"
+            android:exported="false"
+            android:label="@string/glass_widget_soundfx_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_widget_soundfx" />
+        </receiver>
         <!-- Flashlight button of the scanner widget. -->
         <receiver android:name=".widget.glass.TorchToggleReceiver" android:exported="false" />
         <!-- Gallery "Add": the launcher calls back here with the new widget id so the
@@ -410,6 +422,21 @@
             android:exported="false"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:theme="@style/Theme.ShortcutAlter" />
+        <activity
+            android:name=".audio.SoundFxActivity"
+            android:exported="false"
+            android:theme="@style/Theme.ShortcutAlter" />
+        <!-- Sound effects for other apps' audio, only while the user switches it on (a
+             notification with a stop button stays up). No named type fits holding audio
+             effects on other apps' sessions, so specialUse; needs a Play Console declaration. -->
+        <service
+            android:name=".audio.SoundFxService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Keeps the user's equalizer, bass boost and loudness effects applied to audio from other apps while the user has turned this on" />
+        </service>
         <activity
             android:name=".platform.permissions.PermissionRequestActivity"
             android:exported="false"

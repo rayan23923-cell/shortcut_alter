@@ -124,6 +124,12 @@ private fun PlayerScreen(onBack: () -> Unit) {
             TopAppBar(
                 title = { Text(stringResource(R.string.player_title), fontWeight = FontWeight.Bold) },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.common_back)) } },
+                actions = {
+                    val ctx = LocalContext.current
+                    IconButton(onClick = { ctx.startActivity(Intent(ctx, com.shortcutalter.app.audio.SoundFxActivity::class.java)) }) {
+                        Icon(androidx.compose.ui.res.painterResource(R.drawable.sym_graphic_eq), stringResource(R.string.fx_title))
+                    }
+                },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
             )
         },
