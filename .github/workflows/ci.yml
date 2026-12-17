@@ -37,3 +37,9 @@ jobs:
       # Release build with R8 (unsigned) so shrinker and keep-rule problems show up
       # on every PR instead of first at Play upload time.
       - run: ./gradlew :app:assembleRelease :app:bundleRelease --console=plain
+      # Installable test build (debug-signed) for manual testing on a phone.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shortcut-alter-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          retention-days: 14
