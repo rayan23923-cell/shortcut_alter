@@ -111,11 +111,14 @@ tasks.withType<Test>().configureEach {
 }
 
 /**
- * RemoteViews can't switch a widget's typeface at runtime, so every glass widget layout gets
- * one generated copy per Arabic font (res/font/cal_*.ttf and amiri_bold): the same XML with
- * every TextView/TextClock/Chronometer set to that font. GlassWidgetRenderer picks
- * "<layout>__<font>" for a widget whose font isn't the default. Generated at build time, so
- * the ~1,300 copies never live in the repo.
+ * Arabic fonts in widgets. A launcher inflates widget layouts with a restricted context,
+ * and TextView ignores font resources there, so `android:fontFamily="@font/…"` never
+ * reaches the home screen. Instead, every glass widget layout gets one generated copy per
+ * font in which each TextView that has an id becomes a same-sized ImageView; the renderer
+ * (FontRemoteViews) draws that view's text in the chosen font into a bitmap. Live clocks
+ * (TextClock/Chronometer) stay text. res/raw/widget_text_meta.json lists, per layout,
+ * each converted view's size, weight, line count, default colour and static text.
+ * Generated at build time, so the ~1,300 copies never live in the repo.
  */
 abstract class WidgetFontVariantsTask : DefaultTask() {
     @get:InputDirectory
@@ -130,26 +133,50 @@ abstract class WidgetFontVariantsTask : DefaultTask() {
     @TaskAction
     fun generate() {
         val out = outputDir.get().asFile.resolve("layout")
+        val raw = outputDir.get().asFile.resolve("raw")
         out.deleteRecursively()
+        raw.deleteRecursively()
         out.mkdirs()
+        raw.mkdirs()
         val fonts = fontDir.get().asFile.listFiles().orEmpty()
             .map { it.nameWithoutExtension }
             .filter { it.startsWith("cal_") || it == "amiri_bold" }
             .sorted()
-        val element = Regex("""<(TextView|TextClock|Chronometer)\b([^>]*?)(/?>)""")
-        val family = Regex("""\s*android:fontFamily="[^"]*"""")
+        val element = Regex("""<TextView\b([^>]*?)/>""")
+        val attr = Regex("""android:([A-Za-z_]+)="([^"]*)"""")
+        fun esc(v: String) = v.replace("\\", "\\\\").replace("\"", "\\\"")
+        val meta = StringBuilder("{")
         layoutDir.get().asFile.listFiles().orEmpty()
             .filter { it.name.matches(Regex("""widget_g(lass)?_.*\.xml""")) }
+            .sortedBy { it.name }
             .forEach { file ->
                 val xml = file.readText()
-                for (font in fonts) {
-                    val text = element.replace(xml) { m ->
-                        val attrs = m.groupValues[2].replace(family, "").trimEnd()
-                        "<${m.groupValues[1]}$attrs\n    android:fontFamily=\"@font/$font\"${if (m.groupValues[3] == "/>") " />" else ">"}"
+                val entries = mutableListOf<String>()
+                val converted = element.replace(xml) { m ->
+                    val a = attr.findAll(m.groupValues[1]).associate { it.groupValues[1] to it.groupValues[2] }
+                    val id = a["id"]?.substringAfter("/") ?: return@replace m.value
+                    val size = a["textSize"]?.removeSuffix("sp")?.toFloatOrNull()
+                        ?: a["autoSizeMaxTextSize"]?.removeSuffix("sp")?.toFloatOrNull() ?: 14f
+                    val family = a["fontFamily"].orEmpty()
+                    val weight = when {
+                        a["textStyle"]?.contains("bold") == true || family.endsWith("black") -> 700
+                        family.endsWith("medium") -> 500
+                        family.endsWith("light") || family.endsWith("thin") -> 300
+                        else -> 400
                     }
-                    out.resolve("${file.nameWithoutExtension}__$font.xml").writeText(text)
+                    val color = a["textColor"]?.substringAfter("@color/").orEmpty()
+                    entries += "{\"id\":\"$id\",\"sp\":$size,\"w\":$weight,\"lines\":${a["maxLines"] ?: "1"}," +
+                        "\"color\":\"${esc(color)}\",\"text\":\"${esc(a["text"].orEmpty())}\"}"
+                    val keep = a.filterKeys { it.startsWith("layout_") || it == "id" || it == "visibility" }
+                    val body = keep.entries.joinToString("") { "\n        android:${it.key}=\"${it.value}\"" }
+                    "<ImageView$body\n        android:scaleType=\"centerInside\"\n        android:importantForAccessibility=\"yes\" />"
                 }
+                if (meta.length > 1) meta.append(",")
+                meta.append("\"${file.nameWithoutExtension}\":[${entries.joinToString(",")}]")
+                for (font in fonts) out.resolve("${file.nameWithoutExtension}__$font.xml").writeText(converted)
             }
+        meta.append("}")
+        raw.resolve("widget_text_meta.json").writeText(meta.toString())
     }
 }
 

@@ -76,6 +76,7 @@ object GlassWidgetRenderer {
         if (!preview && kind !in SLOT_KINDS && config.tapShortcutId.isNotBlank()) {
             views.setOnClickPendingIntent(R.id.glass_root, runIntent(context, widgetId * DOCK_REQUEST_STRIDE + TAP_SLOT, config.tapShortcutId))
         }
+        r.flush()
         return views
     }
 
@@ -83,7 +84,31 @@ object GlassWidgetRenderer {
     private class Ctx(val context: Context, val widgetId: Int, val config: GlassWidgetConfig, val preview: Boolean) {
         val style get() = config.style
         val locale: Locale = Locale.getDefault()
-        fun views(layoutRes: Int) = RemoteViews(context.packageName, fontVariant(context, layoutRes, config.fontKey)).also { applyChrome(it, style) }
+        private val drawnViews = mutableListOf<FontRemoteViews>()
+
+        /** The kind's layout, in the widget's chosen font when one is set (see [FontRemoteViews]). */
+        fun views(layoutRes: Int): RemoteViews {
+            val fontKey = effectiveFont(layoutRes)
+            val variant = fontVariant(context, layoutRes, fontKey)
+            val views = if (variant != layoutRes) {
+                FontRemoteViews(
+                    context, variant, WidgetFonts.byKey(fontKey),
+                    FontRemoteViews.specsFor(context, layoutRes, primaryText(style), dimText(style)),
+                ).also { drawnViews += it }
+            } else {
+                RemoteViews(context.packageName, layoutRes)
+            }
+            return views.also { applyChrome(it, style) }
+        }
+
+        /** The calligraphy layouts are designed around Amiri, so that's their default. */
+        private fun effectiveFont(layoutRes: Int): String {
+            if (config.fontKey.isNotBlank()) return config.fontKey
+            val name = runCatching { context.resources.getResourceEntryName(layoutRes) }.getOrDefault("")
+            return if (name in CALLIGRAPHY_LAYOUTS) "amiri" else ""
+        }
+
+        fun flush() = drawnViews.forEach { it.flush() }
         fun click(views: RemoteViews, id: Int, intent: PendingIntent) {
             if (!preview) views.setOnClickPendingIntent(id, intent)
         }
@@ -793,6 +818,9 @@ object GlassWidgetRenderer {
 
     private const val OPAQUE = 0xFF000000.toInt()
     const val CONTACT_SEP = "\u001F"
+    private val CALLIGRAPHY_LAYOUTS = setOf(
+        "widget_g_date_4", "widget_g_date_5", "widget_g_date_6", "widget_g_date_7", "widget_g_hijri_2", "widget_g_hijri_3",
+    )
     private val SLOT_KINDS = setOf(GlassWidgetKind.DOCK, GlassWidgetKind.APPS, GlassWidgetKind.CONTACTS)
     private val CONTACT_COLORS = intArrayOf(0x6F8FAF, 0x7E9F86, 0xB98A6E, 0x8F7F9F, 0x5F9A9A, 0xB07C86, 0xB7A06A)
     private const val PROGRESS_MAX = 1000
