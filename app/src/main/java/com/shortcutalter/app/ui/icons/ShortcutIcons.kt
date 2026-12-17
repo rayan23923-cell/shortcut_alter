@@ -175,7 +175,8 @@ object ShortcutIcons {
         "rocket_launch" to R.drawable.sym_rocket_launch,
         "rotate_right" to R.drawable.sym_rotate_right,
         "save" to R.drawable.sym_save,
-        "savings" to R.drawable.sym_savings,
+        // "savings" was a piggy bank; old shortcuts that saved it now show a wallet.
+        "savings" to R.drawable.sym_account_balance_wallet,
         "schedule" to R.drawable.sym_schedule,
         "school" to R.drawable.sym_school,
         "screenshot_monitor" to R.drawable.sym_screenshot_monitor,
@@ -250,7 +251,7 @@ object ShortcutIcons {
         "map", "location_on", "directions_car", "flight", "music_note", "headphones", "photo_camera", "movie",
         "smartphone", "wifi", "bluetooth", "flashlight_on", "lightbulb", "notifications", "lock", "settings",
         "partly_cloudy_day", "bedtime", "light_mode", "water_drop", "local_cafe", "restaurant", "shopping_cart",
-        "savings", "calendar_month", "edit_note", "book", "school", "fitness_center", "self_improvement",
+        "calendar_month", "edit_note", "book", "school", "fitness_center", "self_improvement",
         "mosque", "translate", "search", "code", "build", "sports_esports", "sports_soccer", "pets",
         "eco", "local_florist", "rocket_launch", "target", "group", "qr_code_2", "cloud", "bookmark",
     ).filter { it in byName }

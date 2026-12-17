@@ -93,9 +93,11 @@ fun RemoteWidgetPreview(kind: GlassWidgetKind, config: GlassWidgetConfig, modifi
         factory = { FrameLayout(it) },
         update = { frame ->
             minute.hashCode() // re-apply once a minute for date/prayer content
-            val views = GlassWidgetRenderer.render(context, kind, PREVIEW_WIDGET_ID, config, preview = true)
             frame.removeAllViews()
-            runCatching { frame.addView(views.apply(context, frame)) }
+            runCatching {
+                val views = GlassWidgetRenderer.render(context, kind, PREVIEW_WIDGET_ID, config, preview = true)
+                frame.addView(views.apply(context, frame))
+            }.onFailure { android.util.Log.w("GlassPreview", "preview failed for $kind", it) }
         },
         modifier = modifier,
     )

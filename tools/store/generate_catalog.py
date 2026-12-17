@@ -214,7 +214,7 @@ add("jumuah_alarm", "faith", "تذكير صلاة الجمعة", "Friday prayer 
 add("mosque_silent", "faith", "دخول المسجد", "At the mosque", "صامت لمدة 30 دقيقة ثم تذكير بإعادة الرنين.", "Silent, with a 30-minute reminder to undo.", "🤫",
     [S("device.set_ringer_mode", mode="Silent"), S("device.set_timer", seconds="1800", label=L("أعد الرنين", "Turn ringer back on"))])
 add("mosques_near", "faith", "مساجد قريبة", "Mosques nearby", "يبحث عن أقرب المساجد على الخريطة.", "Finds mosques near you.", "🕌", [S("location.maps_link", query=L("مسجد قريب", "mosque near me")), S("web.open_url", url="{{input}}")])
-add("zakat_calc", "faith", "حاسبة الزكاة", "Zakat calculator", "يحسب 2.5٪ من المبلغ الذي تدخله.", "Calculates 2.5% of an amount.", "💰", [ask("المبلغ الخاضع للزكاة؟", "Zakatable amount?"), setv("a"), S("math.calculate", expression="{{a}}*0.025"), setv("z"), show("الزكاة: {{z}}", "Zakat: {{z}}")])
+add("zakat_calc", "faith", "حاسبة الزكاة", "Zakat calculator", "يحسب 2.5٪ من المبلغ الذي تدخله.", "Calculates 2.5% of an amount.", "🙏", [ask("المبلغ الخاضع للزكاة؟", "Zakatable amount?"), setv("a"), S("math.calculate", expression="{{a}}*0.025"), setv("z"), show("الزكاة: {{z}}", "Zakat: {{z}}")])
 add("ramadan_suhoor", "faith", "منبّه السحور", "Suhoor alarm", "منبّه 3:30 فجرًا.", "Alarm at 3:30 AM.", "🌙", [S("device.set_alarm", hour="3", minute="30", label=L("السحور", "Suhoor"), days="")])
 
 # ---------------------------------------------------------------- weather
