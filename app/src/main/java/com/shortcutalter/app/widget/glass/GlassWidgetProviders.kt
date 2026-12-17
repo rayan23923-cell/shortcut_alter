@@ -24,7 +24,10 @@ abstract class GlassWidgetProvider(private val kind: GlassWidgetKind) : AppWidge
 
     override fun onDeleted(context: Context, appWidgetIds: IntArray) {
         val store = GlassWidgetStore(context)
-        appWidgetIds.forEach(store::remove)
+        appWidgetIds.forEach { id ->
+            WidgetPhotos.delete(store.get(id).photoPath)
+            store.remove(id)
+        }
     }
 }
 
@@ -33,3 +36,35 @@ class GlassProgressWidget : GlassWidgetProvider(GlassWidgetKind.PROGRESS)
 class GlassSystemWidget : GlassWidgetProvider(GlassWidgetKind.SYSTEM)
 class GlassCountdownWidget : GlassWidgetProvider(GlassWidgetKind.COUNTDOWN)
 class GlassDockWidget : GlassWidgetProvider(GlassWidgetKind.DOCK)
+class GlassDateWidget : GlassWidgetProvider(GlassWidgetKind.DATE)
+class GlassNoteWidget : GlassWidgetProvider(GlassWidgetKind.NOTE)
+class GlassPrayerWidget : GlassWidgetProvider(GlassWidgetKind.PRAYER)
+class GlassQiblaWidget : GlassWidgetProvider(GlassWidgetKind.QIBLA)
+class GlassQuoteWidget : GlassWidgetProvider(GlassWidgetKind.QUOTE)
+class GlassHijriWidget : GlassWidgetProvider(GlassWidgetKind.HIJRI)
+class GlassPhotoWidget : GlassWidgetProvider(GlassWidgetKind.PHOTO)
+class GlassMediaWidget : GlassWidgetProvider(GlassWidgetKind.MEDIA)
+
+/**
+ * Receives the launcher's "widget placed" callback from [GlassWidgets.requestPin] and
+ * gives the new widget id the design picked in the gallery (layout + finish).
+ */
+class WidgetPinReceiver : android.content.BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: android.content.Intent) {
+        val widgetId = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
+        val design = intent.getStringExtra(EXTRA_DESIGN)?.let(WidgetDesigns::byId) ?: return
+        if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return
+        val store = GlassWidgetStore(context)
+        var config = store.get(widgetId).copy(style = design.finish.style, layout = design.layout)
+        if (design.kind == GlassWidgetKind.DOCK && config.dockShortcutIds.none { it.isNotBlank() }) {
+            val repository = (context.applicationContext as com.shortcutalter.app.ShortcutAlterApp).container.repository
+            config = config.copy(dockShortcutIds = repository.shortcuts.value.take(GlassWidgetConfig.DOCK_SLOTS).map { it.id })
+        }
+        store.save(widgetId, config)
+        GlassWidgets.redraw(context, widgetId)
+    }
+
+    companion object {
+        const val EXTRA_DESIGN = "design"
+    }
+}

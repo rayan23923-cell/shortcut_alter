@@ -675,4 +675,109 @@
     <string name="enum_theme_forest">Forest</string>
     <string name="enum_theme_ocean">Ocean</string>
     <string name="enum_theme_rose">Rose</string>
+
+    <!-- Widget library, prayer/Qibla, player -->
+    <string name="common_back">Back</string>
+    <string name="glass_config_city">City</string>
+    <string name="glass_config_finish">Finish</string>
+    <string name="glass_config_layout">Layout</string>
+    <string name="glass_config_layout_n">Layout %1$d</string>
+    <string name="glass_config_method">Calculation method</string>
+    <string name="glass_config_note">Note</string>
+    <string name="glass_config_note_title">Title</string>
+    <string name="glass_config_photo">Photo</string>
+    <string name="glass_config_photo_caption">Caption (optional)</string>
+    <string name="glass_config_photo_pick">Choose a photo</string>
+    <string name="glass_config_quote">Text</string>
+    <string name="glass_config_quote_caption">Source or author</string>
+    <string name="glass_config_quote_hint">Leave empty for a daily dhikr</string>
+    <string name="glass_config_tap">When tapped</string>
+    <string name="glass_config_tap_default">Widget\'s own action</string>
+    <string name="glass_config_tap_hint">Pick a shortcut to run it with one tap</string>
+    <string name="glass_finish_clear">Clear</string>
+    <string name="glass_finish_frost">Frost</string>
+    <string name="glass_finish_ink">Ink</string>
+    <string name="glass_finish_paper">Paper</string>
+    <string name="glass_finish_sage">Sage</string>
+    <string name="glass_finish_smoke">Smoke</string>
+    <string name="glass_gallery_count">%1$d designs. Add one, then tap it any time to customize.</string>
+    <string name="glass_gallery_design_label">Layout %1$d · %2$s</string>
+    <string name="glass_hijri_year">%1$s AH</string>
+    <string name="glass_media_idle_subtitle">Controls the app that is playing</string>
+    <string name="glass_media_idle_title">Media</string>
+    <string name="glass_note_default_title">Note</string>
+    <string name="glass_note_placeholder">Tap to write a note</string>
+    <string name="glass_photo_hint">Tap to choose a photo</string>
+    <string name="glass_place_my_location">My location</string>
+    <string name="glass_prayer_in">in %s</string>
+    <string name="glass_qibla_title">Qibla</string>
+    <string name="glass_widget_date_name">Glass Date</string>
+    <string name="glass_widget_date_desc">Today\'s date, a month calendar or a week strip.</string>
+    <string name="glass_widget_hijri_name">Hijri Date</string>
+    <string name="glass_widget_hijri_desc">Today\'s Hijri (Umm al-Qura) date with the Gregorian date.</string>
+    <string name="glass_widget_media_name">Media Controls</string>
+    <string name="glass_widget_media_desc">Play, pause and skip for Wamid\'s player or any app that is playing.</string>
+    <string name="glass_widget_note_name">Glass Note</string>
+    <string name="glass_widget_note_desc">A note on your home screen. Tap to edit it.</string>
+    <string name="glass_widget_photo_name">Photo Frame</string>
+    <string name="glass_widget_photo_desc">One of your photos in a rounded glass frame.</string>
+    <string name="glass_widget_prayer_name">Prayer Times</string>
+    <string name="glass_widget_prayer_desc">Today\'s prayer times and a live countdown to the next one, calculated offline.</string>
+    <string name="glass_widget_qibla_name">Qibla</string>
+    <string name="glass_widget_qibla_desc">Qibla direction from north for your city. Tap for the live compass.</string>
+    <string name="glass_widget_quote_name">Dhikr &amp; Quotes</string>
+    <string name="glass_widget_quote_desc">A daily dhikr or verse, or your own words.</string>
+    <string name="more_player_desc">Play audio and video files from your phone</string>
+    <string name="more_qibla_desc">Live compass pointing to the Qibla</string>
+    <string name="player_add_audio">Add audio files</string>
+    <string name="player_channel">Player</string>
+    <string name="player_empty_subtitle">Add audio files to start a playlist</string>
+    <string name="player_empty_title">Nothing playing</string>
+    <string name="player_next">Next</string>
+    <string name="player_pause">Pause</string>
+    <string name="player_pick_video">Choose a video</string>
+    <string name="player_play">Play</string>
+    <string name="player_previous">Previous</string>
+    <string name="player_stop">Stop</string>
+    <string name="player_tab_audio">Audio</string>
+    <string name="player_tab_video">Video</string>
+    <string name="player_title">Player</string>
+    <string name="player_track_of">%1$d of %2$d</string>
+    <string name="prayer_fajr">Fajr</string>
+    <string name="prayer_sunrise">Sunrise</string>
+    <string name="prayer_dhuhr">Dhuhr</string>
+    <string name="prayer_asr">Asr</string>
+    <string name="prayer_maghrib">Maghrib</string>
+    <string name="prayer_isha">Isha</string>
+    <string name="prayer_method_mwl">Muslim World League</string>
+    <string name="prayer_method_isna">ISNA (North America)</string>
+    <string name="prayer_method_egypt">Egyptian Authority</string>
+    <string name="prayer_method_umm_al_qura">Umm al-Qura</string>
+    <string name="prayer_method_karachi">Karachi</string>
+    <string name="prayer_method_tehran">Tehran</string>
+    <string name="prayer_method_jafari">Jafari</string>
+    <string name="qibla_aligned">You are facing the Qibla</string>
+    <string name="qibla_change_city">Tap to change the city</string>
+    <string name="qibla_from_north">from north</string>
+    <string name="qibla_hint">Hold the phone flat and turn until the arrow points up</string>
+    <string name="qibla_no_sensor">No compass on this device: use the degrees from north</string>
+    <string name="qibla_title">Qibla</string>
+    <string-array name="compass_points">
+        <item>N</item>
+        <item>NNE</item>
+        <item>NE</item>
+        <item>ENE</item>
+        <item>E</item>
+        <item>ESE</item>
+        <item>SE</item>
+        <item>SSE</item>
+        <item>S</item>
+        <item>SSW</item>
+        <item>SW</item>
+        <item>WSW</item>
+        <item>W</item>
+        <item>WNW</item>
+        <item>NW</item>
+        <item>NNW</item>
+    </string-array>
 </resources>

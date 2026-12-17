@@ -71,11 +71,11 @@ private val LightColors = lightColorScheme(
 )
 
 private val GlassShapes = Shapes(
-    extraSmall = RoundedCornerShape(10.dp),
-    small = RoundedCornerShape(14.dp),
-    medium = RoundedCornerShape(20.dp),
-    large = RoundedCornerShape(24.dp),
-    extraLarge = RoundedCornerShape(32.dp),
+    extraSmall = SmoothCornerShape(10.dp),
+    small = SmoothCornerShape(14.dp),
+    medium = SmoothCornerShape(20.dp),
+    large = SmoothCornerShape(24.dp),
+    extraLarge = SmoothCornerShape(32.dp),
 )
 
 /**

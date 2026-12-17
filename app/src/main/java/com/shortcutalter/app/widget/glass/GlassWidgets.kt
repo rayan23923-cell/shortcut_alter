@@ -1,6 +1,10 @@
 package com.shortcutalter.app.widget.glass
 
+import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
 import android.content.ComponentName
 import android.content.Context
 import com.shortcutalter.app.widget.ShortcutWidgetProvider
@@ -13,6 +17,14 @@ object GlassWidgets {
         GlassWidgetKind.SYSTEM -> GlassSystemWidget::class.java
         GlassWidgetKind.COUNTDOWN -> GlassCountdownWidget::class.java
         GlassWidgetKind.DOCK -> GlassDockWidget::class.java
+        GlassWidgetKind.DATE -> GlassDateWidget::class.java
+        GlassWidgetKind.NOTE -> GlassNoteWidget::class.java
+        GlassWidgetKind.PRAYER -> GlassPrayerWidget::class.java
+        GlassWidgetKind.QIBLA -> GlassQiblaWidget::class.java
+        GlassWidgetKind.QUOTE -> GlassQuoteWidget::class.java
+        GlassWidgetKind.HIJRI -> GlassHijriWidget::class.java
+        GlassWidgetKind.PHOTO -> GlassPhotoWidget::class.java
+        GlassWidgetKind.MEDIA -> GlassMediaWidget::class.java
     }
 
     /** Which kind a placed widget id belongs to, or null if it isn't one of ours. */
@@ -43,11 +55,14 @@ object GlassWidgets {
     }
 
     /** Re-renders only the battery/storage widgets — called on charger plug/unplug. */
-    fun refreshSystem(context: Context) {
+    fun refreshSystem(context: Context) = refreshKind(context, GlassWidgetKind.SYSTEM)
+
+    /** Re-renders every placed widget of one kind (e.g. the media widgets when the track changes). */
+    fun refreshKind(context: Context, kind: GlassWidgetKind) {
         val manager = AppWidgetManager.getInstance(context)
         val store = GlassWidgetStore(context)
-        manager.getAppWidgetIds(ComponentName(context, GlassSystemWidget::class.java)).forEach { id ->
-            manager.updateAppWidget(id, GlassWidgetRenderer.render(context, GlassWidgetKind.SYSTEM, id, store.get(id)))
+        manager.getAppWidgetIds(ComponentName(context, providerClass(kind))).forEach { id ->
+            manager.updateAppWidget(id, GlassWidgetRenderer.render(context, kind, id, store.get(id)))
         }
     }
 
@@ -59,6 +74,24 @@ object GlassWidgets {
         if (!manager.isRequestPinAppWidgetSupported) return false
         return manager.requestPinAppWidget(ComponentName(context, providerClass(kind)), null, null)
     }
+
+    /** Pins [design]'s kind; once the user places it, [WidgetPinReceiver] applies the
+     * design's layout and finish to the new widget id. */
+    fun requestPin(context: Context, design: WidgetDesign): Boolean {
+        val manager = AppWidgetManager.getInstance(context)
+        if (!manager.isRequestPinAppWidgetSupported) return false
+        val callback = Intent(context, WidgetPinReceiver::class.java)
+            .putExtra(WidgetPinReceiver.EXTRA_DESIGN, design.id)
+            .setData(Uri.parse("shortcutalter://glass-widget/pin/${design.id}"))
+        // Mutable: the launcher fills in EXTRA_APPWIDGET_ID. The intent is explicit, so
+        // nothing else can be redirected through it.
+        val flags = PendingIntent.FLAG_UPDATE_CURRENT or
+            (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0)
+        val pending = PendingIntent.getBroadcast(context, PIN_REQUEST, callback, flags)
+        return manager.requestPinAppWidget(ComponentName(context, providerClass(design.kind)), null, pending)
+    }
+
+    private const val PIN_REQUEST = 7300
 
     fun requestPinShortcutWidget(context: Context): Boolean {
         val manager = AppWidgetManager.getInstance(context)

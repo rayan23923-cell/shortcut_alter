@@ -70,7 +70,22 @@ import com.shortcutalter.app.ShortcutAlterApp
 import com.shortcutalter.app.ui.ShortcutGlyphBadge
 import com.shortcutalter.app.ui.glasswidgets.GlassAccentSwatches
 import com.shortcutalter.app.ui.glasswidgets.GlassTintSwatches
-import com.shortcutalter.app.ui.glasswidgets.GlassWidgetPreview
+import com.shortcutalter.app.ui.glasswidgets.RemoteWidgetPreview
+import com.shortcutalter.app.ui.glasswidgets.finishName
+import com.shortcutalter.app.ui.glasswidgets.previewHeight
+import com.shortcutalter.app.ui.qibla.CityPickerDialog
+import com.shortcutalter.core.prayer.PrayerMethod
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.FilterChip
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import com.shortcutalter.app.ui.theme.GlassCard
 import com.shortcutalter.app.ui.theme.ShortcutAlterTheme
 import com.shortcutalter.core.model.Shortcut
@@ -111,6 +126,7 @@ class GlassWidgetConfigActivity : ComponentActivity() {
             ShortcutAlterTheme(mode = themeMode) {
                 val shortcuts by container.repository.shortcuts.collectAsState()
                 GlassWidgetCustomizer(
+                    widgetId = widgetId,
                     kind = kind,
                     initial = initial,
                     shortcuts = shortcuts,
@@ -134,6 +150,7 @@ class GlassWidgetConfigActivity : ComponentActivity() {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun GlassWidgetCustomizer(
+    widgetId: Int,
     kind: GlassWidgetKind,
     initial: GlassWidgetConfig,
     shortcuts: List<Shortcut>,
@@ -173,12 +190,51 @@ private fun GlassWidgetCustomizer(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             item {
-                GlassWidgetPreview(
-                    kind = kind,
-                    config = config,
-                    shortcuts = shortcuts,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 110.dp),
-                )
+                RemoteWidgetPreview(kind, config, Modifier.fillMaxWidth().height(previewHeight(kind, config.layout)))
+            }
+
+            if (kind.layoutCount > 1) {
+                item {
+                    Section(stringResource(R.string.glass_config_layout)) {
+                        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            for (i in 0 until kind.layoutCount) {
+                                FilterChip(
+                                    selected = config.layout == i,
+                                    onClick = { config = config.copy(layout = i) },
+                                    label = { Text(stringResource(R.string.glass_config_layout_n, i + 1)) },
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+            item {
+                Section(stringResource(R.string.glass_config_finish)) {
+                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        GlassPalette.finishes.forEach { finish ->
+                            FilterChip(
+                                selected = config.style == finish.style,
+                                onClick = { config = config.copy(style = finish.style) },
+                                label = { Text(finishName(finish.key)) },
+                                leadingIcon = {
+                                    Box(
+                                        Modifier.size(14.dp).clip(CircleShape)
+                                            .background(Color(finish.style.tint).copy(alpha = 0.35f + finish.style.opacity / 160f))
+                                            .border(1.dp, Color(finish.style.accent), CircleShape),
+                                    )
+                                },
+                            )
+                        }
+                    }
+                }
+            }
+            when (kind) {
+                GlassWidgetKind.NOTE -> item { TextSection(config, R.string.glass_config_note, R.string.glass_config_note_title, R.string.glass_note_placeholder) { config = it } }
+                GlassWidgetKind.QUOTE -> item { TextSection(config, R.string.glass_config_quote, R.string.glass_config_quote_caption, R.string.glass_config_quote_hint) { config = it } }
+                GlassWidgetKind.PRAYER -> item { PlaceSection(config, withMethod = true) { config = it } }
+                GlassWidgetKind.QIBLA -> item { PlaceSection(config, withMethod = false) { config = it } }
+                GlassWidgetKind.PHOTO -> item { PhotoSection(widgetId, config) { config = it } }
+                else -> Unit
             }
 
             if (kind == GlassWidgetKind.COUNTDOWN) {
@@ -186,6 +242,8 @@ private fun GlassWidgetCustomizer(
             }
             if (kind == GlassWidgetKind.DOCK) {
                 item { DockSection(config, shortcuts) { config = it } }
+            } else {
+                item { TapSection(config, shortcuts) { config = it } }
             }
 
             item {
@@ -218,7 +276,7 @@ private fun GlassWidgetCustomizer(
                     }
                 }
             }
-            if (kind != GlassWidgetKind.CLOCK && kind != GlassWidgetKind.DOCK) {
+            if (kind != GlassWidgetKind.DOCK && kind != GlassWidgetKind.PHOTO) {
                 item {
                     Section(stringResource(R.string.glass_config_accent)) {
                         SwatchRow(GlassAccentSwatches.map { it.argb }, selected = config.style.accent) { c -> updateStyle { it.copy(accent = c) } }
@@ -352,6 +410,132 @@ private fun DockSection(config: GlassWidgetConfig, shortcuts: List<Shortcut>, on
                 }
             },
             confirmButton = { TextButton(onClick = { pickingSlot = null }) { Text(stringResource(R.string.common_cancel)) } },
+        )
+    }
+}
+
+@Composable
+private fun TextSection(config: GlassWidgetConfig, title: Int, captionLabel: Int, placeholder: Int, onChange: (GlassWidgetConfig) -> Unit) {
+    Section(stringResource(title)) {
+        OutlinedTextField(
+            value = config.text,
+            onValueChange = { onChange(config.copy(text = it.take(400))) },
+            placeholder = { Text(stringResource(placeholder)) },
+            minLines = 3,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Spacer(Modifier.height(10.dp))
+        OutlinedTextField(
+            value = config.caption,
+            onValueChange = { onChange(config.copy(caption = it.take(60))) },
+            label = { Text(stringResource(captionLabel)) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+}
+
+@Composable
+private fun PlaceSection(config: GlassWidgetConfig, withMethod: Boolean, onChange: (GlassWidgetConfig) -> Unit) {
+    val context = LocalContext.current
+    var picking by remember { mutableStateOf(false) }
+    val place = remember(config.cityId) { WidgetPlace.resolve(context, config.cityId) }
+    Section(stringResource(R.string.glass_config_city)) {
+        OutlinedButton(onClick = { picking = true }, modifier = Modifier.fillMaxWidth()) { Text(place.name) }
+        if (withMethod) {
+            Spacer(Modifier.height(12.dp))
+            Text(stringResource(R.string.glass_config_method), style = MaterialTheme.typography.labelLarge)
+            Spacer(Modifier.height(6.dp))
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                PrayerMethod.entries.forEach { method ->
+                    FilterChip(
+                        selected = config.prayerMethod == method.name,
+                        onClick = { onChange(config.copy(prayerMethod = method.name)) },
+                        label = { Text(stringResource(methodName(method))) },
+                    )
+                }
+            }
+        }
+    }
+    if (picking) {
+        CityPickerDialog(selected = config.cityId, onPick = { onChange(config.copy(cityId = it)); picking = false }, onDismiss = { picking = false })
+    }
+}
+
+private fun methodName(method: PrayerMethod): Int = when (method) {
+    PrayerMethod.MWL -> R.string.prayer_method_mwl
+    PrayerMethod.ISNA -> R.string.prayer_method_isna
+    PrayerMethod.EGYPT -> R.string.prayer_method_egypt
+    PrayerMethod.UMM_AL_QURA -> R.string.prayer_method_umm_al_qura
+    PrayerMethod.KARACHI -> R.string.prayer_method_karachi
+    PrayerMethod.TEHRAN -> R.string.prayer_method_tehran
+    PrayerMethod.JAFARI -> R.string.prayer_method_jafari
+}
+
+@Composable
+private fun PhotoSection(widgetId: Int, config: GlassWidgetConfig, onChange: (GlassWidgetConfig) -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) {
+            scope.launch {
+                val path = withContext(Dispatchers.IO) { WidgetPhotos.importPhoto(context, widgetId, uri) }
+                if (path != null) onChange(config.copy(photoPath = path))
+            }
+        }
+    }
+    Section(stringResource(R.string.glass_config_photo)) {
+        Button(
+            onClick = { pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+            modifier = Modifier.fillMaxWidth(),
+        ) { Text(stringResource(R.string.glass_config_photo_pick)) }
+        Spacer(Modifier.height(10.dp))
+        OutlinedTextField(
+            value = config.caption,
+            onValueChange = { onChange(config.copy(caption = it.take(40))) },
+            label = { Text(stringResource(R.string.glass_config_photo_caption)) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+}
+
+/** "When tapped": the kind's own action, or run one of the user's shortcuts. */
+@Composable
+private fun TapSection(config: GlassWidgetConfig, shortcuts: List<Shortcut>, onChange: (GlassWidgetConfig) -> Unit) {
+    var picking by remember { mutableStateOf(false) }
+    val chosen = shortcuts.find { it.id == config.tapShortcutId }
+    Section(stringResource(R.string.glass_config_tap)) {
+        ListItem(
+            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+            leadingContent = { if (chosen != null) ShortcutGlyphBadge(chosen, size = 36.dp) },
+            headlineContent = { Text(chosen?.name ?: stringResource(R.string.glass_config_tap_default)) },
+            supportingContent = { Text(stringResource(R.string.glass_config_tap_hint)) },
+            modifier = Modifier.clip(MaterialTheme.shapes.medium).clickable { picking = true },
+        )
+    }
+    if (picking) {
+        AlertDialog(
+            onDismissRequest = { picking = false },
+            title = { Text(stringResource(R.string.glass_config_tap)) },
+            text = {
+                LazyColumn {
+                    item {
+                        ListItem(
+                            headlineContent = { Text(stringResource(R.string.glass_config_tap_default)) },
+                            modifier = Modifier.clickable { onChange(config.copy(tapShortcutId = "")); picking = false },
+                        )
+                    }
+                    items(shortcuts, key = { it.id }) { shortcut ->
+                        ListItem(
+                            leadingContent = { ShortcutGlyphBadge(shortcut, size = 32.dp) },
+                            headlineContent = { Text(shortcut.name) },
+                            modifier = Modifier.clickable { onChange(config.copy(tapShortcutId = shortcut.id)); picking = false },
+                        )
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { picking = false }) { Text(stringResource(R.string.common_cancel)) } },
         )
     }
 }

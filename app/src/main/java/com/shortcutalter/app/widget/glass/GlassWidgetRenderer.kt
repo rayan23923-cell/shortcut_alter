@@ -12,6 +12,8 @@ import android.os.Build
 import android.os.Environment
 import android.os.StatFs
 import android.provider.AlarmClock
+import android.os.SystemClock
+import android.text.format.DateFormat
 import android.text.format.Formatter
 import android.view.View
 import android.widget.RemoteViews
@@ -19,7 +21,19 @@ import com.shortcutalter.app.R
 import com.shortcutalter.app.ui.icons.ShortcutIcons
 import com.shortcutalter.app.ShortcutAlterApp
 import com.shortcutalter.app.widget.RunShortcutActivity
+import com.shortcutalter.app.player.MediaKeyReceiver
+import com.shortcutalter.app.player.PlayerActivity
+import com.shortcutalter.app.player.PlayerState
+import com.shortcutalter.core.prayer.Prayer
+import com.shortcutalter.core.prayer.PrayerCalculator
+import com.shortcutalter.core.prayer.PrayerMethod
+import com.shortcutalter.core.prayer.PrayerTimes
+import com.shortcutalter.core.prayer.Qibla
+import java.time.Duration
 import java.time.LocalDate
+import java.time.ZonedDateTime
+import java.time.format.TextStyle
+import kotlin.math.roundToInt
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -34,14 +48,59 @@ import java.util.Locale
  */
 object GlassWidgetRenderer {
 
-    fun render(context: Context, kind: GlassWidgetKind, widgetId: Int, config: GlassWidgetConfig): RemoteViews =
-        when (kind) {
-            GlassWidgetKind.CLOCK -> clock(context, widgetId, config)
-            GlassWidgetKind.PROGRESS -> progress(context, widgetId, config)
-            GlassWidgetKind.SYSTEM -> system(context, widgetId, config)
-            GlassWidgetKind.COUNTDOWN -> countdown(context, widgetId, config)
-            GlassWidgetKind.DOCK -> dock(context, widgetId, config)
+    /**
+     * @param preview true when drawing into the app (gallery, customizer): no click
+     * intents and no refresh alarms, just the look.
+     */
+    fun render(context: Context, kind: GlassWidgetKind, widgetId: Int, config: GlassWidgetConfig, preview: Boolean = false): RemoteViews {
+        val r = Ctx(context, widgetId, config, preview)
+        val views = when (kind) {
+            GlassWidgetKind.CLOCK -> clock(r)
+            GlassWidgetKind.DATE -> date(r)
+            GlassWidgetKind.PROGRESS -> progress(r)
+            GlassWidgetKind.SYSTEM -> system(r)
+            GlassWidgetKind.COUNTDOWN -> countdown(r)
+            GlassWidgetKind.DOCK -> dock(r)
+            GlassWidgetKind.NOTE -> note(r)
+            GlassWidgetKind.PRAYER -> prayer(r)
+            GlassWidgetKind.QIBLA -> qibla(r)
+            GlassWidgetKind.QUOTE -> quote(r)
+            GlassWidgetKind.HIJRI -> hijri(r)
+            GlassWidgetKind.PHOTO -> photo(r)
+            GlassWidgetKind.MEDIA -> media(r)
         }
+        // Any widget (except the dock, whose slots are shortcuts already) can run a
+        // shortcut when tapped instead of its default action.
+        if (!preview && kind != GlassWidgetKind.DOCK && config.tapShortcutId.isNotBlank()) {
+            views.setOnClickPendingIntent(R.id.glass_root, runIntent(context, widgetId * DOCK_REQUEST_STRIDE + TAP_SLOT, config.tapShortcutId))
+        }
+        return views
+    }
+
+    /** What every kind's draw function needs. */
+    private class Ctx(val context: Context, val widgetId: Int, val config: GlassWidgetConfig, val preview: Boolean) {
+        val style get() = config.style
+        val locale: Locale = Locale.getDefault()
+        fun views(layoutRes: Int) = RemoteViews(context.packageName, layoutRes).also { applyChrome(it, style) }
+        fun click(views: RemoteViews, id: Int, intent: PendingIntent) {
+            if (!preview) views.setOnClickPendingIntent(id, intent)
+        }
+        fun string(id: Int, vararg args: Any) = context.getString(id, *args)
+    }
+
+    private fun pick(layouts: List<Int>, index: Int) = layouts[index.coerceIn(0, layouts.lastIndex)]
+
+    private val clockLayouts = listOf(
+        R.layout.widget_glass_clock, R.layout.widget_g_clock_1, R.layout.widget_g_clock_2, R.layout.widget_g_clock_3,
+        R.layout.widget_g_clock_4, R.layout.widget_g_clock_5, R.layout.widget_g_clock_6, R.layout.widget_g_clock_7,
+        R.layout.widget_g_clock_8, R.layout.widget_g_clock_9,
+    )
+
+    private fun clockLayout(index: Int, lightText: Boolean): Int = when {
+        index == 8 && !lightText -> R.layout.widget_g_clock_8_ink
+        index == 9 && !lightText -> R.layout.widget_g_clock_9_ink
+        else -> pick(clockLayouts, index)
+    }
 
     /** Tints/fades the pane. Shared with ShortcutWidgetProvider's single-shortcut widget. */
     fun applyChrome(views: RemoteViews, style: GlassWidgetStyle) {
@@ -68,26 +127,101 @@ object GlassWidgetRenderer {
 
     // ---- Clock -------------------------------------------------------------------------
 
-    private fun clock(context: Context, widgetId: Int, config: GlassWidgetConfig): RemoteViews {
-        val views = RemoteViews(context.packageName, R.layout.widget_glass_clock)
-        applyChrome(views, config.style)
-        colorTexts(views, config.style, listOf(R.id.clock_time), listOf(R.id.clock_date))
+    private fun clock(r: Ctx): RemoteViews {
+        val style = r.style
+        val views = r.views(clockLayout(r.config.layout, style.lightText))
+        colorTexts(views, style, listOf(R.id.clock_time, R.id.clock_day), listOf(R.id.clock_date, R.id.clock_minutes, R.id.clock_ampm))
+        tintAccent(views, style, R.id.clock_bar)
+        if (DateFormat.is24HourFormat(r.context)) views.setViewVisibility(R.id.clock_ampm, View.GONE)
         val alarms = Intent(AlarmClock.ACTION_SHOW_ALARMS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        val tap = if (alarms.resolveActivity(context.packageManager) != null) {
-            PendingIntent.getActivity(context, widgetId, alarms, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val tap = if (alarms.resolveActivity(r.context.packageManager) != null) {
+            PendingIntent.getActivity(r.context, r.widgetId, alarms, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         } else {
-            configureIntent(context, widgetId)
+            configureIntent(r.context, r.widgetId)
         }
-        views.setOnClickPendingIntent(R.id.glass_root, tap)
+        r.click(views, R.id.glass_root, tap)
+        return views
+    }
+
+    // ---- Date --------------------------------------------------------------------------
+
+    private val dateLayouts = listOf(R.layout.widget_g_date_0, R.layout.widget_g_date_1, R.layout.widget_g_date_2, R.layout.widget_g_date_3)
+
+    private val calCells = listOf(
+        R.id.cal_0, R.id.cal_1, R.id.cal_2, R.id.cal_3, R.id.cal_4, R.id.cal_5, R.id.cal_6,
+        R.id.cal_7, R.id.cal_8, R.id.cal_9, R.id.cal_10, R.id.cal_11, R.id.cal_12, R.id.cal_13,
+        R.id.cal_14, R.id.cal_15, R.id.cal_16, R.id.cal_17, R.id.cal_18, R.id.cal_19, R.id.cal_20,
+        R.id.cal_21, R.id.cal_22, R.id.cal_23, R.id.cal_24, R.id.cal_25, R.id.cal_26, R.id.cal_27,
+        R.id.cal_28, R.id.cal_29, R.id.cal_30, R.id.cal_31, R.id.cal_32, R.id.cal_33, R.id.cal_34,
+        R.id.cal_35, R.id.cal_36, R.id.cal_37, R.id.cal_38, R.id.cal_39, R.id.cal_40, R.id.cal_41,
+    )
+    private val calHeaders = listOf(R.id.cal_h0, R.id.cal_h1, R.id.cal_h2, R.id.cal_h3, R.id.cal_h4, R.id.cal_h5, R.id.cal_h6)
+    private val weekNames = listOf(R.id.week_name_0, R.id.week_name_1, R.id.week_name_2, R.id.week_name_3, R.id.week_name_4, R.id.week_name_5, R.id.week_name_6)
+    private val weekNums = listOf(R.id.week_num_0, R.id.week_num_1, R.id.week_num_2, R.id.week_num_3, R.id.week_num_4, R.id.week_num_5, R.id.week_num_6)
+    private val weekDots = listOf(R.id.week_dot_0, R.id.week_dot_1, R.id.week_dot_2, R.id.week_dot_3, R.id.week_dot_4, R.id.week_dot_5, R.id.week_dot_6)
+
+    private fun date(r: Ctx): RemoteViews {
+        val style = r.style
+        val views = r.views(pick(dateLayouts, r.config.layout))
+        val today = LocalDate.now()
+        val firstDay = WeekFields.of(r.locale).firstDayOfWeek
+        views.setTextViewText(R.id.date_day, WidgetContent.number(today.dayOfMonth, r.locale))
+        views.setTextViewText(R.id.date_weekday, today.dayOfWeek.getDisplayName(TextStyle.FULL, r.locale))
+        views.setTextViewText(R.id.date_month, today.format(DateTimeFormatter.ofPattern("LLLL yyyy", r.locale)))
+        colorTexts(views, style, listOf(R.id.date_day, R.id.date_month), listOf())
+        views.setTextColor(R.id.date_weekday, style.accentOn())
+
+        when (r.config.layout) {
+            2 -> {
+                views.setTextColor(R.id.date_weekday, dimText(style))
+                calHeaders.forEachIndexed { i, id ->
+                    views.setTextViewText(id, firstDay.plus(i.toLong()).getDisplayName(TextStyle.NARROW, r.locale))
+                    views.setTextColor(id, dimText(style))
+                }
+                val first = today.withDayOfMonth(1)
+                val offset = Math.floorMod(first.dayOfWeek.value - firstDay.value, 7)
+                calCells.forEachIndexed { i, id ->
+                    val day = i - offset + 1
+                    val inMonth = day in 1..today.lengthOfMonth()
+                    views.setTextViewText(id, if (inMonth) WidgetContent.number(day, r.locale) else "")
+                    views.setTextColor(id, if (day == today.dayOfMonth) style.accentOn() else primaryText(style))
+                }
+                // Hide a trailing empty sixth row so short months don't leave a gap.
+                val rows = (offset + today.lengthOfMonth() + 6) / 7
+                if (rows < 6) calCells.drop(35).forEach { views.setViewVisibility(it, View.GONE) }
+            }
+            3 -> {
+                val start = today.minusDays(Math.floorMod(today.dayOfWeek.value - firstDay.value, 7).toLong())
+                views.setTextColor(R.id.date_weekday, dimText(style))
+                for (i in 0 until 7) {
+                    val d = start.plusDays(i.toLong())
+                    val isToday = d == today
+                    views.setTextViewText(weekNames[i], d.dayOfWeek.getDisplayName(TextStyle.SHORT, r.locale))
+                    views.setTextViewText(weekNums[i], WidgetContent.number(d.dayOfMonth, r.locale))
+                    views.setTextColor(weekNames[i], dimText(style))
+                    views.setTextColor(weekNums[i], if (isToday) style.accentOn() else primaryText(style))
+                    views.setViewVisibility(weekDots[i], if (isToday) View.VISIBLE else View.INVISIBLE)
+                    views.setInt(weekDots[i], "setColorFilter", style.accentOn())
+                }
+            }
+        }
+        val calendar = Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_CALENDAR).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val tap = if (calendar.resolveActivity(r.context.packageManager) != null) {
+            PendingIntent.getActivity(r.context, r.widgetId, calendar, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        } else {
+            refreshIntent(r.context, GlassWidgetKind.DATE, r.widgetId)
+        }
+        r.click(views, R.id.glass_root, tap)
+        if (!r.preview) GlassWidgetAlarms.scheduleMidnight(r.context)
         return views
     }
 
     // ---- Progress ----------------------------------------------------------------------
 
-    private fun progress(context: Context, widgetId: Int, config: GlassWidgetConfig): RemoteViews {
-        val views = RemoteViews(context.packageName, R.layout.widget_glass_progress)
-        val style = config.style
-        applyChrome(views, style)
+    private fun progress(r: Ctx): RemoteViews {
+        val context = r.context
+        val style = r.style
+        val views = r.views(pick(listOf(R.layout.widget_glass_progress, R.layout.widget_g_progress_1), r.config.layout))
         val firstDay = WeekFields.of(Locale.getDefault()).firstDayOfWeek
         val p = GlassWidgetMath.progress(LocalDateTime.now(), firstDay)
         views.setTextViewText(R.id.progress_title, context.getString(R.string.glass_progress_title))
@@ -109,16 +243,16 @@ object GlassWidgetRenderer {
             primary = listOf(R.id.progress_title, R.id.day_percent, R.id.week_percent, R.id.month_percent, R.id.year_percent),
             dim = listOf(R.id.day_label, R.id.week_label, R.id.month_label, R.id.year_label),
         )
-        views.setOnClickPendingIntent(R.id.glass_root, refreshIntent(context, GlassWidgetKind.PROGRESS, widgetId))
+        r.click(views, R.id.glass_root, refreshIntent(context, GlassWidgetKind.PROGRESS, r.widgetId))
         return views
     }
 
     // ---- System ------------------------------------------------------------------------
 
-    private fun system(context: Context, widgetId: Int, config: GlassWidgetConfig): RemoteViews {
-        val views = RemoteViews(context.packageName, R.layout.widget_glass_system)
-        val style = config.style
-        applyChrome(views, style)
+    private fun system(r: Ctx): RemoteViews {
+        val context = r.context
+        val style = r.style
+        val views = r.views(pick(listOf(R.layout.widget_glass_system, R.layout.widget_g_system_1), r.config.layout))
 
         val battery = context.getSystemService(BatteryManager::class.java)
         val level = battery?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)?.takeIf { it in 0..100 } ?: 0
@@ -148,16 +282,17 @@ object GlassWidgetRenderer {
             primary = listOf(R.id.system_battery_value, R.id.battery_percent, R.id.storage_percent),
             dim = listOf(R.id.system_battery_state, R.id.battery_label, R.id.storage_label),
         )
-        views.setOnClickPendingIntent(R.id.glass_root, refreshIntent(context, GlassWidgetKind.SYSTEM, widgetId))
+        r.click(views, R.id.glass_root, refreshIntent(context, GlassWidgetKind.SYSTEM, r.widgetId))
         return views
     }
 
     // ---- Countdown ---------------------------------------------------------------------
 
-    private fun countdown(context: Context, widgetId: Int, config: GlassWidgetConfig): RemoteViews {
-        val views = RemoteViews(context.packageName, R.layout.widget_glass_countdown)
-        val style = config.style
-        applyChrome(views, style)
+    private fun countdown(r: Ctx): RemoteViews {
+        val context = r.context
+        val config = r.config
+        val style = r.style
+        val views = r.views(pick(listOf(R.layout.widget_glass_countdown, R.layout.widget_g_countdown_1), config.layout))
 
         val today = LocalDate.now()
         val target = config.countdownEpochDay?.let(LocalDate::ofEpochDay) ?: GlassWidgetMath.nextNewYear(today)
@@ -179,7 +314,8 @@ object GlassWidgetRenderer {
         views.setTextViewText(R.id.countdown_date, formatDate(target))
         views.setTextColor(R.id.countdown_days, style.accent or OPAQUE)
         colorTexts(views, style, primary = listOf(R.id.countdown_title), dim = listOf(R.id.countdown_caption, R.id.countdown_date))
-        views.setOnClickPendingIntent(R.id.glass_root, configureIntent(context, widgetId))
+        r.click(views, R.id.glass_root, configureIntent(context, r.widgetId))
+        if (!r.preview) GlassWidgetAlarms.scheduleMidnight(context)
         return views
     }
 
@@ -211,10 +347,12 @@ object GlassWidgetRenderer {
         }
     }
 
-    private fun dock(context: Context, widgetId: Int, config: GlassWidgetConfig): RemoteViews {
-        val views = RemoteViews(context.packageName, R.layout.widget_glass_dock)
-        val style = config.style
-        applyChrome(views, style)
+    private fun dock(r: Ctx): RemoteViews {
+        val context = r.context
+        val config = r.config
+        val widgetId = r.widgetId
+        val style = r.style
+        val views = r.views(pick(listOf(R.layout.widget_glass_dock, R.layout.widget_g_dock_1), config.layout))
         val repository = (context.applicationContext as ShortcutAlterApp).container.repository
 
         dockSlots.forEachIndexed { index, slot ->
@@ -224,17 +362,229 @@ object GlassWidgetRenderer {
                 views.setTextViewText(slot.label, shortcut.name)
                 views.setInt(slot.circle, "setColorFilter", shortcut.color.toInt() or OPAQUE)
                 views.setInt(slot.circle, "setImageAlpha", 230)
-                views.setOnClickPendingIntent(slot.root, runIntent(context, widgetId * DOCK_REQUEST_STRIDE + index, shortcut.id))
+                r.click(views, slot.root, runIntent(context, widgetId * DOCK_REQUEST_STRIDE + index, shortcut.id))
             } else {
                 bindGlyph(views, slot.glyph, slot.icon, "ic:add", primaryText(style))
                 views.setTextViewText(slot.label, context.getString(R.string.glass_dock_empty))
                 views.setInt(slot.circle, "setColorFilter", style.tint or OPAQUE)
                 views.setInt(slot.circle, "setImageAlpha", 60)
-                views.setOnClickPendingIntent(slot.root, configureIntent(context, widgetId))
+                r.click(views, slot.root, configureIntent(context, widgetId))
             }
             views.setTextColor(slot.label, primaryText(style))
         }
         return views
+    }
+
+    // ---- Notes -------------------------------------------------------------------------
+
+    private fun note(r: Ctx): RemoteViews {
+        val style = r.style
+        val views = r.views(pick(listOf(R.layout.widget_g_note_0, R.layout.widget_g_note_1, R.layout.widget_g_note_2), r.config.layout))
+        views.setTextViewText(R.id.note_title, r.config.caption.ifBlank { r.string(R.string.glass_note_default_title) })
+        views.setTextViewText(R.id.note_text, r.config.text.ifBlank { r.string(R.string.glass_note_placeholder) })
+        colorTexts(views, style, listOf(R.id.note_text), listOf(R.id.note_title))
+        if (r.config.layout == 0) views.setTextColor(R.id.note_title, primaryText(style))
+        tintIcon(views, style, R.id.note_icon)
+        tintAccent(views, style, R.id.note_bar)
+        r.click(views, R.id.glass_root, configureIntent(r.context, r.widgetId))
+        return views
+    }
+
+    // ---- Prayer times ------------------------------------------------------------------
+
+    private val prayerOrder = listOf(Prayer.FAJR, Prayer.SUNRISE, Prayer.DHUHR, Prayer.ASR, Prayer.MAGHRIB, Prayer.ISHA)
+    private val prayerNameIds = listOf(R.id.pr_name_0, R.id.pr_name_1, R.id.pr_name_2, R.id.pr_name_3, R.id.pr_name_4, R.id.pr_name_5)
+    private val prayerTimeIds = listOf(R.id.pr_time_0, R.id.pr_time_1, R.id.pr_time_2, R.id.pr_time_3, R.id.pr_time_4, R.id.pr_time_5)
+
+    fun prayerName(context: Context, prayer: Prayer): String = context.getString(
+        when (prayer) {
+            Prayer.FAJR -> R.string.prayer_fajr
+            Prayer.SUNRISE -> R.string.prayer_sunrise
+            Prayer.DHUHR -> R.string.prayer_dhuhr
+            Prayer.ASR -> R.string.prayer_asr
+            Prayer.MAGHRIB -> R.string.prayer_maghrib
+            Prayer.ISHA -> R.string.prayer_isha
+        },
+    )
+
+    private fun prayerTimesFor(place: WidgetPlace, date: LocalDate, methodName: String): PrayerTimes {
+        val method = runCatching { PrayerMethod.valueOf(methodName) }.getOrDefault(PrayerMethod.MWL)
+        val offsetHours = place.zone.rules.getOffset(date.atTime(12, 0)).totalSeconds / 3600.0
+        return PrayerCalculator.compute(date, place.lat, place.lon, offsetHours, method)
+    }
+
+    private fun prayer(r: Ctx): RemoteViews {
+        val context = r.context
+        val style = r.style
+        val views = r.views(pick(listOf(R.layout.widget_g_prayer_0, R.layout.widget_g_prayer_1, R.layout.widget_g_prayer_2), r.config.layout))
+        val place = WidgetPlace.resolve(context, r.config.cityId)
+        val now = ZonedDateTime.now(place.zone)
+        val today = prayerTimesFor(place, now.toLocalDate(), r.config.prayerMethod)
+        val nextToday = today.next(now.toLocalTime())
+        val (nextPrayer, nextAt) = if (nextToday != null) {
+            nextToday to now.toLocalDate().atTime(today[nextToday]).atZone(place.zone)
+        } else {
+            val tomorrow = now.toLocalDate().plusDays(1)
+            Prayer.FAJR to tomorrow.atTime(prayerTimesFor(place, tomorrow, r.config.prayerMethod)[Prayer.FAJR]).atZone(place.zone)
+        }
+        val timeFormat = DateTimeFormatter.ofPattern(if (DateFormat.is24HourFormat(context)) "HH:mm" else "h:mm", r.locale)
+
+        views.setTextViewText(R.id.prayer_title, place.name)
+        WidgetContent.hijri(now.toLocalDate())?.let { h ->
+            views.setTextViewText(R.id.prayer_hijri, "${WidgetContent.number(h.day, r.locale)} ${h.monthName(r.locale)}")
+        }
+        prayerOrder.forEachIndexed { i, p ->
+            views.setTextViewText(prayerNameIds[i], prayerName(context, p))
+            views.setTextViewText(prayerTimeIds[i], today[p].format(timeFormat))
+            val highlight = p == nextToday
+            views.setTextColor(prayerNameIds[i], if (highlight) style.accentOn() else if (r.config.layout == 2) dimText(style) else primaryText(style))
+            views.setTextColor(prayerTimeIds[i], if (highlight) style.accentOn() else primaryText(style))
+        }
+        views.setTextViewText(R.id.prayer_next_name, prayerName(context, nextPrayer))
+        views.setTextViewText(R.id.prayer_next_time, nextAt.toLocalTime().format(timeFormat))
+        val remaining = Duration.between(ZonedDateTime.now(place.zone), nextAt).toMillis().coerceAtLeast(0)
+        views.setChronometer(R.id.prayer_next_in, SystemClock.elapsedRealtime() + remaining, r.string(R.string.glass_prayer_in), true)
+        views.setChronometerCountDown(R.id.prayer_next_in, true)
+        colorTexts(views, style, listOf(R.id.prayer_title, R.id.prayer_next_name), listOf(R.id.prayer_hijri, R.id.prayer_next_time))
+        views.setTextColor(R.id.prayer_next_in, style.accentOn())
+        if (r.config.layout != 0) views.setTextColor(R.id.prayer_title, dimText(style))
+        tintIcon(views, style, R.id.prayer_icon)
+        r.click(views, R.id.glass_root, configureIntent(context, r.widgetId))
+        if (!r.preview) GlassWidgetAlarms.scheduleAt(context, GlassWidgetKind.PRAYER, nextAt.toInstant().toEpochMilli() + 30_000)
+        return views
+    }
+
+    // ---- Qibla -------------------------------------------------------------------------
+
+    private fun qibla(r: Ctx): RemoteViews {
+        val context = r.context
+        val style = r.style
+        val views = r.views(pick(listOf(R.layout.widget_g_qibla_0, R.layout.widget_g_qibla_1), r.config.layout))
+        val place = WidgetPlace.resolve(context, r.config.cityId)
+        val bearing = Qibla.bearing(place.lat, place.lon)
+        val point = context.resources.getStringArray(R.array.compass_points)[Qibla.compassPoint(bearing)]
+        views.setImageViewBitmap(R.id.qibla_compass, QiblaDial.bitmap(bearing, primaryText(style), style.accentOn(), COMPASS_PX))
+        views.setTextViewText(R.id.qibla_degrees, "${WidgetContent.number(bearing.roundToInt(), r.locale)}°")
+        views.setTextViewText(R.id.qibla_caption, "${place.name} · $point")
+        views.setTextViewText(R.id.qibla_title, r.string(R.string.glass_qibla_title))
+        colorTexts(views, style, listOf(R.id.qibla_degrees), listOf(R.id.qibla_caption, R.id.qibla_title))
+        val open = Intent(context, com.shortcutalter.app.ui.qibla.QiblaActivity::class.java)
+            .putExtra(com.shortcutalter.app.ui.qibla.QiblaActivity.EXTRA_CITY, r.config.cityId)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        r.click(views, R.id.glass_root, PendingIntent.getActivity(context, r.widgetId, open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+        return views
+    }
+
+    // ---- Quote / adhkar ----------------------------------------------------------------
+
+    private fun quote(r: Ctx): RemoteViews {
+        val style = r.style
+        val views = r.views(pick(listOf(R.layout.widget_g_quote_0, R.layout.widget_g_quote_1, R.layout.widget_g_quote_2), r.config.layout))
+        val (text, caption) = if (r.config.text.isNotBlank()) {
+            r.config.text to r.config.caption
+        } else {
+            val d = WidgetContent.dhikrOfDay(LocalDate.now())
+            d.text to (if (r.locale.language == "ar") d.sourceAr else d.meaningEn)
+        }
+        views.setTextViewText(R.id.quote_text, text)
+        views.setTextViewText(R.id.quote_caption, caption)
+        views.setViewVisibility(R.id.quote_caption, if (caption.isBlank()) View.GONE else View.VISIBLE)
+        colorTexts(views, style, listOf(R.id.quote_text), listOf(R.id.quote_caption))
+        views.setTextColor(R.id.quote_mark, style.accentOn())
+        tintAccent(views, style, R.id.quote_bar)
+        r.click(views, R.id.glass_root, configureIntent(r.context, r.widgetId))
+        return views
+    }
+
+    // ---- Hijri date --------------------------------------------------------------------
+
+    private fun hijri(r: Ctx): RemoteViews {
+        val style = r.style
+        val views = r.views(pick(listOf(R.layout.widget_g_hijri_0, R.layout.widget_g_hijri_1), r.config.layout))
+        val today = LocalDate.now()
+        WidgetContent.hijri(today)?.let { h ->
+            views.setTextViewText(R.id.hijri_day, WidgetContent.number(h.day, r.locale))
+            views.setTextViewText(R.id.hijri_month, h.monthName(r.locale))
+            views.setTextViewText(R.id.hijri_year, r.string(R.string.glass_hijri_year, WidgetContent.number(h.year, r.locale)))
+        }
+        views.setTextViewText(R.id.hijri_greg, formatDate(today))
+        colorTexts(views, style, listOf(R.id.hijri_day, R.id.hijri_month), listOf(R.id.hijri_year, R.id.hijri_greg))
+        tintAccent(views, style, R.id.hijri_bar)
+        r.click(views, R.id.glass_root, refreshIntent(r.context, GlassWidgetKind.HIJRI, r.widgetId))
+        if (!r.preview) GlassWidgetAlarms.scheduleMidnight(r.context)
+        return views
+    }
+
+    // ---- Photo -------------------------------------------------------------------------
+
+    private fun photo(r: Ctx): RemoteViews {
+        val style = r.style
+        val views = r.views(R.layout.widget_g_photo_0)
+        val bitmap = r.config.photoPath.takeIf { it.isNotBlank() }?.let { WidgetPhotos.load(it) }
+        if (bitmap != null) {
+            views.setImageViewBitmap(R.id.photo_image, bitmap)
+            views.setViewVisibility(R.id.photo_image, View.VISIBLE)
+            views.setViewVisibility(R.id.photo_empty, View.GONE)
+        } else {
+            views.setViewVisibility(R.id.photo_image, View.GONE)
+            views.setViewVisibility(R.id.photo_empty, View.VISIBLE)
+            views.setTextViewText(R.id.photo_hint, r.string(R.string.glass_photo_hint))
+        }
+        views.setTextViewText(R.id.photo_caption, r.config.caption)
+        views.setViewVisibility(R.id.photo_caption, if (r.config.caption.isBlank()) View.GONE else View.VISIBLE)
+        // The caption sits on the photo, so it stays white with a shadow on every finish.
+        views.setTextColor(R.id.photo_caption, GlassPalette.TEXT_LIGHT)
+        views.setTextColor(R.id.photo_hint, dimText(style))
+        tintIcon(views, style, R.id.photo_hint_icon)
+        r.click(views, R.id.glass_root, configureIntent(r.context, r.widgetId))
+        return views
+    }
+
+    // ---- Media -------------------------------------------------------------------------
+
+    private fun media(r: Ctx): RemoteViews {
+        val context = r.context
+        val style = r.style
+        val views = r.views(pick(listOf(R.layout.widget_g_media_0, R.layout.widget_g_media_1), r.config.layout))
+        val state = PlayerState.state.value
+        val track = state.current
+        if (state.active && track != null) {
+            views.setTextViewText(R.id.media_title, track.title)
+            views.setTextViewText(R.id.media_artist, r.string(R.string.player_track_of, state.index + 1, state.queue.size))
+        } else {
+            views.setTextViewText(R.id.media_title, r.string(R.string.glass_media_idle_title))
+            views.setTextViewText(R.id.media_artist, r.string(R.string.glass_media_idle_subtitle))
+        }
+        views.setImageViewResource(R.id.media_play, if (state.active && state.playing) R.drawable.sym_pause else R.drawable.sym_play_arrow)
+        colorTexts(views, style, listOf(R.id.media_title), listOf(R.id.media_artist))
+        listOf(R.id.media_icon, R.id.media_prev, R.id.media_play, R.id.media_next).forEach { tintIcon(views, style, it) }
+        r.click(views, R.id.media_prev, MediaKeyReceiver.intent(context, MediaKeyReceiver.PREVIOUS))
+        r.click(views, R.id.media_play, MediaKeyReceiver.intent(context, MediaKeyReceiver.TOGGLE))
+        r.click(views, R.id.media_next, MediaKeyReceiver.intent(context, MediaKeyReceiver.NEXT))
+        val open = Intent(context, PlayerActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        r.click(views, R.id.glass_root, PendingIntent.getActivity(context, r.widgetId, open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+        return views
+    }
+
+    // ---- Shared bits -------------------------------------------------------------------
+
+    /** The accent, unless it would vanish into the text colour (white accent on a light-
+     * text finish) — then a calm amber/blue that still reads as "highlighted". */
+    private fun GlassWidgetStyle.accentOn(): Int {
+        val a = accent or OPAQUE
+        return when {
+            a == primaryText(this) && lightText -> 0xFFE0A243.toInt()
+            a == primaryText(this) -> 0xFF2B59C3.toInt()
+            else -> a
+        }
+    }
+
+    private fun tintAccent(views: RemoteViews, style: GlassWidgetStyle, id: Int) {
+        views.setInt(id, "setColorFilter", style.accentOn())
+    }
+
+    private fun tintIcon(views: RemoteViews, style: GlassWidgetStyle, id: Int) {
+        views.setInt(id, "setColorFilter", primaryText(style))
     }
 
     // ---- Intents -----------------------------------------------------------------------
@@ -259,7 +609,7 @@ object GlassWidgetRenderer {
         return PendingIntent.getActivity(context, widgetId, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
     }
 
-    private fun refreshIntent(context: Context, kind: GlassWidgetKind, widgetId: Int): PendingIntent {
+    fun refreshIntent(context: Context, kind: GlassWidgetKind, widgetId: Int): PendingIntent {
         val intent = Intent(AppWidgetManager.ACTION_APPWIDGET_UPDATE).apply {
             component = ComponentName(context, GlassWidgets.providerClass(kind))
             putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, intArrayOf(widgetId))
@@ -274,4 +624,6 @@ object GlassWidgetRenderer {
     private const val OPAQUE = 0xFF000000.toInt()
     private const val PROGRESS_MAX = 1000
     private const val DOCK_REQUEST_STRIDE = 16
+    private const val TAP_SLOT = 15
+    private const val COMPASS_PX = 360
 }

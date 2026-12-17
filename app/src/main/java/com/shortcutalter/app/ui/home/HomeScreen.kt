@@ -1,5 +1,6 @@
 package com.shortcutalter.app.ui.home
 
+import com.shortcutalter.app.ui.theme.SmoothCornerShape
 import android.text.format.DateFormat
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -247,7 +248,7 @@ private fun GlanceRow(onClick: () -> Unit) {
 
 @Composable
 private fun GlanceTile(modifier: Modifier, onClick: () -> Unit, content: @Composable () -> Unit) {
-    GlassCard(modifier.height(108.dp), shape = RoundedCornerShape(22.dp), onClick = onClick) {
+    GlassCard(modifier.height(108.dp), shape = SmoothCornerShape(22.dp), onClick = onClick) {
         Column(Modifier.fillMaxSize().padding(14.dp), verticalArrangement = Arrangement.Center) { content() }
     }
 }
@@ -257,7 +258,7 @@ private fun GlanceBar(fraction: Float, color: Color) {
     Spacer(Modifier.height(6.dp))
     LinearProgressIndicator(
         progress = { fraction },
-        modifier = Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(4.dp)),
+        modifier = Modifier.fillMaxWidth().height(5.dp).clip(SmoothCornerShape(4.dp)),
         color = color,
         trackColor = MaterialTheme.colorScheme.outlineVariant,
         strokeCap = StrokeCap.Round,
@@ -329,7 +330,7 @@ private fun VoiceHeroCard(onClick: () -> Unit) {
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun QuickShortcutTile(shortcut: Shortcut, onClick: () -> Unit, onLongClick: () -> Unit, modifier: Modifier = Modifier) {
-    val shape = RoundedCornerShape(22.dp)
+    val shape = SmoothCornerShape(22.dp)
     Column(
         modifier = modifier
             .glass(shape)

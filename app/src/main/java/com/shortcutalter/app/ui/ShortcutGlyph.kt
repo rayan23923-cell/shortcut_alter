@@ -1,5 +1,6 @@
 package com.shortcutalter.app.ui
 
+import com.shortcutalter.app.ui.theme.SmoothCornerShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -31,7 +32,7 @@ fun ShortcutGlyphBadge(shortcut: Shortcut, size: Dp = 40.dp, onClick: (() -> Uni
 @Composable
 fun GlyphBadge(glyph: String, color: Color, size: Dp = 40.dp, onClick: (() -> Unit)? = null) {
     val dark = LocalGlass.current.isDark
-    val shape = RoundedCornerShape(size * 0.3f)
+    val shape = SmoothCornerShape(size * 0.3f)
     val iconTint = if (dark) lerp(color, Color.White, 0.35f) else lerp(color, Color.Black, 0.25f)
     Box(
         modifier = Modifier

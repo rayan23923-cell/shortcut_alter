@@ -633,4 +633,109 @@
     <string name="enum_theme_forest">غابة</string>
     <string name="enum_theme_ocean">محيط</string>
     <string name="enum_theme_rose">وردي هادئ</string>
+
+    <!-- Widget library, prayer/Qibla, player -->
+    <string name="common_back">رجوع</string>
+    <string name="glass_config_city">المدينة</string>
+    <string name="glass_config_finish">التشطيب</string>
+    <string name="glass_config_layout">التخطيط</string>
+    <string name="glass_config_layout_n">تخطيط %1$d</string>
+    <string name="glass_config_method">طريقة الحساب</string>
+    <string name="glass_config_note">الملاحظة</string>
+    <string name="glass_config_note_title">العنوان</string>
+    <string name="glass_config_photo">الصورة</string>
+    <string name="glass_config_photo_caption">تعليق (اختياري)</string>
+    <string name="glass_config_photo_pick">اختر صورة</string>
+    <string name="glass_config_quote">النص</string>
+    <string name="glass_config_quote_caption">المصدر أو القائل</string>
+    <string name="glass_config_quote_hint">اتركه فارغاً لذكرٍ يومي</string>
+    <string name="glass_config_tap">عند الضغط</string>
+    <string name="glass_config_tap_default">الإجراء الافتراضي للودجت</string>
+    <string name="glass_config_tap_hint">اختر اختصاراً ليعمل بضغطة واحدة</string>
+    <string name="glass_finish_clear">شفاف</string>
+    <string name="glass_finish_frost">صقيع</string>
+    <string name="glass_finish_ink">حبر</string>
+    <string name="glass_finish_paper">ورقي</string>
+    <string name="glass_finish_sage">مريمية</string>
+    <string name="glass_finish_smoke">دخاني</string>
+    <string name="glass_gallery_count">%1$d تصميم. أضف ما يعجبك، واضغط عليه لاحقاً لتخصيصه.</string>
+    <string name="glass_gallery_design_label">تخطيط %1$d · %2$s</string>
+    <string name="glass_hijri_year">%1$s هـ</string>
+    <string name="glass_media_idle_subtitle">يتحكم بالتطبيق الذي يشغّل الآن</string>
+    <string name="glass_media_idle_title">الوسائط</string>
+    <string name="glass_note_default_title">ملاحظة</string>
+    <string name="glass_note_placeholder">اضغط لكتابة ملاحظة</string>
+    <string name="glass_photo_hint">اضغط لاختيار صورة</string>
+    <string name="glass_place_my_location">موقعي الحالي</string>
+    <string name="glass_prayer_in">بعد %s</string>
+    <string name="glass_qibla_title">القبلة</string>
+    <string name="glass_widget_date_name">التاريخ</string>
+    <string name="glass_widget_date_desc">تاريخ اليوم، أو تقويم الشهر، أو شريط الأسبوع.</string>
+    <string name="glass_widget_hijri_name">التاريخ الهجري</string>
+    <string name="glass_widget_hijri_desc">التاريخ الهجري (أم القرى) مع التاريخ الميلادي.</string>
+    <string name="glass_widget_media_name">التحكم بالوسائط</string>
+    <string name="glass_widget_media_desc">تشغيل وإيقاف وتخطٍّ لمشغّل وميض أو لأي تطبيق يشغّل الآن.</string>
+    <string name="glass_widget_note_name">ملاحظة</string>
+    <string name="glass_widget_note_desc">ملاحظة على شاشتك الرئيسية. اضغط لتعديلها.</string>
+    <string name="glass_widget_photo_name">إطار صورة</string>
+    <string name="glass_widget_photo_desc">إحدى صورك في إطار زجاجي بزوايا ناعمة.</string>
+    <string name="glass_widget_prayer_name">أوقات الصلاة</string>
+    <string name="glass_widget_prayer_desc">مواقيت اليوم مع عدّ تنازلي للصلاة القادمة، محسوبة بدون إنترنت.</string>
+    <string name="glass_widget_qibla_name">القبلة</string>
+    <string name="glass_widget_qibla_desc">اتجاه القبلة من الشمال لمدينتك. اضغط للبوصلة الحيّة.</string>
+    <string name="glass_widget_quote_name">أذكار واقتباسات</string>
+    <string name="glass_widget_quote_desc">ذكر أو آية لكل يوم، أو كلماتك أنت.</string>
+    <string name="more_player_desc">شغّل ملفات الصوت والفيديو من هاتفك</string>
+    <string name="more_qibla_desc">بوصلة حيّة تشير إلى القبلة</string>
+    <string name="player_add_audio">إضافة ملفات صوتية</string>
+    <string name="player_channel">المشغّل</string>
+    <string name="player_empty_subtitle">أضف ملفات صوتية لتبدأ قائمة تشغيل</string>
+    <string name="player_empty_title">لا شيء قيد التشغيل</string>
+    <string name="player_next">التالي</string>
+    <string name="player_pause">إيقاف مؤقت</string>
+    <string name="player_pick_video">اختر فيديو</string>
+    <string name="player_play">تشغيل</string>
+    <string name="player_previous">السابق</string>
+    <string name="player_stop">إيقاف</string>
+    <string name="player_tab_audio">صوت</string>
+    <string name="player_tab_video">فيديو</string>
+    <string name="player_title">المشغّل</string>
+    <string name="player_track_of">%1$d من %2$d</string>
+    <string name="prayer_fajr">الفجر</string>
+    <string name="prayer_sunrise">الشروق</string>
+    <string name="prayer_dhuhr">الظهر</string>
+    <string name="prayer_asr">العصر</string>
+    <string name="prayer_maghrib">المغرب</string>
+    <string name="prayer_isha">العشاء</string>
+    <string name="prayer_method_mwl">رابطة العالم الإسلامي</string>
+    <string name="prayer_method_isna">أمريكا الشمالية (ISNA)</string>
+    <string name="prayer_method_egypt">الهيئة المصرية</string>
+    <string name="prayer_method_umm_al_qura">أم القرى</string>
+    <string name="prayer_method_karachi">كراتشي</string>
+    <string name="prayer_method_tehran">طهران</string>
+    <string name="prayer_method_jafari">الجعفري</string>
+    <string name="qibla_aligned">أنت متّجه نحو القبلة</string>
+    <string name="qibla_change_city">اضغط لتغيير المدينة</string>
+    <string name="qibla_from_north">من الشمال</string>
+    <string name="qibla_hint">ضع الهاتف بشكل مستوٍ ثم استدر حتى يشير السهم للأعلى</string>
+    <string name="qibla_no_sensor">لا توجد بوصلة في هذا الجهاز: استخدم الدرجات من الشمال</string>
+    <string name="qibla_title">القبلة</string>
+    <string-array name="compass_points">
+        <item>شمال</item>
+        <item>شمال شمال شرق</item>
+        <item>شمال شرق</item>
+        <item>شرق شمال شرق</item>
+        <item>شرق</item>
+        <item>شرق جنوب شرق</item>
+        <item>جنوب شرق</item>
+        <item>جنوب جنوب شرق</item>
+        <item>جنوب</item>
+        <item>جنوب جنوب غرب</item>
+        <item>جنوب غرب</item>
+        <item>غرب جنوب غرب</item>
+        <item>غرب</item>
+        <item>غرب شمال غرب</item>
+        <item>شمال غرب</item>
+        <item>شمال شمال غرب</item>
+    </string-array>
 </resources>

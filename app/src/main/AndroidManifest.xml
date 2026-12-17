@@ -94,6 +94,8 @@
     -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" /> <!-- media.record_audio -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" /> <!-- device.take_screenshot -->
+    <!-- The built-in player (player/PlayerService) keeps audio playing in the background. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" /> <!-- media.player -->
 
     <!--
         Phase 13: the floating shortcut button (Settings screen, off by default). A
@@ -263,6 +265,115 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/glass_widget_dock" />
         </receiver>
+        <receiver
+            android:name=".widget.glass.GlassDateWidget"
+            android:exported="false"
+            android:label="@string/glass_widget_date_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_widget_date" />
+        </receiver>
+        <receiver
+            android:name=".widget.glass.GlassNoteWidget"
+            android:exported="false"
+            android:label="@string/glass_widget_note_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_widget_note" />
+        </receiver>
+        <receiver
+            android:name=".widget.glass.GlassPrayerWidget"
+            android:exported="false"
+            android:label="@string/glass_widget_prayer_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_widget_prayer" />
+        </receiver>
+        <receiver
+            android:name=".widget.glass.GlassQiblaWidget"
+            android:exported="false"
+            android:label="@string/glass_widget_qibla_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_widget_qibla" />
+        </receiver>
+        <receiver
+            android:name=".widget.glass.GlassQuoteWidget"
+            android:exported="false"
+            android:label="@string/glass_widget_quote_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_widget_quote" />
+        </receiver>
+        <receiver
+            android:name=".widget.glass.GlassHijriWidget"
+            android:exported="false"
+            android:label="@string/glass_widget_hijri_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_widget_hijri" />
+        </receiver>
+        <receiver
+            android:name=".widget.glass.GlassPhotoWidget"
+            android:exported="false"
+            android:label="@string/glass_widget_photo_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_widget_photo" />
+        </receiver>
+        <receiver
+            android:name=".widget.glass.GlassMediaWidget"
+            android:exported="false"
+            android:label="@string/glass_widget_media_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_widget_media" />
+        </receiver>
+        <!-- Gallery "Add": the launcher calls back here with the new widget id so the
+             chosen design (layout + finish) is applied to it. -->
+        <receiver android:name=".widget.glass.WidgetPinReceiver" android:exported="false" />
+        <!-- Media widget buttons: drive Wamid's player, or send media keys to whatever plays. -->
+        <receiver android:name=".player.MediaKeyReceiver" android:exported="false" />
+
+        <!-- Built-in audio/video player. Audio keeps playing in the background, so the
+             service is a real mediaPlayback foreground service with a MediaSession. -->
+        <service
+            android:name=".player.PlayerService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+        <activity
+            android:name=".player.PlayerActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:theme="@style/Theme.ShortcutAlter" />
+        <activity
+            android:name=".ui.qibla.QiblaActivity"
+            android:exported="false"
+            android:theme="@style/Theme.ShortcutAlter" />
         <activity
             android:name=".widget.glass.GlassWidgetConfigActivity"
             android:exported="true"

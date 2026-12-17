@@ -3,14 +3,24 @@ package com.shortcutalter.app.widget.glass
 /**
  * Which glass widget a placed instance is. Each kind has its own AppWidgetProvider
  * subclass (the launcher's widget picker lists providers, not kinds), but they all share
- * one renderer, one style model and one configuration screen.
+ * one renderer, one style model and one configuration screen. A kind has one or more
+ * [layoutCount] layouts; with the shared finishes they make up the design library
+ * ([WidgetDesigns]).
  */
-enum class GlassWidgetKind {
-    CLOCK,
-    PROGRESS,
-    SYSTEM,
-    COUNTDOWN,
-    DOCK,
+enum class GlassWidgetKind(val layoutCount: Int) {
+    CLOCK(10),
+    DATE(4),
+    PROGRESS(2),
+    SYSTEM(2),
+    COUNTDOWN(2),
+    DOCK(2),
+    NOTE(3),
+    PRAYER(3),
+    QIBLA(2),
+    QUOTE(3),
+    HIJRI(2),
+    PHOTO(1),
+    MEDIA(2),
 }
 
 /**
@@ -34,44 +44,74 @@ data class GlassWidgetStyle(
 
 data class NamedColor(val key: String, val argb: Int)
 
+/** A named, ready-made [GlassWidgetStyle] — the "finish" axis of the design library. */
+data class GlassFinish(val key: String, val style: GlassWidgetStyle)
+
 object GlassPalette {
+    // Calm, slightly desaturated tints and accents (no neon, no purple-to-pink).
     val tints = listOf(
         NamedColor("frost", 0xFFFFFFFF.toInt()),
-        NamedColor("midnight", 0xFF0E0D24.toInt()),
-        NamedColor("violet", 0xFF6C4BFF.toInt()),
-        NamedColor("ocean", 0xFF1F7BFF.toInt()),
-        NamedColor("teal", 0xFF14B8A6.toInt()),
-        NamedColor("rose", 0xFFFF4F9A.toInt()),
-        NamedColor("amber", 0xFFFFB020.toInt()),
-        NamedColor("graphite", 0xFF3B3B46.toInt()),
+        NamedColor("smoke", 0xFF101114.toInt()),
+        NamedColor("paper", 0xFFF6F4EF.toInt()),
+        NamedColor("slate", 0xFF2C3440.toInt()),
+        NamedColor("sage", 0xFF1E2A22.toInt()),
+        NamedColor("sand", 0xFFE8DCC8.toInt()),
+        NamedColor("navy", 0xFF0F1B2A.toInt()),
+        NamedColor("clay", 0xFF3A2620.toInt()),
     )
 
     val accents = listOf(
-        NamedColor("lavender", 0xFFB7A8FF.toInt()),
-        NamedColor("sky", 0xFF7CC8FF.toInt()),
-        NamedColor("mint", 0xFF6EF0C2.toInt()),
-        NamedColor("peach", 0xFFFFB38A.toInt()),
-        NamedColor("pink", 0xFFFF8CC6.toInt()),
-        NamedColor("lemon", 0xFFFFE27A.toInt()),
         NamedColor("white", 0xFFFFFFFF.toInt()),
-        NamedColor("indigo", 0xFF4B3BD6.toInt()),
+        NamedColor("blue", 0xFF4D8DFF.toInt()),
+        NamedColor("sage", 0xFF8FC29A.toInt()),
+        NamedColor("amber", 0xFFE0A243.toInt()),
+        NamedColor("teal", 0xFF5FC0CB.toInt()),
+        NamedColor("terracotta", 0xFFD0714F.toInt()),
+        NamedColor("rose", 0xFFD28A9A.toInt()),
+        NamedColor("ink", 0xFF1C1B19.toInt()),
     )
+
+    /** The finishes every widget design comes in. The first [CLOCK_FINISHES] are also
+     * used for clocks. */
+    val finishes = listOf(
+        GlassFinish("frost", GlassWidgetStyle(0xFFFFFFFF.toInt(), 24, true, 0xFFFFFFFF.toInt())),
+        GlassFinish("smoke", GlassWidgetStyle(0xFF101114.toInt(), 58, true, 0xFF4D8DFF.toInt())),
+        GlassFinish("paper", GlassWidgetStyle(0xFFF6F4EF.toInt(), 94, false, 0xFF2B59C3.toInt())),
+        GlassFinish("ink", GlassWidgetStyle(0xFF0B0B0C.toInt(), 92, true, 0xFFE0A243.toInt())),
+        GlassFinish("clear", GlassWidgetStyle(0xFFFFFFFF.toInt(), 6, true, 0xFFFFFFFF.toInt())),
+        GlassFinish("sage", GlassWidgetStyle(0xFF1E2A22.toInt(), 80, true, 0xFF8FC29A.toInt())),
+    )
+    const val CLOCK_FINISHES = 4
 
     const val TEXT_LIGHT = 0xFFFFFFFF.toInt()
     const val TEXT_LIGHT_DIM = 0xB3FFFFFF.toInt()
-    const val TEXT_DARK = 0xFF16142B.toInt()
-    const val TEXT_DARK_DIM = 0x9916142B.toInt()
+    const val TEXT_DARK = 0xFF1C1B19.toInt()
+    const val TEXT_DARK_DIM = 0x991C1B19.toInt()
 }
 
 /** Everything stored for one placed glass widget. */
 data class GlassWidgetConfig(
     val style: GlassWidgetStyle = GlassWidgetStyle(),
+    /** Which of the kind's layouts (0 until [GlassWidgetKind.layoutCount]). */
+    val layout: Int = 0,
+    /** When set, tapping the widget runs this shortcut instead of the kind's default action. */
+    val tapShortcutId: String = "",
     /** COUNTDOWN only. */
     val countdownTitle: String = "",
     /** COUNTDOWN only: target date as an epoch day (LocalDate.toEpochDay); null = next New Year. */
     val countdownEpochDay: Long? = null,
     /** DOCK only: up to [DOCK_SLOTS] shortcut ids, "" for an empty slot. */
     val dockShortcutIds: List<String> = emptyList(),
+    /** NOTE/QUOTE: the text shown (blank = the kind's default content). */
+    val text: String = "",
+    /** QUOTE: attribution line. NOTE: title. */
+    val caption: String = "",
+    /** PRAYER/QIBLA: a city id from [WidgetCities] or "" for the last known device location. */
+    val cityId: String = "",
+    /** PRAYER: a [com.shortcutalter.core.prayer.PrayerMethod] name. */
+    val prayerMethod: String = "MWL",
+    /** PHOTO: absolute path of the cropped copy kept in the app's files. */
+    val photoPath: String = "",
 ) {
     companion object {
         const val DOCK_SLOTS = 4

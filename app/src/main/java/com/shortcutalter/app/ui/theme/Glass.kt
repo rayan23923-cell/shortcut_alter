@@ -105,7 +105,7 @@ val LocalGlass = staticCompositionLocalOf { DarkGlass }
 
 object GlassDefaults {
     val CornerRadius: Dp = 24.dp
-    val Shape: Shape = RoundedCornerShape(CornerRadius)
+    val Shape: Shape = SmoothCornerShape(CornerRadius)
     val PillShape: Shape = RoundedCornerShape(50)
 }
 

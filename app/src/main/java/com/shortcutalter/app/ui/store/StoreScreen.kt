@@ -1,5 +1,6 @@
 package com.shortcutalter.app.ui.store
 
+import com.shortcutalter.app.ui.theme.SmoothCornerShape
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -216,7 +217,7 @@ private fun SearchField(value: String, onChange: (String) -> Unit) {
     TextField(
         value = value,
         onValueChange = onChange,
-        modifier = Modifier.fillMaxWidth().glass(RoundedCornerShape(20.dp)),
+        modifier = Modifier.fillMaxWidth().glass(SmoothCornerShape(20.dp)),
         placeholder = { Text(stringResource(R.string.store_search_hint)) },
         leadingIcon = { Icon(Icons.Default.Search, null) },
         trailingIcon = {
@@ -261,7 +262,7 @@ private fun GlyphTile(glyph: String, color: Long, size: Int) {
 @Composable
 private fun StoreCard(item: StoreItem, arabic: Boolean, isAdded: Boolean, onClick: () -> Unit, onAdd: () -> Unit) {
     Column(
-        Modifier.fillMaxWidth().heightIn(min = 150.dp).glass(RoundedCornerShape(24.dp), onClick).padding(14.dp),
+        Modifier.fillMaxWidth().heightIn(min = 150.dp).glass(SmoothCornerShape(24.dp), onClick).padding(14.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             GlyphTile(item.glyph, item.color, 42)
@@ -312,7 +313,7 @@ private fun StoreDetail(
         LazyColumn(Modifier.heightIn(max = 300.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             itemsIndexed(item.steps) { index, step ->
                 Row(
-                    Modifier.fillMaxWidth().glass(RoundedCornerShape(14.dp)).padding(horizontal = 12.dp, vertical = 10.dp),
+                    Modifier.fillMaxWidth().glass(SmoothCornerShape(14.dp)).padding(horizontal = 12.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text("${index + 1}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, modifier = Modifier.width(28.dp))

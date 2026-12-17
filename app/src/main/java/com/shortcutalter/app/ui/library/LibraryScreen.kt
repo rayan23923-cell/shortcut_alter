@@ -1,5 +1,6 @@
 package com.shortcutalter.app.ui.library
 
+import com.shortcutalter.app.ui.theme.SmoothCornerShape
 import android.Manifest
 import android.content.pm.PackageManager
 import android.speech.SpeechRecognizer
@@ -349,7 +350,7 @@ private fun ShortcutCard(
     Card(
         onClick = { onOpenDetail(shortcut.id) },
         modifier = Modifier.padding(4.dp).fillMaxWidth(),
-        shape = RoundedCornerShape(22.dp),
+        shape = SmoothCornerShape(22.dp),
         border = glassBorderStroke(),
     ) {
         Column(Modifier.padding(12.dp)) {
