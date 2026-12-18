@@ -874,4 +874,43 @@
     <string name="glass_media_access_desc">لعرض الأغنية التي تعمل في التطبيقات الأخرى والتقديم بالشريط، اسمح لوميض بالوصول للإشعارات. بدونه تبقى الأزرار تعمل.</string>
     <string name="glass_media_access_on">الوصول للإشعارات مفعّل: الويدجت يعرض ما تشغّله التطبيقات الأخرى.</string>
     <string name="glass_media_grant">السماح بالوصول</string>
+    <string name="glass_finish_mist">ضبابي</string>
+    <string name="glass_finish_night">ليل</string>
+    <string name="glass_finish_sand">رملي</string>
+    <string name="glass_finish_onyx">أونيكس</string>
+    <string name="glass_finish_ice">جليد</string>
+    <string name="glass_finish_clay">طيني</string>
+    <string name="glass_design_n">%1$s %2$d</string>
+    <string name="glass_config_advanced">متقدم</string>
+    <string name="glass_config_shape">الشكل</string>
+    <string name="glass_config_margins">الهوامش</string>
+    <string name="glass_config_margins_reset">هوامش التصميم الأصلية</string>
+    <string-array name="glass_clock_names">
+        <item>رقمية</item>
+        <item>كلاسيك</item>
+        <item>بارزة</item>
+        <item>عريضة</item>
+        <item>مكدّسة</item>
+        <item>مع التاريخ</item>
+        <item>رفيعة</item>
+        <item>حلقة</item>
+    </string-array>
+    <string-array name="glass_media_names">
+        <item>مشغّل</item>
+        <item>شريط</item>
+        <item>شريط تقدّم</item>
+        <item>طيف</item>
+        <item>أسطوانة</item>
+        <item>كبسولة</item>
+        <item>مستوى الصوت</item>
+        <item>استوديو</item>
+    </string-array>
+    <string-array name="glass_shape_names">
+        <item>دائري الزوايا</item>
+        <item>ناعم</item>
+        <item>مربع</item>
+        <item>دائرة</item>
+    </string-array>
+    <string name="player_up_next">التالي</string>
+    <string name="player_empty_hint">اضغط لإضافة أغاني من هاتفك</string>
 </resources>

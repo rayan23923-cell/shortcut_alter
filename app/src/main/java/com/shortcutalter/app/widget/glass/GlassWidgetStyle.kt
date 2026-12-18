@@ -8,7 +8,7 @@ package com.shortcutalter.app.widget.glass
  * ([WidgetDesigns]).
  */
 enum class GlassWidgetKind(val layoutCount: Int) {
-    CLOCK(10),
+    CLOCK(8),
     DATE(8),
     PROGRESS(2),
     SYSTEM(2),
@@ -84,6 +84,12 @@ object GlassPalette {
         GlassFinish("ink", GlassWidgetStyle(0xFF0B0B0C.toInt(), 92, true, 0xFFE0A243.toInt())),
         GlassFinish("clear", GlassWidgetStyle(0xFFFFFFFF.toInt(), 6, true, 0xFFFFFFFF.toInt())),
         GlassFinish("sage", GlassWidgetStyle(0xFF1E2A22.toInt(), 80, true, 0xFF8FC29A.toInt())),
+        GlassFinish("mist", GlassWidgetStyle(0xFFFFFFFF.toInt(), 62, false, 0xFF2B59C3.toInt())),
+        GlassFinish("night", GlassWidgetStyle(0xFF0F1B2A.toInt(), 86, true, 0xFF5FC0CB.toInt())),
+        GlassFinish("sand", GlassWidgetStyle(0xFFE8DCC8.toInt(), 90, false, 0xFFD0714F.toInt())),
+        GlassFinish("onyx", GlassWidgetStyle(0xFF000000.toInt(), 72, true, 0xFFE0A243.toInt())),
+        GlassFinish("ice", GlassWidgetStyle(0xFF2C3440.toInt(), 38, true, 0xFF4D8DFF.toInt())),
+        GlassFinish("clay", GlassWidgetStyle(0xFF3A2620.toInt(), 82, true, 0xFFD28A9A.toInt())),
     )
     const val CLOCK_FINISHES = 4
 
@@ -122,8 +128,29 @@ data class GlassWidgetConfig(
     val appPackages: List<String> = emptyList(),
     /** CONTACTS: up to [DOCK_SLOTS] "name\u001Fnumber" entries, "" for an empty slot. */
     val contacts: List<String> = emptyList(),
+    /** Pane shape: 0 rounded, 1 soft, 2 square, 3 circle (see [GlassShapes]). */
+    val shape: Int = 0,
+    /** Inner padding in dp; -1 keeps the design's own. */
+    val padding: Int = -1,
 ) {
     companion object {
         const val DOCK_SLOTS = 4
+    }
+}
+
+/** The pane shapes a widget can take (Glassify-style "shape" option). */
+object GlassShapes {
+    const val COUNT = 4
+    fun fill(shape: Int) = when (shape) {
+        1 -> com.shortcutalter.app.R.drawable.glass_widget_fill_soft
+        2 -> com.shortcutalter.app.R.drawable.glass_widget_fill_square
+        3 -> com.shortcutalter.app.R.drawable.glass_widget_fill_circle
+        else -> com.shortcutalter.app.R.drawable.glass_widget_fill
+    }
+    fun edge(shape: Int) = when (shape) {
+        1 -> com.shortcutalter.app.R.drawable.glass_widget_edge_soft
+        2 -> com.shortcutalter.app.R.drawable.glass_widget_edge_square
+        3 -> com.shortcutalter.app.R.drawable.glass_widget_edge_circle
+        else -> com.shortcutalter.app.R.drawable.glass_widget_edge
     }
 }

@@ -104,7 +104,17 @@ object GlassWidgetRenderer {
             } else {
                 RemoteViews(context.packageName, layoutRes)
             }
-            return views.also { applyChrome(it, style) }
+            return views.also {
+                applyChrome(it, style)
+                if (config.shape != 0) {
+                    it.setImageViewResource(R.id.glass_pane, GlassShapes.fill(config.shape))
+                    it.setImageViewResource(R.id.glass_edge, GlassShapes.edge(config.shape))
+                }
+                if (config.padding >= 0) {
+                    val px = (config.padding * context.resources.displayMetrics.density).toInt()
+                    it.setViewPadding(R.id.glass_content, px, px, px, px)
+                }
+            }
         }
 
         /** The calligraphy layouts are designed around Amiri, so that's their default. */
@@ -125,17 +135,23 @@ object GlassWidgetRenderer {
 
     private fun pick(layouts: List<Int>, index: Int) = layouts[index.coerceIn(0, layouts.lastIndex)]
 
+    /**
+     * Eight clearly different clocks: digital, numerals dial, scalloped, wide digits + hands,
+     * stacked, analog with date, thin, and a dotted ring. Index -> (light layout, ink layout).
+     */
     private val clockLayouts = listOf(
-        R.layout.widget_glass_clock, R.layout.widget_g_clock_1, R.layout.widget_g_clock_2, R.layout.widget_g_clock_3,
-        R.layout.widget_g_clock_4, R.layout.widget_g_clock_5, R.layout.widget_g_clock_6, R.layout.widget_g_clock_7,
-        R.layout.widget_g_clock_8, R.layout.widget_g_clock_9,
+        R.layout.widget_glass_clock to R.layout.widget_glass_clock,
+        R.layout.widget_g_clk_numerals to R.layout.widget_g_clk_numerals_ink,
+        R.layout.widget_g_clk_cookie to R.layout.widget_g_clk_cookie_ink,
+        R.layout.widget_g_clk_wide to R.layout.widget_g_clk_wide_ink,
+        R.layout.widget_g_clock_2 to R.layout.widget_g_clock_2,
+        R.layout.widget_g_clock_9 to R.layout.widget_g_clock_9_ink,
+        R.layout.widget_g_clock_3 to R.layout.widget_g_clock_3,
+        R.layout.widget_g_clk_ring to R.layout.widget_g_clk_ring,
     )
 
-    private fun clockLayout(index: Int, lightText: Boolean): Int = when {
-        index == 8 && !lightText -> R.layout.widget_g_clock_8_ink
-        index == 9 && !lightText -> R.layout.widget_g_clock_9_ink
-        else -> pick(clockLayouts, index)
-    }
+    private fun clockLayout(index: Int, lightText: Boolean): Int =
+        clockLayouts[index.coerceIn(0, clockLayouts.lastIndex)].let { if (lightText) it.first else it.second }
 
     /** Tints/fades the pane. Shared with ShortcutWidgetProvider's single-shortcut widget. */
     fun applyChrome(views: RemoteViews, style: GlassWidgetStyle) {
@@ -168,6 +184,14 @@ object GlassWidgetRenderer {
         colorTexts(views, style, listOf(R.id.clock_time, R.id.clock_day), listOf(R.id.clock_date, R.id.clock_minutes, R.id.clock_ampm))
         tintAccent(views, style, R.id.clock_bar)
         if (DateFormat.is24HourFormat(r.context)) views.setViewVisibility(R.id.clock_ampm, View.GONE)
+        val ink = primaryText(style)
+        val accent = style.accentOn() or OPAQUE
+        when (r.config.layout) {
+            1 -> views.setImageViewBitmap(R.id.clock_dial, ClockDials.numerals(DIAL_PX, ink, accent, r.locale))
+            2 -> views.setImageViewBitmap(R.id.clock_dial, ClockDials.cookie(DIAL_PX, ink, accent, r.locale))
+            3 -> views.setImageViewBitmap(R.id.clock_dial, ClockDials.wide(DIAL_PX * 2, DIAL_PX, ink, accent))
+            7 -> views.setImageViewBitmap(R.id.clock_dial, ClockDials.ring(DIAL_PX, ink, accent))
+        }
         val alarms = Intent(AlarmClock.ACTION_SHOW_ALARMS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         val tap = if (alarms.resolveActivity(r.context.packageManager) != null) {
             PendingIntent.getActivity(r.context, r.widgetId, alarms, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
@@ -993,4 +1017,5 @@ object GlassWidgetRenderer {
     private const val DOCK_REQUEST_STRIDE = 16
     private const val TAP_SLOT = 15
     private const val COMPASS_PX = 360
+    private const val DIAL_PX = 420
 }

@@ -55,17 +55,18 @@ jobs:
           "$BT/aapt2" dump badging shortcut-alter-test.apk | head -5
           unzip -l shortcut-alter-test.apk | sort -k1 -n -r | head -15
           sha256sum shortcut-alter-test.apk
-      - name: Print widget sheet (base64)
+      - name: Print widget sheets (base64)
         if: always()
         run: |
-          f=app/build/widget-shots/widget-sound.png
-          [ -f "$f" ] && { echo "WIDGET_SHEET_BEGIN"; base64 -w 0 "$f"; echo; echo "WIDGET_SHEET_END"; } || echo "no sheet"
-      # Contact sheet of widget designs drawn by WidgetScreenshotTest (for review without a phone).
+          for f in app/build/widget-shots/*.png; do
+            [ -f "$f" ] || continue
+            echo "WIDGET_SHEET_BEGIN $(basename "$f")"; base64 -w 0 "$f"; echo; echo "WIDGET_SHEET_END"
+          done
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          path: app/build/widget-shots/widget-sound.png
-          archive: false
+          name: widget-shots
+          path: app/build/widget-shots/*.png
           if-no-files-found: ignore
           retention-days: 14
       - uses: actions/upload-artifact@v7

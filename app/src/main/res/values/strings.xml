@@ -916,4 +916,43 @@
     <string name="glass_media_access_desc">To show the song playing in other apps and seek with the bar, allow notification access for Wamid. Without it the buttons still work.</string>
     <string name="glass_media_access_on">Notification access is on: the widget shows what other apps are playing.</string>
     <string name="glass_media_grant">Allow access</string>
+    <string name="glass_finish_mist">Mist</string>
+    <string name="glass_finish_night">Night</string>
+    <string name="glass_finish_sand">Sand</string>
+    <string name="glass_finish_onyx">Onyx</string>
+    <string name="glass_finish_ice">Ice</string>
+    <string name="glass_finish_clay">Clay</string>
+    <string name="glass_design_n">%1$s %2$d</string>
+    <string name="glass_config_advanced">Advanced</string>
+    <string name="glass_config_shape">Shape</string>
+    <string name="glass_config_margins">Margins</string>
+    <string name="glass_config_margins_reset">Use the design\'s margins</string>
+    <string-array name="glass_clock_names">
+        <item>Digital</item>
+        <item>Classic</item>
+        <item>Bold</item>
+        <item>Wide</item>
+        <item>Stacked</item>
+        <item>With date</item>
+        <item>Thin</item>
+        <item>Ring</item>
+    </string-array>
+    <string-array name="glass_media_names">
+        <item>Player</item>
+        <item>Bar</item>
+        <item>Seek bar</item>
+        <item>Spectrum</item>
+        <item>Record</item>
+        <item>Pill</item>
+        <item>Volume</item>
+        <item>Studio</item>
+    </string-array>
+    <string-array name="glass_shape_names">
+        <item>Rounded</item>
+        <item>Soft</item>
+        <item>Square</item>
+        <item>Circle</item>
+    </string-array>
+    <string name="player_up_next">Up next</string>
+    <string name="player_empty_hint">Tap to add songs from your phone</string>
 </resources>

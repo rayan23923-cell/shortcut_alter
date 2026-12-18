@@ -2,7 +2,7 @@ package com.shortcutalter.app.widget.glass
 
 /**
  * The design library: every (kind, layout, finish) combination offered in the gallery.
- * Clocks come in [GlassPalette.CLOCK_FINISHES] finishes, everything else in all of them.
+ * One design per layout; the finish shown is only a starting point.
  * Designs are data, not separate widgets — placing one pins its kind's provider and
  * stores the layout and finish for the new widget id.
  */
@@ -13,10 +13,15 @@ data class WidgetDesign(val kind: GlassWidgetKind, val layout: Int, val finish: 
 }
 
 object WidgetDesigns {
+    /** One design per layout (no repeats of the same face in other finishes: the finish,
+     * or "material", is picked in the customizer). Finishes rotate so the gallery varies. */
     val all: List<WidgetDesign> = GlassWidgetKind.entries.flatMap { kind ->
-        val finishes = if (kind == GlassWidgetKind.CLOCK) GlassPalette.finishes.take(GlassPalette.CLOCK_FINISHES) else GlassPalette.finishes
-        (0 until kind.layoutCount).flatMap { layout -> finishes.map { WidgetDesign(kind, layout, it) } }
+        (0 until kind.layoutCount).map { layout ->
+            WidgetDesign(kind, layout, SHOWCASE[(layout + kind.ordinal) % SHOWCASE.size])
+        }
     }
+
+    private val SHOWCASE get() = GlassPalette.finishes.filter { it.key in setOf("frost", "smoke", "night", "onyx", "mist", "ice") }
 
     fun byId(id: String): WidgetDesign? = all.firstOrNull { it.id == id }
 

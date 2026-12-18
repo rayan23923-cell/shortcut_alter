@@ -84,7 +84,7 @@ private fun WidgetDesign.wide(): Boolean = when (kind) {
     GlassWidgetKind.PRAYER -> layout != 1
     GlassWidgetKind.DATE -> layout in 2..6
     GlassWidgetKind.HIJRI -> layout >= 1
-    GlassWidgetKind.CLOCK -> layout == 4 || layout == 2 || layout == 9
+    GlassWidgetKind.CLOCK -> layout == 3 || layout == 4 || layout == 5
     GlassWidgetKind.SYSTEM, GlassWidgetKind.COUNTDOWN, GlassWidgetKind.QIBLA -> layout == 1
     GlassWidgetKind.MEDIA -> layout != 4
     GlassWidgetKind.SOUNDFX -> true
@@ -93,7 +93,7 @@ private fun WidgetDesign.wide(): Boolean = when (kind) {
 
 /** Preview height per design, close to the widget's real proportions. */
 fun previewHeight(kind: GlassWidgetKind, layout: Int): Dp = when (kind) {
-    GlassWidgetKind.CLOCK -> if (layout == 8) 170.dp else 140.dp
+    GlassWidgetKind.CLOCK -> when (layout) { 1, 2, 7 -> 170.dp; 3 -> 150.dp; else -> 140.dp }
     GlassWidgetKind.DATE -> when (layout) { 2 -> 250.dp; 3 -> 140.dp; 7 -> 170.dp; else -> 160.dp }
     GlassWidgetKind.PROGRESS -> if (layout == 0) 230.dp else 170.dp
     GlassWidgetKind.SYSTEM -> if (layout == 0) 190.dp else 130.dp
@@ -184,8 +184,8 @@ fun GlassWidgetGalleryScreen() {
             items(designs, key = { it.id }, span = { GridItemSpan(if (it.wide()) maxLineSpan else 1) }) { design ->
                 val config = design.config().copy(dockShortcutIds = dockIds)
                 DesignCard(
-                    title = stringResource(design.kind.nameRes()),
-                    subtitle = stringResource(R.string.glass_gallery_design_label, design.layout + 1, finishName(design.finish.key)),
+                    title = designName(design.kind, design.layout),
+                    subtitle = stringResource(design.kind.nameRes()),
                     preview = {
                         RemoteWidgetPreview(design.kind, config, Modifier.fillMaxWidth().height(previewHeight(design.kind, design.layout)))
                     },
@@ -207,9 +207,30 @@ fun finishName(key: String): String = stringResource(
         "paper" -> R.string.glass_finish_paper
         "ink" -> R.string.glass_finish_ink
         "clear" -> R.string.glass_finish_clear
+        "mist" -> R.string.glass_finish_mist
+        "night" -> R.string.glass_finish_night
+        "sand" -> R.string.glass_finish_sand
+        "onyx" -> R.string.glass_finish_onyx
+        "ice" -> R.string.glass_finish_ice
+        "clay" -> R.string.glass_finish_clay
         else -> R.string.glass_finish_sage
     },
 )
+
+/** A design's own name (clocks and players have named faces), else "<kind> <n>". */
+@Composable
+fun designName(kind: GlassWidgetKind, layout: Int): String {
+    val names = when (kind) {
+        GlassWidgetKind.CLOCK -> R.array.glass_clock_names
+        GlassWidgetKind.MEDIA -> R.array.glass_media_names
+        else -> 0
+    }
+    if (names != 0) {
+        val list = androidx.compose.ui.res.stringArrayResource(names)
+        list.getOrNull(layout)?.let { return it }
+    }
+    return stringResource(R.string.glass_design_n, stringResource(kind.nameRes()), layout + 1)
+}
 
 @Composable
 private fun DesignCard(title: String, subtitle: String, preview: @Composable () -> Unit, onAdd: () -> Unit) {

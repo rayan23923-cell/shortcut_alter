@@ -163,8 +163,11 @@ def clocks():
                 clock("clock_time", "HH:mm", "h:mm a", 13, DIM, layout_marginTop="2dp"),
             ], w="wrap_content"),
         ], w="wrap_content", gravity="center_vertical"))
+    # The clock set was trimmed to eight distinct faces; the bitmap-dial ones live in
+    # generate_clock_layouts.py. Only these of the originals are still used.
     for k, v in L.items():
-        write_layout(f"widget_g_clock_{k}", v)
+        if str(k) in {"2", "3", "9", "9_ink"}:
+            write_layout(f"widget_g_clock_{k}", v)
 
 
 # ---- Date -----------------------------------------------------------------------------
