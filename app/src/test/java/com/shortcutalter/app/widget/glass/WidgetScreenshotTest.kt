@@ -103,7 +103,7 @@ class WidgetScreenshotTest {
     }.onFailure { println("sound screenshots skipped: $it") }.let { }
 
     @Test fun `weather widgets`() = runCatching {
-        val sizes = listOf(170 to 170, 340 to 180, 340 to 260, 340 to 220, 340 to 240)
+        val sizes = listOf(170 to 170, 340 to 180, 340 to 260, 340 to 240, 340 to 240)
         val col = { finish: String -> sizes.mapIndexed { i, (w, h) -> draw(GlassWidgetKind.WEATHER, i, finish, w, h, preview = true) } }
         sheet("widget-weather.png", listOf(col("smoke"), col("frost")))
     }.onFailure { println("weather screenshots skipped: $it") }.let { }

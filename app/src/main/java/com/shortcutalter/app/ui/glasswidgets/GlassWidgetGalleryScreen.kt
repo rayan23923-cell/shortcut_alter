@@ -117,7 +117,7 @@ fun previewHeight(kind: GlassWidgetKind, layout: Int): Dp = when (kind) {
     GlassWidgetKind.SCANNER -> 150.dp
     GlassWidgetKind.MEDIA -> when (layout) { 0 -> 140.dp; 1, 5 -> 90.dp; 2 -> 170.dp; 3 -> 150.dp; 4 -> 140.dp; 6 -> 130.dp; else -> 230.dp }
     GlassWidgetKind.SOUNDFX -> if (layout == 0) 210.dp else 220.dp
-    GlassWidgetKind.WEATHER -> when (layout) { 0 -> 160.dp; 1 -> 175.dp; 2 -> 250.dp; 3 -> 210.dp; else -> 230.dp }
+    GlassWidgetKind.WEATHER -> when (layout) { 0 -> 160.dp; 1 -> 175.dp; 2 -> 250.dp; 3 -> 235.dp; else -> 230.dp }
     GlassWidgetKind.TODO -> when (layout) { 1 -> 220.dp; 2 -> 170.dp; else -> 220.dp }
     GlassWidgetKind.SEARCH -> if (layout == 0) 64.dp else 140.dp
     GlassWidgetKind.WORLDCLOCK -> if (layout == 0) 230.dp else 140.dp

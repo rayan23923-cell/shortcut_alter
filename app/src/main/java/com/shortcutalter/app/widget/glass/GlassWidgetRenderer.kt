@@ -1043,7 +1043,7 @@ object GlassWidgetRenderer {
         tintIcon(views, style, R.id.todo_add)
         if (layout == 1) {
             val total = tasks.size
-            views.setTextViewText(R.id.todo_big, "${WidgetContent.number(done.size, r.locale)}/${WidgetContent.number(total, r.locale)}")
+            views.setTextViewText(R.id.todo_big, r.string(R.string.todo_progress, WidgetContent.number(done.size, r.locale), WidgetContent.number(total, r.locale)))
             views.setTextViewText(R.id.todo_big_label, r.string(R.string.todo_done_label))
             accentBar(views, R.id.todo_progress, if (total == 0) 0f else done.size.toFloat() / total, style)
         }

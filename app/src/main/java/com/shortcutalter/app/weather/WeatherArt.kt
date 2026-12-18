@@ -29,6 +29,8 @@ object WeatherArt {
     private const val RAIN = 0xFF5AB0FF.toInt()
     private const val SNOW = 0xFFFFFFFF.toInt()
     private const val BOLT = 0xFFFFD23F.toInt()
+    // A shader paint still multiplies by the paint colour's alpha, so it must be opaque.
+    private const val OPAQUE = 0xFF000000.toInt()
 
     private val cache = HashMap<String, Bitmap>()
 
@@ -134,7 +136,7 @@ object WeatherArt {
         c.drawRoundRect(RectF(0f, 0f, wPx.toFloat(), hPx.toFloat()), r, r, fill(track))
         val x0 = x(min) - r
         val x1 = x(max) + r
-        val p = fill(0).apply {
+        val p = fill(OPAQUE).apply {
             shader = LinearGradient(0f, 0f, wPx.toFloat(), 0f, intArrayOf(tempColor(weekMin), tempColor((weekMin + weekMax) / 2), tempColor(weekMax)), null, Shader.TileMode.CLAMP)
         }
         c.drawRoundRect(RectF(x0, 0f, x1, hPx.toFloat()), r, r, p)
@@ -170,7 +172,7 @@ object WeatherArt {
         val bmp = Bitmap.createBitmap(wPx, hPx, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
         val rect = RectF(0f, 0f, wPx.toFloat(), hPx.toFloat())
-        c.drawRoundRect(rect, cornerPx, cornerPx, fill(0).apply { shader = LinearGradient(0f, 0f, 0f, hPx.toFloat(), top, bottom, Shader.TileMode.CLAMP) })
+        c.drawRoundRect(rect, cornerPx, cornerPx, fill(OPAQUE).apply { shader = LinearGradient(0f, 0f, 0f, hPx.toFloat(), top, bottom, Shader.TileMode.CLAMP) })
         val glowColor = when {
             condition == WeatherCondition.CLEAR && isDay -> 0x66FFE29A
             condition == WeatherCondition.CLEAR || condition == WeatherCondition.PARTLY_CLOUDY -> 0x33FFFFFF
@@ -178,7 +180,7 @@ object WeatherArt {
         }
         val gx = wPx * .82f
         val gy = hPx * .12f
-        val glow = fill(0).apply { shader = RadialGradient(gx, gy, hPx * .75f, glowColor, 0, Shader.TileMode.CLAMP) }
+        val glow = fill(OPAQUE).apply { shader = RadialGradient(gx, gy, hPx * .75f, glowColor, 0, Shader.TileMode.CLAMP) }
         c.save()
         val clip = Path().apply { addRoundRect(rect, cornerPx, cornerPx, Path.Direction.CW) }
         c.clipPath(clip)

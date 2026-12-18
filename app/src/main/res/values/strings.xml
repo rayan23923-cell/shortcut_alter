@@ -1045,4 +1045,5 @@
     <string name="alarm_none">No alarm set</string>
     <string name="alarm_in">in %s</string>
     <string name="worldclock_remove">Remove</string>
+    <string name="todo_progress">%1$s of %2$s</string>
 </resources>

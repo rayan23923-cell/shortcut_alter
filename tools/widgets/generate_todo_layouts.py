@@ -37,7 +37,7 @@ def main():
     write_layout("widget_g_todo_1", glass(col([
         header(14),
         row([
-            tv("todo_big", 34, font="sans-serif-light"),
+            tv("todo_big", 30, font="sans-serif-light"),
             tv("todo_big_label", 12, DIM, layout_marginStart="8dp", maxLines="2"),
         ], gravity="center_vertical", layout_marginTop="6dp"),
         bar("todo_progress", h="6dp", layout_marginTop="6dp"),
