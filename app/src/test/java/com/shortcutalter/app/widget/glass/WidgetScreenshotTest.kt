@@ -34,7 +34,7 @@ import java.io.File
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [34], application = Application::class, qualifiers = "ar-w411dp-h891dp-xhdpi-night")
+@Config(sdk = [34], application = Application::class, qualifiers = "ar-w411dp-h891dp-night-xhdpi")
 class WidgetScreenshotTest {
     private val context get() = ApplicationProvider.getApplicationContext<Application>()
 
