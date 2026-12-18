@@ -76,6 +76,7 @@ object GlassWidgetRenderer {
             GlassWidgetKind.CONTACTS -> contacts(r)
             GlassWidgetKind.SCANNER -> scanner(r)
             GlassWidgetKind.SOUNDFX -> soundFx(r)
+            GlassWidgetKind.WEATHER -> weather(r)
         }
         // Any widget (except the dock, whose slots are shortcuts already) can run a
         // shortcut when tapped instead of its default action.
@@ -881,6 +882,131 @@ object GlassWidgetRenderer {
         return views
     }
 
+    // ---- Weather -----------------------------------------------------------------------
+
+    private val weatherLayouts = listOf(
+        R.layout.widget_g_weather_0, R.layout.widget_g_weather_1, R.layout.widget_g_weather_2,
+        R.layout.widget_g_weather_3, R.layout.widget_g_weather_4,
+    )
+    private val hourTime = listOf(R.id.w_h0_time, R.id.w_h1_time, R.id.w_h2_time, R.id.w_h3_time, R.id.w_h4_time, R.id.w_h5_time)
+    private val hourIcon = listOf(R.id.w_h0_icon, R.id.w_h1_icon, R.id.w_h2_icon, R.id.w_h3_icon, R.id.w_h4_icon, R.id.w_h5_icon)
+    private val hourTemp = listOf(R.id.w_h0_temp, R.id.w_h1_temp, R.id.w_h2_temp, R.id.w_h3_temp, R.id.w_h4_temp, R.id.w_h5_temp)
+    private val dayName = listOf(R.id.w_d0_name, R.id.w_d1_name, R.id.w_d2_name, R.id.w_d3_name, R.id.w_d4_name)
+    private val dayIcon = listOf(R.id.w_d0_icon, R.id.w_d1_icon, R.id.w_d2_icon, R.id.w_d3_icon, R.id.w_d4_icon)
+    private val dayLo = listOf(R.id.w_d0_lo, R.id.w_d1_lo, R.id.w_d2_lo, R.id.w_d3_lo, R.id.w_d4_lo)
+    private val dayHi = listOf(R.id.w_d0_hi, R.id.w_d1_hi, R.id.w_d2_hi, R.id.w_d3_hi, R.id.w_d4_hi)
+    private val dayBar = listOf(R.id.w_d0_bar, R.id.w_d1_bar, R.id.w_d2_bar, R.id.w_d3_bar, R.id.w_d4_bar)
+
+    fun weatherConditionName(context: Context, c: com.shortcutalter.core.weather.WeatherCondition): String =
+        context.resources.getStringArray(R.array.weather_conditions)[c.ordinal]
+
+    private fun weather(r: Ctx): RemoteViews {
+        val context = r.context
+        val style = r.style
+        val layout = r.config.layout.coerceIn(0, weatherLayouts.lastIndex)
+        val views = r.views(weatherLayouts[layout])
+        val place = WidgetPlace.resolve(context, r.config.cityId)
+        val cached = com.shortcutalter.app.weather.WeatherStore.cached(context, place)
+        if (!r.preview && com.shortcutalter.app.weather.WeatherStore.isStale(cached)) {
+            com.shortcutalter.app.weather.WeatherStore.refreshWidgetsAsync(context)
+        }
+        val report = cached ?: if (r.preview) com.shortcutalter.core.weather.OpenMeteo.sample() else null
+        val unit = com.shortcutalter.app.weather.WeatherStore.unit(context)
+        val sky = layout == 4
+        val ink = if (sky) 0xFFFFFFFF.toInt() else primaryText(style)
+        val dim = if (sky) 0xCCFFFFFF.toInt() else dimText(style)
+        fun t(c: Double) = unit.format(c, r.locale)
+
+        views.setTextViewText(R.id.w_city, place.name)
+        views.setTextColor(R.id.w_city, ink)
+        views.setInt(R.id.w_loc_icon, "setColorFilter", if (sky) ink else style.accentOn())
+        views.setViewVisibility(R.id.w_loc_icon, if (r.config.cityId.isBlank()) View.VISIBLE else View.GONE)
+
+        if (report == null) {
+            views.setTextViewText(R.id.w_temp, "--°")
+            views.setTextViewText(R.id.w_cond, r.string(R.string.weather_loading))
+            views.setTextViewText(R.id.w_hilo, "")
+            views.setTextColor(R.id.w_temp, ink)
+            views.setTextColor(R.id.w_cond, ink)
+            if (sky) views.setImageViewBitmap(R.id.w_sky, com.shortcutalter.app.weather.WeatherArt.sky(560, 400, com.shortcutalter.core.weather.WeatherCondition.CLOUDY, true, skyCorner(r.config.shape)))
+        } else {
+            val cur = report.current
+            val today = report.today
+            views.setTextViewText(R.id.w_temp, t(cur.tempC))
+            views.setTextViewText(R.id.w_cond, weatherConditionName(context, cur.condition))
+            views.setImageViewBitmap(R.id.w_icon, com.shortcutalter.app.weather.WeatherArt.icon(cur.condition, cur.isDay, ICON_PX))
+            if (today != null) views.setTextViewText(R.id.w_hilo, r.string(R.string.weather_hilo, t(today.maxC), t(today.minC)))
+            views.setTextColor(R.id.w_temp, ink)
+            views.setTextColor(R.id.w_cond, ink)
+            views.setTextColor(R.id.w_hilo, dim)
+
+            val hours = report.nextHours(6)
+            val hourFormat = DateTimeFormatter.ofPattern(if (DateFormat.is24HourFormat(context)) "HH" else "h a", r.locale)
+            hours.forEachIndexed { i, h ->
+                if (i >= hourTime.size) return@forEachIndexed
+                views.setTextViewText(hourTime[i], if (i == 0) r.string(R.string.weather_now) else h.time.format(hourFormat))
+                views.setImageViewBitmap(hourIcon[i], com.shortcutalter.app.weather.WeatherArt.icon(h.condition, h.isDay, SMALL_ICON_PX))
+                views.setTextViewText(hourTemp[i], t(h.tempC))
+                views.setTextColor(hourTime[i], dim)
+                views.setTextColor(hourTemp[i], ink)
+            }
+
+            if (layout == 2) {
+                val days = report.days.take(dayName.size)
+                val weekMin = days.minOfOrNull { it.minC } ?: 0.0
+                val weekMax = days.maxOfOrNull { it.maxC } ?: 1.0
+                val track = (dimText(style) and 0x00FFFFFF) or 0x33000000
+                days.forEachIndexed { i, d ->
+                    val name = if (i == 0) r.string(R.string.weather_today) else d.date.dayOfWeek.getDisplayName(TextStyle.SHORT, r.locale)
+                    views.setTextViewText(dayName[i], name)
+                    views.setImageViewBitmap(dayIcon[i], com.shortcutalter.app.weather.WeatherArt.icon(d.condition, true, SMALL_ICON_PX))
+                    views.setTextViewText(dayLo[i], t(d.minC))
+                    views.setTextViewText(dayHi[i], t(d.maxC))
+                    views.setImageViewBitmap(
+                        dayBar[i],
+                        com.shortcutalter.app.weather.WeatherArt.rangeBar(192, 18, weekMin, weekMax, d.minC, d.maxC, if (i == 0) cur.tempC else null, track),
+                    )
+                    views.setTextColor(dayName[i], ink)
+                    views.setTextColor(dayLo[i], dim)
+                    views.setTextColor(dayHi[i], ink)
+                }
+                views.setTextColor(R.id.w_cond, dim)
+            }
+
+            if (layout == 3) {
+                views.setTextViewText(R.id.w_feels_label, r.string(R.string.weather_feels))
+                views.setTextViewText(R.id.w_feels, t(cur.feelsC))
+                views.setTextViewText(R.id.w_hum_label, r.string(R.string.weather_humidity))
+                views.setTextViewText(R.id.w_hum, "${WidgetContent.number(cur.humidity, r.locale)}%")
+                views.setTextViewText(R.id.w_wind_label, r.string(R.string.weather_wind))
+                views.setTextViewText(R.id.w_wind, r.string(R.string.weather_wind_value, cur.windKmh.roundToInt()))
+                views.setTextViewText(R.id.w_uv_label, r.string(R.string.weather_uv))
+                views.setTextViewText(R.id.w_uv, today?.uvMax?.let { WidgetContent.number(it.roundToInt(), r.locale) } ?: "–")
+                colorTexts(views, style, listOf(R.id.w_feels, R.id.w_hum, R.id.w_wind, R.id.w_uv), listOf(R.id.w_feels_label, R.id.w_hum_label, R.id.w_wind_label, R.id.w_uv_label))
+                listOf(R.id.w_feels_icon, R.id.w_hum_icon, R.id.w_wind_icon, R.id.w_uv_icon).forEach { views.setInt(it, "setColorFilter", style.accentOn()) }
+            }
+            if (sky) {
+                views.setImageViewBitmap(R.id.w_sky, com.shortcutalter.app.weather.WeatherArt.sky(560, 400, cur.condition, cur.isDay, skyCorner(r.config.shape)))
+            }
+        }
+        val open = Intent(context, com.shortcutalter.app.weather.WeatherActivity::class.java)
+            .putExtra(com.shortcutalter.app.weather.WeatherActivity.EXTRA_CITY, r.config.cityId)
+            .setData(Uri.parse("shortcutalter://weather/${r.widgetId}"))
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        r.click(views, R.id.glass_root, PendingIntent.getActivity(context, r.widgetId, open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+        if (!r.preview) {
+            GlassWidgetAlarms.scheduleAt(context, GlassWidgetKind.WEATHER, System.currentTimeMillis() + com.shortcutalter.app.weather.WeatherStore.FRESH_MS + 60_000)
+        }
+        return views
+    }
+
+    private fun skyCorner(shape: Int) = when (shape) {
+        2 -> 6f
+        3 -> 200f
+        1 -> 70f
+        else -> 52f
+    }
+
     // ---- Sound effects -----------------------------------------------------------------
 
     private fun soundFx(r: Ctx): RemoteViews {
@@ -1017,4 +1143,6 @@ object GlassWidgetRenderer {
     private const val TAP_SLOT = 15
     private const val COMPASS_PX = 360
     private const val DIAL_PX = 420
+    private const val ICON_PX = 144
+    private const val SMALL_ICON_PX = 72
 }

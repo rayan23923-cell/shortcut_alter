@@ -29,6 +29,7 @@ object GlassWidgets {
         GlassWidgetKind.CONTACTS -> GlassContactsWidget::class.java
         GlassWidgetKind.SCANNER -> GlassScannerWidget::class.java
         GlassWidgetKind.SOUNDFX -> GlassSoundFxWidget::class.java
+        GlassWidgetKind.WEATHER -> GlassWeatherWidget::class.java
     }
 
     /** Which kind a placed widget id belongs to, or null if it isn't one of ours. */

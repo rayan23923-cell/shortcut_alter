@@ -915,4 +915,41 @@
     <string name="player_empty_hint">اضغط لإضافة أغاني من هاتفك</string>
     <string name="glass_config_add_home">أضف إلى الشاشة الرئيسية</string>
     <string name="glass_config_add_hint">أكّد من نافذة الشاشة الرئيسية، وسيظهر الويدجت بإعداداتك.</string>
+    <string name="glass_widget_weather_name">طقس زجاجي</string>
+    <string name="glass_widget_weather_desc">الطقس الآن والساعات القادمة والأسبوع لمدينتك أو موقعك.</string>
+    <string-array name="glass_weather_names">
+        <item>بسيط</item>
+        <item>بالساعات</item>
+        <item>الأسبوع</item>
+        <item>تفاصيل</item>
+        <item>سماء</item>
+    </string-array>
+    <string-array name="weather_conditions">
+        <item>صافٍ</item>
+        <item>غائم جزئياً</item>
+        <item>غائم</item>
+        <item>ضباب</item>
+        <item>رذاذ</item>
+        <item>مطر</item>
+        <item>ثلج</item>
+        <item>عاصفة رعدية</item>
+    </string-array>
+    <string name="weather_hilo">العظمى %1$s · الصغرى %2$s</string>
+    <string name="weather_now">الآن</string>
+    <string name="weather_today">اليوم</string>
+    <string name="weather_feels">الإحساس</string>
+    <string name="weather_humidity">الرطوبة</string>
+    <string name="weather_wind">الرياح</string>
+    <string name="weather_wind_value">%1$d كم/س</string>
+    <string name="weather_uv">الأشعة فوق البنفسجية</string>
+    <string name="weather_sunrise">الشروق</string>
+    <string name="weather_sunset">الغروب</string>
+    <string name="weather_hourly">الساعات القادمة</string>
+    <string name="weather_week">هذا الأسبوع</string>
+    <string name="weather_loading">جارٍ التحديث…</string>
+    <string name="weather_offline">لا توجد بيانات طقس بعد. تأكد من الإنترنت واضغط تحديث.</string>
+    <string name="weather_refresh">حدّث الآن</string>
+    <string name="weather_section">الطقس</string>
+    <string name="weather_fahrenheit">عرض فهرنهايت بدل مئوي</string>
+    <string name="weather_attribution">بيانات الطقس من Open-Meteo.com ‏(CC BY 4.0)</string>
 </resources>

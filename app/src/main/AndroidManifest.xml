@@ -393,6 +393,21 @@
                 android:resource="@xml/glass_widget_scanner" />
         </receiver>
         <receiver
+            android:name=".widget.glass.GlassWeatherWidget"
+            android:exported="false"
+            android:label="@string/glass_widget_weather_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_widget_weather" />
+        </receiver>
+        <activity
+            android:name=".weather.WeatherActivity"
+            android:exported="false"
+            android:theme="@style/Theme.ShortcutAlter" />
+        <receiver
             android:name=".widget.glass.GlassSoundFxWidget"
             android:exported="false"
             android:label="@string/glass_widget_soundfx_name">

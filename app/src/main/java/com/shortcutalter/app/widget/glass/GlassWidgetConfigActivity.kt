@@ -50,6 +50,7 @@ import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -284,6 +285,10 @@ private fun GlassWidgetCustomizer(
                 GlassWidgetKind.QIBLA -> item { PlaceSection(config, withMethod = false) { config = it } }
                 GlassWidgetKind.PHOTO -> item { PhotoSection(widgetId, config) { config = it } }
                 GlassWidgetKind.MEDIA, GlassWidgetKind.SOUNDFX -> item { MediaSection() }
+                GlassWidgetKind.WEATHER -> {
+                    item { PlaceSection(config, withMethod = false) { config = it } }
+                    item { WeatherSection(config) { adjustTick++ } }
+                }
                 else -> Unit
             }
 
@@ -820,6 +825,42 @@ private fun MediaSection() {
                 context.startActivity(android.content.Intent(context, com.shortcutalter.app.audio.SoundFxActivity::class.java))
             }) { Text(stringResource(R.string.fx_title)) }
         }
+    }
+}
+
+/** Units, a manual refresh and the data credit (Open-Meteo, CC BY 4.0). Opening it
+ * fetches the chosen place so the preview shows real weather. */
+@Composable
+private fun WeatherSection(config: GlassWidgetConfig, onUpdated: () -> Unit) {
+    val context = LocalContext.current
+    var fahrenheit by remember { mutableStateOf(com.shortcutalter.app.weather.WeatherStore.unit(context) == com.shortcutalter.core.weather.TempUnit.FAHRENHEIT) }
+    var loading by remember { mutableStateOf(false) }
+    val main = remember { android.os.Handler(android.os.Looper.getMainLooper()) }
+    fun refresh() {
+        loading = true
+        val place = WidgetPlace.resolve(context, config.cityId)
+        com.shortcutalter.app.weather.WeatherStore.fetchAsync(context, place) { main.post { loading = false; onUpdated() } }
+    }
+    androidx.compose.runtime.LaunchedEffect(config.cityId) { refresh() }
+    Section(stringResource(R.string.weather_section)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.weather_fahrenheit), Modifier.weight(1f))
+            Switch(checked = fahrenheit, onCheckedChange = {
+                fahrenheit = it
+                com.shortcutalter.app.weather.WeatherStore.setFahrenheit(context, it)
+                onUpdated()
+            })
+        }
+        Spacer(Modifier.height(8.dp))
+        OutlinedButton(onClick = { refresh() }, enabled = !loading) {
+            Text(stringResource(if (loading) R.string.weather_loading else R.string.weather_refresh))
+        }
+        Spacer(Modifier.height(8.dp))
+        Text(
+            stringResource(R.string.weather_attribution),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 

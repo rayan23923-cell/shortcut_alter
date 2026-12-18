@@ -957,4 +957,41 @@
     <string name="player_empty_hint">Tap to add songs from your phone</string>
     <string name="glass_config_add_home">Add to home screen</string>
     <string name="glass_config_add_hint">Confirm on the launcher\'s prompt; the widget appears with your settings.</string>
+    <string name="glass_widget_weather_name">Glass Weather</string>
+    <string name="glass_widget_weather_desc">Current weather, the next hours and the week for your city or location.</string>
+    <string-array name="glass_weather_names">
+        <item>Simple</item>
+        <item>Hourly</item>
+        <item>Week</item>
+        <item>Details</item>
+        <item>Sky</item>
+    </string-array>
+    <string-array name="weather_conditions">
+        <item>Clear</item>
+        <item>Partly cloudy</item>
+        <item>Cloudy</item>
+        <item>Fog</item>
+        <item>Drizzle</item>
+        <item>Rain</item>
+        <item>Snow</item>
+        <item>Thunderstorm</item>
+    </string-array>
+    <string name="weather_hilo">H %1$s · L %2$s</string>
+    <string name="weather_now">Now</string>
+    <string name="weather_today">Today</string>
+    <string name="weather_feels">Feels like</string>
+    <string name="weather_humidity">Humidity</string>
+    <string name="weather_wind">Wind</string>
+    <string name="weather_wind_value">%1$d km/h</string>
+    <string name="weather_uv">UV index</string>
+    <string name="weather_sunrise">Sunrise</string>
+    <string name="weather_sunset">Sunset</string>
+    <string name="weather_hourly">Next hours</string>
+    <string name="weather_week">This week</string>
+    <string name="weather_loading">Updating…</string>
+    <string name="weather_offline">No weather yet. Check your internet connection and tap refresh.</string>
+    <string name="weather_refresh">Refresh now</string>
+    <string name="weather_section">Weather</string>
+    <string name="weather_fahrenheit">Show °F instead of °C</string>
+    <string name="weather_attribution">Weather data by Open-Meteo.com (CC BY 4.0)</string>
 </resources>
