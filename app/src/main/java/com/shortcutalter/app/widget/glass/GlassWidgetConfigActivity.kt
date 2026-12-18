@@ -285,6 +285,14 @@ private fun GlassWidgetCustomizer(
                 GlassWidgetKind.QIBLA -> item { PlaceSection(config, withMethod = false) { config = it } }
                 GlassWidgetKind.PHOTO -> item { PhotoSection(widgetId, config) { config = it } }
                 GlassWidgetKind.MEDIA, GlassWidgetKind.SOUNDFX -> item { MediaSection() }
+                GlassWidgetKind.TODO -> item {
+                    val context = LocalContext.current
+                    Section(stringResource(R.string.todo_title)) {
+                        Button(onClick = {
+                            context.startActivity(android.content.Intent(context, com.shortcutalter.app.todo.TodoActivity::class.java))
+                        }) { Text(stringResource(R.string.todo_open_list)) }
+                    }
+                }
                 GlassWidgetKind.WEATHER -> {
                     item { PlaceSection(config, withMethod = false) { config = it } }
                     item { WeatherSection(config) { adjustTick++ } }

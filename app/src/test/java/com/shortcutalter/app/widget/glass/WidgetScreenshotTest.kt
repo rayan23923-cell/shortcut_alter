@@ -47,10 +47,10 @@ class WidgetScreenshotTest {
 
     @After fun reset() = PlayerState.update { PlayerState.State() }
 
-    private fun draw(kind: GlassWidgetKind, layout: Int, finish: String, wDp: Int, hDp: Int): Bitmap {
+    private fun draw(kind: GlassWidgetKind, layout: Int, finish: String, wDp: Int, hDp: Int, preview: Boolean = false): Bitmap {
         val d = context.resources.displayMetrics.density
         val style = GlassPalette.finishes.first { it.key == finish }.style
-        val views = GlassWidgetRenderer.render(context, kind, 7, GlassWidgetConfig(style = style, layout = layout), preview = false)
+        val views = GlassWidgetRenderer.render(context, kind, 7, GlassWidgetConfig(style = style, layout = layout), preview = preview)
         val v = views.apply(context, FrameLayout(context))
         return snap(v, (wDp * d).toInt(), (hDp * d).toInt())
     }
@@ -104,9 +104,15 @@ class WidgetScreenshotTest {
 
     @Test fun `weather widgets`() = runCatching {
         val sizes = listOf(170 to 170, 340 to 180, 340 to 260, 340 to 220, 340 to 240)
-        val col = { finish: String -> sizes.mapIndexed { i, (w, h) -> draw(GlassWidgetKind.WEATHER, i, finish, w, h) } }
+        val col = { finish: String -> sizes.mapIndexed { i, (w, h) -> draw(GlassWidgetKind.WEATHER, i, finish, w, h, preview = true) } }
         sheet("widget-weather.png", listOf(col("smoke"), col("frost")))
     }.onFailure { println("weather screenshots skipped: $it") }.let { }
+
+    @Test fun `todo widgets`() = runCatching {
+        val sizes = listOf(320 to 230, 320 to 230, 340 to 170)
+        val col = { finish: String -> sizes.mapIndexed { i, (w, h) -> draw(GlassWidgetKind.TODO, i, finish, w, h, preview = true) } }
+        sheet("widget-todo.png", listOf(col("smoke"), col("paper")))
+    }.onFailure { println("todo screenshots skipped: $it") }.let { }
 
     @Test fun `player screen`() = runCatching {
         val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()

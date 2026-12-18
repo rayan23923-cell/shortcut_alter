@@ -994,4 +994,28 @@
     <string name="weather_section">Weather</string>
     <string name="weather_fahrenheit">Show °F instead of °C</string>
     <string name="weather_attribution">Weather data by Open-Meteo.com (CC BY 4.0)</string>
+    <string name="glass_widget_todo_name">Glass To-do</string>
+    <string name="glass_widget_todo_desc">Your to-do list on the home screen: tap a task to tick it, + to add one.</string>
+    <string-array name="glass_todo_names">
+        <item>List</item>
+        <item>Progress</item>
+        <item>Two columns</item>
+    </string-array>
+    <string-array name="todo_samples">
+        <item>Buy bread and milk</item>
+        <item>Call the bank</item>
+        <item>Send the report</item>
+        <item>Water the plants</item>
+        <item>Book a dentist visit</item>
+        <item>Renew the car insurance</item>
+    </string-array>
+    <string name="todo_title">To-do</string>
+    <string name="todo_add">Add task</string>
+    <string name="todo_add_hint">New task…</string>
+    <string name="todo_delete">Delete task</string>
+    <string name="todo_clear_done">Clear done</string>
+    <string name="todo_empty">Nothing to do. Add your first task above.</string>
+    <string name="todo_widget_empty">No tasks. Tap + to add one.</string>
+    <string name="todo_done_label">done</string>
+    <string name="todo_open_list">Open the list</string>
 </resources>

@@ -26,6 +26,7 @@ enum class GlassWidgetKind(val layoutCount: Int) {
     SCANNER(2),
     SOUNDFX(2),
     WEATHER(5),
+    TODO(3),
 }
 
 /**

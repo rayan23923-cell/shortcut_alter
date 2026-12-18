@@ -77,6 +77,7 @@ object GlassWidgetRenderer {
             GlassWidgetKind.SCANNER -> scanner(r)
             GlassWidgetKind.SOUNDFX -> soundFx(r)
             GlassWidgetKind.WEATHER -> weather(r)
+            GlassWidgetKind.TODO -> todo(r)
         }
         // Any widget (except the dock, whose slots are shortcuts already) can run a
         // shortcut when tapped instead of its default action.
@@ -1005,6 +1006,68 @@ object GlassWidgetRenderer {
         3 -> 200f
         1 -> 70f
         else -> 52f
+    }
+
+    // ---- To-do -------------------------------------------------------------------------
+
+    private val todoRows = listOf(R.id.todo_row_0, R.id.todo_row_1, R.id.todo_row_2, R.id.todo_row_3, R.id.todo_row_4, R.id.todo_row_5)
+    private val todoChecks = listOf(R.id.todo_check_0, R.id.todo_check_1, R.id.todo_check_2, R.id.todo_check_3, R.id.todo_check_4, R.id.todo_check_5)
+    private val todoTexts = listOf(R.id.todo_text_0, R.id.todo_text_1, R.id.todo_text_2, R.id.todo_text_3, R.id.todo_text_4, R.id.todo_text_5)
+
+    private fun todo(r: Ctx): RemoteViews {
+        val context = r.context
+        val style = r.style
+        val layout = r.config.layout.coerceIn(0, 2)
+        val views = r.views(listOf(R.layout.widget_g_todo_0, R.layout.widget_g_todo_1, R.layout.widget_g_todo_2)[layout])
+        val stored = (context.applicationContext as? ShortcutAlterApp)?.container?.taskRepository?.tasks?.value.orEmpty()
+        val tasks = if (stored.isEmpty() && r.preview) {
+            context.resources.getStringArray(R.array.todo_samples).mapIndexed { i, t ->
+                com.shortcutalter.core.model.Task("s$i", t, done = i == 3, createdAt = i.toLong())
+            }
+        } else stored
+        val open = tasks.filter { !it.done }.sortedBy { it.createdAt }
+        val done = tasks.filter { it.done }.sortedByDescending { it.createdAt }
+        val shown = (open + done)
+        val slots = when (layout) { 1 -> 3; 2 -> 6; else -> 5 }
+        val ink = primaryText(style)
+        val dim = dimText(style)
+        val accent = style.accentOn() or OPAQUE
+
+        views.setTextViewText(R.id.todo_title, r.config.caption.ifBlank { r.string(R.string.todo_title) })
+        views.setTextViewText(R.id.todo_count, if (open.isEmpty()) "" else WidgetContent.number(open.size, r.locale))
+        colorTexts(views, style, listOf(R.id.todo_title, R.id.todo_big), listOf(R.id.todo_count, R.id.todo_big_label, R.id.todo_empty))
+        views.setInt(R.id.todo_icon, "setColorFilter", accent)
+        tintIcon(views, style, R.id.todo_add)
+        if (layout == 1) {
+            val total = tasks.size
+            views.setTextViewText(R.id.todo_big, "${WidgetContent.number(done.size, r.locale)}/${WidgetContent.number(total, r.locale)}")
+            views.setTextViewText(R.id.todo_big_label, r.string(R.string.todo_done_label))
+            accentBar(views, R.id.todo_progress, if (total == 0) 0f else done.size.toFloat() / total, style)
+        }
+        views.setViewVisibility(R.id.todo_empty, if (tasks.isEmpty()) View.VISIBLE else View.GONE)
+        views.setTextViewText(R.id.todo_empty, r.string(R.string.todo_widget_empty))
+        todoRows.forEachIndexed { i, rowId ->
+            val task = shown.getOrNull(i)
+            if (task == null || i >= slots) {
+                views.setViewVisibility(rowId, View.INVISIBLE)
+                return@forEachIndexed
+            }
+            views.setViewVisibility(rowId, View.VISIBLE)
+            views.setTextViewText(todoTexts[i], task.text)
+            views.setTextColor(todoTexts[i], if (task.done) dim else ink)
+            views.setImageViewResource(todoChecks[i], if (task.done) R.drawable.sym_task_alt else R.drawable.todo_unchecked)
+            views.setInt(todoChecks[i], "setColorFilter", if (task.done) accent else dim)
+            r.click(views, rowId, com.shortcutalter.app.todo.TodoWidgetReceiver.toggleIntent(context, r.widgetId * DOCK_REQUEST_STRIDE + i, task.id))
+        }
+        val list = Intent(context, com.shortcutalter.app.todo.TodoActivity::class.java)
+            .setData(Uri.parse("shortcutalter://todo/list/${r.widgetId}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val add = Intent(context, com.shortcutalter.app.todo.TodoActivity::class.java)
+            .putExtra(com.shortcutalter.app.todo.TodoActivity.EXTRA_ADD, true)
+            .setData(Uri.parse("shortcutalter://todo/add/${r.widgetId}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        r.click(views, R.id.glass_root, PendingIntent.getActivity(context, r.widgetId * DOCK_REQUEST_STRIDE + 10, list, flags))
+        r.click(views, R.id.todo_add, PendingIntent.getActivity(context, r.widgetId * DOCK_REQUEST_STRIDE + 11, add, flags))
+        return views
     }
 
     // ---- Sound effects -----------------------------------------------------------------

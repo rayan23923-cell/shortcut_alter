@@ -952,4 +952,28 @@
     <string name="weather_section">الطقس</string>
     <string name="weather_fahrenheit">عرض فهرنهايت بدل مئوي</string>
     <string name="weather_attribution">بيانات الطقس من Open-Meteo.com ‏(CC BY 4.0)</string>
+    <string name="glass_widget_todo_name">مهام زجاجية</string>
+    <string name="glass_widget_todo_desc">قائمة مهامك على الشاشة الرئيسية: اضغط على المهمة لإنجازها و+ لإضافة مهمة.</string>
+    <string-array name="glass_todo_names">
+        <item>قائمة</item>
+        <item>التقدّم</item>
+        <item>عمودان</item>
+    </string-array>
+    <string-array name="todo_samples">
+        <item>شراء خبز وحليب</item>
+        <item>الاتصال بالمصرف</item>
+        <item>إرسال التقرير</item>
+        <item>سقي النباتات</item>
+        <item>حجز موعد طبيب الأسنان</item>
+        <item>تجديد تأمين السيارة</item>
+    </string-array>
+    <string name="todo_title">المهام</string>
+    <string name="todo_add">إضافة مهمة</string>
+    <string name="todo_add_hint">مهمة جديدة…</string>
+    <string name="todo_delete">حذف المهمة</string>
+    <string name="todo_clear_done">مسح المنجزة</string>
+    <string name="todo_empty">لا توجد مهام. أضف أول مهمة من الأعلى.</string>
+    <string name="todo_widget_empty">لا توجد مهام. اضغط + لإضافة مهمة.</string>
+    <string name="todo_done_label">منجزة</string>
+    <string name="todo_open_list">افتح القائمة</string>
 </resources>
