@@ -181,9 +181,8 @@ object GlassWidgetRenderer {
     private fun clock(r: Ctx): RemoteViews {
         val style = r.style
         val views = r.views(clockLayout(r.config.layout, style.lightText))
-        colorTexts(views, style, listOf(R.id.clock_time, R.id.clock_day), listOf(R.id.clock_date, R.id.clock_minutes, R.id.clock_ampm))
+        colorTexts(views, style, listOf(R.id.clock_time, R.id.clock_day), listOf(R.id.clock_date, R.id.clock_minutes))
         tintAccent(views, style, R.id.clock_bar)
-        if (DateFormat.is24HourFormat(r.context)) views.setViewVisibility(R.id.clock_ampm, View.GONE)
         val ink = primaryText(style)
         val accent = style.accentOn() or OPAQUE
         when (r.config.layout) {
