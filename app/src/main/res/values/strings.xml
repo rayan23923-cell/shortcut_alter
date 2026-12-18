@@ -955,4 +955,6 @@
     </string-array>
     <string name="player_up_next">Up next</string>
     <string name="player_empty_hint">Tap to add songs from your phone</string>
+    <string name="glass_config_add_home">Add to home screen</string>
+    <string name="glass_config_add_hint">Confirm on the launcher\'s prompt; the widget appears with your settings.</string>
 </resources>

@@ -56,6 +56,15 @@ class GlassSoundFxWidget : GlassWidgetProvider(GlassWidgetKind.SOUNDFX)
 class WidgetPinReceiver : android.content.BroadcastReceiver() {
     override fun onReceive(context: Context, intent: android.content.Intent) {
         val widgetId = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
+        if (intent.hasExtra(EXTRA_DRAFT_ID)) {
+            if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return
+            val store = GlassWidgetStore(context)
+            val draftId = intent.getIntExtra(EXTRA_DRAFT_ID, 0)
+            store.save(widgetId, store.get(draftId))
+            store.remove(draftId) // its photo file (if any) now belongs to the placed widget
+            GlassWidgets.redraw(context, widgetId)
+            return
+        }
         val design = intent.getStringExtra(EXTRA_DESIGN)?.let(WidgetDesigns::byId) ?: return
         if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return
         val store = GlassWidgetStore(context)
@@ -70,5 +79,6 @@ class WidgetPinReceiver : android.content.BroadcastReceiver() {
 
     companion object {
         const val EXTRA_DESIGN = "design"
+        const val EXTRA_DRAFT_ID = "draft_id"
     }
 }

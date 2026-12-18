@@ -913,4 +913,6 @@
     </string-array>
     <string name="player_up_next">التالي</string>
     <string name="player_empty_hint">اضغط لإضافة أغاني من هاتفك</string>
+    <string name="glass_config_add_home">أضف إلى الشاشة الرئيسية</string>
+    <string name="glass_config_add_hint">أكّد من نافذة الشاشة الرئيسية، وسيظهر الويدجت بإعداداتك.</string>
 </resources>

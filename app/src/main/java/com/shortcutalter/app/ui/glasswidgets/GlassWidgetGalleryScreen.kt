@@ -190,7 +190,7 @@ fun GlassWidgetGalleryScreen() {
                         RemoteWidgetPreview(design.kind, config, Modifier.fillMaxWidth().height(previewHeight(design.kind, design.layout)))
                     },
                     onAdd = {
-                        if (!GlassWidgets.requestPin(context, design)) scope.launch { snackbar.showSnackbar(pinUnsupported) }
+                        context.startActivity(com.shortcutalter.app.widget.glass.GlassWidgetConfigActivity.draftIntent(context, design))
                     },
                 )
             }
@@ -234,7 +234,7 @@ fun designName(kind: GlassWidgetKind, layout: Int): String {
 
 @Composable
 private fun DesignCard(title: String, subtitle: String, preview: @Composable () -> Unit, onAdd: () -> Unit) {
-    GlassCard(Modifier.fillMaxWidth()) {
+    GlassCard(Modifier.fillMaxWidth(), onClick = onAdd) {
         Column(Modifier.padding(10.dp)) {
             preview()
             Spacer(Modifier.height(10.dp))

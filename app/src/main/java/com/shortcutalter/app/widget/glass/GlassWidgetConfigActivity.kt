@@ -118,8 +118,15 @@ class GlassWidgetConfigActivity : ComponentActivity() {
         // being re-customized is already placed, so cancelling just keeps its old look.
         setResult(RESULT_CANCELED)
 
-        widgetId = intent?.extras?.getInt(AppWidgetManager.EXTRA_APPWIDGET_ID, INVALID_APPWIDGET_ID) ?: INVALID_APPWIDGET_ID
-        val kind = if (widgetId == INVALID_APPWIDGET_ID) null else GlassWidgets.kindOf(this, widgetId)
+        // Draft mode (from the gallery): customize first, then pin the widget already set up.
+        val draftKind = intent?.getStringExtra(EXTRA_DRAFT_KIND)?.let { k -> GlassWidgetKind.entries.firstOrNull { it.name == k } }
+        val draft = draftKind != null
+        widgetId = if (draft) {
+            savedInstanceState?.getInt(STATE_DRAFT_ID) ?: GlassWidgets.newDraftId()
+        } else {
+            intent?.extras?.getInt(AppWidgetManager.EXTRA_APPWIDGET_ID, INVALID_APPWIDGET_ID) ?: INVALID_APPWIDGET_ID
+        }
+        val kind = draftKind ?: if (widgetId == INVALID_APPWIDGET_ID) null else GlassWidgets.kindOf(this, widgetId)
         if (kind == null) {
             finish()
             return
@@ -127,7 +134,16 @@ class GlassWidgetConfigActivity : ComponentActivity() {
 
         val store = GlassWidgetStore(this)
         val container = (application as ShortcutAlterApp).container
-        val initial = store.get(widgetId)
+        val initial = if (draft && savedInstanceState == null) {
+            val finish = GlassPalette.finishes.firstOrNull { it.key == intent.getStringExtra(EXTRA_DRAFT_FINISH) }
+            var c = GlassWidgetConfig(style = finish?.style ?: GlassWidgetStyle(), layout = intent.getIntExtra(EXTRA_DRAFT_LAYOUT, 0))
+            if (kind == GlassWidgetKind.DOCK) {
+                c = c.copy(dockShortcutIds = container.repository.shortcuts.value.take(GlassWidgetConfig.DOCK_SLOTS).map { it.id })
+            }
+            c
+        } else {
+            store.get(widgetId)
+        }
 
         setContent {
             val themeMode by container.themeStore.mode.collectAsState()
@@ -138,8 +154,18 @@ class GlassWidgetConfigActivity : ComponentActivity() {
                     kind = kind,
                     initial = initial,
                     shortcuts = shortcuts,
+                    saveLabel = if (draft) R.string.glass_config_add_home else R.string.glass_config_save,
                     onSave = { config ->
                         store.save(widgetId, config)
+                        if (draft) {
+                            if (GlassWidgets.requestPinDraft(this, kind, widgetId)) {
+                                android.widget.Toast.makeText(this, R.string.glass_config_add_hint, android.widget.Toast.LENGTH_LONG).show()
+                                finish()
+                            } else {
+                                android.widget.Toast.makeText(this, R.string.glass_gallery_pin_unsupported, android.widget.Toast.LENGTH_LONG).show()
+                            }
+                            return@GlassWidgetCustomizer
+                        }
                         GlassWidgets.redraw(this, widgetId)
                         setResult(RESULT_OK, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId))
                         finish()
@@ -150,8 +176,24 @@ class GlassWidgetConfigActivity : ComponentActivity() {
         }
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(STATE_DRAFT_ID, widgetId)
+    }
+
     companion object {
         const val EXTRA_RECONFIGURE = "glass_reconfigure"
+        const val EXTRA_DRAFT_KIND = "glass_draft_kind"
+        const val EXTRA_DRAFT_LAYOUT = "glass_draft_layout"
+        const val EXTRA_DRAFT_FINISH = "glass_draft_finish"
+        private const val STATE_DRAFT_ID = "draft_id"
+
+        /** Opens the customizer for a gallery design that isn't on the home screen yet. */
+        fun draftIntent(context: android.content.Context, design: WidgetDesign): Intent =
+            Intent(context, GlassWidgetConfigActivity::class.java)
+                .putExtra(EXTRA_DRAFT_KIND, design.kind.name)
+                .putExtra(EXTRA_DRAFT_LAYOUT, design.layout)
+                .putExtra(EXTRA_DRAFT_FINISH, design.finish.key)
     }
 }
 
@@ -162,6 +204,7 @@ private fun GlassWidgetCustomizer(
     kind: GlassWidgetKind,
     initial: GlassWidgetConfig,
     shortcuts: List<Shortcut>,
+    saveLabel: Int = R.string.glass_config_save,
     onSave: (GlassWidgetConfig) -> Unit,
     onCancel: () -> Unit,
 ) {
@@ -189,7 +232,7 @@ private fun GlassWidgetCustomizer(
                     Text(stringResource(R.string.common_cancel))
                 }
                 Button(onClick = { onSave(config) }, modifier = Modifier.weight(1f).height(52.dp)) {
-                    Text(stringResource(R.string.glass_config_save), fontWeight = FontWeight.Bold)
+                    Text(stringResource(saveLabel), fontWeight = FontWeight.Bold, maxLines = 1)
                 }
             }
         },

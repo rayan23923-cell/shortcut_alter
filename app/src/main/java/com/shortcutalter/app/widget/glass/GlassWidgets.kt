@@ -97,6 +97,22 @@ object GlassWidgets {
 
     private const val PIN_REQUEST = 7300
 
+    /** A negative id for a widget being customized before it is placed (never a real id). */
+    fun newDraftId(): Int = -1 - (System.currentTimeMillis() % 1_000_000_000L).toInt()
+
+    /** Pins [kind]; once placed, [WidgetPinReceiver] gives it the draft's saved settings. */
+    fun requestPinDraft(context: Context, kind: GlassWidgetKind, draftId: Int): Boolean {
+        val manager = AppWidgetManager.getInstance(context)
+        if (!manager.isRequestPinAppWidgetSupported) return false
+        val callback = Intent(context, WidgetPinReceiver::class.java)
+            .putExtra(WidgetPinReceiver.EXTRA_DRAFT_ID, draftId)
+            .setData(Uri.parse("shortcutalter://glass-widget/pin-draft/$draftId"))
+        val flags = PendingIntent.FLAG_UPDATE_CURRENT or
+            (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0)
+        val pending = PendingIntent.getBroadcast(context, PIN_REQUEST + 1, callback, flags)
+        return manager.requestPinAppWidget(ComponentName(context, providerClass(kind)), null, pending)
+    }
+
     fun requestPinShortcutWidget(context: Context): Boolean {
         val manager = AppWidgetManager.getInstance(context)
         if (!manager.isRequestPinAppWidgetSupported) return false
