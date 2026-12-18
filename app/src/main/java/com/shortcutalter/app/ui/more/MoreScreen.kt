@@ -23,6 +23,7 @@ import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material.icons.filled.PrivacyTip
 import androidx.compose.material.icons.filled.Settings
@@ -51,6 +52,7 @@ import androidx.compose.ui.unit.dp
 import com.shortcutalter.app.R
 import com.shortcutalter.app.player.PlayerActivity
 import com.shortcutalter.app.ui.qibla.QiblaActivity
+import com.shortcutalter.app.themes.ThemesActivity
 import com.shortcutalter.app.ui.qr.QrScannerActivity
 import androidx.compose.material.icons.filled.GraphicEq
 import com.shortcutalter.app.ui.theme.GlassCard
@@ -86,6 +88,14 @@ fun MoreScreen(
         ) {
             GlassCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(vertical = 6.dp)) {
+                    MoreRow(
+                        icon = Icons.Default.Palette,
+                        tint = Color(0xFFB08A5F),
+                        title = stringResource(R.string.themes_title),
+                        subtitle = stringResource(R.string.more_themes_desc),
+                        onClick = { context.startActivity(Intent(context, ThemesActivity::class.java)) },
+                    )
+                    HairlineDivider()
                     MoreRow(
                         icon = Icons.Default.AutoAwesome,
                         tint = Color(0xFF8F7F9F),

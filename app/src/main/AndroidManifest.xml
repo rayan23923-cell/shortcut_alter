@@ -47,6 +47,7 @@
         "every permission is traceable" reason as the ones above.
     -->
     <uses-permission android:name="android.permission.WRITE_SETTINGS" /> <!-- device.set_brightness -->
+    <uses-permission android:name="android.permission.SET_WALLPAPER" /> <!-- theme.apply -->
 
     <!--
         RECEIVE_BOOT_COMPLETED is a normal (install-time-granted, no runtime dialog and
@@ -522,6 +523,10 @@
             android:theme="@style/Theme.ShortcutAlter" />
         <activity
             android:name=".ui.qibla.QiblaActivity"
+            android:exported="false"
+            android:theme="@style/Theme.ShortcutAlter" />
+        <activity
+            android:name=".themes.ThemesActivity"
             android:exported="false"
             android:theme="@style/Theme.ShortcutAlter" />
         <activity

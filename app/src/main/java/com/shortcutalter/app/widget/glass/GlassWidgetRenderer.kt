@@ -511,7 +511,7 @@ object GlassWidgetRenderer {
             val launch = pkg?.let { runCatching { pm.getLaunchIntentForPackage(it) }.getOrNull() }
             if (pkg != null && launch != null) {
                 val label = runCatching { pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString() }.getOrDefault(pkg)
-                val icon = runCatching { appIconBitmap(pm.getApplicationIcon(pkg)) }.getOrNull()
+                val icon = runCatching { themedAppIcon(r.context, pm.getApplicationIcon(pkg)) }.getOrNull()
                 views.setViewVisibility(slot.glyph, View.GONE)
                 views.setViewVisibility(slot.icon, View.VISIBLE)
                 if (icon != null) views.setImageViewBitmap(slot.icon, icon)
@@ -602,6 +602,12 @@ object GlassWidgetRenderer {
         val second = parts.getOrNull(1)?.firstOrNull { it.isLetterOrDigit() }
         // Arabic letters don't join across a gap, so one letter reads better there.
         return if (second != null && first.code < 0x0600) "$first$second".uppercase() else first.uppercase()
+    }
+
+    /** The app's icon in the active Wamid theme's icon style, or as-is when none is set. */
+    private fun themedAppIcon(context: Context, drawable: android.graphics.drawable.Drawable): android.graphics.Bitmap {
+        val style = com.shortcutalter.app.themes.ThemeApplier.activeIconStyle(context) ?: return appIconBitmap(drawable)
+        return com.shortcutalter.app.themes.ThemeArt.themedIcon(drawable, style, 144)
     }
 
     private fun appIconBitmap(drawable: android.graphics.drawable.Drawable): android.graphics.Bitmap {
@@ -1109,7 +1115,7 @@ object GlassWidgetRenderer {
                 views.setViewVisibility(cell, View.VISIBLE)
                 runCatching {
                     val info = pm.getApplicationInfo(pkg, 0)
-                    views.setImageViewBitmap(searchApps[i], appIconBitmap(pm.getApplicationIcon(info)))
+                    views.setImageViewBitmap(searchApps[i], themedAppIcon(context, pm.getApplicationIcon(info)))
                     views.setTextViewText(searchAppLabels[i], pm.getApplicationLabel(info))
                 }
                 pm.getLaunchIntentForPackage(pkg)?.let { launch ->
