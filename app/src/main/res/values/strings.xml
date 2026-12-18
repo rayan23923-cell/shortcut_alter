@@ -1046,4 +1046,7 @@
     <string name="alarm_in">in %s</string>
     <string name="worldclock_remove">Remove</string>
     <string name="todo_progress">%1$s of %2$s</string>
+    <string name="settings_font_title">App font</string>
+    <string name="settings_font_desc">The typeface for every screen in Wamid. Home-screen widgets have their own font in each widget\'s customizer.</string>
+    <string name="settings_font_sample">Wamid وميض</string>
 </resources>

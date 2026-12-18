@@ -31,10 +31,9 @@ val ReadexPro = FontFamily(
     readex(FontWeight.ExtraBold),
 )
 
-private fun TextStyle.readex() = copy(fontFamily = ReadexPro)
-
-/** Material's default type scale with every style set in [ReadexPro]. */
-val WamidTypography: Typography = Typography().let { t ->
+/** Material's default type scale with every style set in [family]. */
+fun typographyFor(family: FontFamily): Typography = Typography().let { t ->
+    fun TextStyle.readex() = copy(fontFamily = family)
     Typography(
         displayLarge = t.displayLarge.readex(),
         displayMedium = t.displayMedium.readex(),
@@ -53,3 +52,5 @@ val WamidTypography: Typography = Typography().let { t ->
         labelSmall = t.labelSmall.readex(),
     )
 }
+
+val WamidTypography: Typography = typographyFor(ReadexPro)

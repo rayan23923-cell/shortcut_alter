@@ -94,7 +94,7 @@ fun ShortcutAlterTheme(
         MaterialTheme(
             colorScheme = colors,
             shapes = GlassShapes,
-            typography = WamidTypography,
+            typography = androidx.compose.runtime.remember(AppFonts.currentKey) { typographyFor(AppFonts.family(AppFonts.currentKey)) },
         ) {
             if (backdrop) GlassBackdrop { content() } else content()
         }

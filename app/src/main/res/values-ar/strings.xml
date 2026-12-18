@@ -1004,4 +1004,7 @@
     <string name="alarm_in">بعد %s</string>
     <string name="worldclock_remove">إزالة</string>
     <string name="todo_progress">%1$s من %2$s</string>
+    <string name="settings_font_title">خط التطبيق</string>
+    <string name="settings_font_desc">الخط المستخدم بكل شاشات وميض. لودجتات الشاشة الرئيسية خط خاص يُختار من تخصيص كل ودجت.</string>
+    <string name="settings_font_sample">وميض ٠١٢٣</string>
 </resources>

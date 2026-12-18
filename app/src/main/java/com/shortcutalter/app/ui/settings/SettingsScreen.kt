@@ -367,7 +367,47 @@ private fun AppearanceTab(viewModel: SettingsViewModel) {
             }
         }
     }
+    AppFontGroup()
 }
+
+/** App-wide UI font: each option is a card set in its own face. */
+@Composable
+private fun AppFontGroup() {
+    val context = LocalContext.current
+    val arabic = java.util.Locale.getDefault().language == "ar"
+    val current = com.shortcutalter.app.ui.theme.AppFonts.currentKey
+    SettingsGroup(stringResource(R.string.settings_font_title), footer = stringResource(R.string.settings_font_desc)) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            com.shortcutalter.app.ui.theme.AppFonts.all.chunked(2).forEach { pair ->
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    pair.forEach { font ->
+                        val selected = font.key == current
+                        val family = androidx.compose.runtime.remember(font.key) { com.shortcutalter.app.ui.theme.AppFonts.family(font.key) }
+                        val shape = SmoothCornerShape(14.dp)
+                        Column(
+                            Modifier.weight(1f).clip(shape)
+                                .border(if (selected) 2.dp else 1.dp, if (selected) MaterialTheme.colorScheme.primary else Color.Gray.copy(alpha = 0.3f), shape)
+                                .clickable { com.shortcutalter.app.ui.theme.AppFonts.set(context, font.key) }
+                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                        ) {
+                            Text(stringResource(R.string.settings_font_sample), fontFamily = family, fontSize = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Spacer(Modifier.height(2.dp))
+                            Text(
+                                if (arabic) font.nameAr else font.nameEn,
+                                fontFamily = family,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                            )
+                        }
+                    }
+                    if (pair.size == 1) Spacer(Modifier.weight(1f))
+                }
+            }
+        }
+    }
+}
+
 
 /** A tiny window preview (macOS traffic lights over the theme's backdrop and accent). */
 @Composable

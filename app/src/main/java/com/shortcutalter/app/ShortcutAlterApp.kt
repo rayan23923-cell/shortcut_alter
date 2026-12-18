@@ -18,6 +18,7 @@ class ShortcutAlterApp : Application() {
     override fun onCreate() {
         super.onCreate()
         container = AppContainer(this)
+        com.shortcutalter.app.ui.theme.AppFonts.load(this)
 
         // See WifiTriggerReceiver's doc comment: this broadcast can't be declared in the
         // manifest on API 26+, so it's registered dynamically here instead — meaning the
