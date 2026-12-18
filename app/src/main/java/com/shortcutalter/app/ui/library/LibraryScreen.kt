@@ -58,7 +58,7 @@ import com.shortcutalter.app.speech.SpeechSession
 import com.shortcutalter.app.speech.SpeechSessionListener
 import com.shortcutalter.app.speech.SystemSpeechSession
 import com.shortcutalter.app.ui.RunPromptHost
-import com.shortcutalter.app.ui.RunResultDialog
+import com.shortcutalter.app.ui.RunOutcomeHost
 import com.shortcutalter.app.ui.ShortcutGlyphBadge
 import com.shortcutalter.core.engine.RunResult
 import com.shortcutalter.core.engine.Value
@@ -218,18 +218,7 @@ fun LibraryScreen(
     viewModel.runningInteraction?.let { RunPromptHost(it) }
 
     viewModel.lastRunOutcome?.let { outcome ->
-        when {
-            outcome is RunResult.Success && outcome.output != Value.Empty ->
-                RunResultDialog(outcome.output, onDismiss = viewModel::dismissOutcome)
-            outcome is RunResult.Failure ->
-                AlertDialog(
-                    onDismissRequest = viewModel::dismissOutcome,
-                    title = { Text(stringResource(R.string.home_shortcut_failed)) },
-                    text = { Text(outcome.message) },
-                    confirmButton = { TextButton(onClick = viewModel::dismissOutcome) { Text(stringResource(R.string.common_ok)) } },
-                )
-            else -> viewModel.dismissOutcome()
-        }
+        RunOutcomeHost(outcome, onDismiss = viewModel::dismissOutcome)
     }
 
     viewModel.importError?.let { message ->

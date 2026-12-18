@@ -7,7 +7,19 @@ import kotlinx.coroutines.ensureActive
 import kotlin.coroutines.coroutineContext
 
 sealed interface RunResult {
-    data class Success(val output: Value, val stepsExecuted: Int) : RunResult
+    /**
+     * [alreadyShown] is true when a "Show Result" step during the run already put this
+     * exact [output] on screen, so the caller shouldn't pop it up a second time.
+     */
+    data class Success(val output: Value, val stepsExecuted: Int, val alreadyShown: Boolean = false) : RunResult {
+        /**
+         * What a screen should show once the run ends, or null when there is nothing
+         * worth showing: no output, blank text (an empty dialog helps no one), or a
+         * value the run already showed itself.
+         */
+        val presentableOutput: Value?
+            get() = output.takeIf { !alreadyShown && !it.isBlankResult() }
+    }
     data class Failure(val message: String, val stepIndex: Int?) : RunResult
     data object Cancelled : RunResult
 }
@@ -42,7 +54,23 @@ class ShortcutRunner(
         interaction: UserInteraction,
         input: Value = Value.Empty,
         listener: RunListener = RunListener { _, _ -> },
-    ): RunResult = run(shortcut, interaction, input, listener, callChain = emptyList())
+    ): RunResult {
+        val recorder = ShownResultRecorder(interaction)
+        val result = run(shortcut, recorder, input, listener, callChain = emptyList())
+        return if (result is RunResult.Success && recorder.wasShown(result.output)) result.copy(alreadyShown = true) else result
+    }
+
+    /** Passes every call through, remembering the values "Show Result" put on screen. */
+    private class ShownResultRecorder(private val delegate: UserInteraction) : UserInteraction by delegate {
+        private val shown = mutableListOf<Value>()
+
+        override suspend fun showResult(title: String, value: Value) {
+            shown += value
+            delegate.showResult(title, value)
+        }
+
+        fun wasShown(value: Value) = shown.any { it == value }
+    }
 
     private suspend fun run(
         shortcut: Shortcut,
