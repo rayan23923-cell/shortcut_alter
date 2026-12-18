@@ -151,6 +151,13 @@
     <string name="run_yes">نعم</string>
     <string name="run_result">النتيجة</string>
     <string name="run_dismiss">إغلاق</string>
+    <string name="run_result_empty">لا توجد نتيجة لعرضها في هذه الخطوة.</string>
+    <string name="run_result_copy">نسخ</string>
+    <string name="run_result_copied">تم النسخ</string>
+    <string name="run_result_open">فتح</string>
+    <string name="run_result_cant_open">لا يوجد تطبيق يفتح هذا</string>
+    <string name="run_result_done">تم</string>
+    <string name="run_result_done_toast">تم التنفيذ ✓</string>
 
     <string name="icon_picker_title">اختيار أيقونة</string>
     <string name="icon_picker_color">اللون</string>

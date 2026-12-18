@@ -166,6 +166,13 @@
     <string name="run_yes">Yes</string>
     <string name="run_result">Result</string>
     <string name="run_dismiss">Dismiss</string>
+    <string name="run_result_empty">This step had no result to show.</string>
+    <string name="run_result_copy">Copy</string>
+    <string name="run_result_copied">Copied</string>
+    <string name="run_result_open">Open</string>
+    <string name="run_result_cant_open">No app can open this</string>
+    <string name="run_result_done">Done</string>
+    <string name="run_result_done_toast">Done ✓</string>
 
     <!-- i18n: IconPickerDialog chrome. -->
     <string name="icon_picker_title">Choose Icon</string>

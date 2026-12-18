@@ -30,7 +30,7 @@ import com.shortcutalter.app.R
 import com.shortcutalter.app.ShortcutAlterApp
 import com.shortcutalter.app.ui.ComposeUserInteraction
 import com.shortcutalter.app.ui.RunPromptHost
-import com.shortcutalter.app.ui.RunResultDialog
+import com.shortcutalter.app.ui.RunOutcomeHost
 import com.shortcutalter.app.ui.ShortcutGlyphBadge
 import com.shortcutalter.app.ui.theme.ShortcutAlterTheme
 import com.shortcutalter.core.engine.RunResult
@@ -69,18 +69,7 @@ class TilePickerActivity : ComponentActivity() {
                     running?.let { RunPromptHost(it) }
 
                     outcome?.let { result ->
-                        when {
-                            result is RunResult.Success && result.output != Value.Empty ->
-                                RunResultDialog(result.output, onDismiss = { finish() })
-                            result is RunResult.Failure ->
-                                AlertDialog(
-                                    onDismissRequest = { finish() },
-                                    title = { Text(stringResource(R.string.home_shortcut_failed)) },
-                                    text = { Text(result.message) },
-                                    confirmButton = { TextButton(onClick = { finish() }) { Text(stringResource(R.string.common_ok)) } },
-                                )
-                            else -> LaunchedEffect(result) { finish() }
-                        }
+                        RunOutcomeHost(result, onDismiss = { finish() })
                     }
                 }
             }

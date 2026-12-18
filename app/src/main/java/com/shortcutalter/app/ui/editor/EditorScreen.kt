@@ -188,9 +188,10 @@ fun EditorScreen(
             }
 
             viewModel.lastRunOutcome?.let { outcome ->
-                if (outcome is RunResult.Success && outcome.output != Value.Empty) {
+                val shown = (outcome as? RunResult.Success)?.presentableOutput
+                if (shown != null) {
                     ResultBanner(
-                        value = outcome.output,
+                        value = shown,
                         onDismiss = viewModel::dismissOutcome,
                         modifier = Modifier.align(androidx.compose.ui.Alignment.BottomCenter).padding(16.dp),
                     )

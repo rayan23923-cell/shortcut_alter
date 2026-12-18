@@ -56,6 +56,18 @@ sealed interface Value {
         else -> false
     }
 
+    /**
+     * True when showing this value would show nothing: [isEmpty], whitespace-only text,
+     * or a list/dictionary whose contents are all blank. An image or a number never is.
+     */
+    fun isBlankResult(): Boolean = when (this) {
+        Empty -> true
+        is Text -> text.isBlank()
+        is ListValue -> items.all { it.isBlankResult() }
+        is Dictionary -> entries.values.all { it.isBlankResult() }
+        else -> false
+    }
+
     companion object {
         fun of(text: String): Value = Text(text)
         fun of(number: Double): Value = Number(number)
