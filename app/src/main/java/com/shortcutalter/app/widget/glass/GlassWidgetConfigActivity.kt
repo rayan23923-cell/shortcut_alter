@@ -254,7 +254,7 @@ private fun GlassWidgetCustomizer(
                     contentAlignment = Alignment.Center,
                 ) {
                     androidx.compose.runtime.key(adjustTick) {
-                        RemoteWidgetPreview(kind, config, Modifier.fillMaxWidth().height(previewHeight(kind, config.layout)))
+                        RemoteWidgetPreview(kind, config, Modifier.fillMaxWidth().height(previewHeight(kind, config.layout)), revision = adjustTick)
                     }
                 }
             }

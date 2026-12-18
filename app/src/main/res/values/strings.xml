@@ -1049,4 +1049,13 @@
     <string name="settings_font_title">App font</string>
     <string name="settings_font_desc">The typeface for every screen in Wamid. Home-screen widgets have their own font in each widget\'s customizer.</string>
     <string name="settings_font_sample">Wamid وميض</string>
+    <string name="quickrun_running">Running: %1$s…</string>
+    <string name="quickrun_done">Done: %1$s</string>
+    <string name="screen_capture_session_title">Screenshots ready</string>
+    <string name="screen_capture_session_text">Next screenshots won\'t ask again for 10 minutes. Tap Stop to end now.</string>
+    <string name="screen_capture_stop">Stop</string>
+    <string name="common_clear">Clear</string>
+    <string name="lib_view_grid">Show as cards</string>
+    <string name="lib_view_list">Show as list</string>
+    <string name="lib_count">%1$d shortcuts</string>
 </resources>

@@ -1007,4 +1007,13 @@
     <string name="settings_font_title">خط التطبيق</string>
     <string name="settings_font_desc">الخط المستخدم بكل شاشات وميض. لودجتات الشاشة الرئيسية خط خاص يُختار من تخصيص كل ودجت.</string>
     <string name="settings_font_sample">وميض ٠١٢٣</string>
+    <string name="quickrun_running">جارٍ التنفيذ: %1$s…</string>
+    <string name="quickrun_done">تم: %1$s</string>
+    <string name="screen_capture_session_title">لقطة الشاشة جاهزة</string>
+    <string name="screen_capture_session_text">لقطات الشاشة التالية بدون طلب إذن لمدة ١٠ دقائق. اضغط إيقاف للإنهاء الآن.</string>
+    <string name="screen_capture_stop">إيقاف</string>
+    <string name="common_clear">مسح</string>
+    <string name="lib_view_grid">عرض كبطاقات</string>
+    <string name="lib_view_list">عرض كقائمة</string>
+    <string name="lib_count">عدد الاختصارات: %1$d</string>
 </resources>

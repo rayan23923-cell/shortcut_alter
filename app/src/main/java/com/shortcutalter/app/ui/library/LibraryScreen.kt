@@ -40,6 +40,8 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Vibration
 import androidx.compose.material.icons.filled.Widgets
+import androidx.compose.material.icons.filled.GridView
+import androidx.compose.material.icons.filled.ViewAgenda
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -100,26 +102,59 @@ fun LibraryScreen(
         }
     }
 
+    val context = LocalContext.current
+    val viewPrefs = remember { context.getSharedPreferences("library_view", android.content.Context.MODE_PRIVATE) }
+    var listView by remember { mutableStateOf(viewPrefs.getBoolean("list", true)) }
+    var headerMenu by remember { mutableStateOf(false) }
+
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.lib_title)) },
-                actions = {
-                    IconButton(onClick = { viewModel.setQuickRunEnabled(!viewModel.quickRunEnabled) }) {
-                        Icon(
-                            if (viewModel.quickRunEnabled) Icons.Default.Mic else Icons.Default.MicOff,
-                            stringResource(R.string.lib_quick_run_toggle_desc),
+            // A calm header: title and count, then only the two things used daily (layout
+            // and AI); everything else lives in one menu instead of eight bare icons.
+            Row(
+                Modifier.fillMaxWidth().statusBarsPadding().padding(start = 20.dp, end = 8.dp, top = 12.dp, bottom = 4.dp),
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        stringResource(R.string.lib_title),
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                    )
+                    Text(
+                        stringResource(R.string.lib_count, shortcuts.size),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                IconButton(onClick = { listView = !listView; viewPrefs.edit().putBoolean("list", listView).apply() }) {
+                    Icon(
+                        if (listView) Icons.Default.GridView else Icons.Default.ViewAgenda,
+                        stringResource(if (listView) R.string.lib_view_grid else R.string.lib_view_list),
+                    )
+                }
+                FilledTonalIconButton(onClick = { showAiPrompt = true }) { Icon(Icons.Default.AutoAwesome, stringResource(R.string.lib_create_with_ai)) }
+                Box {
+                    IconButton(onClick = { headerMenu = true }) { Icon(Icons.Default.MoreVert, stringResource(R.string.common_more)) }
+                    DropdownMenu(expanded = headerMenu, onDismissRequest = { headerMenu = false }) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.lib_quick_run_toggle_desc)) },
+                            leadingIcon = { Icon(if (viewModel.quickRunEnabled) Icons.Default.Mic else Icons.Default.MicOff, null) },
+                            trailingIcon = { Switch(checked = viewModel.quickRunEnabled, onCheckedChange = null) },
+                            onClick = { headerMenu = false; viewModel.setQuickRunEnabled(!viewModel.quickRunEnabled) },
                         )
+                        HorizontalDivider()
+                        DropdownMenuItem(text = { Text(stringResource(R.string.lib_widgets)) }, leadingIcon = { Icon(Icons.Default.Widgets, null) }, onClick = { headerMenu = false; onOpenWidgets() })
+                        DropdownMenuItem(text = { Text(stringResource(R.string.lib_messages)) }, leadingIcon = { Icon(Icons.Default.Notifications, null) }, onClick = { headerMenu = false; onOpenMessages() })
+                        HorizontalDivider()
+                        DropdownMenuItem(text = { Text(stringResource(R.string.lib_import)) }, leadingIcon = { Icon(Icons.Default.FileUpload, null) }, onClick = { headerMenu = false; viewModel.import() })
+                        DropdownMenuItem(text = { Text(stringResource(R.string.lib_backup)) }, leadingIcon = { Icon(Icons.Default.CloudUpload, null) }, onClick = { headerMenu = false; viewModel.backup() })
+                        DropdownMenuItem(text = { Text(stringResource(R.string.lib_restore)) }, leadingIcon = { Icon(Icons.Default.CloudDownload, null) }, onClick = { headerMenu = false; confirmingRestore = true })
+                        HorizontalDivider()
+                        DropdownMenuItem(text = { Text(stringResource(R.string.common_settings)) }, leadingIcon = { Icon(Icons.Default.Settings, null) }, onClick = { headerMenu = false; onOpenSettings() })
                     }
-                    IconButton(onClick = { showAiPrompt = true }) { Icon(Icons.Default.AutoAwesome, stringResource(R.string.lib_create_with_ai)) }
-                    IconButton(onClick = onOpenWidgets) { Icon(Icons.Default.Widgets, stringResource(R.string.lib_widgets)) }
-                    IconButton(onClick = onOpenMessages) { Icon(Icons.Default.Notifications, stringResource(R.string.lib_messages)) }
-                    IconButton(onClick = { viewModel.import() }) { Icon(Icons.Default.FileUpload, stringResource(R.string.lib_import)) }
-                    IconButton(onClick = { viewModel.backup() }) { Icon(Icons.Default.CloudUpload, stringResource(R.string.lib_backup)) }
-                    IconButton(onClick = { confirmingRestore = true }) { Icon(Icons.Default.CloudDownload, stringResource(R.string.lib_restore)) }
-                    IconButton(onClick = onOpenSettings) { Icon(Icons.Default.Settings, stringResource(R.string.common_settings)) }
-                },
-            )
+                }
+            }
         },
         floatingActionButton = {
             FloatingActionButton(onClick = { onCreate(viewModel.createBlank()) }) { Icon(Icons.Default.Add, stringResource(R.string.lib_new_shortcut)) }
@@ -131,8 +166,12 @@ fun LibraryScreen(
                 onValueChange = { searchQuery = it },
                 placeholder = { Text(stringResource(R.string.lib_search_placeholder)) },
                 leadingIcon = { Icon(Icons.Default.Search, null) },
+                trailingIcon = {
+                    if (searchQuery.isNotEmpty()) IconButton(onClick = { searchQuery = "" }) { Icon(Icons.Default.Clear, stringResource(R.string.common_clear)) }
+                },
                 singleLine = true,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                shape = SmoothCornerShape(18.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
             )
 
             if (folders.isNotEmpty()) {
@@ -153,12 +192,14 @@ fun LibraryScreen(
                 }
             } else {
                 LazyVerticalGrid(
-                    columns = GridCells.Fixed(2),
+                    columns = GridCells.Fixed(if (listView) 1 else 2),
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(12.dp),
+                    contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 96.dp),
+                    verticalArrangement = Arrangement.spacedBy(if (listView) 8.dp else 0.dp),
                 ) {
-                    items(filteredShortcuts, key = { it.id }) { shortcut ->
+                    items(filteredShortcuts, key = { it.id }, contentType = { if (listView) 1 else 2 }) { shortcut ->
                         ShortcutCard(
+                            list = listView,
                             shortcut = shortcut,
                             viewModel = viewModel,
                             onEdit = onEdit,
@@ -345,33 +386,72 @@ private fun ShortcutCard(
     onWifiTrigger: (Shortcut) -> Unit,
     onMoveToFolder: (Shortcut) -> Unit,
     onVoicePhrase: (Shortcut) -> Unit,
+    list: Boolean = false,
 ) {
-    var menuExpanded by remember { mutableStateOf(false) }
+    val titles: @Composable (Modifier) -> Unit = { modifier ->
+        Column(modifier) {
+            Text(shortcut.name, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            Text(
+                stringResource(R.string.lib_action_count, shortcut.actions.size),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
     Card(
         onClick = { onOpenDetail(shortcut.id) },
-        modifier = Modifier.padding(4.dp).fillMaxWidth(),
-        shape = SmoothCornerShape(22.dp),
+        modifier = Modifier.padding(if (list) 0.dp else 4.dp).fillMaxWidth(),
+        shape = SmoothCornerShape(if (list) 18.dp else 22.dp),
         border = glassBorderStroke(),
     ) {
+        if (list) {
+            Row(Modifier.padding(start = 12.dp, end = 4.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                ShortcutGlyphBadge(shortcut, size = 40.dp)
+                Spacer(Modifier.width(12.dp))
+                titles(Modifier.weight(1f))
+                FilledTonalIconButton(onClick = { viewModel.run(shortcut) }) { Icon(Icons.Default.PlayArrow, stringResource(R.string.common_run)) }
+                ShortcutMenu(shortcut, viewModel, onEdit, onSchedule, onWifiTrigger, onMoveToFolder, onVoicePhrase, withEdit = true)
+            }
+            return@Card
+        }
         Column(Modifier.padding(12.dp)) {
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                 ShortcutGlyphBadge(shortcut, size = 40.dp)
                 Spacer(Modifier.width(8.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(shortcut.name, style = MaterialTheme.typography.titleSmall, maxLines = 1)
-                    Text(
-                        stringResource(R.string.lib_action_count, shortcut.actions.size),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+                titles(Modifier.weight(1f))
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 IconButton(onClick = { viewModel.run(shortcut) }) { Icon(Icons.Default.PlayArrow, stringResource(R.string.common_run)) }
                 IconButton(onClick = { onEdit(shortcut.id) }) { Icon(Icons.Default.Edit, stringResource(R.string.common_edit)) }
+                ShortcutMenu(shortcut, viewModel, onEdit, onSchedule, onWifiTrigger, onMoveToFolder, onVoicePhrase, withEdit = false)
+            }
+        }
+    }
+}
+
+/** The ⋮ button and its menu, shared by the grid card and the list row. */
+@Composable
+private fun ShortcutMenu(
+    shortcut: Shortcut,
+    viewModel: LibraryViewModel,
+    onEdit: (String) -> Unit,
+    onSchedule: (Shortcut) -> Unit,
+    onWifiTrigger: (Shortcut) -> Unit,
+    onMoveToFolder: (Shortcut) -> Unit,
+    onVoicePhrase: (Shortcut) -> Unit,
+    withEdit: Boolean,
+) {
+    var menuExpanded by remember { mutableStateOf(false) }
                 Box {
                     IconButton(onClick = { menuExpanded = true }) { Icon(Icons.Default.MoreVert, stringResource(R.string.common_more)) }
                     DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
+                        if (withEdit) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.common_edit)) },
+                                leadingIcon = { Icon(Icons.Default.Edit, null) },
+                                onClick = { menuExpanded = false; onEdit(shortcut.id) },
+                            )
+                        }
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.lib_menu_duplicate)) },
                             leadingIcon = { Icon(Icons.Default.ContentCopy, null) },
@@ -550,9 +630,6 @@ private fun ShortcutCard(
                         )
                     }
                 }
-            }
-        }
-    }
 }
 
 @Composable

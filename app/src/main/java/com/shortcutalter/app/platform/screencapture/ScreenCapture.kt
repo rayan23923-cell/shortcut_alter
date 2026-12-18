@@ -19,7 +19,8 @@ import kotlinx.coroutines.withTimeoutOrNull
  * Flow: [capture] launches the translucent [ScreenCaptureActivity] → it asks for consent →
  * on approval it hands the result to [ScreenCaptureService] (a foreground service of type
  * `mediaProjection`, mandatory since Android 14) → the service grabs one frame and
- * [deliver]s it back here.
+ * [deliver]s it back here. The service then keeps the session open for a while (see
+ * [ScreenCaptureService]), so repeated captures don't ask for consent each time.
  */
 object ScreenCapture {
     @Volatile private var pending: CompletableDeferred<Bitmap?>? = null
@@ -31,10 +32,16 @@ object ScreenCapture {
             pending?.complete(null)
             pending = deferred
         }
-        context.startActivity(
-            Intent(context, ScreenCaptureActivity::class.java)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION),
-        )
+        val open = ScreenCaptureService.session
+        if (open != null) {
+            // A session from an earlier consent is still running: no dialog this time.
+            open.grab { deliver(it) }
+        } else {
+            context.startActivity(
+                Intent(context, ScreenCaptureActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION),
+            )
+        }
         return try {
             withTimeoutOrNull(TIMEOUT_MS) { deferred.await() }
         } finally {

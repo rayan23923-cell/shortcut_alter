@@ -1,6 +1,7 @@
 package com.shortcutalter.app
 
 import android.app.Application
+import kotlinx.coroutines.launch
 import android.content.Intent
 import android.content.IntentFilter
 import android.net.wifi.WifiManager
@@ -19,6 +20,10 @@ class ShortcutAlterApp : Application() {
         super.onCreate()
         container = AppContainer(this)
         com.shortcutalter.app.ui.theme.AppFonts.load(this)
+        // Warm the store catalog off the main thread so the Store tab opens instantly.
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+            runCatching { com.shortcutalter.app.ui.store.StoreCatalogLoader.load(this@ShortcutAlterApp) }
+        }
 
         // See WifiTriggerReceiver's doc comment: this broadcast can't be declared in the
         // manifest on API 26+, so it's registered dynamically here instead — meaning the

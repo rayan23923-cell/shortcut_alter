@@ -24,17 +24,23 @@ import androidx.core.content.IntentCompat
 import com.shortcutalter.app.R
 
 /**
- * Holds the MediaProjection for exactly one frame. Android 14+ requires a running
- * foreground service of type `mediaProjection` before the projection can be obtained, so
- * this starts in the foreground first, then captures, then stops itself — typically well
- * under a second, so the notification barely flashes.
+ * Holds one MediaProjection as a short "capture session". The first capture needs the
+ * system consent; after that the projection, virtual display and image reader stay open
+ * (with this foreground notification and Android's own casting indicator visible, plus a
+ * Stop button) so the next screenshots within [IDLE_STOP_MS] are taken straight from the
+ * latest frame without asking again. The session ends on Stop, after the idle time, or
+ * whenever Android ends the projection (e.g. on lock).
  */
 class ScreenCaptureService : Service() {
     private val handler = Handler(Looper.getMainLooper())
     private var projection: MediaProjection? = null
     private var display: VirtualDisplay? = null
     private var reader: ImageReader? = null
-    private var delivered = false
+    private var latest: android.media.Image? = null
+    private var width = 0
+    private var height = 0
+    private var stopped = false
+    private val waiting = mutableListOf<(Bitmap?) -> Unit>()
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -45,71 +51,101 @@ class ScreenCaptureService : Service() {
             buildNotification(),
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION else 0,
         )
+        if (intent?.action == ACTION_STOP) {
+            endSession()
+            return START_NOT_STICKY
+        }
+        if (projection != null) return START_NOT_STICKY
 
         val resultCode = intent?.getIntExtra(EXTRA_RESULT_CODE, 0) ?: 0
         val data = intent?.let { IntentCompat.getParcelableExtra(it, EXTRA_RESULT_DATA, Intent::class.java) }
-        if (data == null) {
-            finish(null)
-            return START_NOT_STICKY
-        }
-
-        val manager = getSystemService(MediaProjectionManager::class.java)
-        val mp = try {
-            manager.getMediaProjection(resultCode, data)
-        } catch (e: SecurityException) {
-            null
+        val mp = data?.let {
+            try { getSystemService(MediaProjectionManager::class.java).getMediaProjection(resultCode, it) } catch (e: SecurityException) { null }
         }
         if (mp == null) {
-            finish(null)
+            ScreenCapture.deliver(null)
+            endSession()
             return START_NOT_STICKY
         }
         projection = mp
         // Required before createVirtualDisplay on Android 14+.
         mp.registerCallback(object : MediaProjection.Callback() {
-            override fun onStop() = finish(null)
+            override fun onStop() = endSession()
         }, handler)
-
-        // Give the consent dialog and our trampoline activity time to leave the screen,
-        // so the frame shows what the user was actually looking at.
-        handler.postDelayed({ startCapture(mp) }, SETTLE_DELAY_MS)
-        handler.postDelayed({ finish(null) }, CAPTURE_TIMEOUT_MS)
+        if (!openDisplay(mp)) {
+            ScreenCapture.deliver(null)
+            endSession()
+            return START_NOT_STICKY
+        }
+        session = this
+        // Give the consent dialog time to leave the screen before the first frame is used.
+        grab(FIRST_SETTLE_MS) { ScreenCapture.deliver(it) }
         return START_NOT_STICKY
     }
 
-    private fun startCapture(mp: MediaProjection) {
-        if (delivered) return
+    private fun openDisplay(mp: MediaProjection): Boolean {
         val metrics = screenMetrics()
-        val width = metrics.widthPixels
-        val height = metrics.heightPixels
-        val imageReader = ImageReader.newInstance(width, height, PixelFormat.RGBA_8888, 2)
+        width = metrics.widthPixels
+        height = metrics.heightPixels
+        val imageReader = ImageReader.newInstance(width, height, PixelFormat.RGBA_8888, 3)
         reader = imageReader
+        // Keep only the newest frame: a still screen sends no new frames, so a capture must
+        // be able to use the last one instead of waiting.
         imageReader.setOnImageAvailableListener({ r ->
-            val image = r.acquireLatestImage() ?: return@setOnImageAvailableListener
-            val bitmap = try {
-                val plane = image.planes[0]
-                val pixelStride = plane.pixelStride
-                val rowPadding = plane.rowStride - pixelStride * width
-                val padded = Bitmap.createBitmap(width + rowPadding / pixelStride, height, Bitmap.Config.ARGB_8888)
-                padded.copyPixelsFromBuffer(plane.buffer)
-                if (rowPadding == 0) padded else Bitmap.createBitmap(padded, 0, 0, width, height).also { padded.recycle() }
-            } catch (e: Exception) {
-                null
-            } finally {
-                image.close()
-            }
-            finish(bitmap)
+            val image = runCatching { r.acquireLatestImage() }.getOrNull() ?: return@setOnImageAvailableListener
+            latest?.close()
+            latest = image
         }, handler)
         display = try {
             mp.createVirtualDisplay(
-                "shortcut-alter-screenshot",
+                "wamid-screenshot",
                 width, height, metrics.densityDpi,
                 DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
                 imageReader.surface, null, handler,
             )
         } catch (e: SecurityException) {
-            finish(null)
             null
         }
+        return display != null
+    }
+
+    /** Hands the newest frame to [done] after [delayMs] (so whatever opened the capture can
+     * leave the screen), on the main thread. */
+    fun grab(delayMs: Long = SETTLE_MS, done: (Bitmap?) -> Unit) {
+        handler.post {
+            if (stopped) { done(null); return@post }
+            waiting += done
+            handler.postDelayed({ flushWaiting() }, delayMs)
+        }
+    }
+
+    private fun flushWaiting(attempt: Int = 0) {
+        if (waiting.isEmpty()) return
+        val image = latest
+        if (image == null && attempt < 20) {
+            handler.postDelayed({ flushWaiting(attempt + 1) }, 100)
+            return
+        }
+        val bitmap = image?.let { toBitmap(it) }
+        val callbacks = waiting.toList()
+        waiting.clear()
+        callbacks.forEach { it(bitmap) }
+        handler.removeCallbacks(idleStop)
+        handler.postDelayed(idleStop, IDLE_STOP_MS)
+    }
+
+    private val idleStop = Runnable { endSession() }
+
+    private fun toBitmap(image: android.media.Image): Bitmap? = try {
+        val plane = image.planes[0]
+        val pixelStride = plane.pixelStride
+        val rowPadding = plane.rowStride - pixelStride * width
+        val padded = Bitmap.createBitmap(width + rowPadding / pixelStride, height, Bitmap.Config.ARGB_8888)
+        plane.buffer.rewind()
+        padded.copyPixelsFromBuffer(plane.buffer)
+        if (rowPadding == 0) padded else Bitmap.createBitmap(padded, 0, 0, width, height).also { padded.recycle() }
+    } catch (e: Exception) {
+        null
     }
 
     @Suppress("DEPRECATION")
@@ -127,23 +163,27 @@ class ScreenCaptureService : Service() {
         return metrics
     }
 
-    private fun finish(bitmap: Bitmap?) {
-        if (delivered) return
-        delivered = true
+    private fun endSession() {
+        if (stopped) return
+        stopped = true
+        if (session === this) session = null
         handler.removeCallbacksAndMessages(null)
+        waiting.toList().forEach { it(null) }
+        waiting.clear()
+        latest?.close()
+        latest = null
         display?.release()
         reader?.close()
-        projection?.stop()
+        runCatching { projection?.stop() }
         display = null
         reader = null
         projection = null
-        ScreenCapture.deliver(bitmap)
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         stopSelf()
     }
 
     override fun onDestroy() {
-        if (!delivered) finish(null)
+        endSession()
         super.onDestroy()
     }
 
@@ -152,20 +192,31 @@ class ScreenCaptureService : Service() {
             val channel = NotificationChannel(CHANNEL_ID, getString(R.string.screen_capture_channel), NotificationManager.IMPORTANCE_LOW)
             getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
         }
+        val stop = android.app.PendingIntent.getService(
+            this, 1, Intent(this, ScreenCaptureService::class.java).setAction(ACTION_STOP),
+            android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT,
+        )
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle(getString(R.string.app_name))
-            .setContentText(getString(R.string.screen_capture_notif_text))
+            .setContentTitle(getString(R.string.screen_capture_session_title))
+            .setContentText(getString(R.string.screen_capture_session_text))
             .setSmallIcon(R.drawable.ic_notification)
             .setOngoing(true)
+            .addAction(R.drawable.ic_notification, getString(R.string.screen_capture_stop), stop)
             .build()
     }
 
     companion object {
         const val EXTRA_RESULT_CODE = "result_code"
         const val EXTRA_RESULT_DATA = "result_data"
+        private const val ACTION_STOP = "com.shortcutalter.app.screencapture.STOP"
         private const val CHANNEL_ID = "screen_capture"
         private const val NOTIFICATION_ID = 4931
-        private const val SETTLE_DELAY_MS = 450L
-        private const val CAPTURE_TIMEOUT_MS = 6_000L
+        private const val FIRST_SETTLE_MS = 450L
+        private const val SETTLE_MS = 300L
+        private const val IDLE_STOP_MS = 10 * 60_000L
+
+        /** The open capture session, if any; captures reuse it instead of asking again. */
+        @Volatile var session: ScreenCaptureService? = null
+            private set
     }
 }

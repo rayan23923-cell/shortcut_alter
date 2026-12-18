@@ -3,6 +3,7 @@ package com.shortcutalter.app.trigger
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import com.shortcutalter.app.R
 import androidx.core.app.RemoteInput
 import com.shortcutalter.app.widget.QuickRunNotification
 import kotlinx.coroutines.CoroutineScope
@@ -25,8 +26,15 @@ class QuickRunReceiver : BroadcastReceiver() {
         val pendingResult = goAsync()
         CoroutineScope(Dispatchers.Default).launch {
             try {
-                val outcome = QuickRunExecutor.execute(context, query)
-                outcome.notificationText(context, query)?.let { QuickRunNotification.post(context, it) }
+                // A RemoteInput reply keeps spinning until the notification is posted again,
+                // so always re-post: first right away, then with the outcome (or a plain
+                // "done" when the command gave its own feedback, e.g. the torch).
+                QuickRunNotification.post(context, context.getString(R.string.quickrun_running, query))
+                val outcome = kotlinx.coroutines.withTimeoutOrNull(9_000) { QuickRunExecutor.execute(context, query) }
+                val text = outcome?.notificationText(context, query) ?: context.getString(R.string.quickrun_done, query)
+                QuickRunNotification.post(context, text)
+            } catch (e: Exception) {
+                QuickRunNotification.post(context, context.getString(R.string.quickrun_done, query))
             } finally {
                 pendingResult.finish()
             }

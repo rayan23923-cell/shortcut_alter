@@ -144,6 +144,24 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
             navController,
             startDestination = startDestination,
             modifier = Modifier.padding(bottomPadding).consumeWindowInsets(bottomPadding),
+            // The default 700 ms cross-fade made every tab switch feel slow; tabs now swap
+            // at once and drill-in screens use a short fade.
+            enterTransition = {
+                if (targetState.destination.route in Routes.topLevel && initialState.destination.route in Routes.topLevel) {
+                    androidx.compose.animation.EnterTransition.None
+                } else {
+                    androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(160))
+                }
+            },
+            exitTransition = {
+                if (targetState.destination.route in Routes.topLevel && initialState.destination.route in Routes.topLevel) {
+                    androidx.compose.animation.ExitTransition.None
+                } else {
+                    androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(120))
+                }
+            },
+            popEnterTransition = { androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(160)) },
+            popExitTransition = { androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(120)) },
         ) {
             composable(Routes.ONBOARDING) {
                 OnboardingScreen(

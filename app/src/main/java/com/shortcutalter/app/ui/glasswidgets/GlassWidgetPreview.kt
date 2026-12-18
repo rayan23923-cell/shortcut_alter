@@ -86,21 +86,47 @@ fun GlassWidgetPreview(
  * RemoteViews.apply. What you see in the gallery and customizer is exactly what you get.
  */
 @Composable
-fun RemoteWidgetPreview(kind: GlassWidgetKind, config: GlassWidgetConfig, modifier: Modifier = Modifier) {
+fun RemoteWidgetPreview(kind: GlassWidgetKind, config: GlassWidgetConfig, modifier: Modifier = Modifier, revision: Int = 0) {
     val context = LocalContext.current
     val minute = rememberNow(60_000)
+    // Building the RemoteViews (fonts and dials drawn to bitmaps) is the slow part, so it
+    // runs off the main thread and is cached: going back to the gallery tab re-uses the
+    // last render instead of redrawing every card.
+    val key = PreviewCache.key(kind, config, "${minute.withSecond(0).withNano(0)}#$revision")
+    val views by androidx.compose.runtime.produceState(PreviewCache.get(key), key) {
+        if (value == null) {
+            value = kotlinx.coroutines.withContext(PreviewCache.dispatcher) {
+                runCatching { GlassWidgetRenderer.render(context.applicationContext, kind, PREVIEW_WIDGET_ID, config, preview = true) }
+                    .onFailure { android.util.Log.w("GlassPreview", "preview failed for $kind", it) }
+                    .getOrNull()
+            }?.also { PreviewCache.put(key, it) }
+        }
+    }
     AndroidView(
         factory = { FrameLayout(it) },
         update = { frame ->
-            minute.hashCode() // re-apply once a minute for date/prayer content
+            val rv = views ?: return@AndroidView
+            if (frame.tag === rv) return@AndroidView
+            frame.tag = rv
             frame.removeAllViews()
-            runCatching {
-                val views = GlassWidgetRenderer.render(context, kind, PREVIEW_WIDGET_ID, config, preview = true)
-                frame.addView(views.apply(context, frame))
-            }.onFailure { android.util.Log.w("GlassPreview", "preview failed for $kind", it) }
+            runCatching { frame.addView(rv.apply(context, frame)) }
+                .onFailure { android.util.Log.w("GlassPreview", "preview apply failed for $kind", it) }
         },
         modifier = modifier,
     )
+}
+
+/** Recently rendered previews, keyed by everything that changes their look. */
+private object PreviewCache {
+    // One render at a time: the renderer's bitmap/font caches aren't built for parallel use.
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    val dispatcher = kotlinx.coroutines.Dispatchers.Default.limitedParallelism(1)
+    private val map = object : java.util.LinkedHashMap<String, android.widget.RemoteViews>(64, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, android.widget.RemoteViews>?) = size > 80
+    }
+    fun key(kind: GlassWidgetKind, config: GlassWidgetConfig, stamp: String) = "$kind|$config|$stamp"
+    fun get(key: String) = synchronized(map) { map[key] }
+    fun put(key: String, views: android.widget.RemoteViews) = synchronized(map) { map[key] = views }
 }
 
 private const val PREVIEW_WIDGET_ID = 0
