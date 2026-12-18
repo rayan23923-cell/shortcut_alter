@@ -50,6 +50,19 @@ class GlassScannerWidget : GlassWidgetProvider(GlassWidgetKind.SCANNER)
 class GlassSoundFxWidget : GlassWidgetProvider(GlassWidgetKind.SOUNDFX)
 class GlassWeatherWidget : GlassWidgetProvider(GlassWidgetKind.WEATHER)
 class GlassTodoWidget : GlassWidgetProvider(GlassWidgetKind.TODO)
+class GlassSearchWidget : GlassWidgetProvider(GlassWidgetKind.SEARCH)
+class GlassWorldClockWidget : GlassWidgetProvider(GlassWidgetKind.WORLDCLOCK)
+
+/** Also re-draws when the user sets or changes an alarm in any clock app. */
+class GlassAlarmWidget : GlassWidgetProvider(GlassWidgetKind.ALARM) {
+    override fun onReceive(context: Context, intent: android.content.Intent) {
+        if (intent.action == android.app.AlarmManager.ACTION_NEXT_ALARM_CLOCK_CHANGED) {
+            GlassWidgets.refreshKind(context, GlassWidgetKind.ALARM)
+            return
+        }
+        super.onReceive(context, intent)
+    }
+}
 
 /**
  * Receives the launcher's "widget placed" callback from [GlassWidgets.requestPin] and

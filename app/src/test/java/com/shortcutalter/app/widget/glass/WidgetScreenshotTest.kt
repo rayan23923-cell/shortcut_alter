@@ -114,6 +114,20 @@ class WidgetScreenshotTest {
         sheet("widget-todo.png", listOf(col("smoke"), col("paper")))
     }.onFailure { println("todo screenshots skipped: $it") }.let { }
 
+    @Test fun `launcher widgets`() = runCatching {
+        val col = { finish: String ->
+            listOf(
+                draw(GlassWidgetKind.SEARCH, 0, finish, 340, 64, preview = true),
+                draw(GlassWidgetKind.SEARCH, 1, finish, 340, 140, preview = true),
+                draw(GlassWidgetKind.WORLDCLOCK, 0, finish, 340, 230, preview = true),
+                draw(GlassWidgetKind.WORLDCLOCK, 1, finish, 340, 140, preview = true),
+                draw(GlassWidgetKind.ALARM, 0, finish, 170, 150, preview = true),
+                draw(GlassWidgetKind.ALARM, 1, finish, 340, 100, preview = true),
+            )
+        }
+        sheet("widget-launcher.png", listOf(col("smoke"), col("frost")))
+    }.onFailure { println("launcher screenshots skipped: $it") }.let { }
+
     @Test fun `player screen`() = runCatching {
         val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
         activity.setContent { ShortcutAlterTheme { NowPlayingPane() } }

@@ -78,6 +78,9 @@ object GlassWidgetRenderer {
             GlassWidgetKind.SOUNDFX -> soundFx(r)
             GlassWidgetKind.WEATHER -> weather(r)
             GlassWidgetKind.TODO -> todo(r)
+            GlassWidgetKind.SEARCH -> search(r)
+            GlassWidgetKind.WORLDCLOCK -> worldClock(r)
+            GlassWidgetKind.ALARM -> nextAlarm(r)
         }
         // Any widget (except the dock, whose slots are shortcuts already) can run a
         // shortcut when tapped instead of its default action.
@@ -1067,6 +1070,159 @@ object GlassWidgetRenderer {
         val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         r.click(views, R.id.glass_root, PendingIntent.getActivity(context, r.widgetId * DOCK_REQUEST_STRIDE + 10, list, flags))
         r.click(views, R.id.todo_add, PendingIntent.getActivity(context, r.widgetId * DOCK_REQUEST_STRIDE + 11, add, flags))
+        return views
+    }
+
+    // ---- Search bar --------------------------------------------------------------------
+
+    private val searchApps = listOf(R.id.search_app_0, R.id.search_app_1, R.id.search_app_2, R.id.search_app_3)
+    private val searchAppLabels = listOf(R.id.search_app_label_0, R.id.search_app_label_1, R.id.search_app_label_2, R.id.search_app_label_3)
+    private val searchAppCells = listOf(R.id.search_app_cell_0, R.id.search_app_cell_1, R.id.search_app_cell_2, R.id.search_app_cell_3)
+
+    private fun search(r: Ctx): RemoteViews {
+        val context = r.context
+        val style = r.style
+        val layout = r.config.layout.coerceIn(0, 1)
+        val views = r.views(if (layout == 0) R.layout.widget_g_search_0 else R.layout.widget_g_search_1)
+        views.setTextViewText(R.id.search_hint, r.string(R.string.search_widget_hint))
+        colorTexts(views, style, searchAppLabels, listOf(R.id.search_hint))
+        listOf(R.id.search_icon, R.id.search_mic, R.id.search_qr).forEach { tintIcon(views, style, it) }
+        val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        fun activity(cls: Class<*>, slot: Int) = PendingIntent.getActivity(
+            context, r.widgetId * DOCK_REQUEST_STRIDE + slot,
+            Intent(context, cls).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).setData(Uri.parse("shortcutalter://search/$slot/${r.widgetId}")), flags,
+        )
+        r.click(views, R.id.search_bar, activity(com.shortcutalter.app.search.SearchActivity::class.java, 8))
+        r.click(views, R.id.search_mic, activity(com.shortcutalter.app.widget.VoiceRunActivity::class.java, 9))
+        r.click(views, R.id.search_qr, activity(com.shortcutalter.app.ui.qr.QrScannerActivity::class.java, 10))
+        if (layout == 1) {
+            val pm = context.packageManager
+            val recent = com.shortcutalter.app.search.SearchHistory.recentApps(context)
+            val fallback = runCatching {
+                pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)
+                    .map { it.activityInfo.packageName }.filter { it != context.packageName }.distinct()
+            }.getOrDefault(emptyList())
+            val pkgs = (recent + fallback).distinct().filter { pm.getLaunchIntentForPackage(it) != null }.take(4)
+            searchAppCells.forEachIndexed { i, cell ->
+                val pkg = pkgs.getOrNull(i)
+                if (pkg == null) { views.setViewVisibility(cell, View.INVISIBLE); return@forEachIndexed }
+                views.setViewVisibility(cell, View.VISIBLE)
+                runCatching {
+                    val info = pm.getApplicationInfo(pkg, 0)
+                    views.setImageViewBitmap(searchApps[i], appIconBitmap(pm.getApplicationIcon(info)))
+                    views.setTextViewText(searchAppLabels[i], pm.getApplicationLabel(info))
+                }
+                pm.getLaunchIntentForPackage(pkg)?.let { launch ->
+                    r.click(views, cell, PendingIntent.getActivity(context, r.widgetId * DOCK_REQUEST_STRIDE + i, launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), flags))
+                }
+            }
+        }
+        return views
+    }
+
+    // ---- World clock -------------------------------------------------------------------
+
+    private val wcNames = listOf(R.id.wc_name_0, R.id.wc_name_1, R.id.wc_name_2, R.id.wc_name_3)
+    private val wcDiffs = listOf(R.id.wc_diff_0, R.id.wc_diff_1, R.id.wc_diff_2, R.id.wc_diff_3)
+    private val wcTimes = listOf(R.id.wc_time_0, R.id.wc_time_1, R.id.wc_time_2, R.id.wc_time_3)
+    private val wcIcons = listOf(R.id.wc_icon_0, R.id.wc_icon_1, R.id.wc_icon_2, R.id.wc_icon_3)
+    private val wcRows = listOf(R.id.wc_row_0, R.id.wc_row_1, R.id.wc_row_2, R.id.wc_row_3)
+    val DEFAULT_WORLD_CITIES = listOf("mecca", "london", "new_york")
+
+    private fun worldClock(r: Ctx): RemoteViews {
+        val context = r.context
+        val style = r.style
+        val layout = r.config.layout.coerceIn(0, 1)
+        val views = r.views(if (layout == 0) R.layout.widget_g_worldclock_0 else R.layout.widget_g_worldclock_1)
+        val arabic = r.locale.language == "ar"
+        val localZone = java.time.ZoneId.systemDefault()
+        val now = java.time.Instant.now()
+        val localOffset = localZone.rules.getOffset(now).totalSeconds
+        val cities = r.config.cities.mapNotNull { WidgetCities.byId(it) }.ifEmpty { DEFAULT_WORLD_CITIES.mapNotNull { WidgetCities.byId(it) } }
+        val entries = listOf(r.string(R.string.worldclock_here) to localZone) +
+            cities.map { (if (arabic) it.ar else it.en) to java.time.ZoneId.of(it.zone) }
+        val slots = if (layout == 0) 4 else 3
+        wcRows.forEachIndexed { i, rowId ->
+            val e = entries.getOrNull(i)
+            if (e == null || i >= slots) { views.setViewVisibility(rowId, View.GONE); return@forEachIndexed }
+            views.setViewVisibility(rowId, View.VISIBLE)
+            val (name, zone) = e
+            views.setTextViewText(wcNames[i], name)
+            views.setString(wcTimes[i], "setTimeZone", zone.id)
+            val diffMin = (zone.rules.getOffset(now).totalSeconds - localOffset) / 60
+            val zonedNow = now.atZone(zone)
+            val dayShift = zonedNow.toLocalDate().compareTo(now.atZone(localZone).toLocalDate())
+            val diffText = when {
+                i == 0 -> zonedNow.toLocalDate().dayOfWeek.getDisplayName(TextStyle.FULL, r.locale)
+                diffMin == 0 -> r.string(R.string.worldclock_same)
+                else -> {
+                    val h = diffMin / 60
+                    val m = kotlin.math.abs(diffMin % 60)
+                    val sign = if (diffMin > 0) "+" else "−"
+                    val core = if (m == 0) r.string(R.string.worldclock_hours, sign, WidgetContent.number(kotlin.math.abs(h), r.locale))
+                    else r.string(R.string.worldclock_hours_min, sign, WidgetContent.number(kotlin.math.abs(h), r.locale), WidgetContent.number(m, r.locale))
+                    when {
+                        dayShift > 0 -> core + " · " + r.string(R.string.worldclock_tomorrow)
+                        dayShift < 0 -> core + " · " + r.string(R.string.worldclock_yesterday)
+                        else -> core
+                    }
+                }
+            }
+            views.setTextViewText(wcDiffs[i], diffText)
+            val day = zonedNow.hour in 6..17
+            views.setImageViewBitmap(wcIcons[i], com.shortcutalter.app.weather.WeatherArt.icon(com.shortcutalter.core.weather.WeatherCondition.CLEAR, day, SMALL_ICON_PX))
+            views.setTextColor(wcNames[i], primaryText(style))
+            views.setTextColor(wcTimes[i], if (i == 0) style.accentOn() else primaryText(style))
+            views.setTextColor(wcDiffs[i], dimText(style))
+        }
+        r.click(views, R.id.glass_root, configureIntent(context, r.widgetId))
+        if (!r.preview) {
+            val nextHour = java.time.ZonedDateTime.now().plusHours(1).withMinute(0).withSecond(5)
+            GlassWidgetAlarms.scheduleAt(context, GlassWidgetKind.WORLDCLOCK, nextHour.toInstant().toEpochMilli())
+        }
+        return views
+    }
+
+    // ---- Next alarm --------------------------------------------------------------------
+
+    private fun nextAlarm(r: Ctx): RemoteViews {
+        val context = r.context
+        val style = r.style
+        val layout = r.config.layout.coerceIn(0, 1)
+        val views = r.views(if (layout == 0) R.layout.widget_g_alarm_0 else R.layout.widget_g_alarm_1)
+        val info = context.getSystemService(android.app.AlarmManager::class.java)?.nextAlarmClock
+        val at = info?.triggerTime ?: if (r.preview) System.currentTimeMillis() + 8 * 3_600_000L else null
+        views.setTextViewText(R.id.alarm_label, r.string(R.string.alarm_next))
+        if (at == null) {
+            views.setTextViewText(R.id.alarm_time, "--:--")
+            views.setTextViewText(R.id.alarm_day, r.string(R.string.alarm_none))
+            views.setViewVisibility(R.id.alarm_in, View.GONE)
+        } else {
+            val time = java.time.Instant.ofEpochMilli(at).atZone(java.time.ZoneId.systemDefault())
+            val fmt = DateTimeFormatter.ofPattern(if (DateFormat.is24HourFormat(context)) "HH:mm" else "h:mm a", r.locale)
+            views.setTextViewText(R.id.alarm_time, time.format(fmt))
+            val today = LocalDate.now()
+            val day = when (time.toLocalDate()) {
+                today -> r.string(R.string.weather_today)
+                today.plusDays(1) -> r.string(R.string.worldclock_tomorrow)
+                else -> time.dayOfWeek.getDisplayName(TextStyle.FULL, r.locale)
+            }
+            views.setTextViewText(R.id.alarm_day, day)
+            val remaining = (at - System.currentTimeMillis()).coerceAtLeast(0)
+            views.setViewVisibility(R.id.alarm_in, View.VISIBLE)
+            views.setChronometer(R.id.alarm_in, SystemClock.elapsedRealtime() + remaining, r.string(R.string.alarm_in), true)
+            views.setChronometerCountDown(R.id.alarm_in, true)
+        }
+        colorTexts(views, style, listOf(R.id.alarm_time), listOf(R.id.alarm_label, R.id.alarm_in))
+        views.setTextColor(R.id.alarm_day, style.accentOn())
+        views.setInt(R.id.alarm_icon, "setColorFilter", style.accentOn())
+        val show = info?.showIntent ?: run {
+            val alarms = Intent(AlarmClock.ACTION_SHOW_ALARMS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            if (alarms.resolveActivity(context.packageManager) != null) {
+                PendingIntent.getActivity(context, r.widgetId, alarms, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+            } else configureIntent(context, r.widgetId)
+        }
+        r.click(views, R.id.glass_root, show)
         return views
     }
 

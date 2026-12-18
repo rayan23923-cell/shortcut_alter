@@ -34,6 +34,7 @@ class GlassWidgetStore(context: Context) {
             fontKey = prefs.getString(p + "font", null) ?: WidgetFonts.DEFAULT_KEY,
             appPackages = prefs.getString(p + "apps", null)?.split(SEPARATOR) ?: emptyList(),
             contacts = prefs.getString(p + "contacts", null)?.split(SEPARATOR) ?: emptyList(),
+            cities = prefs.getString(p + "cities", null)?.split(SEPARATOR)?.filter { it.isNotBlank() } ?: emptyList(),
             shape = prefs.getInt(p + "shape", 0),
             padding = prefs.getInt(p + "padding", -1),
         )
@@ -59,6 +60,7 @@ class GlassWidgetStore(context: Context) {
             putString(p + "font", config.fontKey)
             putString(p + "apps", config.appPackages.joinToString(SEPARATOR))
             putString(p + "contacts", config.contacts.joinToString(SEPARATOR))
+            putString(p + "cities", config.cities.joinToString(SEPARATOR))
             putInt(p + "shape", config.shape)
             putInt(p + "padding", config.padding)
         }.apply()

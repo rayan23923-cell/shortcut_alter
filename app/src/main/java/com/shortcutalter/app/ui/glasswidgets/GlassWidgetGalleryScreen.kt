@@ -78,6 +78,9 @@ fun GlassWidgetKind.nameRes(): Int = when (this) {
     GlassWidgetKind.SOUNDFX -> R.string.glass_widget_soundfx_name
     GlassWidgetKind.WEATHER -> R.string.glass_widget_weather_name
     GlassWidgetKind.TODO -> R.string.glass_widget_todo_name
+    GlassWidgetKind.SEARCH -> R.string.glass_widget_search_name
+    GlassWidgetKind.WORLDCLOCK -> R.string.glass_widget_worldclock_name
+    GlassWidgetKind.ALARM -> R.string.glass_widget_alarm_name
 }
 
 /** Wide designs take the full row in the gallery; the rest sit two per row. */
@@ -92,6 +95,8 @@ private fun WidgetDesign.wide(): Boolean = when (kind) {
     GlassWidgetKind.SOUNDFX -> true
     GlassWidgetKind.WEATHER -> layout != 0
     GlassWidgetKind.TODO -> true
+    GlassWidgetKind.SEARCH, GlassWidgetKind.WORLDCLOCK -> true
+    GlassWidgetKind.ALARM -> layout == 1
     GlassWidgetKind.PHOTO, GlassWidgetKind.SCANNER -> false
 }
 
@@ -114,6 +119,9 @@ fun previewHeight(kind: GlassWidgetKind, layout: Int): Dp = when (kind) {
     GlassWidgetKind.SOUNDFX -> if (layout == 0) 210.dp else 220.dp
     GlassWidgetKind.WEATHER -> when (layout) { 0 -> 160.dp; 1 -> 175.dp; 2 -> 250.dp; 3 -> 210.dp; else -> 230.dp }
     GlassWidgetKind.TODO -> when (layout) { 1 -> 220.dp; 2 -> 170.dp; else -> 220.dp }
+    GlassWidgetKind.SEARCH -> if (layout == 0) 64.dp else 140.dp
+    GlassWidgetKind.WORLDCLOCK -> if (layout == 0) 230.dp else 140.dp
+    GlassWidgetKind.ALARM -> if (layout == 0) 150.dp else 100.dp
 }
 
 /**

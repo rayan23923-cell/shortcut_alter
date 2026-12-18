@@ -27,6 +27,9 @@ enum class GlassWidgetKind(val layoutCount: Int) {
     SOUNDFX(2),
     WEATHER(5),
     TODO(3),
+    SEARCH(2),
+    WORLDCLOCK(2),
+    ALARM(2),
 }
 
 /**
@@ -128,6 +131,8 @@ data class GlassWidgetConfig(
     val fontKey: String = WidgetFonts.DEFAULT_KEY,
     /** APPS: up to [DOCK_SLOTS] package names, "" for an empty slot. */
     val appPackages: List<String> = emptyList(),
+    /** WORLDCLOCK: [WidgetCities] ids shown after the local time. */
+    val cities: List<String> = emptyList(),
     /** CONTACTS: up to [DOCK_SLOTS] "name\u001Fnumber" entries, "" for an empty slot. */
     val contacts: List<String> = emptyList(),
     /** Pane shape: 0 rounded, 1 soft, 2 square, 3 circle (see [GlassShapes]). */

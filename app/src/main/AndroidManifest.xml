@@ -393,6 +393,45 @@
                 android:resource="@xml/glass_widget_scanner" />
         </receiver>
         <receiver
+            android:name=".widget.glass.GlassSearchWidget"
+            android:exported="false"
+            android:label="@string/glass_widget_search_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_widget_search" />
+        </receiver>
+        <receiver
+            android:name=".widget.glass.GlassWorldClockWidget"
+            android:exported="false"
+            android:label="@string/glass_widget_worldclock_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_widget_worldclock" />
+        </receiver>
+        <receiver
+            android:name=".widget.glass.GlassAlarmWidget"
+            android:exported="false"
+            android:label="@string/glass_widget_alarm_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.app.action.NEXT_ALARM_CLOCK_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_widget_alarm" />
+        </receiver>
+        <activity
+            android:name=".search.SearchActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize"
+            android:theme="@style/Theme.ShortcutAlter" />
+        <receiver
             android:name=".widget.glass.GlassTodoWidget"
             android:exported="false"
             android:label="@string/glass_widget_todo_name">

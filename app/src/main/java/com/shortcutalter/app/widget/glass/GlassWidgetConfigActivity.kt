@@ -293,6 +293,7 @@ private fun GlassWidgetCustomizer(
                         }) { Text(stringResource(R.string.todo_open_list)) }
                     }
                 }
+                GlassWidgetKind.WORLDCLOCK -> item { WorldClockSection(config) { config = it } }
                 GlassWidgetKind.WEATHER -> {
                     item { PlaceSection(config, withMethod = false) { config = it } }
                     item { WeatherSection(config) { adjustTick++ } }
@@ -833,6 +834,33 @@ private fun MediaSection() {
                 context.startActivity(android.content.Intent(context, com.shortcutalter.app.audio.SoundFxActivity::class.java))
             }) { Text(stringResource(R.string.fx_title)) }
         }
+    }
+}
+
+/** Up to three cities after "here"; defaults to Mecca, London and New York. */
+@Composable
+private fun WorldClockSection(config: GlassWidgetConfig, onChange: (GlassWidgetConfig) -> Unit) {
+    var picking by remember { mutableStateOf(false) }
+    val arabic = java.util.Locale.getDefault().language == "ar"
+    val ids = config.cities.ifEmpty { GlassWidgetRenderer.DEFAULT_WORLD_CITIES }
+    Section(stringResource(R.string.worldclock_cities)) {
+        ids.forEach { id ->
+            val city = WidgetCities.byId(id) ?: return@forEach
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(if (arabic) city.ar else city.en, Modifier.weight(1f))
+                TextButton(onClick = { onChange(config.copy(cities = ids - id)) }) { Text(stringResource(R.string.worldclock_remove)) }
+            }
+        }
+        if (ids.size < 3) {
+            OutlinedButton(onClick = { picking = true }) { Text(stringResource(R.string.worldclock_add_city)) }
+        }
+    }
+    if (picking) {
+        com.shortcutalter.app.ui.qibla.CityPickerDialog(
+            selected = "",
+            onPick = { id -> if (id.isNotBlank() && id !in ids) onChange(config.copy(cities = ids + id)); picking = false },
+            onDismiss = { picking = false },
+        )
     }
 }
 
