@@ -42,6 +42,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -58,6 +59,9 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -65,12 +69,12 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shortcutalter.app.R
 import com.shortcutalter.app.ShortcutAlterApp
-import com.shortcutalter.app.ui.editor.AppPickerDialog
 import com.shortcutalter.app.ui.theme.AppFonts
 import com.shortcutalter.app.ui.theme.GlassCard
 import com.shortcutalter.app.ui.theme.ShortcutAlterTheme
 import com.shortcutalter.app.ui.theme.SmoothCornerShape
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Locale
@@ -100,6 +104,34 @@ private fun ThemesScreen(onBack: () -> Unit) {
     var applying by remember { mutableStateOf<WamidTheme?>(null) }
     var busy by remember { mutableStateOf(false) }
     var pickingIcon by remember { mutableStateOf(false) }
+    // Android asks the user to confirm each placed widget, so several icons are offered one
+    // after another: the next request goes out when the launcher's dialog closes (resume).
+    var pinQueue by remember { mutableStateOf(emptyList<String>()) }
+    var pinTotal by remember { mutableIntStateOf(0) }
+    var waitingForDialog by remember { mutableStateOf(false) }
+    val pinNext: () -> Unit = {
+        val next = pinQueue.firstOrNull()
+        if (next != null) {
+            pinQueue = pinQueue.drop(1)
+            val step = pinTotal - pinQueue.size
+            if (pinTotal > 1) {
+                Toast.makeText(context, context.getString(R.string.themes_icons_progress, step, pinTotal), Toast.LENGTH_SHORT).show()
+            }
+            waitingForDialog = ThemedIconWidget.requestPin(context, next)
+            if (!waitingForDialog) pinQueue = emptyList()
+        }
+    }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME && waitingForDialog) {
+                waitingForDialog = false
+                if (pinQueue.isNotEmpty()) scope.launch { delay(450); pinNext() }
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
     val sampleApps by produceState(emptyList<String>()) {
         value = withContext(Dispatchers.Default) {
             val pm = context.packageManager
@@ -196,16 +228,20 @@ private fun ThemesScreen(onBack: () -> Unit) {
     }
 
     if (pickingIcon) {
-        AppPickerDialog(
-            onPick = { pkg ->
+        val style = ThemeApplier.activeIconStyle(context) ?: WamidThemes.all.first().icon
+        ThemedIconPicker(
+            style = style,
+            onAdd = { pkgs ->
                 pickingIcon = false
-                val style = (WamidThemes.byKey(ThemeApplier.activeKey(context)) ?: WamidThemes.all.first()).icon
-                if (!ThemeApplier.pinThemedIcon(context, pkg, style)) {
+                if (!ThemedIconWidget.isPinSupported(context)) {
                     Toast.makeText(context, R.string.themes_pin_unsupported, Toast.LENGTH_LONG).show()
+                } else {
+                    pinTotal = pkgs.size
+                    pinQueue = pkgs
+                    pinNext()
                 }
             },
             onDismiss = { pickingIcon = false },
-            returnPackage = true,
         )
     }
 }

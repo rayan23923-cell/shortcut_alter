@@ -1024,7 +1024,7 @@
     <string name="themes_wallpaper_reset">رجعت الخلفية الافتراضية</string>
     <string name="themes_failed">ما كملت هذه الخطوة</string>
     <string name="themes_icons_title">أيقونة بستايل الثيم على الشاشة الرئيسية</string>
-    <string name="themes_icons_desc">اختر تطبيقاً لإضافة اختصار بأيقونة الثيم على الشاشة الرئيسية. الأيقونة الأصلية تبقى في درج التطبيقات.</string>
+    <string name="themes_icons_desc">اختر تطبيقاً أو أكثر. كل أيقونة تنضاف كودجت صغير 1×1 بستايل الثيم وبدون علامة وميض، وتتغير وياه إذا غيرت الثيم. أندرويد يطلب موافقتك على كل وحدة. الأيقونات الأصلية تبقى بدرج التطبيقات.</string>
     <string name="themes_icons_add">إضافة أيقونة بالثيم</string>
     <string name="themes_system_font_title">خط النظام</string>
     <string name="themes_system_font_desc">أندرويد يسمح للتطبيقات بتغيير حجم خط النظام فقط. نوع الخط يُختار من إعدادات العرض في هاتفك.</string>
@@ -1046,4 +1046,12 @@
     <string name="themes_font_scale_title">حجم خط النظام</string>
     <string name="themes_font_scale_sample">نص تجريبي، Sample text</string>
     <string name="more_themes_desc">الخلفية والألوان والخطوط والأيقونات بلمسة</string>
+    <string name="themes_icon_widget_pick">اختر تطبيق</string>
+    <string name="themes_icon_widget_desc">أيقونة تطبيق بستايل ثيم وميض بدون علامة</string>
+    <string name="themes_icon_widget_label">أيقونة بالثيم</string>
+    <string name="themes_icons_pick_title">اختر التطبيقات</string>
+    <string name="themes_icons_select_all">تحديد الكل</string>
+    <string name="themes_icons_select_none">إلغاء التحديد</string>
+    <string name="themes_icons_add_count">إضافة (%1$d)</string>
+    <string name="themes_icons_progress">الأيقونة %1$d من %2$d: اضغط إضافة</string>
 </resources>

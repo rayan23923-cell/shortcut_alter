@@ -203,6 +203,20 @@
         <!-- Phase 3: a home-screen widget that runs one shortcut when tapped (see
              docs/ROADMAP.md's Automations section and widget/ package docs). -->
         <receiver
+            android:name=".themes.ThemedIconWidget"
+            android:exported="false"
+            android:label="@string/themes_icon_widget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/themed_icon_widget" />
+        </receiver>
+        <receiver
+            android:name=".themes.ThemedIconPinReceiver"
+            android:exported="false" />
+        <receiver
             android:name=".widget.ShortcutWidgetProvider"
             android:exported="false">
             <intent-filter>

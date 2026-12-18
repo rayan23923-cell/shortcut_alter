@@ -87,6 +87,7 @@ object ThemeApplier {
         if (parts.fontScale && !setSystemFontScale(app, theme.fontScale)) failed += "fontScale"
         prefs(app).edit().putString("active", theme.key).apply()
         GlassWidgets.refreshAll(app)
+        ThemedIconWidget.refreshAll(app)
         return failed
     }
 
@@ -152,6 +153,7 @@ object ThemeApplier {
             ))
         }
         GlassWidgets.refreshAll(app)
+        ThemedIconWidget.refreshAll(app)
     }
 
     /** Back to the device's own default wallpaper (home and lock). */

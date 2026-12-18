@@ -1066,7 +1066,7 @@
     <string name="themes_wallpaper_reset">Wallpaper reset</string>
     <string name="themes_failed">Could not finish this step</string>
     <string name="themes_icons_title">Themed home-screen icon</string>
-    <string name="themes_icons_desc">Pick an app to add a home-screen shortcut with the theme icon. The original icon stays in the app drawer.</string>
+    <string name="themes_icons_desc">Pick one or more apps. Each icon is added as a small 1x1 widget in the theme style, with no Wamid badge, and follows the theme when you change it. Android asks you to confirm each one. The original icons stay in the app drawer.</string>
     <string name="themes_icons_add">Add themed icon</string>
     <string name="themes_system_font_title">System font</string>
     <string name="themes_system_font_desc">Android lets apps change the system text size only. The font family is chosen from your phone display settings.</string>
@@ -1088,4 +1088,12 @@
     <string name="themes_font_scale_title">System text size</string>
     <string name="themes_font_scale_sample">Sample text, نص تجريبي</string>
     <string name="more_themes_desc">Wallpaper, colours, fonts and icons in one tap</string>
+    <string name="themes_icon_widget_pick">Pick app</string>
+    <string name="themes_icon_widget_desc">An app icon in your Wamid theme style, without a badge</string>
+    <string name="themes_icon_widget_label">Themed icon</string>
+    <string name="themes_icons_pick_title">Choose apps</string>
+    <string name="themes_icons_select_all">Select all</string>
+    <string name="themes_icons_select_none">Clear selection</string>
+    <string name="themes_icons_add_count">Add (%1$d)</string>
+    <string name="themes_icons_progress">Icon %1$d of %2$d: tap Add</string>
 </resources>
