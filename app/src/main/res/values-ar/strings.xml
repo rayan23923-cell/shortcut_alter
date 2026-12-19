@@ -1130,4 +1130,7 @@
     <string name="predict_clear_action">مسح</string>
     <string name="lock_icons_hidden_hint">ما تظهر على شاشة القفل؟ اسمح لإشعارات وميض تظهر على القفل. بعض الهواتف (أوبو، ريلمي، شاومي) بيها مفتاح لإشعارات شاشة القفل لكل تطبيق.</string>
     <string name="lock_icons_open_settings">إعدادات الإشعار</string>
+    <string name="screenshot_thumb_description">معاينة لقطة الشاشة. اضغط مطولًا واسحبها إلى تطبيق آخر.</string>
+    <string name="screenshot_thumb_share">مشاركة لقطة الشاشة</string>
+    <string name="screenshot_thumb_close">إغلاق</string>
 </resources>

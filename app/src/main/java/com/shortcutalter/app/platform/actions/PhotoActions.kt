@@ -12,6 +12,7 @@ import androidx.core.content.FileProvider
 import com.shortcutalter.app.platform.PhotoPicker
 import com.shortcutalter.app.platform.permissions.PermissionGate
 import com.shortcutalter.app.platform.screencapture.ScreenCapture
+import com.shortcutalter.app.platform.screencapture.ScreenshotThumbnail
 import com.shortcutalter.core.engine.ShortcutException
 import com.shortcutalter.core.engine.Value
 import com.shortcutalter.core.engine.actionHandler
@@ -193,7 +194,10 @@ class PhotoActions(
     ) { _, _ ->
         val bitmap = ScreenCapture.capture(context)
             ?: throw ShortcutException("Screenshot cancelled or failed — Android needs you to tap \"Start now\" to allow it.")
-        Value.Image(saveToCache(bitmap, "png", Bitmap.CompressFormat.PNG).toString())
+        val uri = saveToCache(bitmap, "png", Bitmap.CompressFormat.PNG)
+        // iPhone-style floating preview: drag it into another app, share, or open it.
+        ScreenshotThumbnail.show(context, bitmap, uri)
+        Value.Image(uri.toString())
     }
 
     val all = listOf(pick, saveToGallery, resize, rotate, crop, convertFormat, takeScreenshot)

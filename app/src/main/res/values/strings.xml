@@ -1172,4 +1172,7 @@
     <string name="predict_clear_action">Clear</string>
     <string name="lock_icons_hidden_hint">Not showing on the lock screen? Allow Wamid\'s notifications on the lock screen. Some phones (Oppo, Realme, Xiaomi) also have a per-app lock screen notifications switch.</string>
     <string name="lock_icons_open_settings">Notification settings</string>
+    <string name="screenshot_thumb_description">Screenshot preview. Long-press and drag into another app.</string>
+    <string name="screenshot_thumb_share">Share screenshot</string>
+    <string name="screenshot_thumb_close">Dismiss</string>
 </resources>

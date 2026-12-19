@@ -27,6 +27,8 @@ object ScreenCapture {
 
     /** Null if the user declined, or the capture failed or timed out. */
     suspend fun capture(context: Context): Bitmap? {
+        // The previous screenshot's floating preview must not end up in this one.
+        ScreenshotThumbnail.hideNow()
         val deferred = CompletableDeferred<Bitmap?>()
         synchronized(this) {
             pending?.complete(null)
