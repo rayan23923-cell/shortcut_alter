@@ -53,10 +53,7 @@ class HeadsetButtonService : Service() {
                         KeyEvent.ACTION_DOWN -> if (event.repeatCount == 0) downAt = event.eventTime
                         KeyEvent.ACTION_UP -> {
                             if (downAt != 0L && event.eventTime - downAt >= LONG_PRESS_MS) {
-                                startActivity(
-                                    Intent(this@HeadsetButtonService, VoiceRunActivity::class.java)
-                                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                                )
+                                AssistantLauncher.open(this@HeadsetButtonService, AssistantLauncher.Source.HEADSET)
                             }
                             downAt = 0L
                         }

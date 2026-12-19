@@ -24,9 +24,17 @@ VOICE COMMANDS
 SHORTCUT STORE
 • 560+ ready-made shortcuts in 18 categories: prayer times, weather, timers, translation, conversions, health, study and more. Add any of them in one tap and edit freely.
 
+AUTOMATIONS IN PLAIN WORDS
+• "When I connect my headphones, open my music." Set rules by tapping or by saying them.
+• Ready-made rules for prayer times, bedtime, charging and more.
+
 GLASS WIDGETS
-• Frosted-glass home-screen widgets: clock, day and year progress, battery and system, countdown, and a shortcut dock.
+• Frosted-glass home-screen widgets: clocks, weather, prayer times, music player, to-do, calendar, apps and contacts, QR scanner, and a shortcut dock.
 • Choose tint, opacity, text color and accent; preview live before placing.
+
+WALLPAPERS AND SCREENSHOTS
+• Generated wallpapers, the picture of the day, and your own photos, with text on the lock screen.
+• Take a screenshot from a shortcut, then drag its preview straight into another app.
 
 OPTIONAL AI HELPER
 • Describe what you want in plain words and get a draft shortcut to review and edit.
@@ -58,9 +66,17 @@ PRIVATE BY DESIGN
 متجر الاختصارات
 • أكثر من 560 اختصارًا جاهزًا في 18 فئة: مواقيت الصلاة، الطقس، المؤقتات، الترجمة، التحويلات، الصحة، الدراسة وغيرها. أضف أيًا منها بلمسة وعدّله كما تريد.
 
+أتمتة بكلمات بسيطة
+• «لما أوصل السماعة، افتح الموسيقى». اضبط القواعد باللمس أو بصوتك.
+• قواعد جاهزة لأوقات الصلاة والنوم والشحن وغيرها.
+
 ودجتات زجاجية
-• ودجتات بتأثير الزجاج المصنفر: ساعة، تقدّم اليوم والسنة، البطارية والنظام، عدّ تنازلي، وشريط اختصارات.
+• ودجتات بتأثير الزجاج المصنفر: ساعات، طقس، مواقيت الصلاة، مشغّل موسيقى، مهام، تقويم، تطبيقات وجهات اتصال، ماسح QR، وشريط اختصارات.
 • اختر اللون والشفافية ولون النص واللون المميّز، مع معاينة مباشرة قبل الإضافة.
+
+خلفيات ولقطات شاشة
+• خلفيات مولَّدة، وصورة اليوم، وصورك الخاصة، مع نص على شاشة القفل.
+• التقط الشاشة من اختصار، ثم اسحب معاينتها مباشرة إلى تطبيق آخر.
 
 مساعد ذكي اختياري
 • صف ما تريده بكلمات بسيطة لتحصل على مسودة اختصار تراجعها وتعدّلها.

@@ -156,7 +156,10 @@ class AppContainer(context: Context) {
     }
 
     val startFloatingButton: () -> Unit = {
-        ContextCompat.startForegroundService(context, Intent(context, FloatingButtonService::class.java))
+        // Not in the manifest when the build leaves specialUse services out.
+        if (com.shortcutalter.app.ReleaseFeatures.SPECIAL_FGS) {
+            ContextCompat.startForegroundService(context, Intent(context, FloatingButtonService::class.java))
+        }
     }
 
     val stopFloatingButton: () -> Unit = {
@@ -169,7 +172,10 @@ class AppContainer(context: Context) {
      * because `context` is a plain constructor parameter — only in scope inside
      * property initializers (these lambdas included), not inside a regular fun body. */
     val startShakeService: () -> Unit = {
-        ContextCompat.startForegroundService(context, Intent(context, ShakeDetectorService::class.java))
+        // Not in the manifest when the build leaves specialUse services out.
+        if (com.shortcutalter.app.ReleaseFeatures.SPECIAL_FGS) {
+            ContextCompat.startForegroundService(context, Intent(context, ShakeDetectorService::class.java))
+        }
     }
 
     val stopShakeService: () -> Unit = {
@@ -179,7 +185,10 @@ class AppContainer(context: Context) {
     val headsetButtonStore = HeadsetButtonStore(context)
 
     val startHeadsetButtonService: () -> Unit = {
-        ContextCompat.startForegroundService(context, Intent(context, HeadsetButtonService::class.java))
+        // Not in the manifest when the build leaves specialUse services out.
+        if (com.shortcutalter.app.ReleaseFeatures.SPECIAL_FGS) {
+            ContextCompat.startForegroundService(context, Intent(context, HeadsetButtonService::class.java))
+        }
     }
 
     val stopHeadsetButtonService: () -> Unit = {

@@ -70,6 +70,11 @@ class ShakeDetectorService : Service(), SensorEventListener {
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
 
     private fun runAssignedShortcut() {
+        val store = ShakeTriggerStore(this)
+        if (store.opensAssistant) {
+            AssistantLauncher.open(this, AssistantLauncher.Source.SHAKE)
+            return
+        }
         val container = (application as ShortcutAlterApp).container
         val shortcutId = ShakeTriggerStore(this).get() ?: return.also { Log.d("ShakeDetector", "no shortcut assigned") }
         val shortcut = container.repository.get(shortcutId) ?: return.also { Log.d("ShakeDetector", "shortcut $shortcutId not found") }

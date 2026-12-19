@@ -1,0 +1,122 @@
+package com.shortcutalter.app.ui.settings
+
+import android.app.role.RoleManager
+import android.content.Context
+import android.content.Intent
+import android.os.Build
+import android.provider.Settings
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.DeleteSweep
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.PowerSettingsNew
+import androidx.compose.material.icons.filled.ScreenRotation
+import androidx.compose.material.icons.filled.TouchApp
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.shortcutalter.app.R
+import com.shortcutalter.app.ShortcutAlterApp
+import com.shortcutalter.app.trigger.QuickRunStore
+import com.shortcutalter.app.trigger.VoiceBorderStore
+import com.shortcutalter.app.ui.more.HairlineDivider
+
+/**
+ * Settings > Voice > Assistant: how the voice assistant is opened (as the phone's assistant
+ * by holding power/home, by shaking, by the Quick Settings tile), its signature look and
+ * feel, and the remembered phrases that make repeated commands instant.
+ */
+@Composable
+fun AssistantSettingsGroups() {
+    val context = LocalContext.current
+    val container = (context.applicationContext as ShortcutAlterApp).container
+    var isAssistant by remember { mutableStateOf(isDefaultAssistant(context)) }
+    LaunchedEffect(Unit) { isAssistant = isDefaultAssistant(context) }
+    var shakeOpens by remember { mutableStateOf(container.shakeTriggerStore.opensAssistant) }
+    val border = remember { VoiceBorderStore(context) }
+    var haptics by remember { mutableStateOf(border.haptics) }
+    var orb by remember { mutableStateOf(border.orb) }
+    val quickRun = remember { QuickRunStore(context) }
+    var learning by remember { mutableStateOf(quickRun.learningEnabled) }
+    var learnedCount by remember { mutableIntStateOf(quickRun.learnedCount()) }
+
+    SettingsGroup(stringResource(R.string.assistant_group), footer = stringResource(R.string.assistant_group_footer)) {
+        SettingsRow(
+            Icons.Default.PowerSettingsNew, Color(0xFF6F8FAF),
+            stringResource(R.string.assistant_default_title),
+            stringResource(if (isAssistant) R.string.assistant_default_on else R.string.assistant_default_desc),
+            onClick = { openAssistantSettings(context) },
+        )
+        if (com.shortcutalter.app.ReleaseFeatures.SPECIAL_FGS) {
+            HairlineDivider()
+            SettingsRow(
+                Icons.Default.ScreenRotation, Color(0xFF7E9F86),
+                stringResource(R.string.assistant_shake_title), stringResource(R.string.assistant_shake_desc),
+                trailing = {
+                    Switch(checked = shakeOpens, onCheckedChange = { on ->
+                        container.shakeTriggerStore.opensAssistant = on
+                        shakeOpens = on
+                        if (container.shakeTriggerStore.isActive) container.startShakeService() else container.stopShakeService()
+                    })
+                },
+            )
+        }
+        HairlineDivider()
+        SettingsRow(
+            Icons.Default.TouchApp, Color(0xFFB98A6E),
+            stringResource(R.string.assistant_haptics_title), stringResource(R.string.assistant_haptics_desc),
+            trailing = { Switch(checked = haptics, onCheckedChange = { border.haptics = it; haptics = it }) },
+        )
+        HairlineDivider()
+        SettingsRow(
+            Icons.Default.AutoAwesome, Color(0xFF8F7F9F),
+            stringResource(R.string.assistant_orb_title), stringResource(R.string.assistant_orb_desc),
+            trailing = { Switch(checked = orb, onCheckedChange = { border.orb = it; orb = it }) },
+        )
+    }
+
+    SettingsGroup(stringResource(R.string.predict_group)) {
+        SettingsRow(
+            Icons.Default.History, Color(0xFF5F9A9A),
+            stringResource(R.string.predict_learn_title), stringResource(R.string.predict_learn_desc),
+            trailing = { Switch(checked = learning, onCheckedChange = { quickRun.learningEnabled = it; learning = it }) },
+        )
+        if (learnedCount > 0) {
+            HairlineDivider()
+            SettingsRow(
+                Icons.Default.DeleteSweep, Color(0xFFC0615A),
+                stringResource(R.string.predict_clear_title), stringResource(R.string.predict_clear_desc, learnedCount),
+                trailing = {
+                    TextButton(onClick = { quickRun.clearLearned(); learnedCount = 0 }) { Text(stringResource(R.string.predict_clear_action)) }
+                },
+            )
+        }
+    }
+}
+
+private fun isDefaultAssistant(context: Context): Boolean =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        runCatching { context.getSystemService(RoleManager::class.java).isRoleHeld(RoleManager.ROLE_ASSISTANT) }.getOrDefault(false)
+    } else {
+        false
+    }
+
+/** "Digital assistant app" lives under Default apps on most phones, or under Assist & voice input. */
+private fun openAssistantSettings(context: Context) {
+    val candidates = listOf(
+        Intent(Settings.ACTION_VOICE_INPUT_SETTINGS),
+        Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS),
+        Intent(Settings.ACTION_SETTINGS),
+    )
+    candidates.any { runCatching { context.startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); true }.getOrDefault(false) }
+}

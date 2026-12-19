@@ -32,7 +32,18 @@ class ShakeTriggerStore(context: Context) {
             prefs.edit().putFloat(KEY_THRESHOLD, value).apply()
         }
 
+    /** Shaking opens the voice assistant (instead of running the assigned shortcut). */
+    var opensAssistant: Boolean
+        get() = prefs.getBoolean(KEY_ASSISTANT, false)
+        set(value) {
+            prefs.edit().putBoolean(KEY_ASSISTANT, value).apply()
+        }
+
+    /** Whether ShakeDetectorService has anything to do. */
+    val isActive: Boolean get() = opensAssistant || get() != null
+
     companion object {
+        private const val KEY_ASSISTANT = "opens_assistant"
         const val MIN_THRESHOLD_G = 1f
         const val MAX_THRESHOLD_G = 3f
         const val DEFAULT_THRESHOLD_G = 1.5f

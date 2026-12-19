@@ -25,6 +25,7 @@ class BootReceiver : BroadcastReceiver() {
         container.timeTriggerRepository.triggers.value
             .filter { it.enabled }
             .forEach { container.timeTriggerScheduler.schedule(it) }
+        com.shortcutalter.app.automation.AutomationScheduler.rescheduleAll(context)
 
         val shortcutId = BootTriggerStore(context).get() ?: return
         val pendingResult = goAsync()

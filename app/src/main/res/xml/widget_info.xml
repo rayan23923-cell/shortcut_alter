@@ -10,4 +10,4 @@
     android:description="@string/glass_widget_shortcut_desc"
     android:configure="com.shortcutalter.app.widget.WidgetConfigActivity"
     android:resizeMode="horizontal|vertical"
-    android:widgetCategory="home_screen" />
+    android:widgetCategory="home_screen|keyguard" />

@@ -9,4 +9,4 @@
     android:previewLayout="@layout/widget_themed_icon"
     android:description="@string/themes_icon_widget_desc"
     android:resizeMode="none"
-    android:widgetCategory="home_screen" />
+    android:widgetCategory="home_screen|keyguard" />
