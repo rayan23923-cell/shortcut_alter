@@ -10,8 +10,9 @@ import kotlinx.serialization.Serializable
 data class Shortcut(
     val id: String,
     val name: String,
-    val glyph: String = "⚡",
-    val color: Long = 0xFF5E5CE6,
+    /** `ic:<name>` for a bundled icon (see the app's ShortcutIcons), or legacy emoji text. */
+    val glyph: String = "ic:bolt",
+    val color: Long = 0xFF6F8FAF,
     val actions: List<ActionStep> = emptyList(),
     val createdAt: Long = 0,
     val updatedAt: Long = 0,

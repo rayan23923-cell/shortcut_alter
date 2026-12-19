@@ -1,4 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Wamid launcher foreground: a frosted-glass tile with a bright four-point glint
+     (the "wamid" the app is named after) and a small companion sparkle. Kept inside
+     the 66dp adaptive-icon safe zone. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#FFFFFF" android:pathData="M60,24L34,58h16l-4,26 26,-34h-16z" />
+    <!-- glass tile -->
+    <path android:pathData="M40,29h28a11,11 0,0 1,11 11v28a11,11 0,0 1,-11 11h-28a11,11 0,0 1,-11 -11v-28a11,11 0,0 1,11 -11z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="29" android:startY="29" android:endX="79" android:endY="79"
+                android:startColor="#30FFFFFF" android:endColor="#0AFFFFFF" />
+        </aapt:attr>
+    </path>
+    <path android:strokeWidth="1.2"
+        android:pathData="M40,29.6h28a10.4,10.4 0,0 1,10.4 10.4v28a10.4,10.4 0,0 1,-10.4 10.4h-28a10.4,10.4 0,0 1,-10.4 -10.4v-28a10.4,10.4 0,0 1,10.4 -10.4z">
+        <aapt:attr name="android:strokeColor">
+            <gradient android:type="linear" android:startX="29" android:startY="29" android:endX="79" android:endY="79"
+                android:startColor="#CCFFFFFF" android:endColor="#10FFFFFF" />
+        </aapt:attr>
+    </path>
+    <!-- main glint -->
+    <path android:pathData="M54,36C55.6,48.2 58.6,51.6 70,54C58.6,56.4 55.6,59.8 54,72C52.4,59.8 49.4,56.4 38,54C49.4,51.6 52.4,48.2 54,36Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="38" android:startY="36" android:endX="70" android:endY="72"
+                android:startColor="#FFFFFFFF" android:endColor="#FFE4E8EE" />
+        </aapt:attr>
+    </path>
+    <!-- companion sparkle -->
+    <path android:fillColor="#FF2F8CFF"
+        android:pathData="M67,37C67.5,40.6 68.4,41.5 72,42C68.4,42.5 67.5,43.4 67,47C66.5,43.4 65.6,42.5 62,42C65.6,41.5 66.5,40.6 67,37Z" />
 </vector>

@@ -32,6 +32,16 @@ import kotlinx.coroutines.launch
  * itself, the same way a manifest-registered `BroadcastReceiver` gets redelivered.
  */
 class NotificationTriggerService : NotificationListenerService() {
+    override fun onListenerConnected() {
+        super.onListenerConnected()
+        com.shortcutalter.app.player.NowPlaying.startWatching(this)
+    }
+
+    override fun onListenerDisconnected() {
+        com.shortcutalter.app.player.NowPlaying.stopWatching(this)
+        super.onListenerDisconnected()
+    }
+
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         val container = (application as ShortcutAlterApp).container
         val rules = container.notificationRuleRepository.rules.value

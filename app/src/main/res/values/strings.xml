@@ -1,6 +1,5 @@
 <resources>
-    <string name="app_name">Shortcut Alter</string>
-    <string name="screenshot_service_description">Lets Shortcut Alter\'s \"Take Screenshot\" action capture the screen. Doesn\'t read screen content otherwise.</string>
+    <string name="app_name">Wamid</string>
 
     <!-- i18n: shared/common chrome reused across screens. -->
     <string name="common_ok">OK</string>
@@ -120,7 +119,6 @@
          Arabic/English setting like the rest of the app's UI chrome. -->
     <string name="voice_needs_mic">Needs microphone access to listen</string>
     <string name="voice_no_recognizer">No speech recognizer available on this device</string>
-    <string name="voice_offline_model_missing">Offline speech model isn\'t downloaded yet — go to Settings to download it, or switch back to the system recognizer</string>
     <string name="voice_listening">Listening…</string>
     <string name="voice_speak_now">Speak now clearly</string>
     <string name="voice_preparing">Getting ready…</string>
@@ -244,7 +242,7 @@
     <string name="detail_run">Run Shortcut</string>
 
     <!-- i18n: OnboardingScreen chrome. -->
-    <string name="onboarding_app_name">My Shortcuts</string>
+    <string name="onboarding_app_name">Wamid</string>
     <string name="onboarding_subtitle">Voice commands for an easier life</string>
     <string name="onboarding_body">Use your voice to run your shortcuts and get things done quickly and easily.</string>
     <string name="onboarding_start">Start Now</string>
@@ -283,26 +281,10 @@
     <string name="settings_voice_packs_title">Voice command language packs</string>
     <string name="settings_voice_packs_desc">Which languages/dialects a typed or spoken shortcut name is matched against.</string>
 
-    <string name="settings_speech_engine_title">Speech recognition</string>
-    <string name="settings_speech_engine_desc">How your voice is turned into text when you use a voice command.</string>
-    <string name="speech_engine_system">System (may need internet)</string>
-    <string name="speech_engine_vosk_offline">Local (Vosk) — works offline</string>
-    <string name="speech_engine_whisper_offline">Local (Whisper) — works offline</string>
-    <string name="settings_vosk_language_title">Offline model language</string>
-    <string name="settings_vosk_language_desc">Download a small speech model once to recognize this language with no internet connection.</string>
-    <string name="settings_whisper_model_title">Whisper model size</string>
-    <string name="settings_whisper_model_desc">Download a Whisper model once — bigger models are more accurate but slower to transcribe with.</string>
-    <string name="offline_model_size_hint">~%1$d MB</string>
-    <string name="offline_model_download">Download</string>
-    <string name="offline_model_delete">Delete</string>
-    <string name="offline_model_downloaded">Downloaded</string>
-    <string name="offline_model_downloading">Downloading…</string>
     <string name="settings_theme_title">Theme</string>
     <string name="settings_theme_desc">Follow the system setting, or force light/dark mode.</string>
     <string name="settings_floating_button_title">Floating shortcut button</string>
     <string name="settings_floating_button_desc">A draggable bubble you can put anywhere on screen, in any app — like iPhone\'s AssistiveTouch — to type or say a shortcut\'s name.</string>
-    <string name="settings_screenshot_title">Screenshot access</string>
-    <string name="settings_screenshot_desc">Lets the \"Take Screenshot\" action capture the screen.</string>
     <string name="settings_not_enabled_yet">Not turned on yet.</string>
     <string name="settings_open_settings">Open Settings</string>
     <string name="settings_ringer_title">Ringer access</string>
@@ -341,8 +323,8 @@
     <string name="enum_tts_gender_male">Male</string>
     <string name="enum_tts_gender_female">Female</string>
     <string name="enum_theme_auto">Automatic</string>
-    <string name="enum_theme_light">Light</string>
-    <string name="enum_theme_dark">Dark</string>
+    <string name="enum_theme_light">Aurora light</string>
+    <string name="enum_theme_dark">Aurora dark</string>
 
     <!-- i18n: MoreScreen chrome. -->
     <string name="more_title">More</string>
@@ -577,4 +559,619 @@
     <string name="act_device_paste_desc">Reads the current clipboard text.</string>
     <string name="act_vision_describe_image_title">Describe Image</string>
     <string name="act_vision_describe_image_desc">Uses AI to describe what\'s in an image, in plain language.</string>
+
+    <string name="screen_capture_channel">Screen capture</string>
+    <string name="screen_capture_notif_text">Taking a screenshot…</string>
+
+    <!-- Glass redesign (docs/GLASS_DESIGN.md): glass widgets, gallery, customizer, home glance. -->
+    <string name="nav_widgets">Widgets</string>
+    <string name="glass_clock_date_format">EEEE, d MMMM</string>
+    <string name="glass_percent">%1$d%%</string>
+    <string name="glass_progress_title">Time progress</string>
+    <string name="glass_progress_day">Today</string>
+    <string name="glass_progress_week">This week</string>
+    <string name="glass_progress_month">This month</string>
+    <string name="glass_progress_year">This year</string>
+    <string name="glass_system_battery">Battery</string>
+    <string name="glass_system_charging">Charging</string>
+    <string name="glass_system_on_battery">On battery</string>
+    <string name="glass_system_storage">Storage</string>
+    <string name="glass_system_storage_free">%1$s free</string>
+    <string name="glass_countdown_default_title">New Year</string>
+    <string name="glass_countdown_days_left">days left</string>
+    <string name="glass_countdown_today">It\'s today!</string>
+    <string name="glass_countdown_days_ago">days ago</string>
+    <string name="glass_dock_empty">Add</string>
+    <string name="glass_widget_clock_name">Glass Clock</string>
+    <string name="glass_widget_clock_desc">Large clock and date on a frosted pane. Tap to open your alarms.</string>
+    <string name="glass_widget_progress_name">Glass Time Progress</string>
+    <string name="glass_widget_progress_desc">How much of today, this week, month and year has passed.</string>
+    <string name="glass_widget_system_name">Glass Battery &amp; Storage</string>
+    <string name="glass_widget_system_desc">Battery level, charging state and free storage. Tap to refresh.</string>
+    <string name="glass_widget_countdown_name">Glass Countdown</string>
+    <string name="glass_widget_countdown_desc">Days left until a date you choose, with your own title.</string>
+    <string name="glass_widget_dock_name">Glass Shortcut Dock</string>
+    <string name="glass_widget_dock_desc">Four of your shortcuts in a glass dock, each one a single tap away.</string>
+    <string name="glass_widget_shortcut_name">Single Shortcut</string>
+    <string name="glass_widget_shortcut_desc">One shortcut as a compact glass button.</string>
+    <string name="glass_gallery_title">Glass Widgets</string>
+    <string name="glass_gallery_subtitle">Add them to your home screen, then tap or long-press a widget to customize its tint, opacity, text and accent.</string>
+    <string name="glass_gallery_add">Add to home screen</string>
+    <string name="glass_gallery_placed">%1$d on home screen</string>
+    <string name="glass_gallery_pin_unsupported">Your launcher can\'t add widgets from apps. Long-press the home screen → Widgets → Wamid.</string>
+    <string name="glass_config_title">Customize widget</string>
+    <string name="glass_config_save">Save</string>
+    <string name="glass_config_tint">Glass tint</string>
+    <string name="glass_config_opacity">Frost: %1$d%%</string>
+    <string name="glass_config_text">Text colour</string>
+    <string name="glass_config_text_light">Light</string>
+    <string name="glass_config_text_dark">Dark</string>
+    <string name="glass_config_accent">Accent colour</string>
+    <string name="glass_config_countdown">Countdown</string>
+    <string name="glass_config_countdown_title">Title</string>
+    <string name="glass_config_dock">Dock shortcuts</string>
+    <string name="glass_config_dock_slot_empty">Slot %1$d — empty</string>
+    <string name="glass_config_dock_pick">Choose a shortcut</string>
+    <string name="glass_config_dock_clear">Leave empty</string>
+    <string name="home_greeting_morning">Good morning</string>
+    <string name="home_greeting_afternoon">Good afternoon</string>
+    <string name="home_greeting_evening">Good evening</string>
+    <string name="home_glance_time">Now</string>
+    <string name="more_glass_widgets_desc">Clock, progress, battery, countdown and shortcut dock for your home screen</string>
+    <string name="more_hosted_widgets_desc">Host other apps\' widgets inside Wamid</string>
+
+    <!-- Play policy: prominent disclosures, AI review/report, privacy policy. -->
+    <!-- Where in-app reports (AI results) are emailed. Fill in before publishing. -->
+    <string name="support_email" translatable="false"></string>
+    <string name="privacy_policy_url" translatable="false">https://github.com/rayan23923-cell/shortcut_alter/blob/main/docs/PRIVACY_POLICY.md</string>
+    <string name="disclosure_continue">Continue</string>
+    <string name="disclosure_not_now">Not now</string>
+    <string name="disclosure_contacts_title">Access to your contacts</string>
+    <string name="disclosure_contacts_body">Wamid reads a contact only when a shortcut step you added asks for one (for example \"Get contact\" or \"Call\"), or when Emergency SOS needs your favorite contacts. Contacts stay on your phone: they are never uploaded or shared by the app.</string>
+    <string name="disclosure_location_title">Access to your location</string>
+    <string name="disclosure_location_body">Wamid reads your location only when a shortcut step asks for it (\"Get location\", a Wi-Fi trigger, or Emergency SOS). It is used on your phone and, for Emergency SOS only, included in the message to the contacts you chose. It is never collected by the app or sent anywhere else.</string>
+    <string name="disclosure_microphone_title">Access to the microphone</string>
+    <string name="disclosure_microphone_body">The microphone is used only while you speak a voice command or record audio in a shortcut. Voice commands are turned into text by Google\'s speech recognition service on your phone. Wamid does not store or upload your recordings.</string>
+    <string name="disclosure_calendar_title">Access to your calendar</string>
+    <string name="disclosure_calendar_body">Wamid reads or adds calendar events only when a shortcut step you created does so. Your calendar data stays on your phone.</string>
+    <string name="disclosure_camera_title">Access to the camera</string>
+    <string name="disclosure_camera_body">The camera is used only to turn the flashlight on or off, or to take a photo when a shortcut step asks for one. Photos stay on your phone.</string>
+    <string name="disclosure_phone_title">Make phone calls</string>
+    <string name="disclosure_phone_body">Wamid places a call only when a shortcut step or Emergency SOS asks it to, to the number you chose.</string>
+    <string name="disclosure_overlay_title">Show the floating button</string>
+    <string name="disclosure_overlay_body">To show the floating shortcut button over other apps, Android needs you to allow \"Display over other apps\" on the next screen. The button only shows what you place on it and reads nothing from other apps.</string>
+    <string name="disclosure_notification_access_title">Read notifications to run shortcuts</string>
+    <string name="disclosure_notification_access_body">The \"Messages\" trigger runs a shortcut when a notification matching your rule arrives. To do that, Android needs you to grant Notification access on the next screen. Notifications are checked on your phone only against your rules; their content is never stored or sent anywhere.</string>
+    <string name="ai_review_title">Created with AI — review before saving</string>
+    <string name="ai_review_body">Check every step: AI can make mistakes, and steps can call, message or change settings.</string>
+    <string name="ai_report_action">Report</string>
+    <string name="ai_report_title">Report this AI result</string>
+    <string name="ai_report_reason_wrong">Wrong or useless steps</string>
+    <string name="ai_report_reason_harmful">Harmful or dangerous</string>
+    <string name="ai_report_reason_offensive">Offensive content</string>
+    <string name="ai_report_reason_other">Something else</string>
+    <string name="ai_report_details">Details (optional)</string>
+    <string name="ai_report_send">Send report</string>
+    <string name="ai_report_subject">Wamid: AI result report</string>
+    <string name="ai_report_thanks">Thanks — send the email to finish your report.</string>
+    <string name="ai_report_no_email">No email app found to send the report.</string>
+    <string name="more_privacy_policy">Privacy policy</string>
+    <string name="more_privacy_policy_desc">What the app accesses and why</string>
+    <string name="nav_store">Store</string>
+    <string name="store_title">Shortcut Store</string>
+    <string name="store_subtitle">%1$d ready shortcuts in %2$d categories</string>
+    <string name="store_search_hint">Search shortcuts…</string>
+    <string name="store_all">All</string>
+    <string name="store_add">Add</string>
+    <string name="store_added">Added</string>
+    <string name="store_add_edit">Add &amp; edit</string>
+    <string name="store_steps">Steps (%d)</string>
+    <string name="store_added_toast">“%s” added to your shortcuts</string>
+    <string name="store_no_results">No shortcuts match your search.</string>
+    <string name="enum_theme_midnight">Midnight</string>
+    <string name="enum_theme_paper">Paper</string>
+    <string name="enum_theme_sand">Sand</string>
+    <string name="enum_theme_graphite">Graphite</string>
+    <string name="enum_theme_forest">Forest</string>
+    <string name="enum_theme_ocean">Ocean</string>
+    <string name="enum_theme_rose">Rose</string>
+
+    <!-- Widget library, prayer/Qibla, player -->
+    <string name="common_back">Back</string>
+    <string name="glass_config_city">City</string>
+    <string name="glass_config_finish">Finish</string>
+    <string name="glass_config_layout">Layout</string>
+    <string name="glass_config_layout_n">Layout %1$d</string>
+    <string name="glass_config_method">Calculation method</string>
+    <string name="glass_config_note">Note</string>
+    <string name="glass_config_note_title">Title</string>
+    <string name="glass_config_photo">Photo</string>
+    <string name="glass_config_font">Arabic font (%d)</string>
+    <string name="glass_config_photo_caption">Caption (optional)</string>
+    <string name="glass_config_photo_pick">Choose a photo</string>
+    <string name="glass_config_quote">Text</string>
+    <string name="glass_config_quote_caption">Source or author</string>
+    <string name="glass_config_quote_hint">Leave empty for a daily dhikr</string>
+    <string name="glass_config_tap">When tapped</string>
+    <string name="glass_config_tap_default">Widget\'s own action</string>
+    <string name="glass_config_tap_hint">Pick a shortcut to run it with one tap</string>
+    <string name="glass_finish_clear">Clear</string>
+    <string name="glass_finish_frost">Frost</string>
+    <string name="glass_finish_ink">Ink</string>
+    <string name="glass_finish_paper">Paper</string>
+    <string name="glass_finish_sage">Sage</string>
+    <string name="glass_finish_smoke">Smoke</string>
+    <string name="glass_gallery_count">%1$d designs. Add one, then tap it any time to customize.</string>
+    <string name="glass_gallery_design_label">Layout %1$d · %2$s</string>
+    <string name="glass_hijri_year">%1$s AH</string>
+    <string name="glass_media_idle_subtitle">Controls the app that is playing</string>
+    <string name="glass_media_idle_title">Media</string>
+    <string name="glass_note_default_title">Note</string>
+    <string name="glass_note_placeholder">Tap to write a note</string>
+    <string name="glass_photo_hint">Tap to choose a photo</string>
+    <string name="glass_place_my_location">My location</string>
+    <string name="glass_prayer_in">in %s</string>
+    <string name="glass_qibla_title">Qibla</string>
+    <string name="glass_widget_date_name">Glass Date</string>
+    <string name="glass_widget_date_desc">Today\'s date, a month calendar or a week strip.</string>
+    <string name="glass_widget_hijri_name">Hijri Date</string>
+    <string name="glass_widget_hijri_desc">Today\'s Hijri (Umm al-Qura) date with the Gregorian date.</string>
+    <string name="glass_widget_media_name">Media Controls</string>
+    <string name="glass_widget_media_desc">Play, pause and skip for Wamid\'s player or any app that is playing.</string>
+    <string name="glass_widget_note_name">Glass Note</string>
+    <string name="glass_widget_note_desc">A note on your home screen. Tap to edit it.</string>
+    <string name="glass_widget_photo_name">Photo Frame</string>
+    <string name="glass_widget_photo_desc">One of your photos in a rounded glass frame.</string>
+    <string name="glass_widget_prayer_name">Prayer Times</string>
+    <string name="glass_widget_prayer_desc">Today\'s prayer times and a live countdown to the next one, calculated offline.</string>
+    <string name="glass_widget_qibla_name">Qibla</string>
+    <string name="glass_widget_qibla_desc">Qibla direction from north for your city. Tap for the live compass.</string>
+    <string name="glass_widget_quote_name">Dhikr &amp; Quotes</string>
+    <string name="glass_widget_quote_desc">A daily dhikr or verse, or your own words.</string>
+    <string name="more_player_desc">Play audio and video files from your phone</string>
+    <string name="more_qibla_desc">Live compass pointing to the Qibla</string>
+    <string name="player_add_audio">Add audio files</string>
+    <string name="player_channel">Player</string>
+    <string name="player_empty_subtitle">Add audio files to start a playlist</string>
+    <string name="player_empty_title">Nothing playing</string>
+    <string name="player_next">Next</string>
+    <string name="player_pause">Pause</string>
+    <string name="player_pick_video">Choose a video</string>
+    <string name="player_play">Play</string>
+    <string name="player_previous">Previous</string>
+    <string name="player_stop">Stop</string>
+    <string name="player_tab_audio">Audio</string>
+    <string name="player_tab_video">Video</string>
+    <string name="player_title">Player</string>
+    <string name="player_track_of">%1$d of %2$d</string>
+    <string name="prayer_fajr">Fajr</string>
+    <string name="prayer_sunrise">Sunrise</string>
+    <string name="prayer_dhuhr">Dhuhr</string>
+    <string name="prayer_asr">Asr</string>
+    <string name="prayer_maghrib">Maghrib</string>
+    <string name="prayer_isha">Isha</string>
+    <string name="prayer_method_mwl">Muslim World League</string>
+    <string name="prayer_method_isna">ISNA (North America)</string>
+    <string name="prayer_method_egypt">Egyptian Authority</string>
+    <string name="prayer_method_umm_al_qura">Umm al-Qura</string>
+    <string name="prayer_method_karachi">Karachi</string>
+    <string name="prayer_method_tehran">Tehran</string>
+    <string name="prayer_method_jafari">Jafari</string>
+    <string name="qibla_aligned">You are facing the Qibla</string>
+    <string name="qibla_change_city">Tap to change the city</string>
+    <string name="qibla_from_north">from north</string>
+    <string name="qibla_hint">Hold the phone flat and turn until the arrow points up</string>
+    <string name="qibla_no_sensor">No compass on this device: use the degrees from north</string>
+    <string name="qibla_title">Qibla</string>
+    <string-array name="compass_points">
+        <item>N</item>
+        <item>NNE</item>
+        <item>NE</item>
+        <item>ENE</item>
+        <item>E</item>
+        <item>ESE</item>
+        <item>SE</item>
+        <item>SSE</item>
+        <item>S</item>
+        <item>SSW</item>
+        <item>SW</item>
+        <item>WSW</item>
+        <item>W</item>
+        <item>WNW</item>
+        <item>NW</item>
+        <item>NNW</item>
+    </string-array>
+    <string name="settings_header_subtitle">Shortcuts &amp; widgets · version %1$s</string>
+    <string name="settings_group_speech">Spoken replies</string>
+    <string name="settings_group_listening">Listening &amp; triggers</string>
+    <string name="voice_prayer_times">Prayer times in %1$s: %2$s</string>
+    <string name="voice_next_prayer">Next is %1$s at %2$s, in %3$d h %4$d min</string>
+    <string name="voice_hijri_date">Today is %1$d %2$s %3$d AH</string>
+    <string name="voice_hijri_unavailable">The Hijri date isn\'t available on this device</string>
+    <string name="more_qr_desc">Scan a code and act on it: link, Wi-Fi, contact, event</string>
+    <string name="qr_title">QR scanner</string>
+    <string name="qr_scan_camera">Scan</string>
+    <string name="qr_scan_photo">From photos</string>
+    <string name="qr_scan_unavailable">The scanner isn\'t available on this device right now</string>
+    <string name="qr_none_in_image">No code found in this image</string>
+    <string name="qr_history">Recent scans</string>
+    <string name="qr_history_clear">Clear history</string>
+    <string name="qr_insecure_link">This link isn\'t encrypted (http)</string>
+    <string name="qr_type_url">Website</string>
+    <string name="qr_type_wifi">Wi-Fi network</string>
+    <string name="qr_type_contact">Contact</string>
+    <string name="qr_type_phone">Phone number</string>
+    <string name="qr_type_sms">Text message</string>
+    <string name="qr_type_email">Email</string>
+    <string name="qr_type_geo">Location</string>
+    <string name="qr_type_event">Event</string>
+    <string name="qr_type_product">Product</string>
+    <string name="qr_type_book">Book (ISBN)</string>
+    <string name="qr_type_text">Text</string>
+    <string name="qr_field_link">Link</string>
+    <string name="qr_field_password">Password</string>
+    <string name="qr_field_security">Security</string>
+    <string name="qr_field_phone">Phone</string>
+    <string name="qr_field_email">Email</string>
+    <string name="qr_field_org">Work</string>
+    <string name="qr_field_address">Address</string>
+    <string name="qr_field_note">Note</string>
+    <string name="qr_field_message">Message</string>
+    <string name="qr_field_subject">Subject</string>
+    <string name="qr_field_time">Time</string>
+    <string name="qr_copy">Copy</string>
+    <string name="qr_share">Share</string>
+    <string name="qr_search">Search</string>
+    <string name="qr_open_link">Open in browser</string>
+    <string name="qr_join_wifi">Join network</string>
+    <string name="qr_copy_password">Copy password</string>
+    <string name="qr_add_contact">Add to contacts</string>
+    <string name="qr_call">Call</string>
+    <string name="qr_send_email">Send email</string>
+    <string name="qr_send_sms">Send message</string>
+    <string name="qr_open_map">Open in Maps</string>
+    <string name="qr_add_event">Add to calendar</string>
+    <string name="qr_search_product">Search the web</string>
+    <string name="qr_no_app">No app found to open this</string>
+    <string name="qr_copied">Copied</string>
+    <string name="shortcut_scan_qr">Scan QR</string>
+    <string name="permission_denied_error">This shortcut needs %1$s access. Allow it when asked, or from Settings › Permissions.</string>
+    <string name="permission_write_settings_error">This action needs \"Modify system settings\". Turn it on for Wamid in the screen that opened, then run it again.</string>
+    <string name="permission_blocked_title">Permission turned off</string>
+    <string name="permission_blocked_body">Android won\'t ask again for %1$s access. Open the app\'s settings › Permissions and allow it there.</string>
+    <string name="permission_open_settings">Open settings</string>
+    <string name="permission_name_location">location</string>
+    <string name="permission_name_contacts">contacts</string>
+    <string name="permission_name_phone">phone calls</string>
+    <string name="permission_name_camera">camera</string>
+    <string name="permission_name_microphone">microphone</string>
+    <string name="permission_name_calendar">calendar</string>
+    <string name="permission_name_notifications">notifications</string>
+    <string name="permission_name_bluetooth">Bluetooth</string>
+    <string name="permission_name_storage">storage</string>
+    <string name="permission_name_other">this</string>
+    <string name="location_off_error">Location is off. Turn on location (GPS) and run it again.</string>
+    <string name="location_timeout_error">Couldn\'t get your location. Move somewhere with a clearer sky or turn on Wi-Fi, then try again.</string>
+    <string name="settings_permissions_title">Permissions</string>
+    <string name="settings_permissions_desc">What your shortcuts can use. Each one is asked for, with a short explanation, the first time a shortcut needs it</string>
+    <string name="settings_permission_granted">Allowed</string>
+    <string name="settings_permission_missing">Not allowed</string>
+    <string name="app_picker_search">Search apps</string>
+    <string name="app_picker_any">Any app</string>
+    <string name="app_picker_pick">Choose app</string>
+    <string name="qr_scan_prompt">Point the camera at a QR code or barcode</string>
+    <string name="messages_app_label">App (optional)</string>
+    <string name="glass_widget_apps_name">Glass Apps</string>
+    <string name="glass_widget_apps_desc">Four apps you choose, each one tap away.</string>
+    <string name="glass_widget_contacts_name">Glass Contacts</string>
+    <string name="glass_widget_contacts_desc">Four people you choose: tap to call.</string>
+    <string name="glass_config_apps">Apps</string>
+    <string name="glass_config_contacts">Contacts</string>
+    <string name="glass_config_slot_empty">Empty slot %1$d</string>
+    <string name="glass_config_slot_clear">Clear</string>
+    <string name="glass_apps_empty">Add app</string>
+    <string name="glass_contacts_empty">Add</string>
+    <string name="glass_config_font_default">Default</string>
+    <string name="prayer_adjust_title">Correct prayer times</string>
+    <string name="prayer_adjust_desc">Move a prayer earlier or later by minutes to match your local mosque. Applies to every prayer widget and voice answers.</string>
+    <string name="glass_widget_scanner_name">Glass QR Scanner</string>
+    <string name="glass_widget_scanner_desc">Scan a QR code in one tap, with a flashlight button.</string>
+    <string name="glass_scan">Scan</string>
+    <string name="glass_torch">Flashlight</string>
+    <string name="qr_camera_needed">The scanner needs the camera to read QR codes. You can still scan a code from a photo.</string>
+    <string name="qr_allow_camera">Allow camera</string>
+    <string name="fx_title">Sound effects</string>
+    <string name="fx_booster">Volume booster</string>
+    <string name="fx_channel">Sound effects</string>
+    <string name="fx_running_all_apps">Equalizer and boost are on for all apps</string>
+    <string name="fx_stop">Turn off</string>
+    <string name="fx_equalizer">Equalizer</string>
+    <string name="fx_bass">Bass boost</string>
+    <string name="fx_virtualizer">3D surround</string>
+    <string name="fx_boost">Loudness boost</string>
+    <string name="fx_volume">Volume</string>
+    <string name="fx_boost_warning">High boost can distort sound and strain your ears and speaker. Lower it if the sound breaks up.</string>
+    <string name="fx_all_apps">Apply to all apps</string>
+    <string name="fx_all_apps_desc">Uses the effects on music and videos from other apps too. A notification stays while it is on. Some apps or devices may not allow it.</string>
+    <string name="fx_all_apps_on">All apps: on</string>
+    <string name="fx_all_apps_off">All apps: off</string>
+    <string name="fx_bass_short">Bass %1$d%%</string>
+    <string name="fx_virt_short">3D %1$d%%</string>
+    <string name="fx_preset_custom">Custom</string>
+    <string name="fx_preset_flat">Normal</string>
+    <string name="fx_preset_bass">Bass</string>
+    <string name="fx_preset_pop">Pop</string>
+    <string name="fx_preset_rock">Rock</string>
+    <string name="fx_preset_classical">Classical</string>
+    <string name="fx_preset_jazz">Jazz</string>
+    <string name="fx_preset_vocal">Vocal</string>
+    <string name="fx_preset_quran">Recitation</string>
+    <string name="fx_preset_electronic">Electronic</string>
+    <string name="fx_preset_treble">Treble</string>
+    <string name="more_fx_desc">Equalizer, bass, 3D and volume booster</string>
+    <string name="glass_widget_soundfx_name">Glass Sound Effects</string>
+    <string name="glass_widget_soundfx_desc">Equalizer presets, bass, 3D and a volume booster on your home screen.</string>
+    <string name="glass_media_section">Song info and seeking</string>
+    <string name="glass_media_access_desc">To show the song playing in other apps and seek with the bar, allow notification access for Wamid. Without it the buttons still work.</string>
+    <string name="glass_media_access_on">Notification access is on: the widget shows what other apps are playing.</string>
+    <string name="glass_media_grant">Allow access</string>
+    <string name="glass_finish_mist">Mist</string>
+    <string name="glass_finish_night">Night</string>
+    <string name="glass_finish_sand">Sand</string>
+    <string name="glass_finish_onyx">Onyx</string>
+    <string name="glass_finish_ice">Ice</string>
+    <string name="glass_finish_clay">Clay</string>
+    <string name="glass_design_n">%1$s %2$d</string>
+    <string name="glass_config_advanced">Advanced</string>
+    <string name="glass_config_shape">Shape</string>
+    <string name="glass_config_margins">Margins</string>
+    <string name="glass_config_margins_reset">Use the design\'s margins</string>
+    <string-array name="glass_clock_names">
+        <item>Digital</item>
+        <item>Classic</item>
+        <item>Bold</item>
+        <item>Wide</item>
+        <item>Stacked</item>
+        <item>With date</item>
+        <item>Thin</item>
+        <item>Ring</item>
+    </string-array>
+    <string-array name="glass_media_names">
+        <item>Player</item>
+        <item>Bar</item>
+        <item>Seek bar</item>
+        <item>Spectrum</item>
+        <item>Record</item>
+        <item>Pill</item>
+        <item>Volume</item>
+        <item>Studio</item>
+    </string-array>
+    <string-array name="glass_shape_names">
+        <item>Rounded</item>
+        <item>Soft</item>
+        <item>Square</item>
+        <item>Circle</item>
+    </string-array>
+    <string name="player_up_next">Up next</string>
+    <string name="player_empty_hint">Tap to add songs from your phone</string>
+    <string name="glass_config_add_home">Add to home screen</string>
+    <string name="glass_config_add_hint">Confirm on the launcher\'s prompt; the widget appears with your settings.</string>
+    <string name="glass_widget_weather_name">Glass Weather</string>
+    <string name="glass_widget_weather_desc">Current weather, the next hours and the week for your city or location.</string>
+    <string-array name="glass_weather_names">
+        <item>Simple</item>
+        <item>Hourly</item>
+        <item>Week</item>
+        <item>Details</item>
+        <item>Sky</item>
+    </string-array>
+    <string-array name="weather_conditions">
+        <item>Clear</item>
+        <item>Partly cloudy</item>
+        <item>Cloudy</item>
+        <item>Fog</item>
+        <item>Drizzle</item>
+        <item>Rain</item>
+        <item>Snow</item>
+        <item>Thunderstorm</item>
+    </string-array>
+    <string name="weather_hilo">H %1$s · L %2$s</string>
+    <string name="weather_now">Now</string>
+    <string name="weather_today">Today</string>
+    <string name="weather_feels">Feels like</string>
+    <string name="weather_humidity">Humidity</string>
+    <string name="weather_wind">Wind</string>
+    <string name="weather_wind_value">%1$d km/h</string>
+    <string name="weather_uv">UV index</string>
+    <string name="weather_sunrise">Sunrise</string>
+    <string name="weather_sunset">Sunset</string>
+    <string name="weather_hourly">Next hours</string>
+    <string name="weather_week">This week</string>
+    <string name="weather_loading">Updating…</string>
+    <string name="weather_offline">No weather yet. Check your internet connection and tap refresh.</string>
+    <string name="weather_refresh">Refresh now</string>
+    <string name="weather_section">Weather</string>
+    <string name="weather_fahrenheit">Show °F instead of °C</string>
+    <string name="weather_attribution">Weather data by Open-Meteo.com (CC BY 4.0)</string>
+    <string name="glass_widget_todo_name">Glass To-do</string>
+    <string name="glass_widget_todo_desc">Your to-do list on the home screen: tap a task to tick it, + to add one.</string>
+    <string-array name="glass_todo_names">
+        <item>List</item>
+        <item>Progress</item>
+        <item>Two columns</item>
+    </string-array>
+    <string-array name="todo_samples">
+        <item>Buy bread and milk</item>
+        <item>Call the bank</item>
+        <item>Send the report</item>
+        <item>Water the plants</item>
+        <item>Book a dentist visit</item>
+        <item>Renew the car insurance</item>
+    </string-array>
+    <string name="todo_title">To-do</string>
+    <string name="todo_add">Add task</string>
+    <string name="todo_add_hint">New task…</string>
+    <string name="todo_delete">Delete task</string>
+    <string name="todo_clear_done">Clear done</string>
+    <string name="todo_empty">Nothing to do. Add your first task above.</string>
+    <string name="todo_widget_empty">No tasks. Tap + to add one.</string>
+    <string name="todo_done_label">done</string>
+    <string name="todo_open_list">Open the list</string>
+    <string name="glass_widget_search_name">Glass Search</string>
+    <string name="glass_widget_search_desc">One bar for apps, your shortcuts, Wamid commands and the web, with voice and QR.</string>
+    <string name="glass_widget_worldclock_name">Glass World Clock</string>
+    <string name="glass_widget_worldclock_desc">Your time next to up to three cities, with the difference in hours.</string>
+    <string name="glass_widget_alarm_name">Glass Next Alarm</string>
+    <string name="glass_widget_alarm_desc">Your next alarm from any clock app and how long until it rings.</string>
+    <string name="search_widget_hint">Search apps, shortcuts and the web</string>
+    <string name="search_hint">Search or type a command</string>
+    <string name="search_voice">Speak a command</string>
+    <string name="search_recent_apps">Recent apps</string>
+    <string name="search_apps">Apps</string>
+    <string name="search_contextual">Open: %1$s</string>
+    <string name="search_run_command">Run as a Wamid command: %1$s</string>
+    <string name="search_web">Search the web for \"%1$s\"</string>
+    <string name="search_youtube">Search YouTube for \"%1$s\"</string>
+    <string name="worldclock_here">Here</string>
+    <string name="worldclock_same">Same time</string>
+    <string name="worldclock_hours">%1$s%2$s h</string>
+    <string name="worldclock_hours_min">%1$s%2$s h %3$s m</string>
+    <string name="worldclock_tomorrow">Tomorrow</string>
+    <string name="worldclock_yesterday">Yesterday</string>
+    <string name="worldclock_cities">Cities</string>
+    <string name="worldclock_add_city">Add a city</string>
+    <string name="alarm_next">Next alarm</string>
+    <string name="alarm_none">No alarm set</string>
+    <string name="alarm_in">in %s</string>
+    <string name="worldclock_remove">Remove</string>
+    <string name="todo_progress">%1$s of %2$s</string>
+    <string name="settings_font_title">App font</string>
+    <string name="settings_font_desc">The typeface for every screen in Wamid. Home-screen widgets have their own font in each widget\'s customizer.</string>
+    <string name="settings_font_sample">Wamid وميض</string>
+    <string name="quickrun_running">Running: %1$s…</string>
+    <string name="quickrun_done">Done: %1$s</string>
+    <string name="screen_capture_session_title">Screenshots ready</string>
+    <string name="screen_capture_session_text">Next screenshots won\'t ask again for 10 minutes. Tap Stop to end now.</string>
+    <string name="screen_capture_stop">Stop</string>
+    <string name="common_clear">Clear</string>
+    <string name="lib_view_grid">Show as cards</string>
+    <string name="lib_view_list">Show as list</string>
+    <string name="lib_count">%1$d shortcuts</string>
+    <string name="themes_title">Wamid themes</string>
+    <string name="themes_intro">One tap changes your wallpaper (Android 12+ system colours follow it), the app look, widgets, icons and text size.</string>
+    <string name="themes_undo">Undo last theme</string>
+    <string name="themes_undone">Previous look restored</string>
+    <string name="themes_default_wallpaper">Default wallpaper</string>
+    <string name="themes_wallpaper_reset">Wallpaper reset</string>
+    <string name="themes_failed">Could not finish this step</string>
+    <string name="themes_icons_title">Themed home-screen icon</string>
+    <string name="themes_icons_desc">Pick one or more apps. Each icon is added as a small 1x1 widget in the theme style, with no Wamid badge, and follows the theme when you change it. Android asks you to confirm each one. The original icons stay in the app drawer.</string>
+    <string name="themes_icons_add">Add themed icon</string>
+    <string name="themes_system_font_title">System font</string>
+    <string name="themes_system_font_desc">Android lets apps change the system text size only. The font family is chosen from your phone display settings.</string>
+    <string name="themes_open_display">Open display settings</string>
+    <string name="themes_need_write_settings">Allow Wamid to modify system settings to change text size</string>
+    <string name="themes_applied">Theme applied</string>
+    <string name="themes_partly_applied">Theme applied, some parts were skipped</string>
+    <string name="themes_pin_unsupported">Your launcher does not support adding icons</string>
+    <string name="themes_apply_title">Apply %1$s</string>
+    <string name="themes_part_wallpaper">Home wallpaper</string>
+    <string name="themes_part_lock">Lock screen wallpaper</string>
+    <string name="themes_part_app">App colours and font</string>
+    <string name="themes_part_widgets">Widget finish and font</string>
+    <string name="themes_part_icons">Widget app icons</string>
+    <string name="themes_part_font_scale">System text size</string>
+    <string name="themes_apply_note">You can undo everything with one tap.</string>
+    <string name="themes_apply">Apply</string>
+    <string name="themes_applying">Applying…</string>
+    <string name="themes_font_scale_title">System text size</string>
+    <string name="themes_font_scale_sample">Sample text, نص تجريبي</string>
+    <string name="more_themes_desc">Wallpaper, colours, fonts and icons in one tap</string>
+    <string name="themes_icon_widget_pick">Pick app</string>
+    <string name="themes_icon_widget_desc">An app icon in your Wamid theme style, without a badge</string>
+    <string name="themes_icon_widget_label">Themed icon</string>
+    <string name="themes_icons_pick_title">Choose apps</string>
+    <string name="themes_icons_select_all">Select all</string>
+    <string name="themes_icons_select_none">Clear selection</string>
+    <string name="themes_icons_add_count">Add (%1$d)</string>
+    <string name="themes_icons_progress">Icon %1$d of %2$d: tap Add</string>
+
+    <!-- Wallpapers, lock screen, assistant -->
+    <string name="nav_wallpapers">Wallpapers</string>
+    <string name="wall_title">Wallpapers &amp; lock screen</string>
+    <string name="wall_tab_wallpapers">Wallpapers</string>
+    <string name="wall_tab_lock">Lock screen</string>
+    <string name="wall_from_photos">From your photos</string>
+    <string name="wall_generated">In your theme colours</string>
+    <string name="wall_generated_desc">Drawn on your phone, no download needed.</string>
+    <string name="wall_collection">Wamid collection</string>
+    <string name="wall_collection_desc">New wallpapers arrive without an app update.</string>
+    <string name="wall_refresh">Refresh</string>
+    <string name="wall_offline">Couldn\'t load right now. Check the connection and try again.</string>
+    <string name="wall_all">All</string>
+    <string name="wall_daily">Picture of the day</string>
+    <string name="wall_daily_desc">Free photos chosen daily by Wikipedia (Wikimedia Commons), with credit to their authors.</string>
+    <string name="wall_preview_date">Saturday, 19 December</string>
+    <string name="wall_applying">Applying…</string>
+    <string name="wall_set_home">Home</string>
+    <string name="wall_set_lock">Lock</string>
+    <string name="wall_set_both">Both</string>
+    <string name="wall_design_lock">Design a lock screen with it</string>
+    <string name="wall_applied">Wallpaper set</string>
+    <string name="wall_failed">Couldn\'t set the wallpaper</string>
+    <string name="lock_text_title">Lock screen text</string>
+    <string name="lock_text_desc">Your words or a dhikr in a calligraphy font, drawn into the lock-screen wallpaper.</string>
+    <string name="lock_text_background">Background</string>
+    <string name="lock_text_position">Position</string>
+    <string name="lock_pos_top">Top</string>
+    <string name="lock_pos_middle">Middle</string>
+    <string name="lock_pos_bottom">Bottom</string>
+    <string name="lock_text_field">Text</string>
+    <string name="lock_text_font">Font</string>
+    <string name="lock_text_size">Size</string>
+    <string name="lock_text_apply">Set as lock screen</string>
+    <string name="lock_icons_title">Lock screen icons</string>
+    <string name="lock_icons_desc">A row of icons on the lock screen: flashlight, camera, the voice assistant or any shortcut.</string>
+    <string name="lock_icons_need_notifications">Lock screen icons need notification permission.</string>
+    <string name="lock_icons_remove">Remove</string>
+    <string name="lock_icons_add">Add an icon</string>
+    <string name="lock_icons_note">Flashlight, camera and the assistant work without unlocking. Other icons ask you to unlock first, that\'s Android\'s rule.</string>
+    <string name="lock_icons_channel">Lock screen icons</string>
+    <string name="lock_icon_flashlight">Flashlight</string>
+    <string name="lock_icon_camera">Camera</string>
+    <string name="lock_icon_assistant">Voice assistant</string>
+    <string name="lock_icon_qr">QR scanner</string>
+    <string name="lock_icon_alarm">Alarms</string>
+    <string name="lock_icon_calculator">Calculator</string>
+    <string name="lock_system_title">Corner shortcuts and lock message</string>
+    <string name="lock_system_desc">The two corner icons (camera, flashlight) and the owner message are set by your phone\'s system. Open its lock screen settings to change them.</string>
+    <string name="lock_system_open">Open lock screen settings</string>
+    <string name="assistant_prompt_channel">Voice assistant</string>
+    <string name="assistant_prompt_title">Wamid is ready</string>
+    <string name="assistant_prompt_text">Tap to speak</string>
+    <string name="assistant_entry_label">Wamid assistant</string>
+    <string name="assistant_tile_label">Wamid listens</string>
+    <string name="enum_voice_border_theme">Theme</string>
+    <string name="assistant_group">Assistant</string>
+    <string name="assistant_group_footer">You can also add the \"Wamid listens\" tile to Quick Settings, or hold the headset button.</string>
+    <string name="assistant_default_title">Open by holding the power button</string>
+    <string name="assistant_default_on">Wamid is your phone\'s assistant</string>
+    <string name="assistant_default_desc">Choose Wamid as the digital assistant app, then hold power (or home) to talk.</string>
+    <string name="assistant_shake_title">Shake to talk</string>
+    <string name="assistant_shake_desc">Shaking the phone opens the assistant.</string>
+    <string name="assistant_haptics_title">Haptic signature</string>
+    <string name="assistant_haptics_desc">A short tick when it starts listening and when it answers.</string>
+    <string name="assistant_orb_title">Glowing orb</string>
+    <string name="assistant_orb_desc">A living orb in your theme colours that moves with your voice.</string>
+    <string name="predict_group">Smart matching</string>
+    <string name="predict_learn_title">Remember my phrases</string>
+    <string name="predict_learn_desc">A phrase that ran a shortcut once runs it straight away next time. Repeated words and close spellings are understood.</string>
+    <string name="predict_clear_title">Remembered phrases</string>
+    <string name="predict_clear_desc">%1$d saved</string>
+    <string name="predict_clear_action">Clear</string>
+    <string name="lock_icons_hidden_hint">Not showing on the lock screen? Allow Wamid\'s notifications on the lock screen. Some phones (Oppo, Realme, Xiaomi) also have a per-app lock screen notifications switch.</string>
+    <string name="lock_icons_open_settings">Notification settings</string>
+    <string name="screenshot_thumb_description">Screenshot preview. Long-press and drag into another app.</string>
+    <string name="screenshot_thumb_share">Share screenshot</string>
+    <string name="screenshot_thumb_close">Dismiss</string>
 </resources>

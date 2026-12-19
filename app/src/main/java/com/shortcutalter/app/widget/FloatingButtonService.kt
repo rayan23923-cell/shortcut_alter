@@ -19,6 +19,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
@@ -43,9 +44,9 @@ class FloatingButtonService : Service() {
     private lateinit var windowManager: WindowManager
     private lateinit var params: WindowManager.LayoutParams
     private lateinit var root: FrameLayout
-    private lateinit var bubble: TextView
-    private lateinit var typeButton: TextView
-    private lateinit var sayButton: TextView
+    private lateinit var bubble: ImageView
+    private lateinit var typeButton: ImageView
+    private lateinit var sayButton: ImageView
     private lateinit var recordButton: TextView
     private var expanded = false
 
@@ -83,6 +84,23 @@ class FloatingButtonService : Service() {
     private fun dp(value: Int): Int =
         TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, value.toFloat(), resources.displayMetrics).toInt()
 
+    /** A round button showing one of the bundled Material Symbols icons in white. */
+    private fun iconCircle(diameterDp: Int, backgroundColor: Int, iconRes: Int): ImageView {
+        val size = dp(diameterDp)
+        return ImageView(this).apply {
+            setImageResource(iconRes)
+            setColorFilter(Color.WHITE)
+            scaleType = ImageView.ScaleType.CENTER_INSIDE
+            val pad = size / 4
+            setPadding(pad, pad, pad, pad)
+            layoutParams = FrameLayout.LayoutParams(size, size)
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(backgroundColor)
+            }
+        }
+    }
+
     private fun circle(diameterDp: Int, backgroundColor: Int, textSizeSp: Float, label: String): TextView {
         val size = dp(diameterDp)
         return TextView(this).apply {
@@ -112,15 +130,15 @@ class FloatingButtonService : Service() {
 
         root = FrameLayout(this)
 
-        bubble = circle(56, 0xCC5E5CE6.toInt(), 22f, "⚡").apply {
+        bubble = iconCircle(56, 0xE62A2D33.toInt(), R.drawable.sym_bolt).apply {
             alpha = IDLE_ALPHA
             (layoutParams as FrameLayout.LayoutParams).gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
         }
-        typeButton = circle(44, 0xFF3A3A3C.toInt(), 18f, "⌨").apply {
+        typeButton = iconCircle(44, 0xFF3A3A3C.toInt(), R.drawable.sym_edit_note).apply {
             visibility = View.GONE
             (layoutParams as FrameLayout.LayoutParams).gravity = Gravity.TOP or Gravity.START
         }
-        sayButton = circle(44, 0xFF3A3A3C.toInt(), 18f, "🎙").apply {
+        sayButton = iconCircle(44, 0xFF3A3A3C.toInt(), R.drawable.sym_mic).apply {
             visibility = View.GONE
             (layoutParams as FrameLayout.LayoutParams).gravity = Gravity.TOP or Gravity.END
         }

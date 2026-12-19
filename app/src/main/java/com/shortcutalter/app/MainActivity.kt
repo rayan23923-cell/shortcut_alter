@@ -9,22 +9,34 @@ import android.os.Bundle
 import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.compose.setContent
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shortcutalter.app.ui.nav.ShortcutAlterNavGraph
+import com.shortcutalter.app.trigger.AppThemeMode
 import com.shortcutalter.app.ui.theme.ShortcutAlterTheme
+import com.shortcutalter.app.ui.theme.glassFor
+import com.shortcutalter.app.widget.glass.GlassWidgets
 import com.shortcutalter.app.widget.HeadlessUserInteraction
 import com.shortcutalter.core.engine.Value
 import com.shortcutalter.core.model.NfcTagBinding
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
+import kotlin.coroutines.resume
+import com.shortcutalter.app.platform.permissions.PermissionDisclosure
 
 /**
  * Owns the (at most one of each) ActivityResultLaunchers a process may have and turns
@@ -32,6 +44,15 @@ import kotlinx.coroutines.launch
  * the engine and its actions never import an Activity type.
  */
 class MainActivity : ComponentActivity() {
+    /** A top-level tab to jump to (voice commands like "open the widgets"); see [EXTRA_OPEN_TAB]. */
+    private val openTab = androidx.compose.runtime.mutableStateOf<String?>(null)
+
+    companion object {
+        const val EXTRA_OPEN_TAB = "open_tab"
+        const val TAB_WIDGETS = "glass_widgets"
+        const val TAB_STORE = "store"
+    }
+
     private var pendingGrant: Channel<Boolean>? = null
     private var pendingCapture: Channel<Boolean>? = null
     private var pendingWriteSettings: Channel<Boolean>? = null
@@ -107,13 +128,10 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        openTab.value = intent?.getStringExtra(EXTRA_OPEN_TAB)
+        enableEdgeToEdge()
         val container = (application as ShortcutAlterApp).container
-        container.permissionRequester = { permission ->
-            val channel = Channel<Boolean>()
-            pendingGrant = channel
-            requestPermission.launch(permission)
-            channel.receive()
-        }
+        container.disclosurePresenter = { kind -> showDisclosure(kind) }
         container.photoCaptureRequester = { outputUri: Uri ->
             val channel = Channel<Boolean>()
             pendingCapture = channel
@@ -173,7 +191,8 @@ class MainActivity : ComponentActivity() {
             bindAppWidget.launch(intent)
             channel.receive()
         }
-        container.overlayPermissionRequester = {
+        container.overlayPermissionRequester = overlay@{
+            if (!showDisclosure(PermissionDisclosure.Kind.OVERLAY)) return@overlay false
             val channel = Channel<Boolean>()
             pendingOverlayPermission = channel
             val intent = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))
@@ -198,9 +217,19 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             val themeMode by container.themeStore.mode.collectAsStateWithLifecycle()
+            val systemDark = isSystemInDarkTheme()
+            val dark = glassFor(themeMode, systemDark).isDark
+            // Glass redesign: the aurora backdrop runs edge to edge, under transparent
+            // system bars whose icon colour follows the app's own light/dark choice (not
+            // only the system's), so a forced-dark app never gets dark-on-dark status icons.
+            LaunchedEffect(dark) {
+                val transparent = android.graphics.Color.TRANSPARENT
+                val style = if (dark) SystemBarStyle.dark(transparent) else SystemBarStyle.light(transparent, transparent)
+                enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+            }
             ShortcutAlterTheme(mode = themeMode) {
                 Surface(modifier = Modifier.fillMaxSize()) {
-                    ShortcutAlterNavGraph(container)
+                    ShortcutAlterNavGraph(container, openTab = openTab.value)
                 }
             }
         }
@@ -214,6 +243,9 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         (application as ShortcutAlterApp).container.widgetHostController.host.startListening()
+        // Home-screen glass widgets show live data (battery, progress, shortcut names) —
+        // opening the app is a cheap, natural moment to bring them up to date.
+        GlassWidgets.refreshAll(this)
     }
 
     override fun onStop() {
@@ -224,7 +256,22 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        intent.getStringExtra(EXTRA_OPEN_TAB)?.let { openTab.value = it }
         handleNfcIntent(intent)
+    }
+
+    /** Shows a [PermissionDisclosure] and suspends until the user answers it. */
+    private suspend fun showDisclosure(kind: PermissionDisclosure.Kind): Boolean = withContext(Dispatchers.Main) {
+        suspendCancellableCoroutine { cont ->
+            val dialog = android.app.AlertDialog.Builder(this@MainActivity)
+                .setTitle(kind.title)
+                .setMessage(kind.body)
+                .setPositiveButton(R.string.disclosure_continue) { _, _ -> if (cont.isActive) cont.resume(true) }
+                .setNegativeButton(R.string.disclosure_not_now) { _, _ -> if (cont.isActive) cont.resume(false) }
+                .setOnCancelListener { if (cont.isActive) cont.resume(false) }
+                .show()
+            cont.invokeOnCancellation { dialog.dismiss() }
+        }
     }
 
     /**

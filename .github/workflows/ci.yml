@@ -31,6 +31,73 @@ jobs:
       - name: Install required SDK packages
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;35.0.0" "build-tools;36.0.0"
       - uses: gradle/actions/setup-gradle@v4
+      # Robolectric downloads its Android jar from Maven Central at test time; keep it
+      # cached so a rate-limited download (HTTP 429) can't fail the build.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-android-all-14
       - run: ./gradlew :app:testDebugUnitTest :app:assembleDebug --console=plain
+      # Play upload key, only when the repository secrets are set (never committed: the
+      # repository is public). Without them the release below is built unsigned.
+      - name: Upload key from secrets
+        env:
+          KEYSTORE_B64: ${{ secrets.WAMID_UPLOAD_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/upload.keystore"
+            echo "WAMID_UPLOAD_STOREFILE=$RUNNER_TEMP/upload.keystore" >> "$GITHUB_ENV"
+          fi
+      # Release build with R8 so shrinker and keep-rule problems show up on every PR
+      # instead of first at Play upload time. Signed with the upload key when it is set.
+      - run: ./gradlew :app:assembleRelease :app:bundleRelease --console=plain
+        env:
+          WAMID_UPLOAD_STOREPASSWORD: ${{ secrets.WAMID_UPLOAD_STORE_PASSWORD }}
+          WAMID_UPLOAD_KEYALIAS: ${{ secrets.WAMID_UPLOAD_KEY_ALIAS }}
+          WAMID_UPLOAD_KEYPASSWORD: ${{ secrets.WAMID_UPLOAD_KEY_PASSWORD }}
+      # The Play release must not declare the specialUse services (see docs/PLAY_RELEASE.md).
+      - name: Check release manifest
+        run: |
+          APK=$(ls app/build/outputs/apk/release/*.apk | head -1)
+          if "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump xmltree --file AndroidManifest.xml "$APK" | grep -q 'SPECIAL_USE'; then
+            echo "Release manifest still declares a specialUse foreground service"; exit 1
+          fi
+      - uses: actions/upload-artifact@v7
+        if: env.WAMID_UPLOAD_STOREFILE != ''
+        with:
+          name: wamid-release-aab
+          path: app/build/outputs/bundle/release/app-release.aab
+          retention-days: 30
+      # Installable test build (debug-signed) for manual testing on a phone,
+      # uploaded as a plain .apk (no zip) so it can be installed straight away.
+      - run: cp app/build/outputs/apk/debug/app-debug.apk shortcut-alter-test.apk
+      # Check the test APK installs: valid signature, parsable manifest, sane size.
+      - name: Verify test APK
+        run: |
+          BT="$ANDROID_HOME/build-tools/36.0.0"
+          ls -l shortcut-alter-test.apk
+          "$BT/apksigner" verify --verbose shortcut-alter-test.apk
+          "$BT/aapt2" dump badging shortcut-alter-test.apk | head -5
+          unzip -l shortcut-alter-test.apk | sort -k1 -n -r | head -15
+          sha256sum shortcut-alter-test.apk
+      - name: Print widget sheets (base64)
+        if: always()
+        run: |
+          for f in app/build/widget-shots/*.png; do
+            [ -f "$f" ] || continue
+            echo "WIDGET_SHEET_BEGIN $(basename "$f")"; base64 -w 0 "$f"; echo; echo "WIDGET_SHEET_END"
+          done
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: widget-shots
+          path: app/build/widget-shots/*.png
+          if-no-files-found: ignore
+          retention-days: 14
+      - uses: actions/upload-artifact@v7
+        with:
+          path: shortcut-alter-test.apk
+          archive: false
+          retention-days: 14

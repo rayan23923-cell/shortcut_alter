@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="glass_window_bg">#FFEEF0FF</color>
+    <color name="glass_widget_text">#FFFFFFFF</color>
+    <color name="glass_widget_text_dim">#B3FFFFFF</color>
+</resources>

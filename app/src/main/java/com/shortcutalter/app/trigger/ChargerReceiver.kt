@@ -6,6 +6,7 @@ import android.content.Intent
 import android.util.Log
 import com.shortcutalter.app.ShortcutAlterApp
 import com.shortcutalter.app.widget.HeadlessUserInteraction
+import com.shortcutalter.app.widget.glass.GlassWidgets
 import com.shortcutalter.core.engine.Value
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -17,6 +18,13 @@ import kotlinx.coroutines.launch
 class ChargerReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         Log.d("ChargerReceiver", "onReceive action=${intent.action}")
+        // Glass battery widgets show charging state — refresh them on every plug/unplug,
+        // whether or not a shortcut is assigned to this event.
+        GlassWidgets.refreshSystem(context)
+        when (intent.action) {
+            Intent.ACTION_POWER_CONNECTED -> com.shortcutalter.app.automation.AutomationEvents.fire(context, com.shortcutalter.core.automation.AutoTrigger.ChargerIn)
+            Intent.ACTION_POWER_DISCONNECTED -> com.shortcutalter.app.automation.AutomationEvents.fire(context, com.shortcutalter.core.automation.AutoTrigger.ChargerOut)
+        }
         val store = ChargerEventStore(context)
         val shortcutId = when (intent.action) {
             Intent.ACTION_POWER_CONNECTED -> store.connectedShortcutId()

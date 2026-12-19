@@ -1,0 +1,56 @@
+package com.shortcutalter.app.ui.theme
+
+import androidx.compose.material3.Typography
+import androidx.compose.ui.text.ExperimentalTextApi
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
+import androidx.compose.ui.text.font.FontWeight
+import com.shortcutalter.app.R
+
+/**
+ * Readex Pro (SIL Open Font License, docs/licenses/ReadexPro-OFL.txt): a modern geometric
+ * typeface drawn for Arabic and Latin together, so mixed Arabic/English text keeps one
+ * rhythm. Bundled as a single variable font; each weight is an instance of its wght axis
+ * (160-700), which needs API 26 — the app's minSdk.
+ */
+@OptIn(ExperimentalTextApi::class)
+private fun readex(weight: FontWeight) = Font(
+    R.font.readex_pro,
+    weight = weight,
+    variationSettings = FontVariation.Settings(FontVariation.weight(weight.weight.coerceIn(160, 700))),
+)
+
+val ReadexPro = FontFamily(
+    readex(FontWeight.Light),
+    readex(FontWeight.Normal),
+    readex(FontWeight.Medium),
+    readex(FontWeight.SemiBold),
+    readex(FontWeight.Bold),
+    readex(FontWeight.ExtraBold),
+)
+
+/** Material's default type scale with every style set in [family]. */
+fun typographyFor(family: FontFamily): Typography = Typography().let { t ->
+    fun TextStyle.readex() = copy(fontFamily = family)
+    Typography(
+        displayLarge = t.displayLarge.readex(),
+        displayMedium = t.displayMedium.readex(),
+        displaySmall = t.displaySmall.readex(),
+        headlineLarge = t.headlineLarge.readex(),
+        headlineMedium = t.headlineMedium.readex(),
+        headlineSmall = t.headlineSmall.readex(),
+        titleLarge = t.titleLarge.readex(),
+        titleMedium = t.titleMedium.readex(),
+        titleSmall = t.titleSmall.readex(),
+        bodyLarge = t.bodyLarge.readex(),
+        bodyMedium = t.bodyMedium.readex(),
+        bodySmall = t.bodySmall.readex(),
+        labelLarge = t.labelLarge.readex(),
+        labelMedium = t.labelMedium.readex(),
+        labelSmall = t.labelSmall.readex(),
+    )
+}
+
+val WamidTypography: Typography = typographyFor(ReadexPro)

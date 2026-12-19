@@ -1,0 +1,13 @@
+<resources>
+    <style name="Theme.ShortcutAlter" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/glass_window_bg</item>
+    </style>
+    <!-- Permission request screen: invisible itself, only its dialogs show. -->
+    <style name="Theme.ShortcutAlter.Transparent" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
+</resources>

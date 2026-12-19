@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!--
         Every permission below is claimed by exactly one platform action in
@@ -15,6 +16,7 @@
     <uses-permission android:name="android.permission.WRITE_CONTACTS" /> <!-- communication.add_favorite -->
     <uses-permission android:name="android.permission.CALL_PHONE" /> <!-- communication.call -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" /> <!-- device.get_location -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" /> <!-- device.get_location -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" /> <!-- media.record_audio -->
     <uses-permission android:name="android.permission.READ_CALENDAR" /> <!-- calendar.find_events -->
     <uses-permission android:name="android.permission.WRITE_CALENDAR" /> <!-- calendar.add_event -->
@@ -45,6 +47,7 @@
         "every permission is traceable" reason as the ones above.
     -->
     <uses-permission android:name="android.permission.WRITE_SETTINGS" /> <!-- device.set_brightness -->
+    <uses-permission android:name="android.permission.SET_WALLPAPER" /> <!-- theme.apply -->
 
     <!--
         RECEIVE_BOOT_COMPLETED is a normal (install-time-granted, no runtime dialog and
@@ -84,7 +87,6 @@
         a shortcut assigned to it. See ShakeDetectorService's doc comment.
     -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" /> <!-- trigger.shake -->
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" /> <!-- trigger.shake -->
 
     <!--
         Phase 5 (docs/SMART_AI_PLAN.md): the floating button's press-to-start/press-to-stop
@@ -93,6 +95,10 @@
         it's running. Required alongside plain FOREGROUND_SERVICE on API 34+.
     -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" /> <!-- media.record_audio -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" /> <!-- device.take_screenshot -->
+    <!-- The built-in player (player/PlayerService) keeps audio playing in the background. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" /> <!-- media.player -->
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" /> <!-- media.sound_fx -->
 
     <!--
         Phase 13: the floating shortcut button (Settings screen, off by default). A
@@ -102,6 +108,10 @@
         SettingsViewModel.setFloatingButtonEnabled / AppContainer.ensureOverlayPermission).
     -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" /> <!-- trigger.floating_button -->
+    <!-- Lists Wamid under Settings > Do Not Disturb access, so an automation such as
+         "prayer time → silent" can switch the ringer. A normal (install-time) permission;
+         the user still turns the access on themselves. -->
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" /> <!-- automation.ringer -->
 
     <uses-feature android:name="android.hardware.camera.flash" android:required="false" />
     <uses-feature android:name="android.hardware.nfc" android:required="false" />
@@ -128,6 +138,15 @@
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+        <!-- The glass clock widget opens the user's alarm app on tap (if there is one). -->
+        <intent>
+            <action android:name="android.intent.action.SHOW_ALARMS" />
+        </intent>
+        <!-- Screenshot preview's drag dock lists apps that take a shared image. -->
+        <intent>
+            <action android:name="android.intent.action.SEND" />
+            <data android:mimeType="image/*" />
         </intent>
     </queries>
 
@@ -157,6 +176,9 @@
             <intent-filter>
                 <action android:name="android.nfc.action.TAG_DISCOVERED" />
             </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
         </activity>
 
         <!-- The system share sheet (not this app) launches this, so it must be exported —
@@ -189,6 +211,20 @@
         <!-- Phase 3: a home-screen widget that runs one shortcut when tapped (see
              docs/ROADMAP.md's Automations section and widget/ package docs). -->
         <receiver
+            android:name=".themes.ThemedIconWidget"
+            android:exported="false"
+            android:label="@string/themes_icon_widget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/themed_icon_widget" />
+        </receiver>
+        <receiver
+            android:name=".themes.ThemedIconPinReceiver"
+            android:exported="false" />
+        <receiver
             android:name=".widget.ShortcutWidgetProvider"
             android:exported="false">
             <intent-filter>
@@ -198,6 +234,322 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_info" />
         </receiver>
+
+        <!-- Glass widgets (docs/GLASS_DESIGN.md): clock, time progress, battery/storage,
+             countdown and a 4-shortcut dock. All share GlassWidgetConfigActivity for
+             customization; like WidgetConfigActivity it is launched by the launcher (not
+             this app), so it must be exported. -->
+        <receiver
+            android:name=".widget.glass.GlassClockWidget"
+            android:exported="false"
+            android:label="@string/glass_widget_clock_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_widget_clock" />
+        </receiver>
+        <receiver
+            android:name=".widget.glass.GlassProgressWidget"
+            android:exported="false"
+            android:label="@string/glass_widget_progress_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_widget_progress" />
+        </receiver>
+        <receiver
+            android:name=".widget.glass.GlassSystemWidget"
+            android:exported="false"
+            android:label="@string/glass_widget_system_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_widget_system" />
+        </receiver>
+        <receiver
+            android:name=".widget.glass.GlassCountdownWidget"
+            android:exported="false"
+            android:label="@string/glass_widget_countdown_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_widget_countdown" />
+        </receiver>
+        <receiver
+            android:name=".widget.glass.GlassDockWidget"
+            android:exported="false"
+            android:label="@string/glass_widget_dock_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_widget_dock" />
+        </receiver>
+        <receiver
+            android:name=".widget.glass.GlassDateWidget"
+            android:exported="false"
+            android:label="@string/glass_widget_date_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_widget_date" />
+        </receiver>
+        <receiver
+            android:name=".widget.glass.GlassNoteWidget"
+            android:exported="false"
+            android:label="@string/glass_widget_note_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_widget_note" />
+        </receiver>
+        <receiver
+            android:name=".widget.glass.GlassPrayerWidget"
+            android:exported="false"
+            android:label="@string/glass_widget_prayer_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_widget_prayer" />
+        </receiver>
+        <receiver
+            android:name=".widget.glass.GlassQiblaWidget"
+            android:exported="false"
+            android:label="@string/glass_widget_qibla_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_widget_qibla" />
+        </receiver>
+        <receiver
+            android:name=".widget.glass.GlassQuoteWidget"
+            android:exported="false"
+            android:label="@string/glass_widget_quote_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_widget_quote" />
+        </receiver>
+        <receiver
+            android:name=".widget.glass.GlassHijriWidget"
+            android:exported="false"
+            android:label="@string/glass_widget_hijri_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_widget_hijri" />
+        </receiver>
+        <receiver
+            android:name=".widget.glass.GlassPhotoWidget"
+            android:exported="false"
+            android:label="@string/glass_widget_photo_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_widget_photo" />
+        </receiver>
+        <receiver
+            android:name=".widget.glass.GlassMediaWidget"
+            android:exported="false"
+            android:label="@string/glass_widget_media_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_widget_media" />
+        </receiver>
+        <receiver
+            android:name=".widget.glass.GlassAppsWidget"
+            android:exported="false"
+            android:label="@string/glass_widget_apps_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_widget_apps" />
+        </receiver>
+        <receiver
+            android:name=".widget.glass.GlassContactsWidget"
+            android:exported="false"
+            android:label="@string/glass_widget_contacts_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_widget_contacts" />
+        </receiver>
+        <receiver
+            android:name=".widget.glass.GlassScannerWidget"
+            android:exported="false"
+            android:label="@string/glass_widget_scanner_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_widget_scanner" />
+        </receiver>
+        <receiver
+            android:name=".widget.glass.GlassSearchWidget"
+            android:exported="false"
+            android:label="@string/glass_widget_search_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_widget_search" />
+        </receiver>
+        <receiver
+            android:name=".widget.glass.GlassWorldClockWidget"
+            android:exported="false"
+            android:label="@string/glass_widget_worldclock_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_widget_worldclock" />
+        </receiver>
+        <receiver
+            android:name=".widget.glass.GlassAlarmWidget"
+            android:exported="false"
+            android:label="@string/glass_widget_alarm_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.app.action.NEXT_ALARM_CLOCK_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_widget_alarm" />
+        </receiver>
+        <activity
+            android:name=".search.SearchActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize"
+            android:theme="@style/Theme.ShortcutAlter" />
+        <receiver
+            android:name=".widget.glass.GlassTodoWidget"
+            android:exported="false"
+            android:label="@string/glass_widget_todo_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_widget_todo" />
+        </receiver>
+        <receiver
+            android:name=".todo.TodoWidgetReceiver"
+            android:exported="false" />
+        <activity
+            android:name=".todo.TodoActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize"
+            android:theme="@style/Theme.ShortcutAlter" />
+        <receiver
+            android:name=".widget.glass.GlassWeatherWidget"
+            android:exported="false"
+            android:label="@string/glass_widget_weather_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_widget_weather" />
+        </receiver>
+        <activity
+            android:name=".weather.WeatherActivity"
+            android:exported="false"
+            android:theme="@style/Theme.ShortcutAlter" />
+        <receiver
+            android:name=".widget.glass.GlassSoundFxWidget"
+            android:exported="false"
+            android:label="@string/glass_widget_soundfx_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_widget_soundfx" />
+        </receiver>
+        <!-- Flashlight button of the scanner widget. -->
+        <receiver android:name=".widget.glass.TorchToggleReceiver" android:exported="false" />
+        <!-- Gallery "Add": the launcher calls back here with the new widget id so the
+             chosen design (layout + finish) is applied to it. -->
+        <receiver android:name=".widget.glass.WidgetPinReceiver" android:exported="false" />
+        <!-- Media widget buttons: drive Wamid's player, or send media keys to whatever plays. -->
+        <receiver android:name=".player.MediaKeyReceiver" android:exported="false" />
+
+        <!-- Built-in audio/video player. Audio keeps playing in the background, so the
+             service is a real mediaPlayback foreground service with a MediaSession. -->
+        <service
+            android:name=".player.PlayerService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+        <activity
+            android:name=".player.PlayerActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:theme="@style/Theme.ShortcutAlter" />
+        <activity
+            android:name=".audio.SoundFxActivity"
+            android:exported="false"
+            android:theme="@style/Theme.ShortcutAlter" />
+        <activity
+            android:name=".platform.permissions.PermissionRequestActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.ShortcutAlter.Transparent" />
+        <activity
+            android:name=".ui.qr.QrScannerActivity"
+            android:exported="false"
+            android:theme="@style/Theme.ShortcutAlter" />
+        <activity
+            android:name=".ui.qibla.QiblaActivity"
+            android:exported="false"
+            android:theme="@style/Theme.ShortcutAlter" />
+        <activity
+            android:name=".themes.ThemesActivity"
+            android:exported="false"
+            android:theme="@style/Theme.ShortcutAlter" />
+        <activity
+            android:name=".widget.glass.GlassWidgetConfigActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.ShortcutAlter">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
 
         <!-- The system (not this app) launches this to let the user pick a shortcut when
              placing the widget, so it must be exported — like ShortcutTileService below,
@@ -224,6 +576,8 @@
         <!-- Phase 3: the time trigger (see docs/ROADMAP.md's Automations section and
              trigger/TimeTriggerScheduler's doc comment for why the alarm is inexact). -->
         <receiver android:name=".trigger.TimeTriggerReceiver" android:exported="false" />
+        <!-- Time and prayer automations, and putting the ringer back afterwards. -->
+        <receiver android:name=".automation.AutomationAlarmReceiver" android:exported="false" />
 
         <receiver android:name=".trigger.BootReceiver" android:exported="false">
             <intent-filter>
@@ -283,20 +637,6 @@
             </intent-filter>
         </receiver>
 
-        <!-- Phase 12: the shake trigger's always-on accelerometer listener (see
-             ShakeDetectorService's doc comment for why this has to be a foreground
-             service rather than a manifest-registered receiver). "specialUse" is the
-             API 34+ catch-all foreground-service type for cases (like gesture detection)
-             none of the named types (location, mediaPlayback, etc.) fit — the required
-             PROPERTY_SPECIAL_USE_FGS_SUBTYPE below is exactly this explanation. -->
-        <service
-            android:name=".trigger.ShakeDetectorService"
-            android:exported="false"
-            android:foregroundServiceType="specialUse">
-            <property
-                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Listens to the accelerometer to run a user-assigned shortcut on a shake gesture" />
-        </service>
 
         <!-- Quick Run: the "type or say a shortcut's name" notification (see
              QuickRunNotification). Only ever reached via an explicit PendingIntent
@@ -314,6 +654,36 @@
             android:excludeFromRecents="true"
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
+        <!-- Lets the user pick Wamid as the phone's assistant (Settings > Apps > Default apps >
+             Digital assistant), so holding the power or home button opens Wamid's voice
+             assistant, Siri-style. An alias so VoiceRunActivity itself stays unexported. -->
+        <activity-alias
+            android:name=".widget.AssistEntry"
+            android:exported="true"
+            android:label="@string/assistant_entry_label"
+            android:targetActivity=".widget.VoiceRunActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.ASSIST" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VOICE_COMMAND" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity-alias>
+
+        <!-- Quick Settings tile that opens the voice assistant. -->
+        <service
+            android:name=".trigger.AssistantTileService"
+            android:exported="true"
+            android:icon="@drawable/glyph_mic"
+            android:label="@string/assistant_tile_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
         <!-- The "Type" half of the floating button's bubble (see VoiceRunActivity above
              for "Say") — a small dialog over whatever app was on screen, not a full page,
              hence the same translucent window theme. -->
@@ -323,17 +693,6 @@
             android:excludeFromRecents="true"
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
-        <!-- Phase 13: the draggable floating bubble itself (see FloatingButtonService's
-             doc comment). specialUse because, like ShakeDetectorService, none of the named
-             foreground-service types fit "shows a persistent overlay view". -->
-        <service
-            android:name=".widget.FloatingButtonService"
-            android:exported="false"
-            android:foregroundServiceType="specialUse">
-            <property
-                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Shows a draggable floating bubble to run a shortcut by typing or saying its name" />
-        </service>
 
         <!-- Phase 5: the floating button's press-to-start/press-to-stop voice note (see
              VoiceNoteRecordingService's doc comment). -->
@@ -342,18 +701,6 @@
             android:exported="false"
             android:foregroundServiceType="microphone" />
 
-        <!-- Long-press-the-headset-button voice trigger (see HeadsetButtonService's doc
-             comment) — specialUse for the same reason as FloatingButtonService/
-             ShakeDetectorService: it holds a MediaSession purely to catch a hardware key
-             event, it never actually plays media, so "mediaPlayback" would misdescribe it. -->
-        <service
-            android:name=".trigger.HeadsetButtonService"
-            android:exported="false"
-            android:foregroundServiceType="specialUse">
-            <property
-                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Holds a media session to catch a long-press of the headset button and run a shortcut by voice" />
-        </service>
 
         <!-- The notification trigger (see NotificationTriggerService's doc comment) —
              exported="true" + BIND_NOTIFICATION_LISTENER_SERVICE is the standard,
@@ -372,21 +719,19 @@
             </intent-filter>
         </service>
 
-        <!-- "Take Screenshot" (see ScreenshotAccessibilityService's doc comment) — the
-             standard, required pattern for an accessibility service: only the system can
-             bind to it, and "Screenshot access" for this app must be turned on separately
-             in Settings > Accessibility, a special permission with no runtime dialog. -->
+        <!-- "Take Screenshot" via MediaProjection (see platform/screencapture/ScreenCapture):
+             an invisible consent trampoline + a short-lived mediaProjection foreground
+             service that grabs one frame. Replaces the old accessibility-service capture,
+             which Google Play doesn't allow for non-accessibility features. -->
+        <activity
+            android:name=".platform.screencapture.ScreenCaptureActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
         <service
-            android:name=".trigger.ScreenshotAccessibilityService"
-            android:exported="true"
-            android:label="@string/app_name"
-            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
-            <intent-filter>
-                <action android:name="android.accessibilityservice.AccessibilityService" />
-            </intent-filter>
-            <meta-data
-                android:name="android.accessibilityservice"
-                android:resource="@xml/screenshot_accessibility_service" />
-        </service>
+            android:name=".platform.screencapture.ScreenCaptureService"
+            android:exported="false"
+            android:foregroundServiceType="mediaProjection" />
     </application>
 </manifest>

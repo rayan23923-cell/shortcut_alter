@@ -14,12 +14,18 @@ data class PlatformCapability(
     val actionType: String,
     val permission: String,
     val rationale: String,
-)
+    /** Asked for in the same dialog: Android 12+ ignores a fine-location request without coarse. */
+    val alsoRequest: List<String> = emptyList(),
+) {
+    /** Every permission to put in one system dialog. */
+    val permissions: List<String> get() = listOf(permission) + alsoRequest
+}
 
 object PlatformCapabilities {
     val all: List<PlatformCapability> = listOf(
         PlatformCapability("device.vibrate", android.Manifest.permission.VIBRATE, "To vibrate the device."),
         PlatformCapability("device.torch", android.Manifest.permission.CAMERA, "To control the camera flash."),
+        PlatformCapability("media.scan_qr", android.Manifest.permission.CAMERA, "To scan QR codes and barcodes with the camera."),
         PlatformCapability(
             "interaction.notify",
             "android.permission.POST_NOTIFICATIONS",
@@ -34,12 +40,14 @@ object PlatformCapabilities {
         PlatformCapability(
             "device.get_location",
             android.Manifest.permission.ACCESS_FINE_LOCATION,
-            "To read the device's last known location.",
+            "To read the device's location.",
+            alsoRequest = listOf(android.Manifest.permission.ACCESS_COARSE_LOCATION),
         ),
         PlatformCapability(
             "trigger.wifi_connect",
             android.Manifest.permission.ACCESS_FINE_LOCATION,
             "To detect which Wi-Fi network you're connected to.",
+            alsoRequest = listOf(android.Manifest.permission.ACCESS_COARSE_LOCATION),
         ),
         PlatformCapability(
             "media.save_to_gallery",

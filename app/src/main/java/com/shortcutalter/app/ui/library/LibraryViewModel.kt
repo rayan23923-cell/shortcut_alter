@@ -310,7 +310,8 @@ class LibraryViewModel(
     fun clearShakeTriggerShortcut() {
         shakeTriggerStore.clear()
         shakeTriggerShortcutId = null
-        onStopShakeService()
+        // Shake may still be opening the voice assistant.
+        if (!shakeTriggerStore.isActive) onStopShakeService()
     }
 
     fun dismissShakePermissionError() { shakePermissionError = null }

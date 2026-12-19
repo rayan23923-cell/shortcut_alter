@@ -59,7 +59,7 @@ import kotlinx.coroutines.withContext
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AppPickerDialog(onPick: (String) -> Unit, onDismiss: () -> Unit) {
+fun AppPickerDialog(onPick: (String) -> Unit, onDismiss: () -> Unit, returnPackage: Boolean = false) {
     val context = LocalContext.current
     val apps by produceState<List<Triple<String, String, ImageBitmap?>>?>(initialValue = null) {
         value = withContext(Dispatchers.Default) {
@@ -106,7 +106,7 @@ fun AppPickerDialog(onPick: (String) -> Unit, onDismiss: () -> Unit) {
                     )
                 } else {
                     LazyColumn(modifier = Modifier.heightIn(max = 360.dp)) {
-                        items(filtered, key = { it.second }) { (label, _, icon) ->
+                        items(filtered, key = { it.second }) { (label, pkg, icon) ->
                             ListItem(
                                 headlineContent = { Text(label) },
                                 leadingContent = {
@@ -114,7 +114,7 @@ fun AppPickerDialog(onPick: (String) -> Unit, onDismiss: () -> Unit) {
                                         Image(bitmap = icon, contentDescription = null, modifier = Modifier.size(32.dp))
                                     }
                                 },
-                                modifier = Modifier.clickable { onPick(label) },
+                                modifier = Modifier.clickable { onPick(if (returnPackage) pkg else label) },
                             )
                         }
                     }

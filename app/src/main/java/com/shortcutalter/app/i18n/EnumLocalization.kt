@@ -12,6 +12,7 @@ import com.shortcutalter.app.trigger.VoiceBorderStyle
  * render time" shape. */
 fun VoiceBorderStyle.localizedLabel(context: Context): String = context.getString(
     when (this) {
+        VoiceBorderStyle.THEME -> R.string.enum_voice_border_theme
         VoiceBorderStyle.RAINBOW -> R.string.enum_voice_border_rainbow
         VoiceBorderStyle.PURPLE -> R.string.enum_voice_border_purple
         VoiceBorderStyle.OCEAN -> R.string.enum_voice_border_ocean
@@ -31,5 +32,12 @@ fun AppThemeMode.localizedLabel(context: Context): String = context.getString(
         AppThemeMode.AUTO -> R.string.enum_theme_auto
         AppThemeMode.LIGHT -> R.string.enum_theme_light
         AppThemeMode.DARK -> R.string.enum_theme_dark
+        AppThemeMode.MIDNIGHT -> R.string.enum_theme_midnight
+        AppThemeMode.PAPER -> R.string.enum_theme_paper
+        AppThemeMode.SAND -> R.string.enum_theme_sand
+        AppThemeMode.GRAPHITE -> R.string.enum_theme_graphite
+        AppThemeMode.FOREST -> R.string.enum_theme_forest
+        AppThemeMode.OCEAN -> R.string.enum_theme_ocean
+        AppThemeMode.ROSE -> R.string.enum_theme_rose
     },
 )

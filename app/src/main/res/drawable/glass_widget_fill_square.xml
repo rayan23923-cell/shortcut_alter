@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The glass pane's body. Pure white on purpose: the renderer tints it per widget with
+     ImageView.setColorFilter (SRC_ATOP) and sets its opacity with setImageAlpha. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <corners android:radius="4dp" />
+    <solid android:color="#FFFFFFFF" />
+</shape>

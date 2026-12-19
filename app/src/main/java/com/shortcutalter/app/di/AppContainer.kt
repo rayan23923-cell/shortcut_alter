@@ -22,8 +22,8 @@ import com.shortcutalter.app.platform.FilePicker
 import com.shortcutalter.app.platform.PhotoCapture
 import com.shortcutalter.app.platform.PhotoPicker
 import com.shortcutalter.app.platform.PlatformActionRegistry
+import com.shortcutalter.app.platform.permissions.PermissionDisclosure
 import com.shortcutalter.app.platform.permissions.PermissionGate
-import com.shortcutalter.app.speech.SpeechEngineStore
 import com.shortcutalter.app.trigger.AiSettingsStore
 import com.shortcutalter.app.trigger.AirplaneModeTriggerStore
 import com.shortcutalter.app.trigger.BluetoothEventStore
@@ -38,7 +38,6 @@ import com.shortcutalter.app.trigger.NotificationRuleRepository
 import com.shortcutalter.app.trigger.NotificationTriggerService
 import com.shortcutalter.app.trigger.OnboardingStore
 import com.shortcutalter.app.trigger.QuickRunStore
-import com.shortcutalter.app.trigger.ScreenshotAccessibilityService
 import com.shortcutalter.app.trigger.ShakeDetectorService
 import com.shortcutalter.app.trigger.ShakeTriggerStore
 import com.shortcutalter.app.trigger.TimeTriggerRepository
@@ -59,6 +58,7 @@ import com.shortcutalter.core.model.Shortcut
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import java.io.File
 
 /**
@@ -68,21 +68,20 @@ import java.io.File
  * a second build variant or a scoped (per-screen) dependency shows up.
  */
 class AppContainer(context: Context) {
-    /** Safe to retain past any single Activity's lifetime, unlike [context] itself —
-     * needed by [SettingsViewModel.Factory] for the offline-speech-model calls
-     * ([VoskModelManager]) it makes directly rather than through a dedicated store. */
+    /** Safe to retain past any single Activity's lifetime, unlike [context] itself. */
     val appContext: Context = context.applicationContext
 
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     val permissionGate = PermissionGate(
         appContext = context,
-        request = { permission -> permissionRequester?.invoke(permission) ?: false },
+        request = { permissions -> permissionRequester?.invoke(permissions) },
         requestWriteSettings = { writeSettingsRequester?.invoke() ?: false },
     )
 
-    /** Set by MainActivity once its ActivityResultLauncher exists; nullable so core tests need no Activity. */
-    var permissionRequester: (suspend (String) -> Boolean)? = null
+    /** Optional in-app requester; when null, PermissionGate uses PermissionRequestActivity,
+     * which works from widgets, tiles and voice runs as well as from inside the app. */
+    var permissionRequester: (suspend (List<String>) -> Boolean)? = null
 
     /** Set by MainActivity once its ActivityResultLauncher exists; nullable so core tests need no Activity. */
     var writeSettingsRequester: (suspend () -> Boolean)? = null
@@ -139,7 +138,6 @@ class AppContainer(context: Context) {
 
     val voiceLanguageStore = VoiceLanguageStore(context)
 
-    val speechEngineStore = SpeechEngineStore(context)
 
     val onboardingStore = OnboardingStore(context)
 
@@ -158,7 +156,10 @@ class AppContainer(context: Context) {
     }
 
     val startFloatingButton: () -> Unit = {
-        ContextCompat.startForegroundService(context, Intent(context, FloatingButtonService::class.java))
+        // Not in the manifest when the build leaves specialUse services out.
+        if (com.shortcutalter.app.ReleaseFeatures.SPECIAL_FGS) {
+            ContextCompat.startForegroundService(context, Intent(context, FloatingButtonService::class.java))
+        }
     }
 
     val stopFloatingButton: () -> Unit = {
@@ -171,7 +172,10 @@ class AppContainer(context: Context) {
      * because `context` is a plain constructor parameter — only in scope inside
      * property initializers (these lambdas included), not inside a regular fun body. */
     val startShakeService: () -> Unit = {
-        ContextCompat.startForegroundService(context, Intent(context, ShakeDetectorService::class.java))
+        // Not in the manifest when the build leaves specialUse services out.
+        if (com.shortcutalter.app.ReleaseFeatures.SPECIAL_FGS) {
+            ContextCompat.startForegroundService(context, Intent(context, ShakeDetectorService::class.java))
+        }
     }
 
     val stopShakeService: () -> Unit = {
@@ -181,7 +185,10 @@ class AppContainer(context: Context) {
     val headsetButtonStore = HeadsetButtonStore(context)
 
     val startHeadsetButtonService: () -> Unit = {
-        ContextCompat.startForegroundService(context, Intent(context, HeadsetButtonService::class.java))
+        // Not in the manifest when the build leaves specialUse services out.
+        if (com.shortcutalter.app.ReleaseFeatures.SPECIAL_FGS) {
+            ContextCompat.startForegroundService(context, Intent(context, HeadsetButtonService::class.java))
+        }
     }
 
     val stopHeadsetButtonService: () -> Unit = {
@@ -195,20 +202,23 @@ class AppContainer(context: Context) {
      * themselves and toggles it on, so this just re-checks the live state on demand. */
     val isNotificationAccessEnabled: () -> Boolean = { NotificationTriggerService.isEnabled(context) }
 
+    /** Set by MainActivity: shows a Play "prominent disclosure" and returns whether the
+     * user agreed. Null (no activity on screen) = no UI to explain in, so don't proceed. */
+    var disclosurePresenter: (suspend (PermissionDisclosure.Kind) -> Boolean)? = null
+
+    private val uiScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
     val openNotificationAccessSettings: () -> Unit = {
-        context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-    }
-
-    /** Same special-permission shape as [isNotificationAccessEnabled]/[openNotificationAccessSettings]
-     * above, for "Take Screenshot"'s accessibility service instead of the notification listener. */
-    val isScreenshotAccessEnabled: () -> Boolean = { ScreenshotAccessibilityService.isEnabled() }
-
-    val openAccessibilitySettings: () -> Unit = {
-        context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        uiScope.launch {
+            val agreed = disclosurePresenter?.invoke(PermissionDisclosure.Kind.NOTIFICATION_ACCESS) ?: false
+            if (agreed) {
+                context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            }
+        }
     }
 
     /** Same special-permission shape again, for "Set Ringer Mode"'s "Do Not Disturb
-     * access" instead of the notification listener/accessibility service. */
+     * access" instead of the notification listener. */
     val isRingerAccessEnabled: () -> Boolean = {
         context.getSystemService(android.app.NotificationManager::class.java).isNotificationPolicyAccessGranted
     }
@@ -221,7 +231,9 @@ class AppContainer(context: Context) {
 
     val noteRepository = NoteRepository(File(context.filesDir, "notes.json"))
 
-    val taskRepository = TaskRepository(File(context.filesDir, "tasks.json"))
+    val taskRepository = TaskRepository(File(context.filesDir, "tasks.json")) {
+        com.shortcutalter.app.widget.glass.GlassWidgets.refreshKind(appContext, com.shortcutalter.app.widget.glass.GlassWidgetKind.TODO)
+    }
 
     val nfcTagRepository = NfcTagRepository(File(context.filesDir, "nfc_tags.json"))
 

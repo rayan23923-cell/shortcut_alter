@@ -15,7 +15,7 @@ import java.io.File
  * JSON-file-backed store for [Task]s — same shape as [NoteRepository]/
  * `com.shortcutalter.app.trigger.NotificationRuleRepository`.
  */
-class TaskRepository(private val file: File) {
+class TaskRepository(private val file: File, private val onChange: () -> Unit = {}) {
     private val mutex = Mutex()
     private val _tasks = MutableStateFlow(readFromDiskBlocking())
     val tasks: StateFlow<List<Task>> = _tasks.asStateFlow()
@@ -28,11 +28,16 @@ class TaskRepository(private val file: File) {
 
     suspend fun delete(id: String) = mutate { list -> list.filterNot { it.id == id } }
 
+    suspend fun toggle(id: String) = mutate { list -> list.map { if (it.id == id) it.copy(done = !it.done) else it } }
+
+    suspend fun clearDone() = mutate { list -> list.filterNot { it.done } }
+
     private suspend fun mutate(transform: (List<Task>) -> List<Task>) {
         mutex.withLock {
             val updated = transform(_tasks.value)
             writeToDisk(updated)
             _tasks.value = updated
+            onChange()
         }
     }
 

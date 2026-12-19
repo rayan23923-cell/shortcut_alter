@@ -115,4 +115,24 @@ class QuickRunMatcherTest {
         assertEquals("Open Shahid", QuickRunMatcher.match("افتحلي شوفلي شغلي", shahid)?.name)
         assertEquals("Open Shahid", QuickRunMatcher.match("شغللي شاهد", shahid)?.name)
     }
+
+    @Test
+    fun `a stuttered or repeated command still finds the name`() {
+        val lib = listOf(shortcut("الطقس"), shortcut("Lights Off"), shortcut("Lights On"))
+        assertEquals("الطقس", QuickRunMatcher.match("الطقس الطقس", lib)?.name)
+        assertEquals("Lights Off", QuickRunMatcher.match("lights off lights off", lib)?.name)
+    }
+
+    @Test
+    fun `name words in another order or among extra words still match`() {
+        assertEquals("Weather Report", QuickRunMatcher.match("report weather please", library)?.name)
+        val lib = listOf(shortcut("طقس اليوم"), shortcut("ساعة"))
+        assertEquals("طقس اليوم", QuickRunMatcher.match("ابي الطقس اليوم هسه", lib)?.name)
+    }
+
+    @Test
+    fun `a tie is settled by the shortcut used most often`() {
+        assertNull(QuickRunMatcher.match("Weat", library))
+        assertEquals("Weather Report", QuickRunMatcher.match("Weat", library, usage = mapOf("Weather Report" to 5, "Weather" to 1))?.name)
+    }
 }

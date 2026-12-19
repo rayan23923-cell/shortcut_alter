@@ -24,6 +24,7 @@ import com.shortcutalter.app.i18n.localizedTitle
 import com.shortcutalter.app.ui.ResultBanner
 import com.shortcutalter.app.ui.RunPromptHost
 import com.shortcutalter.app.ui.ShortcutGlyphBadge
+import com.shortcutalter.app.ui.ai.AiReviewBanner
 import com.shortcutalter.core.engine.RunResult
 import com.shortcutalter.core.engine.Value
 import com.shortcutalter.core.model.ActionStep
@@ -34,6 +35,7 @@ fun EditorScreen(
     viewModel: EditorViewModel,
     onOpenPicker: () -> Unit,
     onBack: () -> Unit,
+    aiGenerated: Boolean = false,
 ) {
     var editingStep by remember { mutableStateOf<ActionStep?>(null) }
     var pickingIcon by remember { mutableStateOf(false) }
@@ -95,6 +97,13 @@ fun EditorScreen(
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
             Column(Modifier.fillMaxSize()) {
+                if (aiGenerated) {
+                    AiReviewBanner(
+                        shortcutName = shortcut.name,
+                        stepSummary = shortcut.actions.joinToString(" → ") { it.type },
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                    )
+                }
                 viewModel.blockError?.let {
                     Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(12.dp))
                 }

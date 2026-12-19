@@ -7,7 +7,10 @@ import android.content.Context
 import android.content.Intent
 import android.widget.RemoteViews
 import com.shortcutalter.app.R
+import com.shortcutalter.app.ui.icons.ShortcutIcons
 import com.shortcutalter.app.ShortcutAlterApp
+import com.shortcutalter.app.widget.glass.GlassWidgetRenderer
+import com.shortcutalter.app.widget.glass.GlassWidgetStore
 
 /**
  * Renders each placed widget instance via [RemoteViews] (a home-screen widget can't
@@ -23,6 +26,8 @@ class ShortcutWidgetProvider : AppWidgetProvider() {
     override fun onDeleted(context: Context, appWidgetIds: IntArray) {
         val store = WidgetShortcutStore(context)
         appWidgetIds.forEach { store.remove(it) }
+        val glassStore = GlassWidgetStore(context)
+        appWidgetIds.forEach(glassStore::remove)
     }
 
     companion object {
@@ -39,9 +44,14 @@ class ShortcutWidgetProvider : AppWidgetProvider() {
             val container = (context.applicationContext as ShortcutAlterApp).container
             val shortcut = shortcutId?.let { container.repository.get(it) }
 
+            val style = GlassWidgetStore(context).get(widgetId).style
             val views = RemoteViews(context.packageName, R.layout.widget_shortcut)
-            views.setTextViewText(R.id.widget_glyph, shortcut?.glyph ?: "⚡")
+            GlassWidgetRenderer.applyChrome(views, style)
+            GlassWidgetRenderer.bindGlyph(views, R.id.widget_glyph, R.id.widget_glyph_icon, shortcut?.glyph ?: ShortcutIcons.DEFAULT, android.graphics.Color.WHITE)
             views.setTextViewText(R.id.widget_label, shortcut?.name ?: context.getString(R.string.widget_tap_to_set_up))
+            views.setTextColor(R.id.widget_label, GlassWidgetRenderer.primaryText(style))
+            views.setInt(R.id.widget_circle, "setColorFilter", (shortcut?.color ?: 0xFF6F8FAF).toInt() or 0xFF000000.toInt())
+            views.setInt(R.id.widget_circle, "setImageAlpha", 230)
 
             if (shortcutId != null) {
                 val runIntent = Intent(context, RunShortcutActivity::class.java).apply {

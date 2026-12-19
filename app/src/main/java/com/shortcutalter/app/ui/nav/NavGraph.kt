@@ -1,21 +1,23 @@
 package com.shortcutalter.app.ui.nav
 
 import android.content.Intent
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.MoreHoriz
-import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material.icons.filled.Storefront
+import androidx.compose.material.icons.filled.Wallpaper
+import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -45,6 +47,8 @@ import com.shortcutalter.app.ui.settings.SettingsScreen
 import com.shortcutalter.app.ui.settings.SettingsViewModel
 import com.shortcutalter.app.ui.voice.VoiceCommandsCatalogScreen
 import com.shortcutalter.app.ui.widgets.WidgetsScreen
+import com.shortcutalter.app.ui.glasswidgets.GlassWidgetGalleryScreen
+import com.shortcutalter.app.ui.store.StoreScreen
 import com.shortcutalter.app.widget.VoiceRunActivity
 import kotlinx.coroutines.launch
 
@@ -57,9 +61,13 @@ private object Routes {
     const val PICKER = "editor/{id}/picker"
     const val DETAIL = "detail/{id}"
     const val WIDGETS = "widgets"
+    const val GLASS_WIDGETS = "glass_widgets"
+    const val STORE = "store"
+    const val WALLPAPERS = "wallpapers"
     const val MESSAGES = "messages"
     const val SETTINGS = "settings"
     const val VOICE_COMMANDS_CATALOG = "voice_commands_catalog"
+    const val AUTOMATIONS = "automations"
     fun editor(id: String) = "editor/$id"
     fun picker(id: String) = "editor/$id/picker"
     fun detail(id: String) = "detail/$id"
@@ -67,11 +75,11 @@ private object Routes {
     /** The three permanent bottom-nav destinations (UI Redesign Phase ب,
      * docs/UI_REDESIGN_PLAN.md) — every other route (editor, picker, settings...) is
      * reached by drilling in from one of these, so the nav bar hides there instead. */
-    val topLevel = setOf(HOME, LIBRARY, MORE)
+    val topLevel = setOf(HOME, LIBRARY, STORE, GLASS_WIDGETS, WALLPAPERS, MORE)
 }
 
 @Composable
-fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostController = rememberNavController()) {
+fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostController = rememberNavController(), openTab: String? = null) {
     val context = LocalContext.current
     // Every shortcut saved from the editor without voice phrases (built by hand, or an AI
     // draft whose reply left them out) gets them filled in the background.
@@ -112,33 +120,53 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
     val currentRoute = backStackEntry?.destination?.route
 
     Scaffold(
+        containerColor = Color.Transparent,
         bottomBar = {
             if (currentRoute in Routes.topLevel) {
-                NavigationBar {
-                    NavigationBarItem(
-                        selected = currentRoute == Routes.HOME,
-                        onClick = { navController.navigateTopLevel(Routes.HOME) },
-                        icon = { Icon(Icons.Default.Home, stringResource(R.string.nav_home)) },
-                        label = { Text(stringResource(R.string.nav_home)) },
-                    )
-                    NavigationBarItem(
-                        selected = currentRoute == Routes.LIBRARY,
-                        onClick = { navController.navigateTopLevel(Routes.LIBRARY) },
-                        icon = { Icon(Icons.Default.Bolt, stringResource(R.string.nav_shortcuts)) },
-                        label = { Text(stringResource(R.string.nav_shortcuts)) },
-                    )
-                    NavigationBarItem(
-                        selected = currentRoute == Routes.MORE,
-                        onClick = { navController.navigateTopLevel(Routes.MORE) },
-                        icon = { Icon(Icons.Default.MoreHoriz, stringResource(R.string.nav_more)) },
-                        label = { Text(stringResource(R.string.nav_more)) },
-                    )
-                }
+                GlassNavBar(
+                    items = listOf(
+                        GlassNavItem(Routes.HOME, Icons.Default.Home, stringResource(R.string.nav_home)),
+                        GlassNavItem(Routes.LIBRARY, Icons.Default.Bolt, stringResource(R.string.nav_shortcuts)),
+                        GlassNavItem(Routes.STORE, Icons.Default.Storefront, stringResource(R.string.nav_store)),
+                        GlassNavItem(Routes.GLASS_WIDGETS, Icons.Default.Widgets, stringResource(R.string.nav_widgets)),
+                        GlassNavItem(Routes.WALLPAPERS, Icons.Default.Wallpaper, stringResource(R.string.nav_wallpapers)),
+                        GlassNavItem(Routes.MORE, Icons.Default.MoreHoriz, stringResource(R.string.nav_more)),
+                    ),
+                    selectedRoute = currentRoute,
+                    onSelect = { navController.navigateTopLevel(it) },
+                )
             }
         },
     ) { bottomPadding ->
         val startDestination = remember { if (container.onboardingStore.completed) Routes.HOME else Routes.ONBOARDING }
-        NavHost(navController, startDestination = startDestination, modifier = Modifier.padding(bottomPadding)) {
+        androidx.compose.runtime.LaunchedEffect(openTab) {
+            if (openTab != null && openTab in Routes.topLevel && container.onboardingStore.completed) {
+                navController.navigateTopLevel(openTab)
+            }
+        }
+        NavHost(
+            navController,
+            startDestination = startDestination,
+            modifier = Modifier.padding(bottomPadding).consumeWindowInsets(bottomPadding),
+            // The default 700 ms cross-fade made every tab switch feel slow; tabs now swap
+            // at once and drill-in screens use a short fade.
+            enterTransition = {
+                if (targetState.destination.route in Routes.topLevel && initialState.destination.route in Routes.topLevel) {
+                    androidx.compose.animation.EnterTransition.None
+                } else {
+                    androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(160))
+                }
+            },
+            exitTransition = {
+                if (targetState.destination.route in Routes.topLevel && initialState.destination.route in Routes.topLevel) {
+                    androidx.compose.animation.ExitTransition.None
+                } else {
+                    androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(120))
+                }
+            },
+            popEnterTransition = { androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(160)) },
+            popExitTransition = { androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(120)) },
+        ) {
             composable(Routes.ONBOARDING) {
                 OnboardingScreen(
                     onStart = {
@@ -153,6 +181,9 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
                     viewModel = libraryViewModel,
                     onOpenVoice = { context.startActivity(Intent(context, VoiceRunActivity::class.java)) },
                     onSeeAllShortcuts = { navController.navigateTopLevel(Routes.LIBRARY) },
+                    onOpenGlassWidgets = { navController.navigateTopLevel(Routes.GLASS_WIDGETS) },
+                    onOpenDetail = { id -> navController.navigate(Routes.detail(id)) },
+                    onOpenAutomations = { navController.navigate(Routes.AUTOMATIONS) },
                 )
             }
 
@@ -177,8 +208,28 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
                 )
             }
 
+            composable(Routes.STORE) {
+                StoreScreen(
+                    repository = container.repository,
+                    registry = container.actionRegistry,
+                    onOpenEditor = { id -> navController.navigate(Routes.editor(id)) },
+                )
+            }
+            composable(Routes.GLASS_WIDGETS) {
+                GlassWidgetGalleryScreen()
+            }
+            composable(Routes.WALLPAPERS) {
+                com.shortcutalter.app.ui.wallpapers.WallpapersScreen()
+            }
+
+            composable(Routes.AUTOMATIONS) {
+                com.shortcutalter.app.ui.automation.AutomationsScreen(onBack = { navController.popBackStack() })
+            }
+
             composable(Routes.MORE) {
                 MoreScreen(
+                    onOpenAutomations = { navController.navigate(Routes.AUTOMATIONS) },
+                    onOpenGlassWidgets = { navController.navigateTopLevel(Routes.GLASS_WIDGETS) },
                     onOpenWidgets = { navController.navigate(Routes.WIDGETS) },
                     onOpenMessages = { navController.navigate(Routes.MESSAGES) },
                     onOpenSettings = { navController.navigate(Routes.SETTINGS) },
@@ -209,7 +260,6 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
                 val settingsViewModel: SettingsViewModel = viewModel(
                     factory = SettingsViewModel.Factory(
                         container.appContext,
-                        container.speechEngineStore,
                         container.floatingButtonStore,
                         container.voiceBorderStore,
                         container.shakeTriggerStore,
@@ -221,8 +271,6 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
                         { container.stopFloatingButton() },
                         { container.startHeadsetButtonService() },
                         { container.stopHeadsetButtonService() },
-                        container.isScreenshotAccessEnabled,
-                        container.openAccessibilitySettings,
                         container.isRingerAccessEnabled,
                         container.openRingerAccessSettings,
                         container.aiSettingsStore,
@@ -260,6 +308,9 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
 
             composable(Routes.EDITOR) { backStackEntry ->
                 val id = backStackEntry.arguments?.getString("id").orEmpty()
+                // Read before `blank` below consumes pendingAiDraft: an AI draft gets the
+                // review/report banner (Play's AI-generated content policy).
+                val aiGenerated = rememberSaveable(id) { container.pendingAiDraft?.id == id }
                 val blank = remember(id) {
                     container.pendingAiDraft?.takeIf { it.id == id }?.also { container.pendingAiDraft = null }
                         ?: libraryViewModel.createBlank().copy(id = id)
@@ -271,6 +322,7 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
                     viewModel = editorViewModel,
                     onOpenPicker = { navController.navigate(Routes.picker(id)) },
                     onBack = { navController.popBackStack() },
+                    aiGenerated = aiGenerated,
                 )
             }
 

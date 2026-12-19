@@ -7,15 +7,6 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import com.shortcutalter.app.speech.SpeechEngineKind
-import com.shortcutalter.app.speech.SpeechEngineStore
-import com.shortcutalter.app.speech.VoskModelCache
-import com.shortcutalter.app.speech.VoskModelCatalog
-import com.shortcutalter.app.speech.VoskModelInfo
-import com.shortcutalter.app.speech.VoskModelManager
-import com.shortcutalter.app.speech.WhisperModelCatalog
-import com.shortcutalter.app.speech.WhisperModelInfo
-import com.shortcutalter.app.speech.WhisperModelManager
 import com.shortcutalter.app.platform.permissions.PermissionGate
 import com.shortcutalter.app.platform.permissions.PlatformCapabilities
 import com.shortcutalter.app.trigger.AiProvider
@@ -34,24 +25,10 @@ import com.shortcutalter.app.trigger.VoiceBorderStyle
 import com.shortcutalter.app.trigger.VoiceLanguageStore
 import com.shortcutalter.app.voice.VoiceLanguageRegistry
 import com.shortcutalter.core.engine.ShortcutException
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-
-/** One offline model's download state, as shown in Settings — shared shape for both
- * [VoskModelInfo] and [WhisperModelInfo], the two independent model catalogs this app
- * offers. [error] holds the last download failure's message, if any — cleared on the next
- * attempt. */
-data class OfflineModelUiState(
-    val isDownloaded: Boolean,
-    val isDownloading: Boolean = false,
-    val progress: Float = 0f,
-    val error: String? = null,
-)
 
 class SettingsViewModel(
     private val appContext: Context,
-    private val speechEngineStore: SpeechEngineStore,
     private val floatingButtonStore: FloatingButtonStore,
     private val voiceBorderStore: VoiceBorderStore,
     private val shakeTriggerStore: ShakeTriggerStore,
@@ -63,8 +40,6 @@ class SettingsViewModel(
     private val onStopFloatingButton: () -> Unit,
     private val onStartHeadsetButtonService: () -> Unit,
     private val onStopHeadsetButtonService: () -> Unit,
-    private val isScreenshotAccessEnabled: () -> Boolean,
-    private val onOpenAccessibilitySettings: () -> Unit,
     private val isRingerAccessEnabled: () -> Boolean,
     private val onOpenRingerAccessSettings: () -> Unit,
     private val aiSettingsStore: AiSettingsStore,
@@ -119,29 +94,6 @@ class SettingsViewModel(
     var themeMode by mutableStateOf(themeStore.mode.value)
         private set
 
-    /** Phase 10/12 of docs/SMART_AI_PLAN.md — [SpeechEngineKind.SYSTEM] (Android's built-in
-     * recognizer) vs [SpeechEngineKind.VOSK_OFFLINE]/[SpeechEngineKind.WHISPER_OFFLINE] (a
-     * downloaded local model, no network needed once it's downloaded). */
-    var speechEngineKind by mutableStateOf(speechEngineStore.engineKind)
-        private set
-    var voskModelId by mutableStateOf(speechEngineStore.voskModelId)
-        private set
-    var voskModelStates by mutableStateOf(
-        VoskModelCatalog.models.associate { model ->
-            model.id to OfflineModelUiState(isDownloaded = VoskModelManager.isDownloaded(appContext, model))
-        },
-    )
-        private set
-
-    var whisperModelId by mutableStateOf(speechEngineStore.whisperModelId)
-        private set
-    var whisperModelStates by mutableStateOf(
-        WhisperModelCatalog.models.associate { model ->
-            model.id to OfflineModelUiState(isDownloaded = WhisperModelManager.isDownloaded(appContext, model))
-        },
-    )
-        private set
-
     /** Phase 14 of docs/SMART_AI_PLAN.md — Emergency SOS: who
      * [com.shortcutalter.app.nlu.EmergencySosExecutor] calls/messages, and what it sends.
      * Blank/off by default — see [EmergencySettingsStore]'s own doc comment on why this
@@ -161,14 +113,24 @@ class SettingsViewModel(
     var emergencyPermissionsGranted by mutableStateOf(checkEmergencyPermissionsGranted())
         private set
 
-    /** No request-and-result flow exists for this either (special, Settings-only
-     * permission) — just re-checks the live state on demand, e.g. right before rendering. */
-    fun screenshotAccessEnabled(): Boolean = isScreenshotAccessEnabled()
+    /** Settings › Permissions: one row per kind of access (label res id to granted). */
+    var permissionStatus by mutableStateOf(computePermissionStatus())
+        private set
 
-    fun openAccessibilitySettings() = onOpenAccessibilitySettings()
+    fun refreshPermissions() {
+        permissionStatus = computePermissionStatus()
+        emergencyPermissionsGranted = checkEmergencyPermissionsGranted()
+    }
 
-    /** Same shape as [screenshotAccessEnabled]/[openAccessibilitySettings] — "Do Not
-     * Disturb access" for "Set Ringer Mode" instead of the accessibility service. */
+    private fun computePermissionStatus(): List<Pair<Int, Boolean>> =
+        PlatformCapabilities.all.flatMap { it.permissions }.distinct()
+            .filter { com.shortcutalter.app.platform.permissions.PermissionGate.appliesOnThisDevice(it) }
+            .groupBy { com.shortcutalter.app.platform.permissions.PermissionGate.labelRes(it) }
+            .map { (label, perms) -> label to perms.all { permissionGate.isGranted(it) } }
+
+    /** No request-and-result flow exists for this (special, Settings-only permission) —
+     * just re-checks the live state on demand, e.g. right before rendering. "Do Not
+     * Disturb access" for "Set Ringer Mode". */
     fun ringerAccessEnabled(): Boolean = isRingerAccessEnabled()
 
     fun openRingerAccessSettings() = onOpenRingerAccessSettings()
@@ -190,7 +152,7 @@ class SettingsViewModel(
             floatingButtonEnabled = true
             onStartFloatingButton()
         } else {
-            overlayPermissionError = "Shortcut Alter needs the \"Display over other apps\" " +
+            overlayPermissionError = "Wamid needs the \"Display over other apps\" " +
                 "permission for the floating button — turn it on in the screen that just " +
                 "opened, then try again."
         }
@@ -280,88 +242,6 @@ class SettingsViewModel(
         themeMode = mode
     }
 
-    fun chooseSpeechEngine(kind: SpeechEngineKind) {
-        speechEngineStore.engineKind = kind
-        speechEngineKind = kind
-    }
-
-    fun chooseVoskModel(id: String) {
-        speechEngineStore.voskModelId = id
-        voskModelId = id
-    }
-
-    /** No-ops if [model] is already downloading — [VoiceRunActivity] itself checks
-     * [VoskModelManager.isDownloaded] before ever starting a listening session, so a
-     * half-downloaded model is never picked up mid-download. */
-    fun downloadVoskModel(model: VoskModelInfo) {
-        if (voskModelStates[model.id]?.isDownloading == true) return
-        setVoskState(model.id) { it.copy(isDownloading = true, progress = 0f, error = null) }
-        viewModelScope.launch {
-            try {
-                withContext(Dispatchers.IO) {
-                    // Evicts a stale cached Model before download() wipes and rewrites this
-                    // model's files, so VoskModelCache never hands a later session a Model
-                    // instance pointing at data that's since changed underneath it.
-                    VoskModelCache.evict(model.id)
-                    VoskModelManager.download(appContext, model) { progress ->
-                        setVoskState(model.id) { it.copy(progress = progress) }
-                    }
-                }
-                setVoskState(model.id) { it.copy(isDownloading = false, progress = 1f, isDownloaded = true) }
-            } catch (e: Exception) {
-                setVoskState(model.id) {
-                    it.copy(isDownloading = false, progress = 0f, error = e.message ?: "Download failed")
-                }
-            }
-        }
-    }
-
-    fun deleteVoskModel(model: VoskModelInfo) {
-        VoskModelManager.delete(appContext, model)
-        VoskModelCache.evict(model.id)
-        setVoskState(model.id) { it.copy(isDownloaded = false, progress = 0f, error = null) }
-    }
-
-    private fun setVoskState(modelId: String, update: (OfflineModelUiState) -> OfflineModelUiState) {
-        val current = voskModelStates[modelId] ?: OfflineModelUiState(isDownloaded = false)
-        voskModelStates = voskModelStates + (modelId to update(current))
-    }
-
-    fun chooseWhisperModel(id: String) {
-        speechEngineStore.whisperModelId = id
-        whisperModelId = id
-    }
-
-    /** No-ops if [model] is already downloading — same rationale as [downloadVoskModel]. */
-    fun downloadWhisperModel(model: WhisperModelInfo) {
-        if (whisperModelStates[model.id]?.isDownloading == true) return
-        setWhisperState(model.id) { it.copy(isDownloading = true, progress = 0f, error = null) }
-        viewModelScope.launch {
-            try {
-                withContext(Dispatchers.IO) {
-                    WhisperModelManager.download(appContext, model) { progress ->
-                        setWhisperState(model.id) { it.copy(progress = progress) }
-                    }
-                }
-                setWhisperState(model.id) { it.copy(isDownloading = false, progress = 1f, isDownloaded = true) }
-            } catch (e: Exception) {
-                setWhisperState(model.id) {
-                    it.copy(isDownloading = false, progress = 0f, error = e.message ?: "Download failed")
-                }
-            }
-        }
-    }
-
-    fun deleteWhisperModel(model: WhisperModelInfo) {
-        WhisperModelManager.delete(appContext, model)
-        setWhisperState(model.id) { it.copy(isDownloaded = false, progress = 0f, error = null) }
-    }
-
-    private fun setWhisperState(modelId: String, update: (OfflineModelUiState) -> OfflineModelUiState) {
-        val current = whisperModelStates[modelId] ?: OfflineModelUiState(isDownloaded = false)
-        whisperModelStates = whisperModelStates + (modelId to update(current))
-    }
-
     fun changeEmergencyNumber(number: String) {
         emergencySettingsStore.emergencyNumber = number
         emergencyNumber = number
@@ -423,7 +303,6 @@ class SettingsViewModel(
 
     class Factory(
         private val appContext: Context,
-        private val speechEngineStore: SpeechEngineStore,
         private val floatingButtonStore: FloatingButtonStore,
         private val voiceBorderStore: VoiceBorderStore,
         private val shakeTriggerStore: ShakeTriggerStore,
@@ -435,8 +314,6 @@ class SettingsViewModel(
         private val onStopFloatingButton: () -> Unit,
         private val onStartHeadsetButtonService: () -> Unit,
         private val onStopHeadsetButtonService: () -> Unit,
-        private val isScreenshotAccessEnabled: () -> Boolean,
-        private val onOpenAccessibilitySettings: () -> Unit,
         private val isRingerAccessEnabled: () -> Boolean,
         private val onOpenRingerAccessSettings: () -> Unit,
         private val aiSettingsStore: AiSettingsStore,
@@ -449,7 +326,6 @@ class SettingsViewModel(
         override fun <T : ViewModel> create(modelClass: Class<T>): T =
             SettingsViewModel(
                 appContext,
-                speechEngineStore,
                 floatingButtonStore,
                 voiceBorderStore,
                 shakeTriggerStore,
@@ -461,8 +337,6 @@ class SettingsViewModel(
                 onStopFloatingButton,
                 onStartHeadsetButtonService,
                 onStopHeadsetButtonService,
-                isScreenshotAccessEnabled,
-                onOpenAccessibilitySettings,
                 isRingerAccessEnabled,
                 onOpenRingerAccessSettings,
                 aiSettingsStore,

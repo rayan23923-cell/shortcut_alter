@@ -30,6 +30,21 @@ object IraqiIntentCommand {
             return true
         }
 
+        when (val outcome = WamidVoiceIntents.handle(context, match.intent.id)) {
+            is WamidVoiceIntents.Outcome.Say -> {
+                runEphemeralShortcut(
+                    context, "Wamid",
+                    listOf(com.shortcutalter.core.model.ActionStep(id = "1", type = "interaction.show_result", params = mapOf("text" to outcome.text))),
+                )
+                return true
+            }
+            is WamidVoiceIntents.Outcome.Open -> {
+                runCatching { context.startActivity(outcome.intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                return true
+            }
+            null -> Unit
+        }
+
         val steps = IraqiIntentActionMapper.buildSteps(match.intent.id, match.remainder) ?: return false
         runEphemeralShortcut(context, "Iraqi Voice Command", steps)
         return true

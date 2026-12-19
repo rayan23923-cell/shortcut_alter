@@ -1,6 +1,7 @@
 package com.shortcutalter.app
 
 import android.app.Application
+import kotlinx.coroutines.launch
 import android.content.Intent
 import android.content.IntentFilter
 import android.net.wifi.WifiManager
@@ -18,6 +19,17 @@ class ShortcutAlterApp : Application() {
     override fun onCreate() {
         super.onCreate()
         container = AppContainer(this)
+        com.shortcutalter.app.ui.theme.AppFonts.load(this)
+        // "If → do" rules: live listeners for headphones/charger/battery, and the alarms
+        // behind time and prayer rules (re-armed here in case the process was killed).
+        com.shortcutalter.app.automation.AutomationEvents.register(this)
+        if (com.shortcutalter.app.automation.AutomationStore.get(this).rules.value.isNotEmpty()) {
+            com.shortcutalter.app.automation.AutomationScheduler.rescheduleAll(this)
+        }
+        // Warm the store catalog off the main thread so the Store tab opens instantly.
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+            runCatching { com.shortcutalter.app.ui.store.StoreCatalogLoader.load(this@ShortcutAlterApp) }
+        }
 
         // See WifiTriggerReceiver's doc comment: this broadcast can't be declared in the
         // manifest on API 26+, so it's registered dynamically here instead — meaning the
@@ -42,9 +54,12 @@ class ShortcutAlterApp : Application() {
         // receiver, so it doesn't restart itself after this process is killed — if the
         // user had a shortcut assigned to shake, re-launch it here so the trigger
         // survives a process restart the same way the others effectively do.
-        if (container.shakeTriggerStore.get() != null) {
+        if (container.shakeTriggerStore.isActive) {
             container.startShakeService()
         }
+
+        // The lock-screen icons notification doesn't survive a reboot or a force stop.
+        com.shortcutalter.app.lockscreen.LockIconsNotification.refresh(this)
 
         // Same API 26+ implicit-broadcast restriction as Wi-Fi/airplane-mode above —
         // ACTION_USER_PRESENT isn't on the exemption list either, so this is what lets a

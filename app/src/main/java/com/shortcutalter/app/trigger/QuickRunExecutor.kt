@@ -1,8 +1,10 @@
 package com.shortcutalter.app.trigger
 
+import kotlinx.coroutines.flow.first
 import android.app.KeyguardManager
 import android.content.Context
 import com.shortcutalter.app.ShortcutAlterApp
+import com.shortcutalter.app.nlu.ContextualSearchCommand
 import com.shortcutalter.app.nlu.IraqiIntentCommand
 import com.shortcutalter.app.widget.HeadlessUserInteraction
 import com.shortcutalter.core.engine.Value
@@ -37,12 +39,27 @@ object QuickRunExecutor {
         val enabledPacks = VoiceLanguageStore(context).enabledCodes
         val shortcuts = container.repository.shortcuts.value
 
-        val shortcut = QuickRunMatcher.match(query, shortcuts, fuzzySensitivity, enabledPacks) ?: run {
+        // "افتح يوتيوب على الصيصان": an app plus what to find in it goes straight to that
+        // app's search, before fuzzy shortcut matching could grab just the app name.
+        val contextual = ContextualSearchCommand.parse(query)
+        if (contextual != null && contextual.query.isNotBlank() &&
+            ContextualSearchCommand.launch(context, contextual)
+        ) return QuickRunOutcome.SmartHandled
+
+        val store = QuickRunStore(context)
+        val phraseKey = QuickRunStore.phraseKey(query)
+        val usage = runCatching { container.recentRunsStore.runCounts.first() }.getOrDefault(emptyMap())
+        // A phrase said before that ran a shortcut goes straight to it.
+        val learned = store.learnedShortcutId(phraseKey)?.let { id -> shortcuts.firstOrNull { it.id == id } }
+        val shortcut = learned ?: QuickRunMatcher.match(query, shortcuts, fuzzySensitivity, enabledPacks, usage) ?: run {
             if (SmartCommand.tryHandle(context, query)) return QuickRunOutcome.SmartHandled
+            if (contextual != null && ContextualSearchCommand.launch(context, contextual)) return QuickRunOutcome.SmartHandled
             if (IraqiIntentCommand.tryHandle(context, query)) return QuickRunOutcome.SmartHandled
             val aiMatchedName = container.aiCommandFallback.resolve(query, shortcuts.map { it.name })
             shortcuts.firstOrNull { it.name.equals(aiMatchedName, ignoreCase = true) }
         } ?: return QuickRunOutcome.NoMatch
+
+        store.learn(phraseKey, shortcut.id)
 
         val keyguard = context.getSystemService(KeyguardManager::class.java)
         if (keyguard?.isKeyguardLocked == true) {

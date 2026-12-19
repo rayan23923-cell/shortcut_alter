@@ -7,21 +7,59 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
+// The four specialUse foreground services (shake, floating bubble, headset button, sound
+// effects for all apps) live in src/specialFgs. Debug builds always have them; the Play
+// release leaves them out unless built with -Pwamid.specialFgs=true. See docs/PLAY_RELEASE.md.
+val releaseSpecialFgs = (findProperty("wamid.specialFgs") as String?)?.toBoolean() ?: false
+
+// Upload key for the Play release, never committed (the repository is public). Read from
+// Gradle properties or the environment; with none set, the release stays unsigned.
+fun signingValue(name: String): String? =
+    (findProperty("wamid.upload.$name") as String?) ?: System.getenv("WAMID_UPLOAD_" + name.uppercase())
+val uploadStoreFile = signingValue("storeFile")
+
 android {
     namespace = "com.shortcutalter.app"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.shortcutalter.app"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 1
         versionName = "0.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // Fixed key for the CI test APK, so each new test build installs over the previous one
+    // instead of failing as an "invalid package" (CI would otherwise make a new random debug
+    // key every run). Public test key only: the Play release is signed with a separate key.
+    signingConfigs {
+        getByName("debug") {
+            storeFile = file("test-signing.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+        if (uploadStoreFile != null) {
+            create("upload") {
+                storeFile = file(uploadStoreFile)
+                storePassword = signingValue("storePassword")
+                keyAlias = signingValue("keyAlias")
+                keyPassword = signingValue("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
+        debug {
+            buildConfigField("boolean", "SPECIAL_FGS", "true")
+            // Phones only: drops x86 native libraries from the test APK to make it smaller.
+            ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
+        }
         release {
+            buildConfigField("boolean", "SPECIAL_FGS", releaseSpecialFgs.toString())
+            if (uploadStoreFile != null) signingConfig = signingConfigs.getByName("upload")
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
@@ -36,7 +74,20 @@ android {
         compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
     }
 
-    buildFeatures { compose = true }
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
+
+    sourceSets {
+        getByName("debug").manifest.srcFile("src/specialFgs/AndroidManifest.xml")
+        if (releaseSpecialFgs) getByName("release").manifest.srcFile("src/specialFgs/AndroidManifest.xml")
+    }
+
+    testOptions {
+        // Robolectric tests inflate the real widget layouts (GlassWidgetRenderTest).
+        unitTests.isIncludeAndroidResources = true
+    }
 
     packaging {
         resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
@@ -66,27 +117,109 @@ dependencies {
     implementation(libs.coil.compose)
     implementation(libs.zxing.core)
     implementation(libs.mlkit.barcode.scanning)
+    implementation(libs.camerax.camera2)
+    implementation(libs.camerax.lifecycle)
+    implementation(libs.camerax.view)
+    implementation(libs.camerax.mlkit)
     implementation(libs.mlkit.text.recognition)
     implementation(libs.mlkit.translate)
     implementation(libs.mlkit.language.id)
     implementation(libs.androidx.security.crypto)
 
-    // Offline speech recognition (Vosk, see app/.../speech/) — the JNA `@aar` artifact
-    // is spelled out with its exact coordinate string (matching alphacep's own official
-    // demo app) rather than through the version catalog, because the `@aar` packaging
-    // suffix is a Gradle short-hand notation the catalog's plain `module = "g:a"` form
-    // can't express; vosk-android needs its native bindings resolved as an AAR, not the
-    // plain (non-Android) jna jar Gradle would otherwise pick.
-    implementation(libs.vosk.android)
-    implementation("net.java.dev.jna:jna:5.18.1@aar")
-
-    // Second offline speech engine (Whisper, see app/.../speech/WhisperSpeechSession.kt) —
-    // a prebuilt whisper.cpp AAR, arm64-v8a only. Unlike Vosk it has one multilingual model
-    // per size rather than one model per language, so its own catalog/manager are separate
-    // types from VoskModelCatalog/VoskModelManager rather than reusing them.
-    implementation(libs.whisper.android)
 
     testImplementation(kotlin("test"))
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation("org.robolectric:robolectric:4.14.1")
+    testImplementation("androidx.test:core:1.6.1")
+    testImplementation("junit:junit:4.13.2")
     androidTestImplementation(platform(libs.compose.bom))
+}
+
+// Show full assertion messages in CI logs (the widget render test lists every failing design).
+tasks.withType<Test>().configureEach {
+    testLogging {
+        events("failed")
+        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+    }
+}
+
+/**
+ * Arabic fonts in widgets. A launcher inflates widget layouts with a restricted context,
+ * and TextView ignores font resources there, so `android:fontFamily="@font/…"` never
+ * reaches the home screen. Instead, every glass widget layout gets one generated copy per
+ * font in which each TextView that has an id becomes a same-sized ImageView; the renderer
+ * (FontRemoteViews) draws that view's text in the chosen font into a bitmap. Live clocks
+ * (TextClock/Chronometer) stay text. res/raw/widget_text_meta.json lists, per layout,
+ * each converted view's size, weight, line count, default colour and static text.
+ * Generated at build time, so the ~1,300 copies never live in the repo.
+ */
+abstract class WidgetFontVariantsTask : DefaultTask() {
+    @get:InputDirectory
+    abstract val layoutDir: DirectoryProperty
+
+    @get:InputDirectory
+    abstract val fontDir: DirectoryProperty
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun generate() {
+        val out = outputDir.get().asFile.resolve("layout")
+        val raw = outputDir.get().asFile.resolve("raw")
+        out.deleteRecursively()
+        raw.deleteRecursively()
+        out.mkdirs()
+        raw.mkdirs()
+        val fonts = fontDir.get().asFile.listFiles().orEmpty()
+            .map { it.nameWithoutExtension }
+            .filter { it.startsWith("cal_") || it == "amiri_bold" }
+            .sorted()
+        val element = Regex("""<TextView\b([^>]*?)/>""")
+        val attr = Regex("""android:([A-Za-z_]+)="([^"]*)"""")
+        fun esc(v: String) = v.replace("\\", "\\\\").replace("\"", "\\\"")
+        val meta = StringBuilder("{")
+        layoutDir.get().asFile.listFiles().orEmpty()
+            .filter { it.name.matches(Regex("""widget_g(lass)?_.*\.xml""")) }
+            .sortedBy { it.name }
+            .forEach { file ->
+                val xml = file.readText()
+                val entries = mutableListOf<String>()
+                val converted = element.replace(xml) { m ->
+                    val a = attr.findAll(m.groupValues[1]).associate { it.groupValues[1] to it.groupValues[2] }
+                    val id = a["id"]?.substringAfter("/") ?: return@replace m.value
+                    val size = a["textSize"]?.removeSuffix("sp")?.toFloatOrNull()
+                        ?: a["autoSizeMaxTextSize"]?.removeSuffix("sp")?.toFloatOrNull() ?: 14f
+                    val family = a["fontFamily"].orEmpty()
+                    val weight = when {
+                        a["textStyle"]?.contains("bold") == true || family.endsWith("black") -> 700
+                        family.endsWith("medium") -> 500
+                        family.endsWith("light") || family.endsWith("thin") -> 300
+                        else -> 400
+                    }
+                    val color = a["textColor"]?.substringAfter("@color/").orEmpty()
+                    entries += "{\"id\":\"$id\",\"sp\":$size,\"w\":$weight,\"lines\":${a["maxLines"] ?: "1"}," +
+                        "\"color\":\"${esc(color)}\",\"text\":\"${esc(a["text"].orEmpty())}\"}"
+                    val keep = a.filterKeys { it.startsWith("layout_") || it == "id" || it == "visibility" }
+                    val body = keep.entries.joinToString("") { "\n        android:${it.key}=\"${it.value}\"" }
+                    "<ImageView$body\n        android:scaleType=\"centerInside\"\n        android:importantForAccessibility=\"yes\" />"
+                }
+                if (meta.length > 1) meta.append(",")
+                meta.append("\"${file.nameWithoutExtension}\":[${entries.joinToString(",")}]")
+                for (font in fonts) out.resolve("${file.nameWithoutExtension}__$font.xml").writeText(converted)
+            }
+        meta.append("}")
+        raw.resolve("widget_text_meta.json").writeText(meta.toString())
+    }
+}
+
+val widgetFontVariants = tasks.register<WidgetFontVariantsTask>("widgetFontVariants") {
+    layoutDir.set(layout.projectDirectory.dir("src/main/res/layout"))
+    fontDir.set(layout.projectDirectory.dir("src/main/res/font"))
+}
+
+androidComponents {
+    onVariants { variant ->
+        variant.sources.res?.addGeneratedSourceDirectory(widgetFontVariants, WidgetFontVariantsTask::outputDir)
+    }
 }
