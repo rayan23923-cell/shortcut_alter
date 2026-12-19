@@ -21,6 +21,10 @@ class ChargerReceiver : BroadcastReceiver() {
         // Glass battery widgets show charging state — refresh them on every plug/unplug,
         // whether or not a shortcut is assigned to this event.
         GlassWidgets.refreshSystem(context)
+        when (intent.action) {
+            Intent.ACTION_POWER_CONNECTED -> com.shortcutalter.app.automation.AutomationEvents.fire(context, com.shortcutalter.core.automation.AutoTrigger.ChargerIn)
+            Intent.ACTION_POWER_DISCONNECTED -> com.shortcutalter.app.automation.AutomationEvents.fire(context, com.shortcutalter.core.automation.AutoTrigger.ChargerOut)
+        }
         val store = ChargerEventStore(context)
         val shortcutId = when (intent.action) {
             Intent.ACTION_POWER_CONNECTED -> store.connectedShortcutId()

@@ -7,6 +7,17 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
+// The four specialUse foreground services (shake, floating bubble, headset button, sound
+// effects for all apps) live in src/specialFgs. Debug builds always have them; the Play
+// release leaves them out unless built with -Pwamid.specialFgs=true. See docs/PLAY_RELEASE.md.
+val releaseSpecialFgs = (findProperty("wamid.specialFgs") as String?)?.toBoolean() ?: false
+
+// Upload key for the Play release, never committed (the repository is public). Read from
+// Gradle properties or the environment; with none set, the release stays unsigned.
+fun signingValue(name: String): String? =
+    (findProperty("wamid.upload.$name") as String?) ?: System.getenv("WAMID_UPLOAD_" + name.uppercase())
+val uploadStoreFile = signingValue("storeFile")
+
 android {
     namespace = "com.shortcutalter.app"
     compileSdk = 36
@@ -30,14 +41,25 @@ android {
             keyAlias = "androiddebugkey"
             keyPassword = "android"
         }
+        if (uploadStoreFile != null) {
+            create("upload") {
+                storeFile = file(uploadStoreFile)
+                storePassword = signingValue("storePassword")
+                keyAlias = signingValue("keyAlias")
+                keyPassword = signingValue("keyPassword")
+            }
+        }
     }
 
     buildTypes {
         debug {
+            buildConfigField("boolean", "SPECIAL_FGS", "true")
             // Phones only: drops x86 native libraries from the test APK to make it smaller.
             ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
         }
         release {
+            buildConfigField("boolean", "SPECIAL_FGS", releaseSpecialFgs.toString())
+            if (uploadStoreFile != null) signingConfig = signingConfigs.getByName("upload")
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
@@ -52,7 +74,15 @@ android {
         compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
     }
 
-    buildFeatures { compose = true }
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
+
+    sourceSets {
+        getByName("debug").manifest.srcFile("src/specialFgs/AndroidManifest.xml")
+        if (releaseSpecialFgs) getByName("release").manifest.srcFile("src/specialFgs/AndroidManifest.xml")
+    }
 
     testOptions {
         // Robolectric tests inflate the real widget layouts (GlassWidgetRenderTest).

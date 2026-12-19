@@ -811,8 +811,7 @@
     <string name="location_off_error">خدمة الموقع مطفأة. شغّل الموقع (GPS) ثم أعد التشغيل.</string>
     <string name="location_timeout_error">تعذّر تحديد موقعك. جرّب مكاناً مكشوفاً أو شغّل الواي فاي ثم أعد المحاولة.</string>
     <string name="settings_permissions_title">الأذونات</string>
-    <string name="settings_permissions_desc">امنح ما تحتاجه الاختصارات مرة واحدة حتى تعمل بدون توقف</string>
-    <string name="settings_permissions_grant_all">منح الكل</string>
+    <string name="settings_permissions_desc">ما تستطيع اختصاراتك استخدامه. يُطلب كل إذن مع شرح قصير أول مرة يحتاجه اختصار</string>
     <string name="settings_permission_granted">مسموح</string>
     <string name="settings_permission_missing">غير مسموح</string>
     <string name="app_picker_search">ابحث عن تطبيق</string>
@@ -1130,4 +1129,7 @@
     <string name="predict_clear_action">مسح</string>
     <string name="lock_icons_hidden_hint">ما تظهر على شاشة القفل؟ اسمح لإشعارات وميض تظهر على القفل. بعض الهواتف (أوبو، ريلمي، شاومي) بيها مفتاح لإشعارات شاشة القفل لكل تطبيق.</string>
     <string name="lock_icons_open_settings">إعدادات الإشعار</string>
+    <string name="screenshot_thumb_description">معاينة لقطة الشاشة. اضغط مطولًا واسحبها إلى تطبيق آخر.</string>
+    <string name="screenshot_thumb_share">مشاركة لقطة الشاشة</string>
+    <string name="screenshot_thumb_close">إغلاق</string>
 </resources>

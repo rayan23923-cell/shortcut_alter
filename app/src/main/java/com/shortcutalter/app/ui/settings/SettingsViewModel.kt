@@ -122,11 +122,6 @@ class SettingsViewModel(
         emergencyPermissionsGranted = checkEmergencyPermissionsGranted()
     }
 
-    fun grantAllPermissions() = viewModelScope.launch {
-        runCatching { permissionGate.ensureAll() }
-        refreshPermissions()
-    }
-
     private fun computePermissionStatus(): List<Pair<Int, Boolean>> =
         PlatformCapabilities.all.flatMap { it.permissions }.distinct()
             .filter { com.shortcutalter.app.platform.permissions.PermissionGate.appliesOnThisDevice(it) }

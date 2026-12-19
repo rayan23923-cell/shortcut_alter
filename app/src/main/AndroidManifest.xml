@@ -87,7 +87,6 @@
         a shortcut assigned to it. See ShakeDetectorService's doc comment.
     -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" /> <!-- trigger.shake -->
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" /> <!-- trigger.shake -->
 
     <!--
         Phase 5 (docs/SMART_AI_PLAN.md): the floating button's press-to-start/press-to-stop
@@ -109,6 +108,10 @@
         SettingsViewModel.setFloatingButtonEnabled / AppContainer.ensureOverlayPermission).
     -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" /> <!-- trigger.floating_button -->
+    <!-- Lists Wamid under Settings > Do Not Disturb access, so an automation such as
+         "prayer time → silent" can switch the ringer. A normal (install-time) permission;
+         the user still turns the access on themselves. -->
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" /> <!-- automation.ringer -->
 
     <uses-feature android:name="android.hardware.camera.flash" android:required="false" />
     <uses-feature android:name="android.hardware.nfc" android:required="false" />
@@ -139,6 +142,11 @@
         <!-- The glass clock widget opens the user's alarm app on tap (if there is one). -->
         <intent>
             <action android:name="android.intent.action.SHOW_ALARMS" />
+        </intent>
+        <!-- Screenshot preview's drag dock lists apps that take a shared image. -->
+        <intent>
+            <action android:name="android.intent.action.SEND" />
+            <data android:mimeType="image/*" />
         </intent>
     </queries>
 
@@ -514,17 +522,6 @@
             android:name=".audio.SoundFxActivity"
             android:exported="false"
             android:theme="@style/Theme.ShortcutAlter" />
-        <!-- Sound effects for other apps' audio, only while the user switches it on (a
-             notification with a stop button stays up). No named type fits holding audio
-             effects on other apps' sessions, so specialUse; needs a Play Console declaration. -->
-        <service
-            android:name=".audio.SoundFxService"
-            android:exported="false"
-            android:foregroundServiceType="specialUse">
-            <property
-                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Keeps the user's equalizer, bass boost and loudness effects applied to audio from other apps while the user has turned this on" />
-        </service>
         <activity
             android:name=".platform.permissions.PermissionRequestActivity"
             android:exported="false"
@@ -579,6 +576,8 @@
         <!-- Phase 3: the time trigger (see docs/ROADMAP.md's Automations section and
              trigger/TimeTriggerScheduler's doc comment for why the alarm is inexact). -->
         <receiver android:name=".trigger.TimeTriggerReceiver" android:exported="false" />
+        <!-- Time and prayer automations, and putting the ringer back afterwards. -->
+        <receiver android:name=".automation.AutomationAlarmReceiver" android:exported="false" />
 
         <receiver android:name=".trigger.BootReceiver" android:exported="false">
             <intent-filter>
@@ -638,20 +637,6 @@
             </intent-filter>
         </receiver>
 
-        <!-- Phase 12: the shake trigger's always-on accelerometer listener (see
-             ShakeDetectorService's doc comment for why this has to be a foreground
-             service rather than a manifest-registered receiver). "specialUse" is the
-             API 34+ catch-all foreground-service type for cases (like gesture detection)
-             none of the named types (location, mediaPlayback, etc.) fit — the required
-             PROPERTY_SPECIAL_USE_FGS_SUBTYPE below is exactly this explanation. -->
-        <service
-            android:name=".trigger.ShakeDetectorService"
-            android:exported="false"
-            android:foregroundServiceType="specialUse">
-            <property
-                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Listens to the accelerometer to run a user-assigned shortcut on a shake gesture" />
-        </service>
 
         <!-- Quick Run: the "type or say a shortcut's name" notification (see
              QuickRunNotification). Only ever reached via an explicit PendingIntent
@@ -708,17 +693,6 @@
             android:excludeFromRecents="true"
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
-        <!-- Phase 13: the draggable floating bubble itself (see FloatingButtonService's
-             doc comment). specialUse because, like ShakeDetectorService, none of the named
-             foreground-service types fit "shows a persistent overlay view". -->
-        <service
-            android:name=".widget.FloatingButtonService"
-            android:exported="false"
-            android:foregroundServiceType="specialUse">
-            <property
-                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Shows a draggable floating bubble to run a shortcut by typing or saying its name" />
-        </service>
 
         <!-- Phase 5: the floating button's press-to-start/press-to-stop voice note (see
              VoiceNoteRecordingService's doc comment). -->
@@ -727,18 +701,6 @@
             android:exported="false"
             android:foregroundServiceType="microphone" />
 
-        <!-- Long-press-the-headset-button voice trigger (see HeadsetButtonService's doc
-             comment) — specialUse for the same reason as FloatingButtonService/
-             ShakeDetectorService: it holds a MediaSession purely to catch a hardware key
-             event, it never actually plays media, so "mediaPlayback" would misdescribe it. -->
-        <service
-            android:name=".trigger.HeadsetButtonService"
-            android:exported="false"
-            android:foregroundServiceType="specialUse">
-            <property
-                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Holds a media session to catch a long-press of the headset button and run a shortcut by voice" />
-        </service>
 
         <!-- The notification trigger (see NotificationTriggerService's doc comment) —
              exported="true" + BIND_NOTIFICATION_LISTENER_SERVICE is the standard,

@@ -158,8 +158,8 @@ private fun SoundFxScreen(onBack: () -> Unit) {
                     VolumeRow()
                 }
             }
-            // All apps
-            GlassCard(Modifier.fillMaxWidth()) {
+            // All apps (needs the specialUse service, which a Play build can leave out)
+            if (com.shortcutalter.app.ReleaseFeatures.SPECIAL_FGS) GlassCard(Modifier.fillMaxWidth()) {
                 Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(stringResource(R.string.fx_all_apps), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
