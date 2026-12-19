@@ -60,8 +60,9 @@ object WamidCollection {
     private val bases = listOf(
         "https://cdn.jsdelivr.net/gh/$REPO@main/wallpapers/",
         "https://raw.githubusercontent.com/$REPO/main/wallpapers/",
-        // Until the redesign branch is merged into main, the collection lives there.
+        // Until these branches are merged into main, the collection lives on them.
         "https://raw.githubusercontent.com/$REPO/claude/glass-redesign/wallpapers/",
+        "https://raw.githubusercontent.com/$REPO/claude/project-thread-a78ugs/wallpapers/",
     )
     private const val CACHE_MS = 12 * 60 * 60 * 1000L
 
@@ -112,8 +113,9 @@ object PictureOfTheDay {
     suspend fun recent(context: Context, days: Int = 14): List<OnlineWallpaper> = withContext(Dispatchers.IO) {
         val dir = File(context.cacheDir, "wallpapers/potd").apply { mkdirs() }
         val today = LocalDate.now()
-        coroutineScope {
-            (0 until days).map { back ->
+        // A few days at a time: Wikimedia rate-limits clients that fire many requests at once.
+        (0 until days).chunked(3).flatMap { batch -> coroutineScope {
+            batch.map { back ->
                 async {
                     val date = today.minusDays(back.toLong())
                     val file = File(dir, date.toString() + ".json")
@@ -123,8 +125,8 @@ object PictureOfTheDay {
                     }
                     body?.let { runCatching { parse(it, date) }.getOrNull() }
                 }
-            }.awaitAll().filterNotNull()
-        }
+            }.awaitAll()
+        } }.filterNotNull()
     }
 
     private fun fetch(date: LocalDate): String? {
@@ -139,7 +141,9 @@ object PictureOfTheDay {
         val full = image.optJSONObject("image") ?: return null
         val fullUrl = full.optString("source")
         if (thumb.isEmpty() || fullUrl.isEmpty()) return null
-        if (!fullUrl.endsWith(".jpg", true) && !fullUrl.endsWith(".jpeg", true) && !fullUrl.endsWith(".png", true)) return null
+        // The feed adds "?utm_source=..." to its links, so look at the path only.
+        val path = fullUrl.substringBefore('?')
+        if (!path.endsWith(".jpg", true) && !path.endsWith(".jpeg", true) && !path.endsWith(".png", true)) return null
         val width = full.optInt("width")
         // Wikimedia serves fixed thumbnail steps; 1920 px is plenty for a phone and far
         // lighter than the original, which can be tens of megabytes.
