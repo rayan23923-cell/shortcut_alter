@@ -13,6 +13,10 @@ import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.layout.layoutId
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -22,7 +26,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -68,6 +71,9 @@ private object Routes {
     const val SETTINGS = "settings"
     const val VOICE_COMMANDS_CATALOG = "voice_commands_catalog"
     const val AUTOMATIONS = "automations"
+
+    /** One nav destination that hosts all bottom tabs (see [TabsHost]). */
+    const val TABS = "tabs"
     fun editor(id: String) = "editor/$id"
     fun picker(id: String) = "editor/$id/picker"
     fun detail(id: String) = "detail/$id"
@@ -118,11 +124,21 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
 
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
+    // The bottom tabs are not separate nav destinations: switching tabs only changes this
+    // value, and each visited tab stays composed (see TabsHost), so going back to a tab
+    // doesn't rebuild its whole screen (widget previews, store grid, shortcut list).
+    var selectedTab by rememberSaveable { mutableStateOf(Routes.HOME) }
+    val selectTab: (String) -> Unit = { route ->
+        selectedTab = route
+        if (navController.currentBackStackEntry?.destination?.route != Routes.TABS) {
+            navController.popBackStack(Routes.TABS, inclusive = false)
+        }
+    }
 
     Scaffold(
         containerColor = Color.Transparent,
         bottomBar = {
-            if (currentRoute in Routes.topLevel) {
+            if (currentRoute == Routes.TABS) {
                 GlassNavBar(
                     items = listOf(
                         GlassNavItem(Routes.HOME, Icons.Default.Home, stringResource(R.string.nav_home)),
@@ -132,38 +148,26 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
                         GlassNavItem(Routes.WALLPAPERS, Icons.Default.Wallpaper, stringResource(R.string.nav_wallpapers)),
                         GlassNavItem(Routes.MORE, Icons.Default.MoreHoriz, stringResource(R.string.nav_more)),
                     ),
-                    selectedRoute = currentRoute,
-                    onSelect = { navController.navigateTopLevel(it) },
+                    selectedRoute = selectedTab,
+                    onSelect = selectTab,
                 )
             }
         },
     ) { bottomPadding ->
-        val startDestination = remember { if (container.onboardingStore.completed) Routes.HOME else Routes.ONBOARDING }
+        val startDestination = remember { if (container.onboardingStore.completed) Routes.TABS else Routes.ONBOARDING }
         androidx.compose.runtime.LaunchedEffect(openTab) {
             if (openTab != null && openTab in Routes.topLevel && container.onboardingStore.completed) {
-                navController.navigateTopLevel(openTab)
+                selectTab(openTab)
             }
         }
         NavHost(
             navController,
             startDestination = startDestination,
             modifier = Modifier.padding(bottomPadding).consumeWindowInsets(bottomPadding),
-            // The default 700 ms cross-fade made every tab switch feel slow; tabs now swap
-            // at once and drill-in screens use a short fade.
-            enterTransition = {
-                if (targetState.destination.route in Routes.topLevel && initialState.destination.route in Routes.topLevel) {
-                    androidx.compose.animation.EnterTransition.None
-                } else {
-                    androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(160))
-                }
-            },
-            exitTransition = {
-                if (targetState.destination.route in Routes.topLevel && initialState.destination.route in Routes.topLevel) {
-                    androidx.compose.animation.ExitTransition.None
-                } else {
-                    androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(120))
-                }
-            },
+            // Tab switches don't go through the NavHost at all; drill-in screens use a
+            // short fade instead of the default 700 ms one.
+            enterTransition = { androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(160)) },
+            exitTransition = { androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(120)) },
             popEnterTransition = { androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(160)) },
             popExitTransition = { androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(120)) },
         ) {
@@ -171,69 +175,79 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
                 OnboardingScreen(
                     onStart = {
                         container.onboardingStore.completed = true
-                        navController.navigate(Routes.HOME) { popUpTo(Routes.ONBOARDING) { inclusive = true } }
+                        selectedTab = Routes.HOME
+                        navController.navigate(Routes.TABS) { popUpTo(Routes.ONBOARDING) { inclusive = true } }
                     },
                 )
             }
 
-            composable(Routes.HOME) {
-                HomeScreen(
-                    viewModel = libraryViewModel,
-                    onOpenVoice = { context.startActivity(Intent(context, VoiceRunActivity::class.java)) },
-                    onSeeAllShortcuts = { navController.navigateTopLevel(Routes.LIBRARY) },
-                    onOpenGlassWidgets = { navController.navigateTopLevel(Routes.GLASS_WIDGETS) },
-                    onOpenDetail = { id -> navController.navigate(Routes.detail(id)) },
-                    onOpenAutomations = { navController.navigate(Routes.AUTOMATIONS) },
-                )
-            }
+            composable(Routes.TABS) {
+                TabsHost(
+                    selected = selectedTab,
+                    onBackToHome = { selectedTab = Routes.HOME },
+                ) { tab ->
+                    when (tab) {
+                        Routes.HOME -> {
+                            HomeScreen(
+                                viewModel = libraryViewModel,
+                                onOpenVoice = { context.startActivity(Intent(context, VoiceRunActivity::class.java)) },
+                                onSeeAllShortcuts = { selectTab(Routes.LIBRARY) },
+                                onOpenGlassWidgets = { selectTab(Routes.GLASS_WIDGETS) },
+                                onOpenDetail = { id -> navController.navigate(Routes.detail(id)) },
+                                onOpenAutomations = { navController.navigate(Routes.AUTOMATIONS) },
+                            )
+                        }
 
-            composable(Routes.LIBRARY) {
-                LibraryScreen(
-                    viewModel = libraryViewModel,
-                    onCreate = { blank ->
-                        // Not yet saved; the editor persists it on first Save.
-                        navController.navigate(Routes.editor(blank.id))
-                    },
-                    onCreateWithAi = { draft ->
-                        // Also not yet saved — same shape as onCreate, but the editor
-                        // route needs the generated actions too, not just a fresh id.
-                        container.pendingAiDraft = draft
-                        navController.navigate(Routes.editor(draft.id))
-                    },
-                    onEdit = { id -> navController.navigate(Routes.editor(id)) },
-                    onOpenDetail = { id -> navController.navigate(Routes.detail(id)) },
-                    onOpenWidgets = { navController.navigate(Routes.WIDGETS) },
-                    onOpenMessages = { navController.navigate(Routes.MESSAGES) },
-                    onOpenSettings = { navController.navigate(Routes.SETTINGS) },
-                )
-            }
+                        Routes.LIBRARY -> {
+                            LibraryScreen(
+                                viewModel = libraryViewModel,
+                                onCreate = { blank ->
+                                    // Not yet saved; the editor persists it on first Save.
+                                    navController.navigate(Routes.editor(blank.id))
+                                },
+                                onCreateWithAi = { draft ->
+                                    // Also not yet saved — same shape as onCreate, but the editor
+                                    // route needs the generated actions too, not just a fresh id.
+                                    container.pendingAiDraft = draft
+                                    navController.navigate(Routes.editor(draft.id))
+                                },
+                                onEdit = { id -> navController.navigate(Routes.editor(id)) },
+                                onOpenDetail = { id -> navController.navigate(Routes.detail(id)) },
+                                onOpenWidgets = { navController.navigate(Routes.WIDGETS) },
+                                onOpenMessages = { navController.navigate(Routes.MESSAGES) },
+                                onOpenSettings = { navController.navigate(Routes.SETTINGS) },
+                            )
+                        }
 
-            composable(Routes.STORE) {
-                StoreScreen(
-                    repository = container.repository,
-                    registry = container.actionRegistry,
-                    onOpenEditor = { id -> navController.navigate(Routes.editor(id)) },
-                )
-            }
-            composable(Routes.GLASS_WIDGETS) {
-                GlassWidgetGalleryScreen()
-            }
-            composable(Routes.WALLPAPERS) {
-                com.shortcutalter.app.ui.wallpapers.WallpapersScreen()
+                        Routes.STORE -> {
+                            StoreScreen(
+                                repository = container.repository,
+                                registry = container.actionRegistry,
+                                onOpenEditor = { id -> navController.navigate(Routes.editor(id)) },
+                            )
+                        }
+                        Routes.GLASS_WIDGETS -> {
+                            GlassWidgetGalleryScreen()
+                        }
+                        Routes.WALLPAPERS -> {
+                            com.shortcutalter.app.ui.wallpapers.WallpapersScreen()
+                        }
+
+                        Routes.MORE -> {
+                            MoreScreen(
+                                onOpenAutomations = { navController.navigate(Routes.AUTOMATIONS) },
+                                onOpenGlassWidgets = { selectTab(Routes.GLASS_WIDGETS) },
+                                onOpenWidgets = { navController.navigate(Routes.WIDGETS) },
+                                onOpenMessages = { navController.navigate(Routes.MESSAGES) },
+                                onOpenSettings = { navController.navigate(Routes.SETTINGS) },
+                            )
+                        }
+                    }
+                }
             }
 
             composable(Routes.AUTOMATIONS) {
                 com.shortcutalter.app.ui.automation.AutomationsScreen(onBack = { navController.popBackStack() })
-            }
-
-            composable(Routes.MORE) {
-                MoreScreen(
-                    onOpenAutomations = { navController.navigate(Routes.AUTOMATIONS) },
-                    onOpenGlassWidgets = { navController.navigateTopLevel(Routes.GLASS_WIDGETS) },
-                    onOpenWidgets = { navController.navigate(Routes.WIDGETS) },
-                    onOpenMessages = { navController.navigate(Routes.MESSAGES) },
-                    onOpenSettings = { navController.navigate(Routes.SETTINGS) },
-                )
             }
 
             composable(Routes.MESSAGES) {
@@ -351,12 +365,32 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
     }
 }
 
-/** Standard bottom-nav navigation: single back-stack entry per tab, state preserved
- * when switching away and back, never stacking duplicate tab entries on repeat taps. */
-private fun NavHostController.navigateTopLevel(route: String) {
-    navigate(route) {
-        popUpTo(graph.findStartDestination().id) { saveState = true }
-        launchSingleTop = true
-        restoreState = true
+/**
+ * Hosts the bottom tabs inside one nav destination. A tab is composed the first time it's
+ * opened and then stays composed while you switch between tabs; only the selected one is
+ * measured, placed and drawn, so hidden tabs cost nothing per frame but come back
+ * instantly with their scroll position, loaded images and widget previews intact.
+ * Coming back from a drill-in screen recomposes only the selected tab; the others are
+ * rebuilt the next time they're opened.
+ */
+@Composable
+private fun TabsHost(selected: String, onBackToHome: () -> Unit, content: @Composable (String) -> Unit) {
+    val visited = remember { mutableStateListOf<String>() }
+    if (selected !in visited) visited.add(selected)
+    androidx.activity.compose.BackHandler(enabled = selected != Routes.HOME, onBack = onBackToHome)
+    val stateHolder = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
+    androidx.compose.ui.layout.Layout(
+        content = {
+            visited.forEach { tab ->
+                androidx.compose.runtime.key(tab) {
+                    stateHolder.SaveableStateProvider(tab) {
+                        androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.layoutId(tab)) { content(tab) }
+                    }
+                }
+            }
+        },
+    ) { measurables, constraints ->
+        val placeable = measurables.firstOrNull { it.layoutId == selected }?.measure(constraints)
+        layout(constraints.maxWidth, constraints.maxHeight) { placeable?.place(0, 0) }
     }
 }
