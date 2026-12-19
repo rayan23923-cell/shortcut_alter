@@ -1128,4 +1128,6 @@
     <string name="predict_clear_title">العبارات المحفوظة</string>
     <string name="predict_clear_desc">%1$d محفوظة</string>
     <string name="predict_clear_action">مسح</string>
+    <string name="lock_icons_hidden_hint">ما تظهر على شاشة القفل؟ اسمح لإشعارات وميض تظهر على القفل. بعض الهواتف (أوبو، ريلمي، شاومي) بيها مفتاح لإشعارات شاشة القفل لكل تطبيق.</string>
+    <string name="lock_icons_open_settings">إعدادات الإشعار</string>
 </resources>

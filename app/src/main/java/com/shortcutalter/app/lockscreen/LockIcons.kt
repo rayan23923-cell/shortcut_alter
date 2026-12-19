@@ -74,7 +74,11 @@ class LockIconsStore(context: Context) {
  * ask for an unlock first, which is Android's rule for opening apps from there.
  */
 object LockIconsNotification {
-    private const val CHANNEL_ID = "lock_icons"
+    // Android hides silent (low-importance) notifications from the lock screen by default,
+    // so this channel is default importance with no sound or vibration. A channel keeps the
+    // importance it was created with, hence a new id; the old channel is deleted.
+    private const val CHANNEL_ID = "lock_icons_v2"
+    private const val OLD_CHANNEL_ID = "lock_icons"
     private const val NOTIFICATION_ID = 4831
     private val ids = intArrayOf(R.id.lock_icon_0, R.id.lock_icon_1, R.id.lock_icon_2, R.id.lock_icon_3, R.id.lock_icon_4, R.id.lock_icon_5)
 
@@ -82,6 +86,16 @@ object LockIconsNotification {
         val store = LockIconsStore(context)
         if (store.enabled) post(context, store.slots) else cancel(context)
     }
+
+    /** The system page for this notification's channel, where "show on lock screen" lives. */
+    fun channelSettingsIntent(context: Context): Intent =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            Intent(android.provider.Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+                .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, context.packageName)
+                .putExtra(android.provider.Settings.EXTRA_CHANNEL_ID, CHANNEL_ID)
+        } else {
+            Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:" + context.packageName))
+        }
 
     fun cancel(context: Context) {
         NotificationManagerCompat.from(context).cancel(NOTIFICATION_ID)
@@ -93,11 +107,16 @@ object LockIconsNotification {
         val manager = NotificationManagerCompat.from(app)
         if (!manager.areNotificationsEnabled()) return false
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel(CHANNEL_ID, app.getString(R.string.lock_icons_channel), NotificationManager.IMPORTANCE_LOW).apply {
+            val channel = NotificationChannel(CHANNEL_ID, app.getString(R.string.lock_icons_channel), NotificationManager.IMPORTANCE_DEFAULT).apply {
                 lockscreenVisibility = Notification.VISIBILITY_PUBLIC
                 setShowBadge(false)
+                setSound(null, null)
+                enableVibration(false)
+                enableLights(false)
             }
-            app.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+            val nm = app.getSystemService(NotificationManager::class.java)
+            nm.deleteNotificationChannel(OLD_CHANNEL_ID)
+            nm.createNotificationChannel(channel)
         }
         val style = ThemeApplier.activeIconStyle(app) ?: DEFAULT_STYLE
         val views = RemoteViews(app.packageName, R.layout.notif_lock_icons)
@@ -116,11 +135,10 @@ object LockIconsNotification {
             .setCustomContentView(views)
             .setCustomBigContentView(views)
             .setOngoing(true)
-            .setSilent(true)
+            .setOnlyAlertOnce(true)
             .setShowWhen(false)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-            .setPriority(NotificationCompat.PRIORITY_LOW)
-            .setCategory(NotificationCompat.CATEGORY_STATUS)
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .build()
         return runCatching { manager.notify(NOTIFICATION_ID, notification) }.isSuccess
     }

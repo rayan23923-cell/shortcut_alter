@@ -1170,4 +1170,6 @@
     <string name="predict_clear_title">Remembered phrases</string>
     <string name="predict_clear_desc">%1$d saved</string>
     <string name="predict_clear_action">Clear</string>
+    <string name="lock_icons_hidden_hint">Not showing on the lock screen? Allow Wamid\'s notifications on the lock screen. Some phones (Oppo, Realme, Xiaomi) also have a per-app lock screen notifications switch.</string>
+    <string name="lock_icons_open_settings">Notification settings</string>
 </resources>

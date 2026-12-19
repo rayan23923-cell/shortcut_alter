@@ -583,6 +583,12 @@ private fun LockIconsCard() {
                 }
             }
             Text(stringResource(R.string.lock_icons_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (enabled) {
+                Text(stringResource(R.string.lock_icons_hidden_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                OutlinedButton(onClick = {
+                    runCatching { context.startActivity(LockIconsNotification.channelSettingsIntent(context).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                }) { Text(stringResource(R.string.lock_icons_open_settings)) }
+            }
         }
     }
 
