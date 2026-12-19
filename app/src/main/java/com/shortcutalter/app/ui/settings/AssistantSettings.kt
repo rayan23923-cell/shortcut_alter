@@ -57,18 +57,20 @@ fun AssistantSettingsGroups() {
             stringResource(if (isAssistant) R.string.assistant_default_on else R.string.assistant_default_desc),
             onClick = { openAssistantSettings(context) },
         )
-        HairlineDivider()
-        SettingsRow(
-            Icons.Default.ScreenRotation, Color(0xFF7E9F86),
-            stringResource(R.string.assistant_shake_title), stringResource(R.string.assistant_shake_desc),
-            trailing = {
-                Switch(checked = shakeOpens, onCheckedChange = { on ->
-                    container.shakeTriggerStore.opensAssistant = on
-                    shakeOpens = on
-                    if (container.shakeTriggerStore.isActive) container.startShakeService() else container.stopShakeService()
-                })
-            },
-        )
+        if (com.shortcutalter.app.ReleaseFeatures.SPECIAL_FGS) {
+            HairlineDivider()
+            SettingsRow(
+                Icons.Default.ScreenRotation, Color(0xFF7E9F86),
+                stringResource(R.string.assistant_shake_title), stringResource(R.string.assistant_shake_desc),
+                trailing = {
+                    Switch(checked = shakeOpens, onCheckedChange = { on ->
+                        container.shakeTriggerStore.opensAssistant = on
+                        shakeOpens = on
+                        if (container.shakeTriggerStore.isActive) container.startShakeService() else container.stopShakeService()
+                    })
+                },
+            )
+        }
         HairlineDivider()
         SettingsRow(
             Icons.Default.TouchApp, Color(0xFFB98A6E),
