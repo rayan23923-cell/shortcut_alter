@@ -56,8 +56,9 @@ object WallpaperSetter {
     /** Downloads and decodes [wallpaper] at about screen size, or null if it failed. */
     suspend fun download(context: Context, wallpaper: OnlineWallpaper): Bitmap? = withContext(Dispatchers.IO) {
         val (w, h) = screenSize(context)
+        // Same cache as the preview, so the image shown is the one that gets set.
         listOfNotNull(wallpaper.sizedUrl, wallpaper.imageUrl).firstNotNullOfOrNull { url ->
-            Http.get(url, 30_000)?.let { decodeSampled(it, w, h) }
+            ThumbLoader.load(context, url, maxOf(w, h))
         }
     }
 
