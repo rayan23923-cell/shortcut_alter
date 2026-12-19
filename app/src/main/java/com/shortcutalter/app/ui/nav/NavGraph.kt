@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
@@ -377,20 +378,44 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
 private fun TabsHost(selected: String, onBackToHome: () -> Unit, content: @Composable (String) -> Unit) {
     val visited = remember { mutableStateListOf<String>() }
     if (selected !in visited) visited.add(selected)
+    // Tabs whose screen has been composed. A newly opened tab shows nothing for one frame
+    // (the tap and the tab bar respond at once), then builds and fades in, so the build
+    // happens under the fade instead of as a frozen tap.
+    val ready = remember { mutableStateListOf<String>() }
+    val alpha = remember { androidx.compose.animation.core.Animatable(0f) }
+    var fadingTab by remember { mutableStateOf<String?>(null) }
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val lift = with(density) { 10.dp.toPx() }
+    androidx.compose.runtime.LaunchedEffect(selected) {
+        alpha.snapTo(0f)
+        fadingTab = selected
+        if (selected !in ready) {
+            androidx.compose.runtime.withFrameNanos { }
+            ready.add(selected)
+            androidx.compose.runtime.withFrameNanos { }
+        }
+        alpha.animateTo(1f, androidx.compose.animation.core.tween(200, easing = androidx.compose.animation.core.FastOutSlowInEasing))
+    }
     androidx.activity.compose.BackHandler(enabled = selected != Routes.HOME, onBack = onBackToHome)
     val stateHolder = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
     androidx.compose.ui.layout.Layout(
         content = {
             visited.forEach { tab ->
                 androidx.compose.runtime.key(tab) {
-                    stateHolder.SaveableStateProvider(tab) {
-                        androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.layoutId(tab)) { content(tab) }
+                    androidx.compose.foundation.layout.Box(Modifier.layoutId(tab)) {
+                        if (tab in ready) stateHolder.SaveableStateProvider(tab) { content(tab) }
                     }
                 }
             }
         },
     ) { measurables, constraints ->
         val placeable = measurables.firstOrNull { it.layoutId == selected }?.measure(constraints)
-        layout(constraints.maxWidth, constraints.maxHeight) { placeable?.place(0, 0) }
+        layout(constraints.maxWidth, constraints.maxHeight) {
+            placeable?.placeWithLayer(0, 0) {
+                val a = if (fadingTab == selected) alpha.value else 0f
+                this.alpha = a
+                translationY = (1f - a) * lift
+            }
+        }
     }
 }
