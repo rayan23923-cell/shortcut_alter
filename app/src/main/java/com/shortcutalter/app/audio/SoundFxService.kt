@@ -106,6 +106,7 @@ class SoundFxService : Service() {
             private set
 
         fun start(context: Context) {
+            if (!com.shortcutalter.app.ReleaseFeatures.SPECIAL_FGS) return // service left out of this build
             runCatching { ContextCompat.startForegroundService(context, Intent(context, SoundFxService::class.java)) }
         }
 

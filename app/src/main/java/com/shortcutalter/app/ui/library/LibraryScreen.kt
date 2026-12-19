@@ -611,7 +611,7 @@ private fun ShortcutMenu(
                                 }
                             },
                         )
-                        DropdownMenuItem(
+                        if (com.shortcutalter.app.ReleaseFeatures.SPECIAL_FGS) DropdownMenuItem(
                             text = { Text(stringResource(if (viewModel.shakeTriggerShortcutId == shortcut.id) R.string.lib_menu_shake_on else R.string.lib_menu_shake_off)) },
                             leadingIcon = { Icon(Icons.Default.Vibration, null) },
                             onClick = {
