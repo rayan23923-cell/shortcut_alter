@@ -86,7 +86,6 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.ContextCompat
-import coil.compose.AsyncImage
 import com.shortcutalter.app.R
 import com.shortcutalter.app.ShortcutAlterApp
 import com.shortcutalter.app.lockscreen.LockIconAction
@@ -105,6 +104,7 @@ import com.shortcutalter.app.wallpapers.PictureOfTheDay
 import com.shortcutalter.app.wallpapers.WallTarget
 import com.shortcutalter.app.wallpapers.WallpaperSetter
 import com.shortcutalter.app.wallpapers.WamidCollection
+import com.shortcutalter.app.wallpapers.ThumbLoader
 import com.shortcutalter.app.widget.glass.WidgetFonts
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -226,7 +226,7 @@ private fun WallpapersPane(onDesignLock: (Pick) -> Unit) {
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         row.forEach { w ->
                             Thumb(Modifier.weight(1f), null, background = Color(w.color), onClick = { preview = Pick.Online(w) }) {
-                                AsyncImage(w.thumbUrl, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                                NetImage(w.thumbUrl)
                             }
                         }
                         repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
@@ -243,7 +243,7 @@ private fun WallpapersPane(onDesignLock: (Pick) -> Unit) {
             else -> Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 days.forEach { w ->
                     Thumb(Modifier.width(110.dp), w.category, onClick = { preview = Pick.Online(w) }) {
-                        AsyncImage(w.thumbUrl, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                        NetImage(w.thumbUrl)
                     }
                 }
             }
@@ -254,6 +254,16 @@ private fun WallpapersPane(onDesignLock: (Pick) -> Unit) {
     preview?.let { pick ->
         PreviewDialog(pick, onDismiss = { preview = null }, onDesignLock = { preview = null; onDesignLock(pick) })
     }
+}
+
+/** A network image loaded by [ThumbLoader] (own User-Agent, retry, disk cache). */
+@Composable
+private fun NetImage(url: String, maxSide: Int = 480) {
+    val context = LocalContext.current
+    val bmp by produceState<ImageBitmap?>(null, url) {
+        value = ThumbLoader.load(context, url, maxSide)?.asImageBitmap()
+    }
+    bmp?.let { Image(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
 }
 
 @Composable
@@ -324,17 +334,12 @@ private fun PreviewDialog(pick: Pick, onDismiss: () -> Unit, onDesignLock: () ->
     Dialog(onDismissRequest = { if (!busy) onDismiss() }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Box(Modifier.fillMaxSize().background(Color.Black)) {
             when (pick) {
-                is Pick.Online -> AsyncImage(
-                    model = pick.wallpaper.thumbUrl,
-                    contentDescription = null,
-                    modifier = Modifier.fillMaxSize(),
-                    contentScale = ContentScale.Crop,
-                )
+                is Pick.Online -> NetImage(pick.wallpaper.thumbUrl)
                 else -> generated?.let { Image(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
             }
             if (pick is Pick.Online) {
                 // The sharper image replaces the thumbnail once it's in.
-                AsyncImage(pick.wallpaper.sizedUrl ?: pick.wallpaper.imageUrl, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                NetImage(pick.wallpaper.sizedUrl ?: pick.wallpaper.imageUrl, maxSide = 2400)
             }
             Column(Modifier.align(Alignment.TopCenter).padding(top = 110.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("٩:٤١", color = Color.White, fontSize = 72.sp, fontWeight = FontWeight.Light)
@@ -424,7 +429,7 @@ private fun LockTextCard(base: Pick?, onBaseChange: (Pick) -> Unit) {
                 val shape = SmoothCornerShape(18.dp)
                 Box(Modifier.width(132.dp).aspectRatio(9f / 19.5f).clip(shape).background(Color(0xFF202024)).border(1.dp, Color.White.copy(alpha = 0.2f), shape)) {
                     if (chosen is Pick.Online) {
-                        AsyncImage(chosen.wallpaper.thumbUrl, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                        NetImage(chosen.wallpaper.thumbUrl)
                     } else {
                         baseArt?.let { Image(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
                     }

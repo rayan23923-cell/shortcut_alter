@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.AutoMode
 import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material.icons.filled.PrivacyTip
 import androidx.compose.material.icons.filled.Settings
@@ -66,6 +67,7 @@ import com.shortcutalter.app.ui.theme.GlassCard
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MoreScreen(
+    onOpenAutomations: () -> Unit = {},
     onOpenGlassWidgets: () -> Unit = {},
     onOpenWidgets: () -> Unit,
     onOpenMessages: () -> Unit,
@@ -88,6 +90,14 @@ fun MoreScreen(
         ) {
             GlassCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(vertical = 6.dp)) {
+                    MoreRow(
+                        icon = Icons.Default.AutoMode,
+                        tint = Color(0xFF8E7CC3),
+                        title = stringResource(R.string.auto_title),
+                        subtitle = stringResource(R.string.more_auto_desc),
+                        onClick = onOpenAutomations,
+                    )
+                    HairlineDivider()
                     MoreRow(
                         icon = Icons.Default.Palette,
                         tint = Color(0xFFB08A5F),

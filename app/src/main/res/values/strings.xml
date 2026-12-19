@@ -853,8 +853,7 @@
     <string name="location_off_error">Location is off. Turn on location (GPS) and run it again.</string>
     <string name="location_timeout_error">Couldn\'t get your location. Move somewhere with a clearer sky or turn on Wi-Fi, then try again.</string>
     <string name="settings_permissions_title">Permissions</string>
-    <string name="settings_permissions_desc">Grant what your shortcuts need once, so they run without stopping to ask</string>
-    <string name="settings_permissions_grant_all">Grant all</string>
+    <string name="settings_permissions_desc">What your shortcuts can use. Each one is asked for, with a short explanation, the first time a shortcut needs it</string>
     <string name="settings_permission_granted">Allowed</string>
     <string name="settings_permission_missing">Not allowed</string>
     <string name="app_picker_search">Search apps</string>

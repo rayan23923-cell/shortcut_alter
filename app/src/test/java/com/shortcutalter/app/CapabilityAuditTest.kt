@@ -14,7 +14,9 @@ class CapabilityAuditTest {
 
     @Test
     fun `every manifest permission is tied to a declared action type`() {
-        val manifest = File("src/main/AndroidManifest.xml").readText()
+        // specialFgs holds the permission of the services the Play release can leave out.
+        val manifest = File("src/main/AndroidManifest.xml").readText() +
+            File("src/specialFgs/AndroidManifest.xml").readText()
         val declared = com.shortcutalter.app.platform.permissions.PlatformCapabilities.all
             .map { it.permission.substringAfterLast('.') }
             .toSet()

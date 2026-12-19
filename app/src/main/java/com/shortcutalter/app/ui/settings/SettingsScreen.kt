@@ -1,5 +1,6 @@
 package com.shortcutalter.app.ui.settings
 
+import com.shortcutalter.app.ReleaseFeatures
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
@@ -475,11 +476,13 @@ private fun VoiceTab(viewModel: SettingsViewModel, onOpenVoiceCommandsCatalog: (
                 steps = QuickRunStore.MAX_FUZZY_SENSITIVITY - QuickRunStore.MIN_FUZZY_SENSITIVITY - 1,
             )
         }
-        RowDivider()
-        SettingsRow(
-            Icons.Default.Headphones, TileSage, stringResource(R.string.settings_headset_title), stringResource(R.string.settings_headset_desc),
-            trailing = { Switch(checked = viewModel.headsetButtonEnabled, onCheckedChange = viewModel::toggleHeadsetButtonEnabled) },
-        )
+        if (ReleaseFeatures.SPECIAL_FGS) {
+            RowDivider()
+            SettingsRow(
+                Icons.Default.Headphones, TileSage, stringResource(R.string.settings_headset_title), stringResource(R.string.settings_headset_desc),
+                trailing = { Switch(checked = viewModel.headsetButtonEnabled, onCheckedChange = viewModel::toggleHeadsetButtonEnabled) },
+            )
+        }
     }
 
     AssistantSettingsGroups()
@@ -518,15 +521,17 @@ private fun VoiceTab(viewModel: SettingsViewModel, onOpenVoiceCommandsCatalog: (
                 valueRange = VoiceBorderStore.MIN_THICKNESS_CM..VoiceBorderStore.MAX_THICKNESS_CM,
             )
         }
-        RowDivider()
-        SettingsRow(
-            Icons.Default.Vibration, TileSage, stringResource(R.string.settings_shake_title),
-            stringResource(R.string.settings_shake_desc, formatOneDecimal(viewModel.shakeThresholdG)),
-        ) {
-            Slider(
-                value = viewModel.shakeThresholdG, onValueChange = viewModel::changeShakeThresholdG,
-                valueRange = ShakeTriggerStore.MIN_THRESHOLD_G..ShakeTriggerStore.MAX_THRESHOLD_G,
-            )
+        if (ReleaseFeatures.SPECIAL_FGS) {
+            RowDivider()
+            SettingsRow(
+                Icons.Default.Vibration, TileSage, stringResource(R.string.settings_shake_title),
+                stringResource(R.string.settings_shake_desc, formatOneDecimal(viewModel.shakeThresholdG)),
+            ) {
+                Slider(
+                    value = viewModel.shakeThresholdG, onValueChange = viewModel::changeShakeThresholdG,
+                    valueRange = ShakeTriggerStore.MIN_THRESHOLD_G..ShakeTriggerStore.MAX_THRESHOLD_G,
+                )
+            }
         }
     }
 }
@@ -535,15 +540,12 @@ private fun VoiceTab(viewModel: SettingsViewModel, onOpenVoiceCommandsCatalog: (
 private fun GeneralTab(viewModel: SettingsViewModel) {
     LaunchedEffect(Unit) { viewModel.refreshPermissions() }
     SettingsGroup(stringResource(R.string.settings_permissions_title), footer = stringResource(R.string.settings_permissions_desc)) {
+        // Status only, no "grant all": Play wants each permission asked for when the
+        // shortcut that needs it runs, with its explanation first (PermissionGate does that).
         val missing = viewModel.permissionStatus.count { !it.second }
         SettingsRow(
             Icons.Default.Shield, TileGray, stringResource(R.string.settings_permissions_title),
             if (missing == 0) stringResource(R.string.settings_permission_granted) else null,
-            trailing = if (missing > 0) {
-                { TextButton(onClick = viewModel::grantAllPermissions) { Text(stringResource(R.string.settings_permissions_grant_all)) } }
-            } else {
-                null
-            },
         )
         viewModel.permissionStatus.forEach { (label, granted) ->
             RowDivider()
@@ -556,11 +558,13 @@ private fun GeneralTab(viewModel: SettingsViewModel) {
         }
     }
     SettingsGroup(stringResource(R.string.settings_section_general)) {
-        SettingsRow(
-            Icons.Default.TouchApp, TileBlue, stringResource(R.string.settings_floating_button_title), stringResource(R.string.settings_floating_button_desc),
-            trailing = { Switch(checked = viewModel.floatingButtonEnabled, onCheckedChange = viewModel::setFloatingButtonEnabled) },
-        )
-        RowDivider()
+        if (ReleaseFeatures.SPECIAL_FGS) {
+            SettingsRow(
+                Icons.Default.TouchApp, TileBlue, stringResource(R.string.settings_floating_button_title), stringResource(R.string.settings_floating_button_desc),
+                trailing = { Switch(checked = viewModel.floatingButtonEnabled, onCheckedChange = viewModel::setFloatingButtonEnabled) },
+            )
+            RowDivider()
+        }
         val ringerOn = viewModel.ringerAccessEnabled()
         SettingsRow(
             Icons.Default.NotificationsOff, TileMauve, stringResource(R.string.settings_ringer_title),

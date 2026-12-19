@@ -67,6 +67,7 @@ private object Routes {
     const val MESSAGES = "messages"
     const val SETTINGS = "settings"
     const val VOICE_COMMANDS_CATALOG = "voice_commands_catalog"
+    const val AUTOMATIONS = "automations"
     fun editor(id: String) = "editor/$id"
     fun picker(id: String) = "editor/$id/picker"
     fun detail(id: String) = "detail/$id"
@@ -182,6 +183,7 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
                     onSeeAllShortcuts = { navController.navigateTopLevel(Routes.LIBRARY) },
                     onOpenGlassWidgets = { navController.navigateTopLevel(Routes.GLASS_WIDGETS) },
                     onOpenDetail = { id -> navController.navigate(Routes.detail(id)) },
+                    onOpenAutomations = { navController.navigate(Routes.AUTOMATIONS) },
                 )
             }
 
@@ -220,8 +222,13 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
                 com.shortcutalter.app.ui.wallpapers.WallpapersScreen()
             }
 
+            composable(Routes.AUTOMATIONS) {
+                com.shortcutalter.app.ui.automation.AutomationsScreen(onBack = { navController.popBackStack() })
+            }
+
             composable(Routes.MORE) {
                 MoreScreen(
+                    onOpenAutomations = { navController.navigate(Routes.AUTOMATIONS) },
                     onOpenGlassWidgets = { navController.navigateTopLevel(Routes.GLASS_WIDGETS) },
                     onOpenWidgets = { navController.navigate(Routes.WIDGETS) },
                     onOpenMessages = { navController.navigate(Routes.MESSAGES) },

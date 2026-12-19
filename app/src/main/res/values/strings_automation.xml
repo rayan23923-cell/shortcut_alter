@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Automations -->
+    <string name="auto_title">Automations</string>
+    <string name="more_auto_desc">If this happens, Wamid does that</string>
+    <string name="auto_intro">Pick something that happens, then what Wamid should do. That\'s all.</string>
+    <string name="auto_yours">YOUR RULES</string>
+    <string name="auto_empty">No rules yet. Add one of the ready ones below, or make your own.</string>
+    <string name="auto_cat_prayer">PRAYER</string>
+    <string name="auto_cat_music">MUSIC</string>
+    <string name="auto_cat_sleep">NIGHT &amp; MORNING</string>
+    <string name="auto_cat_day">EVERY DAY</string>
+    <string name="auto_add">Add</string>
+    <string name="auto_added">Added</string>
+    <string name="auto_new_rule">New rule</string>
+    <string name="auto_edit_rule">Edit rule</string>
+    <string name="auto_when">WHEN</string>
+    <string name="auto_do">DO</string>
+    <string name="auto_save">Save</string>
+    <string name="auto_delete">Delete rule</string>
+    <string name="auto_pick_trigger">Choose when…</string>
+    <string name="auto_pick_action">…and what to do</string>
+    <string name="auto_pick_app">Choose an app</string>
+    <string name="auto_search">Search</string>
+    <string name="auto_app_choice">an app you choose</string>
+    <string name="auto_home_try">Try: headphones in → music resumes</string>
+
+    <string name="auto_t_headphones_in">Headphones connected</string>
+    <string name="auto_t_headphones_out">Headphones disconnected</string>
+    <string name="auto_t_charger_in">Charger plugged in</string>
+    <string name="auto_t_charger_out">Charger unplugged</string>
+    <string name="auto_t_battery_low">Battery is low</string>
+    <string name="auto_t_prayer_all">At every adhan</string>
+    <string name="auto_t_prayer_one">At %1$s adhan</string>
+    <string name="auto_t_time">Every day at %1$s</string>
+    <string name="auto_k_prayer">Prayer time</string>
+    <string name="auto_k_time">A time of day</string>
+    <string name="auto_prayer_every">Every prayer</string>
+
+    <string name="auto_a_play">Resume music</string>
+    <string name="auto_a_pause">Pause music</string>
+    <string name="auto_a_open">Open %1$s</string>
+    <string name="auto_a_silent">Silent mode</string>
+    <string name="auto_a_vibrate">Vibrate mode</string>
+    <string name="auto_a_ring">Ringer back on</string>
+    <string name="auto_a_for">for %1$s</string>
+    <string name="auto_a_remind">Remind me: %1$s</string>
+    <string name="auto_a_remind_blank">Remind me</string>
+    <string name="auto_a_shortcut">Run “%1$s”</string>
+    <string name="auto_k_play">Resume music</string>
+    <string name="auto_k_pause">Pause music</string>
+    <string name="auto_k_ringer">Ringer</string>
+    <string name="auto_k_remind">Reminder</string>
+    <string name="auto_k_open">Open an app</string>
+    <string name="auto_k_shortcut">Run a shortcut</string>
+    <string name="auto_mode_silent">Silent</string>
+    <string name="auto_mode_vibrate">Vibrate</string>
+    <string name="auto_mode_ring">Ring</string>
+    <string name="auto_then_back">THEN BACK AFTER</string>
+    <string name="auto_never_back">Leave it</string>
+    <string name="auto_remind_hint">What should it say?</string>
+    <plurals name="auto_minutes">
+        <item quantity="one">%d minute</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
+    <plurals name="auto_hours">
+        <item quantity="one">%d hour</item>
+        <item quantity="other">%d hours</item>
+    </plurals>
+    <plurals name="auto_home_active">
+        <item quantity="one">%d rule on</item>
+        <item quantity="other">%d rules on</item>
+    </plurals>
+
+    <string name="auto_text_morning_adhkar">Morning adhkar</string>
+    <string name="auto_text_evening_adhkar">Evening adhkar</string>
+    <string name="auto_text_charge">Charge your phone before it dies</string>
+    <string name="auto_text_unplugged">Don\'t forget your phone</string>
+    <string name="auto_remind_default">Reminder</string>
+    <string name="auto_channel">Automations</string>
+    <string name="auto_notify_open">Tap to open %1$s</string>
+    <string name="auto_needs_dnd">Allow Do Not Disturb access so Wamid can silence the phone</string>
+
+    <string name="auto_need_allow">Allow</string>
+    <string name="auto_need_later">Not now</string>
+    <string name="auto_need_step">%1$d of %2$d</string>
+    <string name="auto_need_dnd_title">Let Wamid switch the ringer</string>
+    <string name="auto_need_dnd_body">Android asks for “Do Not Disturb access” before an app can silence your phone. Turn Wamid on in the list, then come back.</string>
+    <string name="auto_need_notif_title">Reminders need notifications</string>
+    <string name="auto_need_notif_body">Your reminder appears as a notification at the right moment. Nothing else is sent.</string>
+    <string name="auto_need_overlay_title">Open apps by themselves</string>
+    <string name="auto_need_overlay_body">To open an app while you\'re elsewhere, Android wants “Display over other apps”. Without it, you get a one-tap notification instead.</string>
+    <string name="auto_need_location_title">Prayer times for where you are</string>
+    <string name="auto_need_location_body">Your approximate location sets the adhan times. It stays on your phone. Without it, Baghdad times are used.</string>
+
+    <string name="auto_voice_title">Say the rule</string>
+    <string name="auto_voice_listening">Listening…</string>
+    <string name="auto_voice_examples">“When I plug in my headphones, resume music”\n“At every adhan, silent for 20 minutes”</string>
+    <string name="auto_voice_retry">Try again</string>
+    <string name="auto_voice_not_heard">Didn\'t catch that.</string>
+    <string name="auto_voice_not_understood">Heard it, but couldn\'t make a rule from it. Try one of the examples.</string>
+    <string name="auto_voice_network">The speech service needs a connection right now.</string>
+    <string name="auto_voice_no_mic">Microphone access is off.</string>
+
+    <!-- Onboarding v2 -->
+    <string name="ob_back">Back</string>
+    <string name="ob_skip">Skip</string>
+    <string name="ob_continue">Continue</string>
+    <string name="ob_not_now">Skip for now</string>
+    <string name="ob_welcome_title">Welcome to Wamid</string>
+    <string name="ob_welcome_sub">Your shortcuts, widgets and automations, in one place.</string>
+    <string name="ob_f_widgets">Widgets that suit your wallpaper</string>
+    <string name="ob_f_widgets_sub">Clocks, prayer times, weather and music, in glass.</string>
+    <string name="ob_f_auto">Automations in plain words</string>
+    <string name="ob_f_auto_sub">“When headphones connect, resume music”, and that\'s it.</string>
+    <string name="ob_f_voice">Just say it</string>
+    <string name="ob_f_voice_sub">Understands Iraqi and Gulf Arabic as well as English.</string>
+    <string name="ob_f_faith">Prayer, Qibla and adhkar</string>
+    <string name="ob_f_faith_sub">Calculated on your phone, no internet needed.</string>
+    <string name="ob_privacy_note">No permissions now. We\'ll ask only when a feature needs one.</string>
+    <string name="ob_interests_title">What matters to you?</string>
+    <string name="ob_interests_sub">Pick one or more, and we\'ll set up a good start.</string>
+    <string name="ob_i_prayer">Prayer</string>
+    <string name="ob_i_prayer_sub">Adhan, silence and adhkar</string>
+    <string name="ob_i_focus">Productivity</string>
+    <string name="ob_i_focus_sub">Tasks, calendar, quiet nights</string>
+    <string name="ob_i_music">Music</string>
+    <string name="ob_i_music_sub">Headphones and the player</string>
+    <string name="ob_i_looks">Looks</string>
+    <string name="ob_i_looks_sub">Clocks and themes</string>
+    <string name="ob_setup_title">Here\'s your setup</string>
+    <string name="ob_setup_sub">Untick anything you don\'t want. You can change it all later.</string>
+    <string name="ob_setup_go">Set it up</string>
+    <string name="ob_widget_sub">Widget for your home screen</string>
+    <string name="ob_themes">Pick a theme</string>
+    <string name="ob_themes_sub">Wallpaper, font and widgets in one tap</string>
+    <string name="ob_w_prayer">Prayer times</string>
+    <string name="ob_w_hijri">Hijri date</string>
+    <string name="ob_w_todo">To-do</string>
+    <string name="ob_w_date">Date</string>
+    <string name="ob_w_media">Now playing</string>
+    <string name="ob_w_clock">Clock</string>
+    <string name="ob_ready_title">You\'re all set</string>
+    <plurals name="ob_ready_sub">
+        <item quantity="one">%d rule is on. Find it under Automations.</item>
+        <item quantity="other">%d rules are on. Find them under Automations.</item>
+    </plurals>
+    <string name="ob_ready_sub_none">Everything is where you\'d expect. Have a look around.</string>
+    <string name="ob_perms_caption">TO MAKE THEM WORK</string>
+    <string name="ob_perm_dnd">Silence the phone at prayer and night</string>
+    <string name="ob_perm_notif">Show your reminders</string>
+    <string name="ob_perm_location">Adhan times for your city</string>
+    <string name="ob_perm_overlay">Open apps by themselves</string>
+    <string name="ob_perm_done">Done</string>
+    <string name="ob_widgets_caption">ADD TO YOUR HOME SCREEN</string>
+    <string name="ob_widget_sent">Sent</string>
+    <string name="ob_pick_theme">Choose a theme</string>
+    <string name="ob_enter">Open Wamid</string>
+</resources>

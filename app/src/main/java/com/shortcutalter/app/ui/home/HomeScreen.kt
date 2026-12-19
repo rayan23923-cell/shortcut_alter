@@ -20,6 +20,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BatteryChargingFull
 import androidx.compose.material.icons.filled.BatteryStd
 import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.AutoMode
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.WbSunny
@@ -73,6 +75,7 @@ fun HomeScreen(
     onSeeAllShortcuts: () -> Unit,
     onOpenGlassWidgets: () -> Unit = {},
     onOpenDetail: (String) -> Unit = {},
+    onOpenAutomations: () -> Unit = {},
 ) {
     val shortcuts by viewModel.shortcuts.collectAsStateWithLifecycle()
     val recentRuns by viewModel.recentRuns.collectAsStateWithLifecycle(initialValue = emptyList())
@@ -95,6 +98,8 @@ fun HomeScreen(
             item { GlanceRow(onClick = onOpenGlassWidgets) }
 
             item { VoiceHeroCard(onClick = onOpenVoice) }
+
+            item { AutomationsEntry(onClick = onOpenAutomations) }
 
             item {
                 SectionHeader(
@@ -376,3 +381,36 @@ private fun relativeTime(timestampMs: Long): String {
 
 private const val QUICK_ACCESS_LIMIT = 6
 private const val RECENT_LIMIT = 5
+
+/** One quiet row into Automations: how many rules are on, or an example to try. */
+@Composable
+private fun AutomationsEntry(onClick: () -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val rules by remember { com.shortcutalter.app.automation.AutomationStore.get(context) }.rules.collectAsStateWithLifecycle()
+    val active = rules.count { it.enabled }
+    GlassCard(Modifier.fillMaxWidth(), onClick = onClick) {
+        Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            com.shortcutalter.app.ui.automation.IconTile(
+                androidx.compose.material.icons.Icons.Default.AutoMode,
+                Color(0xFF8E7CC3),
+                40.dp,
+            )
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.auto_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                Text(
+                    if (active == 0) stringResource(R.string.auto_home_try)
+                    else context.resources.getQuantityString(R.plurals.auto_home_active, active, active),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                )
+            }
+            Icon(
+                androidx.compose.material.icons.Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
