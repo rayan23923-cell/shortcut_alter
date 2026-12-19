@@ -60,6 +60,7 @@ object ScreenshotThumbnail {
     /** Removes the card (also before the next capture, so it never lands in a screenshot). */
     fun dismiss() {
         handler.removeCallbacks(autoHide)
+        removeDock()
         val view = root ?: return
         root = null
         dragging = false
@@ -132,6 +133,7 @@ object ScreenshotThumbnail {
         }
 
         val column = LinearLayout(context).apply {
+            isMotionEventSplittingEnabled = true
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
             setPadding(dp(8), dp(8), dp(8), dp(8))
@@ -200,7 +202,13 @@ object ScreenshotThumbnail {
             WindowManager.LayoutParams.WRAP_CONTENT,
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
             else @Suppress("DEPRECATION") WindowManager.LayoutParams.TYPE_PHONE,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+            // SPLIT_TOUCH: while one finger holds the card, a second finger must still reach
+            // the app/launcher underneath (open the target app, swipe home), as on iPhone.
+            // Without it every later finger is routed to this window and the screen "freezes".
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
+                WindowManager.LayoutParams.FLAG_SPLIT_TOUCH or
+                WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
             PixelFormat.TRANSLUCENT,
         ).apply {
             gravity = Gravity.BOTTOM or Gravity.START
@@ -222,15 +230,33 @@ object ScreenshotThumbnail {
         handler.postDelayed(autoHide, AUTO_HIDE_MS)
     }
 
+    /**
+     * Android gives the whole touch stream to a running drag, so unlike iPhone a second
+     * finger can't open another app mid-drag. Instead a dock of apps appears at the top
+     * while dragging (spring-loaded, like iPad folders): hover over an app for a moment
+     * to open it under your finger and drop into it, or drop straight onto the icon to
+     * send the screenshot to that app.
+     */
     private fun startDrag(card: View, image: View, uri: Uri, context: Context) {
+        val dock = buildDock(context, uri)
+        if (dock != null) {
+            // The dock window must exist before the drag starts to receive its events.
+            dock.viewTreeObserver.addOnGlobalLayoutListener(object : android.view.ViewTreeObserver.OnGlobalLayoutListener {
+                override fun onGlobalLayout() {
+                    dock.viewTreeObserver.removeOnGlobalLayoutListener(this)
+                    handler.post { beginDrag(card, image, uri, context) }
+                }
+            })
+        } else {
+            beginDrag(card, image, uri, context)
+        }
+    }
+
+    private fun beginDrag(card: View, image: View, uri: Uri, context: Context) {
         val clip = ClipData.newUri(context.contentResolver, "Screenshot", uri)
         val flags = View.DRAG_FLAG_GLOBAL or View.DRAG_FLAG_GLOBAL_URI_READ or View.DRAG_FLAG_OPAQUE
         val started = runCatching {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                image.startDragAndDrop(clip, View.DragShadowBuilder(image), null, flags)
-            } else {
-                false
-            }
+            image.startDragAndDrop(clip, View.DragShadowBuilder(image), null, flags)
         }.getOrDefault(false)
         if (started) {
             dragging = true
@@ -238,9 +264,117 @@ object ScreenshotThumbnail {
             card.alpha = 0.4f
             handler.removeCallbacks(autoHide)
         } else {
-            // Old Android or the system refused the drag: offer sharing instead.
+            // The system refused the drag: offer sharing instead.
+            removeDock()
             dismiss()
             share(context, uri)
+        }
+    }
+
+    private var dockView: View? = null
+
+    private fun removeDock() {
+        val v = dockView ?: return
+        dockView = null
+        runCatching { windowManager?.removeView(v) }
+    }
+
+    private fun shareTargets(context: Context): List<android.content.pm.ResolveInfo> {
+        val pm = context.packageManager
+        val send = Intent(Intent.ACTION_SEND).setType("image/png")
+        val all = runCatching { pm.queryIntentActivities(send, 0) }.getOrDefault(emptyList())
+            .filter { it.activityInfo.packageName != context.packageName }
+            .filter { pm.getLaunchIntentForPackage(it.activityInfo.packageName) != null }
+            .distinctBy { it.activityInfo.packageName }
+        return all.sortedBy { info ->
+            PREFERRED.indexOf(info.activityInfo.packageName).let { if (it < 0) PREFERRED.size else it }
+        }.take(DOCK_SIZE)
+    }
+
+    private fun buildDock(context: Context, uri: Uri): View? {
+        removeDock()
+        val wm = windowManager ?: return null
+        val targets = shareTargets(context)
+        if (targets.isEmpty()) return null
+        val dm = context.resources.displayMetrics
+        fun dp(v: Int) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), dm).toInt()
+        val pm = context.packageManager
+
+        val row = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            setPadding(dp(10), dp(10), dp(10), dp(10))
+            background = GradientDrawable().apply {
+                cornerRadius = dp(26).toFloat()
+                setColor(0xD9202124.toInt())
+            }
+            elevation = dp(8).toFloat()
+        }
+        for (info in targets) {
+            val pkg = info.activityInfo.packageName
+            val icon = ImageView(context).apply {
+                setImageDrawable(runCatching { pm.getApplicationIcon(pkg) }.getOrNull())
+                contentDescription = info.loadLabel(pm)
+                val pad = dp(6)
+                setPadding(pad, pad, pad, pad)
+                layoutParams = LinearLayout.LayoutParams(dp(56), dp(56)).apply { setMargins(dp(3), 0, dp(3), 0) }
+            }
+            val springOpen = Runnable {
+                icon.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+                pm.getLaunchIntentForPackage(pkg)?.let {
+                    runCatching { context.startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                }
+            }
+            icon.setOnDragListener { v, e ->
+                when (e.action) {
+                    DragEvent.ACTION_DRAG_STARTED -> true
+                    DragEvent.ACTION_DRAG_ENTERED -> {
+                        v.animate().scaleX(1.25f).scaleY(1.25f).setDuration(120).start()
+                        handler.postDelayed(springOpen, SPRING_MS)
+                        true
+                    }
+                    DragEvent.ACTION_DRAG_EXITED -> {
+                        handler.removeCallbacks(springOpen)
+                        v.animate().scaleX(1f).scaleY(1f).setDuration(120).start()
+                        true
+                    }
+                    DragEvent.ACTION_DROP -> {
+                        handler.removeCallbacks(springOpen)
+                        val send = Intent(Intent.ACTION_SEND)
+                            .setType("image/png")
+                            .setClassName(pkg, info.activityInfo.name)
+                            .putExtra(Intent.EXTRA_STREAM, uri)
+                            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+                        send.clipData = ClipData.newRawUri("Screenshot", uri)
+                        runCatching { context.startActivity(send) }.isSuccess
+                    }
+                    DragEvent.ACTION_DRAG_ENDED -> {
+                        handler.removeCallbacks(springOpen)
+                        handler.post { removeDock() }
+                        true
+                    }
+                    else -> true
+                }
+            }
+            row.addView(icon)
+        }
+        val params = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
+            PixelFormat.TRANSLUCENT,
+        ).apply {
+            gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+            y = dp(56)
+            windowAnimations = android.R.style.Animation_Toast
+        }
+        return try {
+            wm.addView(row, params)
+            dockView = row
+            row
+        } catch (e: Exception) {
+            null
         }
     }
 
@@ -269,6 +403,15 @@ object ScreenshotThumbnail {
     }
 
     private const val THUMB_WIDTH_DP = 96
+    private const val DOCK_SIZE = 5
+    // Hover time over a dock icon before that app opens under the drag.
+    private const val SPRING_MS = 650L
+    private val PREFERRED = listOf(
+        "com.whatsapp", "org.telegram.messenger", "com.google.android.apps.messaging",
+        "com.google.android.gm", "com.google.android.keep", "com.instagram.android",
+        "com.facebook.orca", "com.snapchat.android", "com.samsung.android.messaging",
+        "com.whatsapp.w4b", "com.viber.voip", "com.google.android.apps.docs",
+    )
     // Long enough to open the target app with the card still floating, as the drag needs.
     private const val AUTO_HIDE_MS = 45_000L
 }
