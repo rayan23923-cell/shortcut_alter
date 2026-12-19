@@ -564,7 +564,7 @@ def infos():
     android:configure="com.shortcutalter.app.widget.glass.GlassWidgetConfigActivity"
     android:widgetFeatures="reconfigurable|configuration_optional"
     android:resizeMode="horizontal|vertical"
-    android:widgetCategory="home_screen" />
+    android:widgetCategory="home_screen|keyguard" />
 '''
         with open(os.path.join(XML, f"glass_widget_{kind}.xml"), "w") as f:
             f.write(text)

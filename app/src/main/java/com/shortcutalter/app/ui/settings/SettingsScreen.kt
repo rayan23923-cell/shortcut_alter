@@ -482,6 +482,8 @@ private fun VoiceTab(viewModel: SettingsViewModel, onOpenVoiceCommandsCatalog: (
         )
     }
 
+    AssistantSettingsGroups()
+
     SettingsGroup(stringResource(R.string.settings_group_speech)) {
         SettingsRow(Icons.Default.RecordVoiceOver, TileClay, stringResource(R.string.settings_tts_voice_title), stringResource(R.string.settings_tts_voice_desc)) {
             ChoiceChips(TtsVoiceGender.entries, { viewModel.ttsVoiceGender == it }, { it.localizedLabel(context) }) { viewModel.chooseTtsVoiceGender(it) }

@@ -88,6 +88,7 @@ object ThemeApplier {
         prefs(app).edit().putString("active", theme.key).apply()
         GlassWidgets.refreshAll(app)
         ThemedIconWidget.refreshAll(app)
+        com.shortcutalter.app.lockscreen.LockIconsNotification.refresh(app)
         return failed
     }
 
@@ -154,6 +155,7 @@ object ThemeApplier {
         }
         GlassWidgets.refreshAll(app)
         ThemedIconWidget.refreshAll(app)
+        com.shortcutalter.app.lockscreen.LockIconsNotification.refresh(app)
     }
 
     /** Back to the device's own default wallpaper (home and lock). */

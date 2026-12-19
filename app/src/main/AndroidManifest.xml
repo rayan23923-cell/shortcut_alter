@@ -669,6 +669,36 @@
             android:excludeFromRecents="true"
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
+        <!-- Lets the user pick Wamid as the phone's assistant (Settings > Apps > Default apps >
+             Digital assistant), so holding the power or home button opens Wamid's voice
+             assistant, Siri-style. An alias so VoiceRunActivity itself stays unexported. -->
+        <activity-alias
+            android:name=".widget.AssistEntry"
+            android:exported="true"
+            android:label="@string/assistant_entry_label"
+            android:targetActivity=".widget.VoiceRunActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.ASSIST" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VOICE_COMMAND" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity-alias>
+
+        <!-- Quick Settings tile that opens the voice assistant. -->
+        <service
+            android:name=".trigger.AssistantTileService"
+            android:exported="true"
+            android:icon="@drawable/glyph_mic"
+            android:label="@string/assistant_tile_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
         <!-- The "Type" half of the floating button's bubble (see VoiceRunActivity above
              for "Say") — a small dialog over whatever app was on screen, not a full page,
              hence the same translucent window theme. -->

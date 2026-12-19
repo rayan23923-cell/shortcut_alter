@@ -48,9 +48,12 @@ class ShortcutAlterApp : Application() {
         // receiver, so it doesn't restart itself after this process is killed — if the
         // user had a shortcut assigned to shake, re-launch it here so the trigger
         // survives a process restart the same way the others effectively do.
-        if (container.shakeTriggerStore.get() != null) {
+        if (container.shakeTriggerStore.isActive) {
             container.startShakeService()
         }
+
+        // The lock-screen icons notification doesn't survive a reboot or a force stop.
+        com.shortcutalter.app.lockscreen.LockIconsNotification.refresh(this)
 
         // Same API 26+ implicit-broadcast restriction as Wi-Fi/airplane-mode above —
         // ACTION_USER_PRESENT isn't on the exemption list either, so this is what lets a

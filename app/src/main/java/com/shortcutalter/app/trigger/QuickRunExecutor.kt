@@ -1,5 +1,6 @@
 package com.shortcutalter.app.trigger
 
+import kotlinx.coroutines.flow.first
 import android.app.KeyguardManager
 import android.content.Context
 import com.shortcutalter.app.ShortcutAlterApp
@@ -45,13 +46,20 @@ object QuickRunExecutor {
             ContextualSearchCommand.launch(context, contextual)
         ) return QuickRunOutcome.SmartHandled
 
-        val shortcut = QuickRunMatcher.match(query, shortcuts, fuzzySensitivity, enabledPacks) ?: run {
+        val store = QuickRunStore(context)
+        val phraseKey = QuickRunStore.phraseKey(query)
+        val usage = runCatching { container.recentRunsStore.runCounts.first() }.getOrDefault(emptyMap())
+        // A phrase said before that ran a shortcut goes straight to it.
+        val learned = store.learnedShortcutId(phraseKey)?.let { id -> shortcuts.firstOrNull { it.id == id } }
+        val shortcut = learned ?: QuickRunMatcher.match(query, shortcuts, fuzzySensitivity, enabledPacks, usage) ?: run {
             if (SmartCommand.tryHandle(context, query)) return QuickRunOutcome.SmartHandled
             if (contextual != null && ContextualSearchCommand.launch(context, contextual)) return QuickRunOutcome.SmartHandled
             if (IraqiIntentCommand.tryHandle(context, query)) return QuickRunOutcome.SmartHandled
             val aiMatchedName = container.aiCommandFallback.resolve(query, shortcuts.map { it.name })
             shortcuts.firstOrNull { it.name.equals(aiMatchedName, ignoreCase = true) }
         } ?: return QuickRunOutcome.NoMatch
+
+        store.learn(phraseKey, shortcut.id)
 
         val keyguard = context.getSystemService(KeyguardManager::class.java)
         if (keyguard?.isKeyguardLocked == true) {

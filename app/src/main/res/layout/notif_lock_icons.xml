@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lock-screen icons row (LockIconsNotification): up to six themed icon buttons. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center"
+    android:orientation="horizontal"
+    android:paddingTop="4dp"
+    android:paddingBottom="4dp">
+
+    <ImageView android:id="@+id/lock_icon_0" android:layout_width="0dp" android:layout_height="44dp" android:layout_weight="1" android:scaleType="fitCenter" android:padding="2dp" android:visibility="gone" />
+    <ImageView android:id="@+id/lock_icon_1" android:layout_width="0dp" android:layout_height="44dp" android:layout_weight="1" android:scaleType="fitCenter" android:padding="2dp" android:visibility="gone" />
+    <ImageView android:id="@+id/lock_icon_2" android:layout_width="0dp" android:layout_height="44dp" android:layout_weight="1" android:scaleType="fitCenter" android:padding="2dp" android:visibility="gone" />
+    <ImageView android:id="@+id/lock_icon_3" android:layout_width="0dp" android:layout_height="44dp" android:layout_weight="1" android:scaleType="fitCenter" android:padding="2dp" android:visibility="gone" />
+    <ImageView android:id="@+id/lock_icon_4" android:layout_width="0dp" android:layout_height="44dp" android:layout_weight="1" android:scaleType="fitCenter" android:padding="2dp" android:visibility="gone" />
+    <ImageView android:id="@+id/lock_icon_5" android:layout_width="0dp" android:layout_height="44dp" android:layout_weight="1" android:scaleType="fitCenter" android:padding="2dp" android:visibility="gone" />
+</LinearLayout>

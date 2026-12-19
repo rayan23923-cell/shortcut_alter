@@ -2,6 +2,7 @@ package com.shortcutalter.app.trigger
 
 import com.shortcutalter.app.voice.VoiceLanguageRegistry
 import com.shortcutalter.core.model.Shortcut
+import com.shortcutalter.core.voice.PhraseCleanup
 import kotlin.math.min
 
 /**
@@ -24,6 +25,15 @@ import kotlin.math.min
  * — [VoiceRunActivity] hands over the whole sentence verbatim, and without this step every
  * step above would be comparing that whole sentence against a name, not the name alone.
  *
+ * 4. A word-level match ([PhraseCleanup.tokenMatchCount]): every word of a name found in
+ *    the command, in any order and each with a small spelling slip allowed, so extra words
+ *    around the name ("شغل طقس اليوم هسه") or a swapped order still land.
+ *
+ * If none of that finds anything, the whole thing runs once more on the command with
+ * repeats folded ([PhraseCleanup.collapseRepeats]: "الطقس الطقس", "افتح الطقس افتح الطقس",
+ * "هلاااا"). A tie anywhere is broken by [usage] (how often each shortcut was run by voice),
+ * and only a strict winner counts.
+ *
  * A shortcut with a [Shortcut.voicePhrase] set is reachable by *either* its real name or
  * that phrase — never only the phrase — the same way iOS Shortcuts' own custom Siri phrase
  * doesn't retire the shortcut's actual name. [aliasesOf] is where that fan-out happens;
@@ -42,14 +52,53 @@ object QuickRunMatcher {
         shortcuts: List<Shortcut>,
         fuzzySensitivity: Int = 0,
         enabledPackCodes: Set<String> = VoiceLanguageRegistry.allCodes,
+        usage: Map<String, Int> = emptyMap(),
+    ): Shortcut? {
+        matchOnce(query, shortcuts, fuzzySensitivity, enabledPackCodes, usage)?.let { return it }
+        val collapsed = PhraseCleanup.collapseRepeats(query, fold = VoiceLanguageRegistry::normalizeForFuzzyMatch)
+        if (collapsed == query.trim()) return null
+        return matchOnce(collapsed, shortcuts, fuzzySensitivity, enabledPackCodes, usage)
+    }
+
+    private fun matchOnce(
+        query: String,
+        shortcuts: List<Shortcut>,
+        fuzzySensitivity: Int,
+        enabledPackCodes: Set<String>,
+        usage: Map<String, Int>,
     ): Shortcut? {
         val q = stripCommandWords(query.trim(), enabledPackCodes)
         if (q.isEmpty()) return null
         val aliases = shortcuts.flatMap(::aliasesOf)
         aliases.firstOrNull { (alias, _) -> alias.equals(q, ignoreCase = true) }?.let { return it.second }
-        aliases.filter { (alias, _) -> alias.contains(q, ignoreCase = true) }
-            .map { it.second }.distinct().singleOrNull()?.let { return it }
-        return fuzzyMatch(q, aliases, fuzzySensitivity)
+        val contained = aliases.filter { (alias, _) -> alias.contains(q, ignoreCase = true) }.map { it.second }.distinct()
+        contained.singleOrNull()?.let { return it }
+        fuzzyMatch(q, aliases, fuzzySensitivity, usage)?.let { return it }
+        if (contained.size > 1) mostUsed(contained, usage)?.let { return it }
+        return wordMatch(q, aliases, fuzzySensitivity, usage)
+    }
+
+    /** Stage 4: the shortcut whose name has the most words present in [query]. */
+    private fun wordMatch(query: String, aliases: List<Pair<String, Shortcut>>, fuzzySensitivity: Int, usage: Map<String, Int>): Shortcut? {
+        val extra = if (fuzzySensitivity >= 2) 1 else 0
+        val scored = aliases
+            .map { (alias, shortcut) -> shortcut to PhraseCleanup.tokenMatchCount(query, alias, VoiceLanguageRegistry::normalizeForFuzzyMatch, extra) }
+            .filter { it.second > 0 }
+            .groupBy({ it.first }, { it.second })
+            .map { (shortcut, counts) -> shortcut to counts.max() }
+            .sortedByDescending { it.second }
+        if (scored.isEmpty()) return null
+        if (scored.size == 1 || scored[0].second > scored[1].second) return scored[0].first
+        return mostUsed(scored.filter { it.second == scored[0].second }.map { it.first }, usage)
+    }
+
+    /** The one candidate run strictly more often than every other, or null. */
+    private fun mostUsed(candidates: List<Shortcut>, usage: Map<String, Int>): Shortcut? {
+        if (usage.isEmpty()) return null
+        val ranked = candidates.sortedByDescending { usage[it.id] ?: 0 }
+        val top = usage[ranked[0].id] ?: 0
+        val second = ranked.getOrNull(1)?.let { usage[it.id] ?: 0 } ?: -1
+        return ranked[0].takeIf { top > 0 && top > second }
     }
 
     /** A shortcut's name, plus its voice phrase and dialect variants too if it has any. */
@@ -74,7 +123,7 @@ object QuickRunMatcher {
             .joinToString(" ")
             .trim()
 
-    private fun fuzzyMatch(query: String, aliases: List<Pair<String, Shortcut>>, fuzzySensitivity: Int): Shortcut? {
+    private fun fuzzyMatch(query: String, aliases: List<Pair<String, Shortcut>>, fuzzySensitivity: Int, usage: Map<String, Int>): Shortcut? {
         val normalizedQuery = VoiceLanguageRegistry.normalizeForFuzzyMatch(query)
         val budget = fuzzyBudget(normalizedQuery.length) + fuzzySensitivity
         val scored = aliases
@@ -87,8 +136,10 @@ object QuickRunMatcher {
             .sortedBy { it.second }
         if (scored.isEmpty()) return null
         if (scored.size == 1) return scored[0].first
-        // A clear winner (strictly closer than the runner-up) is still unambiguous; a tie is not.
-        return scored[0].takeIf { it.second < scored[1].second }?.first
+        // A clear winner (strictly closer than the runner-up) is still unambiguous; a tie
+        // is settled only by how often each was used.
+        if (scored[0].second < scored[1].second) return scored[0].first
+        return mostUsed(scored.filter { it.second == scored[0].second }.map { it.first }, usage)
     }
 
     /** A short name can't absorb much edit distance before it stops meaning anything;
