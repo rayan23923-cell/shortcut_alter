@@ -109,6 +109,10 @@
         SettingsViewModel.setFloatingButtonEnabled / AppContainer.ensureOverlayPermission).
     -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" /> <!-- trigger.floating_button -->
+    <!-- Lists Wamid under Settings > Do Not Disturb access, so an automation such as
+         "prayer time → silent" can switch the ringer. A normal (install-time) permission;
+         the user still turns the access on themselves. -->
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" /> <!-- automation.ringer -->
 
     <uses-feature android:name="android.hardware.camera.flash" android:required="false" />
     <uses-feature android:name="android.hardware.nfc" android:required="false" />
@@ -579,6 +583,8 @@
         <!-- Phase 3: the time trigger (see docs/ROADMAP.md's Automations section and
              trigger/TimeTriggerScheduler's doc comment for why the alarm is inexact). -->
         <receiver android:name=".trigger.TimeTriggerReceiver" android:exported="false" />
+        <!-- Time and prayer automations, and putting the ringer back afterwards. -->
+        <receiver android:name=".automation.AutomationAlarmReceiver" android:exported="false" />
 
         <receiver android:name=".trigger.BootReceiver" android:exported="false">
             <intent-filter>
