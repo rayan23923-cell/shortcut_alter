@@ -168,7 +168,8 @@ fun StoreScreen(
                     }
                 }
             }
-            if (data != null) StoreGrid(data, query, category, arabic, added, onOpen = { selected = it }, onAdd = { add(it, false) })
+            if (data == null) com.shortcutalter.app.ui.theme.SkeletonGrid(rows = 4)
+            else StoreGrid(data, query, category, arabic, added, onOpen = { selected = it }, onAdd = { add(it, false) })
         }
     }
 

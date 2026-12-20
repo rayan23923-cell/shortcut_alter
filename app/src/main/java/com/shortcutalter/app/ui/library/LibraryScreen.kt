@@ -60,6 +60,7 @@ import com.shortcutalter.app.speech.SystemSpeechSession
 import com.shortcutalter.app.ui.RunPromptHost
 import com.shortcutalter.app.ui.RunResultDialog
 import com.shortcutalter.app.ui.ShortcutGlyphBadge
+import androidx.compose.ui.draw.alpha
 import androidx.compose.foundation.shape.CircleShape
 import com.shortcutalter.app.ui.automation.PrimaryCapsule
 import com.shortcutalter.app.ui.picker.GlassSearchField
@@ -408,7 +409,7 @@ private fun ShortcutCard(
         Column(modifier) {
             Text(shortcut.name, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             Text(
-                stringResource(R.string.lib_action_count, shortcut.actions.size),
+                if (shortcut.enabled) stringResource(R.string.lib_action_count, shortcut.actions.size) else stringResource(R.string.lib_shortcut_off),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -431,15 +432,25 @@ private fun ShortcutCard(
             return@Card
         }
         Column(Modifier.padding(12.dp)) {
-            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+            Row(
+                Modifier.alpha(if (shortcut.enabled) 1f else 0.45f),
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+            ) {
                 ShortcutGlyphBadge(shortcut, size = 40.dp)
                 Spacer(Modifier.width(8.dp))
                 titles(Modifier.weight(1f))
             }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            Spacer(Modifier.height(6.dp))
+            // Same on/off switch as the list rows; Edit moves into the ⋮ menu to make room.
+            Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                Switch(
+                    checked = shortcut.enabled,
+                    onCheckedChange = { viewModel.setEnabled(shortcut, it) },
+                    colors = SwitchDefaults.colors(checkedTrackColor = com.shortcutalter.app.ui.theme.LocalGlass.current.accent, checkedBorderColor = androidx.compose.ui.graphics.Color.Transparent),
+                )
+                Spacer(Modifier.weight(1f))
                 IconButton(onClick = { viewModel.run(shortcut) }) { Icon(Icons.Default.PlayArrow, stringResource(R.string.common_run)) }
-                IconButton(onClick = { onEdit(shortcut.id) }) { Icon(Icons.Default.Edit, stringResource(R.string.common_edit)) }
-                ShortcutMenu(shortcut, viewModel, onEdit, onSchedule, onWifiTrigger, onMoveToFolder, onVoicePhrase, withEdit = false)
+                ShortcutMenu(shortcut, viewModel, onEdit, onSchedule, onWifiTrigger, onMoveToFolder, onVoicePhrase, withEdit = true)
             }
         }
     }
