@@ -1,0 +1,4 @@
+<!-- Filled circle behind the to-do widget's add button; tinted by the renderer. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="#FFFFFFFF" />
+</shape>

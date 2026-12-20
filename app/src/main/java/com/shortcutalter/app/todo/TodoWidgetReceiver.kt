@@ -5,6 +5,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import com.shortcutalter.app.ShortcutAlterApp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -24,11 +25,15 @@ class TodoWidgetReceiver : BroadcastReceiver() {
     companion object {
         const val EXTRA_TASK = "task"
 
-        fun toggleIntent(context: Context, requestCode: Int, taskId: String): PendingIntent {
+        /**
+         * The to-do list's click template: each row fills in [EXTRA_TASK]. It has to be
+         * mutable for the fill-in; the intent is explicit, so nothing can be redirected.
+         */
+        fun template(context: Context, widgetId: Int): PendingIntent {
             val intent = Intent(context, TodoWidgetReceiver::class.java)
-                .putExtra(EXTRA_TASK, taskId)
-                .setData(Uri.parse("shortcutalter://todo/toggle/$taskId"))
-            return PendingIntent.getBroadcast(context, requestCode, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+                .setData(Uri.parse("shortcutalter://todo/toggle-template/$widgetId"))
+            val mutable = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0
+            return PendingIntent.getBroadcast(context, widgetId, intent, PendingIntent.FLAG_UPDATE_CURRENT or mutable)
         }
     }
 }

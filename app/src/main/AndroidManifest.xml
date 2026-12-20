@@ -468,6 +468,17 @@
         <receiver
             android:name=".todo.TodoWidgetReceiver"
             android:exported="false" />
+        <service
+            android:name=".todo.TodoWidgetService"
+            android:exported="false"
+            android:permission="android.permission.BIND_REMOTEVIEWS" />
+        <activity
+            android:name=".todo.TodoQuickAddActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:windowSoftInputMode="adjustResize|stateAlwaysVisible"
+            android:theme="@style/Theme.ShortcutAlter.Transparent" />
         <activity
             android:name=".todo.TodoActivity"
             android:exported="false"

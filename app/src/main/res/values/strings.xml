@@ -996,9 +996,9 @@
     <string name="glass_widget_todo_name">Glass To-do</string>
     <string name="glass_widget_todo_desc">Your to-do list on the home screen: tap a task to tick it, + to add one.</string>
     <string-array name="glass_todo_names">
-        <item>List</item>
-        <item>Progress</item>
-        <item>Two columns</item>
+        <item>Checklist</item>
+        <item>Checklist + progress</item>
+        <item>Checklist + add row</item>
     </string-array>
     <string-array name="todo_samples">
         <item>Buy bread and milk</item>
@@ -1174,4 +1174,12 @@
     <string name="screenshot_thumb_description">Screenshot preview. Long-press and drag into another app.</string>
     <string name="screenshot_thumb_share">Share screenshot</string>
     <string name="screenshot_thumb_close">Dismiss</string>
+    <string name="todo_list_item">List item</string>
+    <string name="todo_done_adding">Done</string>
+    <plurals name="todo_ticked_count">
+        <item quantity="one">%s ticked item</item>
+        <item quantity="other">%s ticked items</item>
+    </plurals>
+    <string name="todo_note_title">Title</string>
+    <string name="todo_note_color">Note colour</string>
 </resources>

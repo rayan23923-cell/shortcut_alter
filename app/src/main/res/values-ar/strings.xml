@@ -954,9 +954,9 @@
     <string name="glass_widget_todo_name">مهام زجاجية</string>
     <string name="glass_widget_todo_desc">قائمة مهامك على الشاشة الرئيسية: اضغط على المهمة لإنجازها و+ لإضافة مهمة.</string>
     <string-array name="glass_todo_names">
-        <item>قائمة</item>
-        <item>التقدّم</item>
-        <item>عمودان</item>
+        <item>قائمة تحقق</item>
+        <item>قائمة مع التقدّم</item>
+        <item>قائمة مع سطر إضافة</item>
     </string-array>
     <string-array name="todo_samples">
         <item>شراء خبز وحليب</item>
@@ -1132,4 +1132,16 @@
     <string name="screenshot_thumb_description">معاينة لقطة الشاشة. اضغط مطولًا واسحبها إلى تطبيق آخر.</string>
     <string name="screenshot_thumb_share">مشاركة لقطة الشاشة</string>
     <string name="screenshot_thumb_close">إغلاق</string>
+    <string name="todo_list_item">عنصر في القائمة</string>
+    <string name="todo_done_adding">تم</string>
+    <plurals name="todo_ticked_count">
+        <item quantity="zero">%s عنصر محدد</item>
+        <item quantity="one">عنصر محدد واحد</item>
+        <item quantity="two">عنصران محددان</item>
+        <item quantity="few">%s عناصر محددة</item>
+        <item quantity="many">%s عنصرًا محددًا</item>
+        <item quantity="other">%s عنصر محدد</item>
+    </plurals>
+    <string name="todo_note_title">العنوان</string>
+    <string name="todo_note_color">لون الملاحظة</string>
 </resources>
