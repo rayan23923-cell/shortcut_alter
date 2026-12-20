@@ -4,7 +4,9 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -60,6 +62,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
@@ -157,6 +160,7 @@ private fun TodoScreen(repo: TaskRepository, focusAdd: Boolean, onBack: () -> Un
     val fontKey by remember { TodoFont.observe(context) }.collectAsStateWithLifecycle()
     val family = fontFamilyFor(fontKey)
     val scope = rememberCoroutineScope()
+    val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
     val open = tasks.filter { !it.done }
     val done = tasks.filter { it.done }
 
@@ -171,7 +175,9 @@ private fun TodoScreen(repo: TaskRepository, focusAdd: Boolean, onBack: () -> Un
     var dragging by remember { mutableStateOf<String?>(null) }
     var dragOffset by remember { mutableFloatStateOf(0f) }
     val heights = remember { mutableStateMapOf<String, Int>() }
-    if (dragging == null) {
+    // While a finished drag is being saved, keep the dropped order (no snap back).
+    var settling by remember { mutableStateOf(false) }
+    if (dragging == null && !settling) {
         val ids = open.map { it.id }
         if (order.toList() != ids) { order.clear(); order.addAll(ids) }
     }
@@ -223,11 +229,20 @@ private fun TodoScreen(repo: TaskRepository, focusAdd: Boolean, onBack: () -> Un
         ) {
             order.forEach { id ->
                 val task = open.firstOrNull { it.id == id } ?: return@forEach
+                // Keyed, so a row keeps its own state and its running drag gesture when it
+                // changes places (unkeyed, the gesture stayed with the old slot).
+                key(id) {
                 val isDragged = dragging == id
                 val requester = requesters.getOrPut(id) { FocusRequester() }
                 Box(
                     Modifier.zIndex(if (isDragged) 1f else 0f)
-                        .graphicsLayer { translationY = if (isDragged) dragOffset else 0f; shadowElevation = if (isDragged) 8f else 0f }
+                        .graphicsLayer {
+                            translationY = if (isDragged) dragOffset else 0f
+                            shadowElevation = if (isDragged) 12.dp.toPx() else 0f
+                            shape = RoundedCornerShape(14.dp)
+                            clip = isDragged
+                        }
+                        .then(if (isDragged) Modifier.background(MaterialTheme.colorScheme.surface) else Modifier)
                         .onSizeChanged { heights[id] = it.height },
                 ) {
                     ItemRow(
@@ -242,11 +257,12 @@ private fun TodoScreen(repo: TaskRepository, focusAdd: Boolean, onBack: () -> Un
                         onDelete = { scope.launch { repo.delete(id) } },
                         dragHandle = Modifier.pointerInput(id) {
                             detectDragGestures(
-                                onDragStart = { dragging = id; dragOffset = 0f },
+                                onDragStart = { focusManager.clearFocus(); dragging = id; dragOffset = 0f },
                                 onDragEnd = {
                                     val to = order.indexOf(id)
+                                    settling = true
                                     dragging = null; dragOffset = 0f
-                                    scope.launch { repo.moveOpen(id, to) }
+                                    scope.launch { try { repo.moveOpen(id, to) } finally { settling = false } }
                                 },
                                 onDragCancel = { dragging = null; dragOffset = 0f },
                             ) { change, amount ->
@@ -263,6 +279,7 @@ private fun TodoScreen(repo: TaskRepository, focusAdd: Boolean, onBack: () -> Un
                             }
                         },
                     )
+                }
                 }
             }
 
