@@ -24,7 +24,13 @@ abstract class ShortcutSlotTileService(private val slot: Int) : TileService() {
         tile.icon = QuickTiles.icon(this, shortcut)
         tile.state = if (shortcut != null) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            tile.subtitle = if (shortcut != null) getString(R.string.app_name) else getString(R.string.quick_tile_unassigned)
+            // Some skins (Transsion's HiOS/XOS) keep showing the manifest label and only
+            // update the subtitle, so there the shortcut's name goes in the subtitle.
+            tile.subtitle = when {
+                shortcut == null -> getString(R.string.quick_tile_unassigned)
+                ignoresTileLabel -> shortcut.name
+                else -> getString(R.string.app_name)
+            }
         }
         tile.updateTile()
     }
@@ -52,6 +58,11 @@ abstract class ShortcutSlotTileService(private val slot: Int) : TileService() {
         if (isLocked) unlockAndRun { launch() } else launch()
     }
 }
+
+/** Tecno, Infinix and itel phones (HiOS/XOS) ignore [Tile.setLabel] for third-party tiles. */
+private val ignoresTileLabel: Boolean =
+    Build.MANUFACTURER.lowercase() in setOf("tecno", "infinix", "itel", "transsion") ||
+        Build.BRAND.lowercase() in setOf("tecno", "infinix", "itel")
 
 class ShortcutSlotTile1 : ShortcutSlotTileService(1)
 class ShortcutSlotTile2 : ShortcutSlotTileService(2)
