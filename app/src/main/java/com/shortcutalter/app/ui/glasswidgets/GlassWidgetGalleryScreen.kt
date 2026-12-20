@@ -148,67 +148,79 @@ fun GlassWidgetGalleryScreen() {
         containerColor = Color.Transparent,
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.glass_gallery_title), fontWeight = FontWeight.Bold) },
+                title = {
+                    Column {
+                        Text(stringResource(R.string.glass_gallery_title), fontWeight = FontWeight.Bold)
+                        Text(
+                            stringResource(R.string.glass_gallery_count, WidgetDesigns.all.size),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent, scrolledContainerColor = Color.Transparent),
             )
         },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(2),
-            modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            item(span = { GridItemSpan(maxLineSpan) }) {
-                Column {
-                    Text(
-                        stringResource(R.string.glass_gallery_count, WidgetDesigns.all.size),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        Column(Modifier.fillMaxSize().padding(padding)) {
+            // The kind filters stay pinned above the grid instead of scrolling away with it.
+            Row(
+                Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                FilterChip(selected = filter == null, onClick = { filter = null }, label = { Text(stringResource(R.string.common_all)) })
+                GlassWidgetKind.entries.forEach { kind ->
+                    FilterChip(
+                        selected = filter == kind.name,
+                        onClick = { filter = kind.name },
+                        label = { Text(stringResource(kind.nameRes())) },
                     )
-                    Spacer(Modifier.height(10.dp))
-                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FilterChip(selected = filter == null, onClick = { filter = null }, label = { Text(stringResource(R.string.common_all)) })
-                        GlassWidgetKind.entries.forEach { kind ->
-                            FilterChip(
-                                selected = filter == kind.name,
-                                onClick = { filter = kind.name },
-                                label = { Text(stringResource(kind.nameRes())) },
-                            )
-                        }
+                }
+            }
+            val gridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
+            // A new filter starts from the top (but a restored scroll position is kept).
+            var lastFilter by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(filter.toString()) }
+            androidx.compose.runtime.LaunchedEffect(filter) {
+                if (filter.toString() != lastFilter) { lastFilter = filter.toString(); gridState.scrollToItem(0) }
+            }
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(2),
+                state = gridState,
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                if (filter == null) {
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        DesignCard(
+                            title = stringResource(R.string.glass_widget_shortcut_name),
+                            subtitle = stringResource(R.string.glass_widget_shortcut_desc),
+                            preview = {
+                                GlassWidgetPreview(null, GlassWidgetConfig(), shortcuts, Modifier.fillMaxWidth().height(72.dp))
+                            },
+                            onAdd = {
+                                if (!GlassWidgets.requestPinShortcutWidget(context)) scope.launch { snackbar.showSnackbar(pinUnsupported) }
+                            },
+                        )
                     }
                 }
-            }
-            if (filter == null) {
-                item(span = { GridItemSpan(maxLineSpan) }) {
+                items(designs, key = { it.id }, span = { GridItemSpan(if (it.wide()) maxLineSpan else 1) }) { design ->
+                    val config = design.config().copy(dockShortcutIds = dockIds)
                     DesignCard(
-                        title = stringResource(R.string.glass_widget_shortcut_name),
-                        subtitle = stringResource(R.string.glass_widget_shortcut_desc),
+                        title = designName(design.kind, design.layout),
+                        subtitle = stringResource(design.kind.nameRes()),
                         preview = {
-                            GlassWidgetPreview(null, GlassWidgetConfig(), shortcuts, Modifier.fillMaxWidth().height(72.dp))
+                            RemoteWidgetPreview(design.kind, config, Modifier.fillMaxWidth().height(previewHeight(design.kind, design.layout)))
                         },
                         onAdd = {
-                            if (!GlassWidgets.requestPinShortcutWidget(context)) scope.launch { snackbar.showSnackbar(pinUnsupported) }
+                            context.startActivity(com.shortcutalter.app.widget.glass.GlassWidgetConfigActivity.draftIntent(context, design))
                         },
                     )
                 }
+                item(span = { GridItemSpan(maxLineSpan) }) { Spacer(Modifier.height(8.dp)) }
             }
-            items(designs, key = { it.id }, span = { GridItemSpan(if (it.wide()) maxLineSpan else 1) }) { design ->
-                val config = design.config().copy(dockShortcutIds = dockIds)
-                DesignCard(
-                    title = designName(design.kind, design.layout),
-                    subtitle = stringResource(design.kind.nameRes()),
-                    preview = {
-                        RemoteWidgetPreview(design.kind, config, Modifier.fillMaxWidth().height(previewHeight(design.kind, design.layout)))
-                    },
-                    onAdd = {
-                        context.startActivity(com.shortcutalter.app.widget.glass.GlassWidgetConfigActivity.draftIntent(context, design))
-                    },
-                )
-            }
-            item(span = { GridItemSpan(maxLineSpan) }) { Spacer(Modifier.height(8.dp)) }
         }
     }
 }
