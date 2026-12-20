@@ -7,7 +7,12 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.drag
+import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -161,6 +166,7 @@ private fun TodoScreen(repo: TaskRepository, focusAdd: Boolean, onBack: () -> Un
     val family = fontFamilyFor(fontKey)
     val scope = rememberCoroutineScope()
     val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
+    val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
     val open = tasks.filter { !it.done }
     val done = tasks.filter { it.done }
 
@@ -175,6 +181,7 @@ private fun TodoScreen(repo: TaskRepository, focusAdd: Boolean, onBack: () -> Un
     var dragging by remember { mutableStateOf<String?>(null) }
     var dragOffset by remember { mutableFloatStateOf(0f) }
     val heights = remember { mutableStateMapOf<String, Int>() }
+    val tops = remember { mutableStateMapOf<String, Float>() }
     // While a finished drag is being saved, keep the dropped order (no snap back).
     var settling by remember { mutableStateOf(false) }
     if (dragging == null && !settling) {
@@ -225,7 +232,44 @@ private fun TodoScreen(repo: TaskRepository, focusAdd: Boolean, onBack: () -> Un
         },
     ) { padding ->
         Column(
-            Modifier.fillMaxSize().padding(padding).imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 12.dp),
+            Modifier.fillMaxSize().padding(padding).imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 12.dp)
+                // Dragging is tracked here, on the list, not on the row being moved: the row
+                // is shifted while it is dragged, and a gesture read on a moving row sees the
+                // finger stand still. Only a touch on a row's handle (the start edge) drags;
+                // anything else falls through to scrolling and editing.
+                .pointerInput(rtl) {
+                    val handle = 38.dp.toPx()
+                    awaitEachGesture {
+                        val down = awaitFirstDown(requireUnconsumed = false)
+                        val onHandle = if (rtl) down.position.x > size.width - handle else down.position.x < handle
+                        if (!onHandle) return@awaitEachGesture
+                        val id = order.firstOrNull { rid ->
+                            val top = tops[rid] ?: return@firstOrNull false
+                            down.position.y >= top && down.position.y < top + (heights[rid] ?: 0)
+                        } ?: return@awaitEachGesture
+                        down.consume()
+                        focusManager.clearFocus()
+                        dragging = id
+                        dragOffset = 0f
+                        val finished = drag(down.id) { change ->
+                            dragOffset += change.positionChange().y
+                            change.consume()
+                            val i = order.indexOf(id)
+                            val next = order.getOrNull(i + 1)
+                            val prev = order.getOrNull(i - 1)
+                            if (next != null && dragOffset > (heights[next] ?: 0) / 2f) {
+                                order.removeAt(i); order.add(i + 1, id); dragOffset -= heights[next] ?: 0
+                            } else if (prev != null && dragOffset < -(heights[prev] ?: 0) / 2f) {
+                                order.removeAt(i); order.add(i - 1, id); dragOffset += heights[prev] ?: 0
+                            }
+                        }
+                        val to = order.indexOf(id)
+                        settling = finished
+                        dragging = null
+                        dragOffset = 0f
+                        if (finished) scope.launch { try { repo.moveOpen(id, to) } finally { settling = false } }
+                    }
+                },
         ) {
             order.forEach { id ->
                 val task = open.firstOrNull { it.id == id } ?: return@forEach
@@ -243,7 +287,8 @@ private fun TodoScreen(repo: TaskRepository, focusAdd: Boolean, onBack: () -> Un
                             clip = isDragged
                         }
                         .then(if (isDragged) Modifier.background(MaterialTheme.colorScheme.surface) else Modifier)
-                        .onSizeChanged { heights[id] = it.height },
+                        .onSizeChanged { heights[id] = it.height }
+                        .onPlaced { if (dragging != id) tops[id] = it.positionInParent().y },
                 ) {
                     ItemRow(
                         task = task,
@@ -255,29 +300,7 @@ private fun TodoScreen(repo: TaskRepository, focusAdd: Boolean, onBack: () -> Un
                         onText = { text -> scope.launch { repo.update(id) { it.copy(text = text) } } },
                         onEnter = { addAfter(id) },
                         onDelete = { scope.launch { repo.delete(id) } },
-                        dragHandle = Modifier.pointerInput(id) {
-                            detectDragGestures(
-                                onDragStart = { focusManager.clearFocus(); dragging = id; dragOffset = 0f },
-                                onDragEnd = {
-                                    val to = order.indexOf(id)
-                                    settling = true
-                                    dragging = null; dragOffset = 0f
-                                    scope.launch { try { repo.moveOpen(id, to) } finally { settling = false } }
-                                },
-                                onDragCancel = { dragging = null; dragOffset = 0f },
-                            ) { change, amount ->
-                                change.consume()
-                                dragOffset += amount.y
-                                val i = order.indexOf(id)
-                                val next = order.getOrNull(i + 1)
-                                val prev = order.getOrNull(i - 1)
-                                if (next != null && dragOffset > (heights[next] ?: 0) / 2f) {
-                                    order.removeAt(i); order.add(i + 1, id); dragOffset -= heights[next] ?: 0
-                                } else if (prev != null && dragOffset < -(heights[prev] ?: 0) / 2f) {
-                                    order.removeAt(i); order.add(i - 1, id); dragOffset += heights[prev] ?: 0
-                                }
-                            }
-                        },
+                        dragHandle = Modifier,
                     )
                 }
                 }
