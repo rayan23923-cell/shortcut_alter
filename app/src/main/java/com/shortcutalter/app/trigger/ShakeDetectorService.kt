@@ -77,7 +77,7 @@ class ShakeDetectorService : Service(), SensorEventListener {
         }
         val container = (application as ShortcutAlterApp).container
         val shortcutId = ShakeTriggerStore(this).get() ?: return.also { Log.d("ShakeDetector", "no shortcut assigned") }
-        val shortcut = container.repository.get(shortcutId) ?: return.also { Log.d("ShakeDetector", "shortcut $shortcutId not found") }
+        val shortcut = container.repository.get(shortcutId)?.takeIf { it.enabled } ?: return.also { Log.d("ShakeDetector", "shortcut $shortcutId not found or turned off") }
         CoroutineScope(Dispatchers.Default).launch {
             try {
                 container.runner.run(shortcut, HeadlessUserInteraction(this@ShakeDetectorService), Value.Empty)

@@ -23,6 +23,9 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.ui.draw.alpha
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -63,6 +66,7 @@ fun GroupedShortcutList(
     showEmpty: Boolean,
     library: List<Shortcut>,
     onRun: (Shortcut) -> Unit,
+    onToggle: (Shortcut, Boolean) -> Unit,
     onAdd: (Shortcut) -> Unit,
     onOpenDetail: (String) -> Unit,
     menu: @Composable (Shortcut) -> Unit,
@@ -110,7 +114,7 @@ fun GroupedShortcutList(
                 GlassCard(Modifier.fillMaxWidth().animateContentSize()) {
                     Column(Modifier.padding(vertical = 4.dp)) {
                         items.forEachIndexed { i, shortcut ->
-                            ShortcutRow(shortcut, onClick = { onOpenDetail(shortcut.id) }, onRun = { onRun(shortcut) }) { menu(shortcut) }
+                            ShortcutRow(shortcut, onClick = { onOpenDetail(shortcut.id) }, onRun = { onRun(shortcut) }, onToggle = { onToggle(shortcut, it) }) { menu(shortcut) }
                             if (i != items.lastIndex) Hairline()
                         }
                     }
@@ -145,23 +149,32 @@ private fun Hairline() {
 }
 
 @Composable
-private fun ShortcutRow(shortcut: Shortcut, onClick: () -> Unit, onRun: () -> Unit, menu: @Composable () -> Unit) {
+private fun ShortcutRow(shortcut: Shortcut, onClick: () -> Unit, onRun: () -> Unit, onToggle: (Boolean) -> Unit, menu: @Composable () -> Unit) {
     val glass = LocalGlass.current
     Row(
         Modifier.fillMaxWidth().clip(SmoothCornerShape(18.dp)).clickable(onClick = onClick).padding(start = 16.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        // Like an automation rule: switched off, the row dims and the shortcut only runs by hand.
+        Row(Modifier.weight(1f).alpha(if (shortcut.enabled) 1f else 0.45f), verticalAlignment = Alignment.CenterVertically) {
         ShortcutGlyphBadge(shortcut, size = 38.dp)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(shortcut.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
-                stringResource(R.string.lib_action_count, shortcut.actions.size),
+                if (shortcut.enabled) stringResource(R.string.lib_action_count, shortcut.actions.size) else stringResource(R.string.lib_shortcut_off),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        }
         Spacer(Modifier.width(8.dp))
+        Switch(
+            checked = shortcut.enabled,
+            onCheckedChange = onToggle,
+            colors = SwitchDefaults.colors(checkedTrackColor = glass.accent, checkedBorderColor = Color.Transparent),
+        )
+        Spacer(Modifier.width(6.dp))
         Box(
             Modifier.size(34.dp).clip(CircleShape).background(glass.accent.copy(alpha = 0.16f)).clickable(onClick = onRun),
             contentAlignment = Alignment.Center,

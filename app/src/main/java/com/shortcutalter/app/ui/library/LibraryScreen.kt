@@ -201,6 +201,7 @@ fun LibraryScreen(
                         showEmpty = shortcuts.isEmpty(),
                         library = shortcuts,
                         onRun = { viewModel.run(it) },
+                        onToggle = { shortcut, on -> viewModel.setEnabled(shortcut, on) },
                         onAdd = { viewModel.add(it) },
                         onOpenDetail = onOpenDetail,
                         menu = { shortcut ->

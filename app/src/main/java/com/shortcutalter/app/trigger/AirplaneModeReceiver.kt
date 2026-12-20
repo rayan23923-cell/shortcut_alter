@@ -40,7 +40,7 @@ class AirplaneModeReceiver : BroadcastReceiver() {
         CoroutineScope(Dispatchers.Default).launch {
             try {
                 val shortcut = container.repository.get(shortcutId)
-                if (shortcut != null) {
+                if (shortcut != null && shortcut.enabled) {
                     container.runner.run(shortcut, HeadlessUserInteraction(context), Value.Empty)
                 }
             } finally {

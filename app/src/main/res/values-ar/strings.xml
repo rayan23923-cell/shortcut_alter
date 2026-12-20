@@ -1153,4 +1153,5 @@
     <string name="param_pick_time">اختر الوقت</string>
     <string name="param_pick_date">اختر التاريخ والوقت</string>
     <string name="param_type_here">اكتب هنا</string>
+    <string name="lib_shortcut_off">متوقف: يشتغل يدويًا فقط</string>
 </resources>

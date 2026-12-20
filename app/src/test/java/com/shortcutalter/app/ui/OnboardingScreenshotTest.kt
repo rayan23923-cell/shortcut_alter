@@ -102,10 +102,10 @@ class OnboardingScreenshotTest {
         val registry = com.shortcutalter.core.engine.ActionRegistry(com.shortcutalter.core.actions.CoreActions.all)
         val catalog = kotlinx.coroutines.runBlocking { com.shortcutalter.app.ui.store.StoreCatalogLoader.load(context) }
         val samples = catalog.items.filter { it.steps.size >= 3 }.take(5).mapIndexed { i, item ->
-            item.toShortcut(true, if (i < 3) null else "العمل", 0L) { java.util.UUID.randomUUID().toString() }
+            item.toShortcut(true, if (i < 3) null else "العمل", 0L) { java.util.UUID.randomUUID().toString() }.copy(enabled = i != 1)
         }
         shot("sc-library.png") {
-            com.shortcutalter.app.ui.library.GroupedShortcutList(samples, false, samples, {}, {}, {}) {
+            com.shortcutalter.app.ui.library.GroupedShortcutList(samples, false, samples, {}, { _, _ -> }, {}, {}) {
                 androidx.compose.material3.Text("  ⋮  ")
             }
         }

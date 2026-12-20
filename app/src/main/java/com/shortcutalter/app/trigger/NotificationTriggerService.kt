@@ -60,7 +60,7 @@ class NotificationTriggerService : NotificationListenerService() {
         )
 
         rules.filter { matches(it, sbn.packageName, title, text) }.forEach { rule ->
-            val shortcut = container.repository.get(rule.shortcutId) ?: return@forEach
+            val shortcut = container.repository.get(rule.shortcutId)?.takeIf { it.enabled } ?: return@forEach
             CoroutineScope(Dispatchers.Default).launch {
                 container.runner.run(shortcut, HeadlessUserInteraction(this@NotificationTriggerService), input)
             }

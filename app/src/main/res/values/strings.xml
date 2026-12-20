@@ -1195,4 +1195,5 @@
     <string name="param_pick_time">Choose a time</string>
     <string name="param_pick_date">Choose a date and time</string>
     <string name="param_type_here">Type here</string>
+    <string name="lib_shortcut_off">Off: runs only by hand</string>
 </resources>
