@@ -182,7 +182,7 @@ fun EditorScreen(
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                 )
-                                val summary = stepSummary(step, stringResource(R.string.editor_param_uses_previous))
+                                val summary = stepSummary(step, stringResource(R.string.param_previous_result)) { ParamText.choice(context, it) }
                                 if (summary.isNotEmpty()) {
                                     Text(
                                         summary,
@@ -329,9 +329,9 @@ fun EditorScreen(
 
 /** The step's filled-in values on one line ("10 · Hello"), the previous result's token
  * spelt out, instead of raw `key=value` pairs. */
-private fun stepSummary(step: ActionStep, previousLabel: String): String =
+private fun stepSummary(step: ActionStep, previousLabel: String, choice: (String) -> String): String =
     step.params.values.filter { it.isNotBlank() }
-        .joinToString(" · ") { if (it.trim() == "{{input}}") previousLabel else it.replace('\n', ' ') }
+        .joinToString(" · ") { if (it.trim() == "{{input}}") previousLabel else choice(it.replace('\n', ' ')) }
 
 /** The most-used actions, offered as chips under the steps; everything else is one tap
  * away behind "All actions". Types missing from the registry are simply skipped. */
