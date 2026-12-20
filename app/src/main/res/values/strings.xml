@@ -1179,4 +1179,6 @@
     <string name="editor_steps_caption">Steps (%1$d)</string>
     <string name="editor_empty_title">No steps yet</string>
     <string name="editor_empty_body">Add the first action, then keep adding steps. They run from top to bottom.</string>
+    <string name="editor_quick_add">Add a step</string>
+    <string name="editor_all_actions">All actions</string>
 </resources>

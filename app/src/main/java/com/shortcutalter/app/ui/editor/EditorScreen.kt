@@ -23,6 +23,10 @@ import com.shortcutalter.app.ui.automation.IconTile
 import com.shortcutalter.app.ui.automation.PrimaryCapsule
 import com.shortcutalter.app.ui.automation.SectionCaption
 import com.shortcutalter.app.ui.picker.ActionStyle
+import com.shortcutalter.app.ui.picker.ActionChips
+import com.shortcutalter.app.ui.picker.CategoryChip
+import androidx.compose.foundation.border
+import androidx.compose.ui.draw.rotate
 import com.shortcutalter.app.ui.theme.LocalGlass
 import com.shortcutalter.app.ui.theme.SmoothCornerShape
 import com.shortcutalter.app.ui.theme.glass
@@ -135,14 +139,14 @@ fun EditorScreen(
                 viewModel.blockError?.let {
                     Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(12.dp))
                 }
-                if (shortcut.actions.isEmpty()) {
-                    EmptySteps(Modifier.weight(1f), onOpenPicker)
-                }
                 LazyColumn(
-                    Modifier.weight(1f, fill = shortcut.actions.isNotEmpty()),
+                    Modifier.weight(1f),
                     contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
+                    // The automation editor's top card: the whole thing as one line of tiles.
+                    item { StepsSummary(shortcut, viewModel.registry) }
+                    item { Spacer(Modifier.height(10.dp)) }
                     if (shortcut.actions.isNotEmpty()) {
                         item { SectionCaption(stringResource(R.string.editor_steps_caption, shortcut.actions.size)) }
                     }
@@ -249,6 +253,28 @@ fun EditorScreen(
                             }
                         }
                     }
+                    // Picking the next step the way an automation picks its "Do": chips.
+                    item { Spacer(Modifier.height(14.dp)) }
+                    item { SectionCaption(stringResource(R.string.editor_quick_add)) }
+                    item {
+                        val quick = remember(viewModel.registry) {
+                            QUICK_ACTIONS.mapNotNull { viewModel.registry.definition(it) }
+                        }
+                        Column {
+                            ActionChips(quick, onPick = { action ->
+                                val before = shortcut.actions.size
+                                viewModel.addAction(action.type)
+                                // Straight into its settings when it has any, like the rule editor
+                                // opening the time picker as soon as "At a time" is chosen.
+                                viewModel.shortcut.actions.getOrNull(before)?.let { added ->
+                                    if (action.params.isNotEmpty()) editingStep = added
+                                }
+                            })
+                            Spacer(Modifier.height(8.dp))
+                            CategoryChip(stringResource(R.string.editor_all_actions), Icons.Default.Apps, LocalGlass.current.accent, false, onOpenPicker)
+                        }
+                    }
+                    item { Spacer(Modifier.height(16.dp)) }
                 }
             }
 
@@ -307,25 +333,43 @@ private fun stepSummary(step: ActionStep, previousLabel: String): String =
     step.params.values.filter { it.isNotBlank() }
         .joinToString(" · ") { if (it.trim() == "{{input}}") previousLabel else it.replace('\n', ' ') }
 
+/** The most-used actions, offered as chips under the steps; everything else is one tap
+ * away behind "All actions". Types missing from the registry are simply skipped. */
+private val QUICK_ACTIONS = listOf(
+    "apps.open_app", "web.open_url", "device.torch", "device.set_ringer_mode", "device.set_volume",
+    "device.set_timer", "device.set_alarm", "communication.call", "communication.send_sms",
+    "interaction.notify", "interaction.show_result", "media.speak_text", "device.battery_level", "device.vibrate",
+)
+
+/** The shortcut at a glance, like the rule sentence card: its badge, then each step's tile
+ * joined by thin chevrons (the first few, then "+N"). */
 @Composable
-private fun EmptySteps(modifier: Modifier, onAdd: () -> Unit) {
-    Column(
-        modifier.fillMaxWidth().padding(32.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Box(
-            Modifier.size(64.dp).glass(SmoothCornerShape(20.dp), onAdd),
-            contentAlignment = Alignment.Center,
-        ) { Icon(Icons.Default.Add, null, tint = LocalGlass.current.accent, modifier = Modifier.size(30.dp)) }
-        Spacer(Modifier.height(16.dp))
-        Text(stringResource(R.string.editor_empty_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-        Spacer(Modifier.height(6.dp))
+private fun StepsSummary(shortcut: com.shortcutalter.core.model.Shortcut, registry: com.shortcutalter.core.engine.ActionRegistry) {
+    val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    val categories = shortcut.actions.mapNotNull { registry.definition(it.type)?.category }
+    Column(Modifier.fillMaxWidth().glass(SmoothCornerShape(24.dp)).padding(16.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            ShortcutGlyphBadge(shortcut, size = 34.dp)
+            categories.take(4).forEach { c ->
+                Icon(Icons.Default.ChevronLeft, null, tint = muted.copy(alpha = 0.6f), modifier = Modifier.size(16.dp).rotate(if (rtl) 0f else 180f))
+                IconTile(ActionStyle.icon(c), ActionStyle.tint(c), 34.dp)
+            }
+            if (categories.size > 4) {
+                Spacer(Modifier.width(8.dp))
+                Text("+${categories.size - 4}", style = MaterialTheme.typography.labelLarge, color = muted)
+            }
+            if (categories.isEmpty()) {
+                Icon(Icons.Default.ChevronLeft, null, tint = muted.copy(alpha = 0.6f), modifier = Modifier.size(16.dp).rotate(if (rtl) 0f else 180f))
+                Box(Modifier.size(34.dp).border(1.dp, MaterialTheme.colorScheme.outlineVariant, SmoothCornerShape(10.dp)))
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        Text(shortcut.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Text(
-            stringResource(R.string.editor_empty_body),
+            if (shortcut.actions.isEmpty()) stringResource(R.string.editor_empty_body) else stringResource(R.string.lib_action_count, shortcut.actions.size),
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
+            color = muted,
         )
     }
 }

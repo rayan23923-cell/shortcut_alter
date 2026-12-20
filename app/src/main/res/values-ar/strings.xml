@@ -1137,4 +1137,6 @@
     <string name="editor_steps_caption">الخطوات (%1$d)</string>
     <string name="editor_empty_title">لا توجد خطوات بعد</string>
     <string name="editor_empty_body">أضف أول إجراء ثم تابع إضافة الخطوات. تعمل بالترتيب من الأعلى إلى الأسفل.</string>
+    <string name="editor_quick_add">أضف خطوة</string>
+    <string name="editor_all_actions">كل الإجراءات</string>
 </resources>

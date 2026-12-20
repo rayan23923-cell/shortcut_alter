@@ -5,6 +5,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -142,12 +144,12 @@ fun ActionPickerScreen(
                     if (recent.isNotEmpty()) {
                         item { SectionCaption(stringResource(R.string.picker_recent)) }
                         item { ActionGroup(recent, onPick) }
-                        item { Spacer(Modifier.height(14.dp)) }
+                        item { Spacer(Modifier.height(18.dp)) }
                     }
                     registry.catalog.groupBy { it.category }.forEach { (category, actions) ->
                         item { SectionCaption(category.localizedTitle(context)) }
                         item { ActionGroup(actions, onPick) }
-                        item { Spacer(Modifier.height(14.dp)) }
+                        item { Spacer(Modifier.height(18.dp)) }
                     }
                     item { TipFooter() }
                 }
@@ -200,46 +202,22 @@ fun CategoryChip(label: String, icon: ImageVector?, tint: Color, selected: Boole
     }
 }
 
+/** A category's actions as tappable chips, exactly like the "When / Do" choices in the
+ * automation rule editor. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ActionGroup(actions: List<ActionDefinition>, onPick: (ActionDefinition) -> Unit) {
-    GlassCard(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(vertical = 4.dp)) {
-            actions.forEachIndexed { i, action ->
-                ActionRow(action) { onPick(action) }
-                if (i != actions.lastIndex) {
-                    HorizontalDivider(Modifier.padding(start = 64.dp, end = 16.dp), thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
-                }
-            }
-        }
-    }
+    ActionChips(actions, onPick)
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ActionRow(action: ActionDefinition, onClick: () -> Unit) {
+fun ActionChips(actions: List<ActionDefinition>, onPick: (ActionDefinition) -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    val glass = LocalGlass.current
-    Row(
-        Modifier.fillMaxWidth().clip(SmoothCornerShape(18.dp)).clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 11.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        IconTile(ActionStyle.icon(action.category), ActionStyle.tint(action.category), 34.dp)
-        Spacer(Modifier.width(14.dp))
-        Column(Modifier.weight(1f)) {
-            Text(action.localizedTitle(context), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(
-                action.localizedDescription(context),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
+    FlowRow(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        actions.forEach { action ->
+            CategoryChip(action.localizedTitle(context), ActionStyle.icon(action.category), ActionStyle.tint(action.category), false) { onPick(action) }
         }
-        Spacer(Modifier.width(10.dp))
-        Icon(
-            Icons.Default.Add, null,
-            tint = glass.accent,
-            modifier = Modifier.size(28.dp).clip(SmoothCornerShape(9.dp)).background(glass.accent.copy(alpha = 0.14f)).padding(5.dp),
-        )
     }
 }
 

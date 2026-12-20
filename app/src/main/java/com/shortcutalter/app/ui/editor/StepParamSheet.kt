@@ -68,17 +68,8 @@ fun StepParamSheet(
                 var value by values.getValue(spec.key)
                 when (spec.kind) {
                     ParamKind.CHOICE -> {
-                        Text(spec.label, style = MaterialTheme.typography.labelLarge)
-                        Row(Modifier.horizontalScroll(rememberScrollState())) {
-                            spec.choices.forEach { choice ->
-                                FilterChip(
-                                    selected = value == choice,
-                                    onClick = { value = choice },
-                                    label = { Text(choice) },
-                                    modifier = Modifier.padding(end = 8.dp),
-                                )
-                            }
-                        }
+                        Text(spec.label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 4.dp, bottom = 8.dp))
+                        ChoiceChips(spec.choices, value) { value = it }
                     }
                     ParamKind.DATE_TIME -> if (value == INPUT_TOKEN) {
                         UsesPreviousField(spec.label) { value = "" }
@@ -266,4 +257,14 @@ private fun UsesPreviousField(label: String, onTypeInstead: () -> Unit) {
         singleLine = true,
         modifier = Modifier.fillMaxWidth(),
     )
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ChoiceChips(choices: List<String>, selected: String, onSelect: (String) -> Unit) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        choices.forEach { choice ->
+            com.shortcutalter.app.ui.picker.CategoryChip(choice, null, androidx.compose.ui.graphics.Color.Unspecified, selected == choice) { onSelect(choice) }
+        }
+    }
 }
