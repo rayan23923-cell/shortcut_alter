@@ -1132,4 +1132,9 @@
     <string name="screenshot_thumb_description">معاينة لقطة الشاشة. اضغط مطولًا واسحبها إلى تطبيق آخر.</string>
     <string name="screenshot_thumb_share">مشاركة لقطة الشاشة</string>
     <string name="screenshot_thumb_close">إغلاق</string>
+    <string name="lib_section_yours">اختصاراتك</string>
+    <string name="lib_section_ready">جاهزة لك</string>
+    <string name="editor_steps_caption">الخطوات (%1$d)</string>
+    <string name="editor_empty_title">لا توجد خطوات بعد</string>
+    <string name="editor_empty_body">أضف أول إجراء ثم تابع إضافة الخطوات. تعمل بالترتيب من الأعلى إلى الأسفل.</string>
 </resources>

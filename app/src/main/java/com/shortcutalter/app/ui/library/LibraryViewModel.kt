@@ -108,6 +108,9 @@ class LibraryViewModel(
         return Shortcut(id = UUID.randomUUID().toString(), name = "New Shortcut", createdAt = now, updatedAt = now)
     }
 
+    /** Adds a ready-made shortcut (from the store suggestions) to the library as-is. */
+    fun add(shortcut: Shortcut) = viewModelScope.launch { repository.save(shortcut) }
+
     /** A flat folder label (no nesting, same shape as iOS Shortcuts' own folders);
      * `null`/blank moves the shortcut back to "no folder". */
     fun setFolder(shortcut: Shortcut, folder: String?) = viewModelScope.launch {

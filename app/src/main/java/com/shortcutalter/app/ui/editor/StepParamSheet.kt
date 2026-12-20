@@ -46,11 +46,22 @@ fun StepParamSheet(
         definition.params.associate { spec -> spec.key to mutableStateOf(step.params[spec.key] ?: spec.default) }
     }
 
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         val context = LocalContext.current
-        Column(Modifier.padding(16.dp)) {
-            Text(definition.localizedTitle(context), style = MaterialTheme.typography.titleLarge)
-            Text(definition.localizedDescription(context), style = MaterialTheme.typography.bodySmall)
+        Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 16.dp).navigationBarsPadding()) {
+            // Same header as the automation editor: the step's tile beside its name.
+            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                com.shortcutalter.app.ui.automation.IconTile(
+                    com.shortcutalter.app.ui.picker.ActionStyle.icon(definition.category),
+                    com.shortcutalter.app.ui.picker.ActionStyle.tint(definition.category),
+                    40.dp,
+                )
+                Spacer(Modifier.width(14.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(definition.localizedTitle(context), style = MaterialTheme.typography.titleLarge, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+                    Text(definition.localizedDescription(context), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
             Spacer(Modifier.height(16.dp))
 
             definition.params.forEach { spec ->
@@ -191,10 +202,10 @@ fun StepParamSheet(
                 if (spec.kind != ParamKind.MINUTE) Spacer(Modifier.height(12.dp))
             }
 
-            Button(
-                onClick = { onSave(values.mapValues { it.value.value }) },
-                modifier = Modifier.align(androidx.compose.ui.Alignment.End),
-            ) { Text(stringResource(R.string.editor_param_done)) }
+            Spacer(Modifier.height(8.dp))
+            com.shortcutalter.app.ui.automation.PrimaryCapsule(stringResource(R.string.editor_param_done), Modifier.fillMaxWidth()) {
+                onSave(values.mapValues { it.value.value })
+            }
             Spacer(Modifier.height(8.dp))
         }
     }

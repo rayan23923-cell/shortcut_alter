@@ -1174,4 +1174,9 @@
     <string name="screenshot_thumb_description">Screenshot preview. Long-press and drag into another app.</string>
     <string name="screenshot_thumb_share">Share screenshot</string>
     <string name="screenshot_thumb_close">Dismiss</string>
+    <string name="lib_section_yours">Your shortcuts</string>
+    <string name="lib_section_ready">Ready-made</string>
+    <string name="editor_steps_caption">Steps (%1$d)</string>
+    <string name="editor_empty_title">No steps yet</string>
+    <string name="editor_empty_body">Add the first action, then keep adding steps. They run from top to bottom.</string>
 </resources>
