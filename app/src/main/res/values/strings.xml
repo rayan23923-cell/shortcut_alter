@@ -1182,4 +1182,16 @@
     </plurals>
     <string name="todo_note_title">Title</string>
     <string name="todo_note_color">Note colour</string>
+    <string name="todo_font">Font</string>
+    <string name="todo_font_system">System font</string>
+    <string name="todo_bold">Bold</string>
+    <string name="todo_italic">Italic</string>
+    <string name="todo_underline">Underline</string>
+    <string name="todo_heading">Heading</string>
+    <string name="todo_subheading">Subheading</string>
+    <string name="todo_normal_text">Normal text</string>
+    <string name="todo_move_up">Move up</string>
+    <string name="todo_move_down">Move down</string>
+    <string name="todo_drag">Drag to reorder</string>
+    <string name="todo_font_hint">Used in the list and on every to-do widget whose own font is the default.</string>
 </resources>

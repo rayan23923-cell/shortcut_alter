@@ -81,7 +81,13 @@ def items():
             tv("todo_divider_text", 12, DIM, w="0dp", layout_weight="1", layout_marginStart="10dp"),
         ], gravity="center_vertical", layout_marginTop="8dp"),
     ], paddingVertical="8dp", id="@+id/todo_divider")
-    for name, root in (("widget_todo_item", item), ("widget_todo_item_divider", divider)):
+    # The same row with the text drawn as a bitmap in the checklist's chosen font.
+    drawn = row([
+        img("todo_item_check", "18dp", "18dp", "@drawable/todo_box", layout_marginTop="1dp"),
+        img("todo_item_image", "wrap_content", "wrap_content", layout_marginStart="12dp",
+            adjustViewBounds="true", scaleType="fitCenter", importantForAccessibility="yes"),
+    ], gravity="top", paddingVertical="6dp", id="@+id/todo_item")
+    for name, root in (("widget_todo_item", item), ("widget_todo_item_divider", divider), ("widget_todo_item_drawn", drawn)):
         root = root.replace("<LinearLayout", f"<LinearLayout {NS}", 1)
         with open(os.path.join(LAYOUT, name + ".xml"), "w", encoding="utf-8") as f:
             f.write('<?xml version="1.0" encoding="utf-8"?>\n'

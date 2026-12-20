@@ -1144,4 +1144,16 @@
     </plurals>
     <string name="todo_note_title">العنوان</string>
     <string name="todo_note_color">لون الملاحظة</string>
+    <string name="todo_font">الخط</string>
+    <string name="todo_font_system">خط النظام</string>
+    <string name="todo_bold">عريض</string>
+    <string name="todo_italic">مائل</string>
+    <string name="todo_underline">تسطير</string>
+    <string name="todo_heading">عنوان</string>
+    <string name="todo_subheading">عنوان فرعي</string>
+    <string name="todo_normal_text">نص عادي</string>
+    <string name="todo_move_up">نقل للأعلى</string>
+    <string name="todo_move_down">نقل للأسفل</string>
+    <string name="todo_drag">اسحب لتغيير الترتيب</string>
+    <string name="todo_font_hint">يُستخدم في القائمة وفي كل ودجت مهام خطّه على الافتراضي.</string>
 </resources>
