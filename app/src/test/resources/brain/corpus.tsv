@@ -1,0 +1,116 @@
+# Wamid brain corpus: what each sentence must lead to on-device (no AI).
+# Read by app/src/test/java/com/shortcutalter/app/brain/BrainCorpusTest.kt; see docs/VOICE_BRAIN.md.
+#
+# Columns (TAB separated): sentence, expected, optional note.
+# expected is one or more of these, joined by | (any one counts as right):
+#   intent:ID        a built-in command from assets/iraqi_normalizer_master.json
+#   shortcut:NAME    a saved shortcut from the @library line
+#   search:APP       an app search (SearchApp enum name), e.g. search:YOUTUBE
+#   smart:KIND       call | alarm | math
+#   ask              must ask "did you mean" rather than guess
+#   nothing          must not run anything
+# Add a sentence whenever a real user sentence goes wrong, before fixing the brain.
+@library	قل لي الطقس|وقت صلاة الفجر|ارفع الصوت|تشغيل الفلاش|اهتزاز|وضع النوم|روتين الصباح|افتح الكاميرا
+
+# Flashlight
+شغل فلاش الموبايل	shortcut:تشغيل الفلاش|intent:SET_FLASHLIGHT_ON
+شغل الفلاش	shortcut:تشغيل الفلاش|intent:SET_FLASHLIGHT_ON
+ولع ضوء التلفون	shortcut:تشغيل الفلاش|intent:SET_FLASHLIGHT_ON
+طفي الفلاش	intent:SET_FLASHLIGHT_OFF	the opposite shortcut must not run
+طفي فلاش الموبايل	intent:SET_FLASHLIGHT_OFF
+سكر الضوء مال الموبايل	intent:SET_FLASHLIGHT_OFF
+
+# Sound
+نزل الصوت	intent:VOLUME_DOWN
+وطي الصوت	intent:VOLUME_DOWN
+نزل صوت الجهاز شوية	intent:VOLUME_DOWN
+ارفع الصوت	shortcut:ارفع الصوت
+علي الصوت	shortcut:ارفع الصوت|intent:VOLUME_UP
+ارفع صوت الموبايل	shortcut:ارفع الصوت|intent:VOLUME_UP
+شغل الصوت	intent:UNMUTE	not "raise volume"
+سكت الموبايل	intent:MUTE
+خلي الموبايل صامت	intent:SET_DND|intent:MUTE|intent:SET_RINGER_MODE
+
+# Connectivity and settings
+شغل البلوتوث	intent:REQUEST_BLUETOOTH_ENABLE|intent:OPEN_BLUETOOTH_SETTINGS
+شغل البلوتوث مال الموبايل	intent:REQUEST_BLUETOOTH_ENABLE|intent:OPEN_BLUETOOTH_SETTINGS
+افتح واي فاي	intent:OPEN_WIFI_SETTINGS
+افتح الاعدادات	intent:OPEN_SETTINGS
+افتح اعدادات الموبايل	intent:OPEN_SETTINGS
+فعل عدم الازعاج	intent:SET_DND
+
+# Camera and gallery
+افتح الكاميرا	shortcut:افتح الكاميرا|intent:OPEN_CAMERA
+افتح كاميرا الموبايل	shortcut:افتح الكاميرا|intent:OPEN_CAMERA
+افتح الكاميرا الامامية	intent:OPEN_FRONT_CAMERA
+صورني سيلفي	intent:OPEN_FRONT_CAMERA
+افتح المعرض	intent:OPEN_GALLERY
+افتح الصور مالتي	intent:OPEN_GALLERY
+خذ سكرين شوت	intent:TAKE_SCREENSHOT
+صور الشاشة	intent:TAKE_SCREENSHOT
+
+# Phone state and time
+كم بطارية الموبايل	intent:GET_BATTERY_LEVEL
+شكد شحن الموبايل	intent:GET_BATTERY_LEVEL
+شكد الساعة	intent:GET_CURRENT_TIME
+هز الموبايل	intent:VIBRATE_DEVICE
+اهتزاز	shortcut:اهتزاز
+
+# Weather
+شلون الجو	shortcut:قل لي الطقس|intent:GET_CURRENT_WEATHER
+شلون الجو باجر	intent:GET_WEATHER_FORECAST
+شوفلي شنو الطقس	shortcut:قل لي الطقس|intent:GET_CURRENT_WEATHER	not a web search
+شوفلي الطقس	shortcut:قل لي الطقس|intent:GET_CURRENT_WEATHER
+شنو الطقس اليوم	shortcut:قل لي الطقس|intent:GET_CURRENT_WEATHER
+
+# Apps, media, places, people
+افتح واتساب	intent:OPEN_APP	not the vibrate shortcut
+شغل يوتيوب	intent:OPEN_APP
+افتح الكالكوليتر	intent:OPEN_APP
+افتح يوتيوب على الصيصان	search:YOUTUBE
+وقف الاغنية	intent:PAUSE_MEDIA
+الاغنية الجاية	intent:NEXT_MEDIA
+وديني للمنصور	intent:NAVIGATE_TO_PLACE|search:MAPS
+افتح الخرائط	intent:OPEN_MAP
+اتصل على احمد	smart:call|intent:DIAL_CONTACT|intent:CALL_CONTACT
+اتصل على امي	smart:call|intent:DIAL_CONTACT|intent:CALL_CONTACT
+ابحث عن سعر الذهب	intent:WEB_SEARCH|intent:SEARCH_PLACE
+
+# Prayer
+شوكت الاذان	intent:WAMID_PRAYER_TIMES
+وين القبلة	intent:WAMID_QIBLA
+وقت صلاة الفجر	shortcut:وقت صلاة الفجر
+
+# Alarms, routines
+سويلي منبه الساعة ستة الصبح	smart:alarm|intent:SET_ALARM
+افتح الساعة	intent:OPEN_ALARM_APP
+روتين الصباح	shortcut:روتين الصباح
+شغل روتين الصباح	shortcut:روتين الصباح
+
+# Things that are not commands
+شلونك اليوم حبيبي	nothing|ask
+
+# Settings screens
+افتح اعدادات الصوت	intent:OPEN_SOUND_SETTINGS
+افتح اعدادات الشاشة	intent:OPEN_DISPLAY_SETTINGS
+افتح اعدادات البطارية	intent:OPEN_BATTERY_SETTINGS
+افتح اعدادات الموقع	intent:OPEN_LOCATION_SETTINGS
+افتح الاشعارات	intent:OPEN_NOTIFICATION_SETTINGS
+افتح اعدادات الشبكة	intent:OPEN_NETWORK_SETTINGS
+طفي عدم الازعاج	intent:DISABLE_DND
+بدل الفلاش	intent:TOGGLE_FLASHLIGHT
+
+# Apps of the phone
+افتح التقويم	intent:OPEN_CALENDAR
+شنو مواعيدي اليوم	intent:FIND_CALENDAR_EVENTS
+افتح جهات الاتصال	intent:OPEN_CONTACTS
+افتح الملفات	intent:OPEN_FILES
+سجل فيديو	intent:RECORD_VIDEO
+سجل صوت	intent:RECORD_VOICE_NOTE
+افتح المنبه	intent:OPEN_ALARM_APP
+
+# Messages
+دز رسالة	intent:SEND_SMS|intent:COMPOSE_SMS
+دز واتساب	intent:WHATSAPP_MESSAGE
+دز تليغرام	intent:TELEGRAM_MESSAGE
+شغل اغنية فيروز	intent:PLAY_MEDIA_SEARCH|search:YOUTUBE|search:SPOTIFY|search:ANGHAMI

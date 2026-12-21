@@ -91,8 +91,12 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
-import com.shortcutalter.app.nlu.IraqiIntentCommand
 import com.shortcutalter.app.nlu.VoiceInterpreter
+import com.shortcutalter.app.brain.Actuator
+import com.shortcutalter.app.brain.Brain
+import com.shortcutalter.app.brain.Decision
+import com.shortcutalter.app.brain.Source
+import com.shortcutalter.app.brain.Utterance
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
@@ -187,7 +191,7 @@ class VoiceRunActivity : ComponentActivity() {
             }
         }
         interpreter = VoiceInterpreter.Session(this)
-        lifecycleScope.launch(Dispatchers.Default) { interpreter.warmUp() }
+        lifecycleScope.launch(Dispatchers.Default) { runCatching { interpreter.prepare() } }
         livePreview()
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
             startListening()
@@ -206,7 +210,7 @@ class VoiceRunActivity : ComponentActivity() {
         val newSession: SpeechSession = if (offlineMlKit) {
             com.shortcutalter.app.speech.MlKitSpeechSession(this@VoiceRunActivity)
         } else {
-            SystemSpeechSession(this@VoiceRunActivity, biasing = interpreter.vocabulary)
+            SystemSpeechSession(this@VoiceRunActivity, biasing = interpreter.vocabulary())
         }
         session = newSession
         // isListening flips only once start() returns, i.e. once the mic is genuinely live.
@@ -294,16 +298,21 @@ class VoiceRunActivity : ComponentActivity() {
         // الطقس" is confirmed in Arabic even on an English-locale device and vice versa.
         val locale = VoiceMessages.detectLanguage(text)
         delay(RAW_TEXT_HOLD_MS)
-        // In doubt: ask first ("did you mean ...?") rather than guess; the choice is kept
-        // for these exact words. No answer: carry on as before.
-        val doubts = if (understood == null) {
-            withContext(Dispatchers.Default) { runCatching { interpreter.doubts(text) }.getOrDefault(emptyList()) }
-        } else {
-            emptyList()
+        // The brain decides (asking the AI model when unsure and a key is set): run it,
+        // ask "did you mean ...?" between close readings, or give up.
+        val trace = runCatching {
+            Brain.think(this@VoiceRunActivity, Utterance(text, alternatives), interpreter.prepare())
+        }.getOrNull()
+        var outcome = when (val d = trace?.decision) {
+            null -> QuickRunExecutor.execute(this@VoiceRunActivity, text)
+            is Decision.Ask -> askWhichOne(text, locale, d.options.map(interpreter::describe)) ?: QuickRunOutcome.NoMatch
+            is Decision.Run -> {
+                understood = interpreter.describe(d.proposal)
+                understoodFinal = true
+                Actuator.runProposal(this@VoiceRunActivity, text, d.proposal)
+            }
+            else -> Actuator.run(this@VoiceRunActivity, text, d)
         }
-        var outcome = (if (doubts.isNotEmpty()) askWhichOne(text, locale, doubts) else null)
-            ?: QuickRunExecutor.execute(this@VoiceRunActivity, text)
-        if (outcome == QuickRunOutcome.NoMatch && doubts.isEmpty()) outcome = askWhichOne(text, locale) ?: outcome
         if (outcome == QuickRunOutcome.NoMatch) understood = null
         val message = when (outcome) {
             is QuickRunOutcome.Ran -> VoiceMessages.ran(locale, outcome.shortcut.name)
@@ -326,15 +335,13 @@ class VoiceRunActivity : ComponentActivity() {
         }
     }
 
-    /** Nothing was sure enough to act on: offer the closest runnable intents, Siri-style,
-     * and run the one tapped. The choice is remembered, so the same words work directly
-     * next time. Null if there was nothing to offer or nothing was picked. */
+    /** Close readings: offer them, Siri-style, and run the one tapped. The choice is pinned
+     * to these words, so they run directly next time. Null if nothing was picked. */
     private suspend fun askWhichOne(
         text: String,
         locale: Locale,
-        offered: List<VoiceInterpreter.Interpretation>? = null,
+        options: List<VoiceInterpreter.Interpretation>,
     ): QuickRunOutcome? {
-        val options = offered ?: withContext(Dispatchers.Default) { runCatching { interpreter.suggestions(text) }.getOrDefault(emptyList()) }
         if (options.isEmpty()) return null
         val picked = CompletableDeferred<VoiceInterpreter.Interpretation?>()
         choicePicked = picked
@@ -342,13 +349,15 @@ class VoiceRunActivity : ComponentActivity() {
         choices = options
         signature(HapticFeedbackConstants.CONFIRM)
         lifecycleScope.launch { feedback.speakAndAwait(getString(R.string.voice_did_you_mean_spoken, options.first().title), locale) }
-        val choice = withTimeoutOrNull(CHOICE_TIMEOUT_MS) { picked.await() }
+        val choice = withTimeoutOrNull(CHOICE_TIMEOUT_MS) { picked.await() } ?: run {
+            choices = emptyList()
+            return null
+        }
         choices = emptyList()
-        val id = choice?.intentId ?: return null
         understood = choice
         understoodFinal = true
-        interpreter.remember(text, id)
-        return if (IraqiIntentCommand.run(this, id, choice.slot)) QuickRunOutcome.SmartHandled else null
+        // REMEMBERED: the user's own choice, so the Actuator pins it (intent) or learns it (shortcut).
+        return Actuator.runProposal(this, text, choice.proposal.copy(source = Source.REMEMBERED))
     }
 
     /** Shows [message] (replacing whatever was there), speaks it in [locale], updates the

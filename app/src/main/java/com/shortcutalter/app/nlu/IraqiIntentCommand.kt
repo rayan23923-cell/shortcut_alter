@@ -24,10 +24,44 @@ object IraqiIntentCommand {
         return handled
     }
 
+    /** Runs an intent the AI model chose, whose entity follows its fixed shapes (alarm
+     * "HH:MM", timer seconds, percent, plain math); other entities go through the same
+     * parsers as on-device matches. */
+    suspend fun runFromAi(context: Context, intentId: String, entity: String): Boolean {
+        fun step(type: String, vararg p: Pair<String, String>) = com.shortcutalter.core.model.ActionStep("1", type, p.toMap())
+        val number = Regex("""\d+""").find(entity)?.value?.toIntOrNull()
+        val steps = when (intentId) {
+            "SET_ALARM" -> Regex("""(\d{1,2})[:.](\d{2})""").find(entity)?.let { m ->
+                val h = m.groupValues[1].toInt()
+                val min = m.groupValues[2].toInt()
+                if (h in 0..23 && min in 0..59) listOf(step("device.set_alarm", "hour" to h.toString(), "minute" to min.toString())) else null
+            }
+            "SET_TIMER" -> number?.takeIf { it > 0 }?.let { listOf(step("device.set_timer", "seconds" to it.toString())) }
+            "SET_VOLUME" -> number?.coerceIn(0, 100)?.let { listOf(step("device.set_volume", "percent" to it.toString())) }
+            "SET_BRIGHTNESS" -> number?.coerceIn(0, 100)?.let { listOf(step("device.set_brightness", "percent" to it.toString())) }
+            "CALCULATE_MATH" -> entity.takeIf { it.any(Char::isDigit) }?.let {
+                listOf(
+                    step("math.calculate", "expression" to it),
+                    com.shortcutalter.core.model.ActionStep("2", "interaction.show_result", mapOf("text" to "{{input}}")),
+                )
+            }
+            else -> null
+        }
+        val ok = if (steps != null) {
+            runEphemeralShortcut(context, "Wamid", steps)
+            true
+        } else {
+            val matcher = IraqiIntentMatcher.load(context)
+            run(context, intentId, matcher.entityText(intentId, entity))
+        }
+        if (ok) VoiceHabits(context).record(entity, intentId)
+        return ok
+    }
+
     /** Whether [intentId] can be carried out with [remainder] as its entity — used to offer
      * only runnable choices in "did you mean ...?". */
     fun canRun(intentId: String, remainder: String): Boolean =
-        intentId == "EMERGENCY_SOS" || intentId.startsWith("WAMID_") ||
+        intentId == "EMERGENCY_SOS" || intentId.startsWith("WAMID_") || SystemIntentCommands.canRun(intentId, remainder) ||
             IraqiIntentActionMapper.buildSteps(intentId, remainder) != null
 
     /** Runs one catalog intent with its entity text. True if it was carried out. */
@@ -55,6 +89,24 @@ object IraqiIntentCommand {
                 runCatching { context.startActivity(outcome.intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
                 return true
             }
+            null -> Unit
+        }
+
+        when (val outcome = SystemIntentCommands.handle(context, intentId, remainder)) {
+            is SystemIntentCommands.Outcome.Say -> {
+                runEphemeralShortcut(
+                    context, "Wamid",
+                    listOf(com.shortcutalter.core.model.ActionStep(id = "1", type = "interaction.show_result", params = mapOf("text" to outcome.text))),
+                )
+                return true
+            }
+            is SystemIntentCommands.Outcome.Open -> {
+                // The first one this phone can open (no package-visibility query needed).
+                return outcome.intents.any { i ->
+                    runCatching { context.startActivity(i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess
+                }
+            }
+            SystemIntentCommands.Outcome.Done -> return true
             null -> Unit
         }
 

@@ -113,6 +113,13 @@
     <string name="voice_listening">جارٍ الاستماع…</string>
     <string name="voice_speak_now">تحدّث الآن بوضوح</string>
     <string name="voice_preparing">جارٍ التحضير…</string>
+    <string name="ai_brain_group">فهم كامل (ذكاء اصطناعي)</string>
+    <string name="ai_brain_footer">جملتك تنرسل لمزوّد الذكاء الاصطناعي اللي اخترته بالإعدادات ← الذكاء الاصطناعي (Gemini أو Claude) بمفتاحك، بس إذا هذا الخيار شغّال. يحتاج إنترنت.</string>
+    <string name="ai_brain_title">افهم أي صياغة</string>
+    <string name="ai_brain_desc">نموذج لغة يقرأ الجملة كاملة بأي لهجة ويختار الأمر أو الاختصار الصحيح إذا الهاتف مو متأكد</string>
+    <string name="ai_brain_needs_key">ضيف مفتاح Gemini (مجاني) أو Claude من الإعدادات ← الذكاء الاصطناعي حتى يشتغل</string>
+    <string name="ai_brain_always_title">استعمله لكل أمر</string>
+    <string name="ai_brain_always_desc">الأدق، بس أبطأ بحدود ثانية. إذا مطفي: بس لما الهاتف مو متأكد</string>
     <string name="mlkit_title">عربي Google داخل الجهاز (ذكاء)</string>
     <string name="mlkit_ready">جاهز: يشتغل تلقائياً إذا ماكو إنترنت</string>
     <string name="mlkit_downloadable">هاتفك يدعمه: نزّله مرة وحدة (واي فاي)</string>

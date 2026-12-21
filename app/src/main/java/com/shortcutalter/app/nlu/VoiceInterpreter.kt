@@ -2,140 +2,86 @@ package com.shortcutalter.app.nlu
 
 import android.content.Context
 import com.shortcutalter.app.R
-import com.shortcutalter.app.ShortcutAlterApp
-import com.shortcutalter.app.trigger.ProfanityFilter
-import com.shortcutalter.app.trigger.QuickRunMatcher
-import com.shortcutalter.app.trigger.QuickRunStore
-import com.shortcutalter.app.trigger.SmartCommand
-import com.shortcutalter.app.trigger.VoiceLanguageStore
-import com.shortcutalter.core.model.Shortcut
-import com.shortcutalter.core.voice.IntentEngine
+import com.shortcutalter.app.brain.Arbiter
+import com.shortcutalter.app.brain.Brain
+import com.shortcutalter.app.brain.BrainContext
+import com.shortcutalter.app.brain.Decision
+import com.shortcutalter.app.brain.Proposal
+import com.shortcutalter.app.brain.Target
+import com.shortcutalter.app.brain.Utterance
+import com.shortcutalter.core.voice.SearchApp
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 /**
- * Says what a sentence *means* without running anything, in the same order
- * [com.shortcutalter.app.trigger.QuickRunExecutor] would act on it: app search, a learned
- * phrase or saved shortcut, a smart command (call / alarm / math), then the Iraqi intent
- * catalog through [IntentEngine]. The listening screen shows this live under the words
- * being heard ("منبّه · 7:00 ص"), Siri-style, and uses it to pick the best of the
- * recogniser's alternative transcriptions ([pickBest]).
+ * The listening screen's view of the [Brain]: turns brain [Proposal]s into the words shown
+ * live under what is being heard ("منبّه · 7:00 ص"), Siri-style, and picks the best of the
+ * recogniser's alternative transcriptions ([Session.pickBest]). It decides nothing of its
+ * own: every reading comes from [Brain.local], so what is shown is what would run.
  */
 object VoiceInterpreter {
 
     data class Interpretation(
         val title: String,
         val detail: String,
-        /** 0..1+: how sure the interpretation is (shortcuts and exact commands near 1). */
+        /** On the brain's confidence scale (see [Arbiter]). */
         val score: Double,
-        /** Set for a catalog intent, to run it from a "did you mean" choice. */
-        val intentId: String? = null,
-        val slot: String = "",
+        /** The brain reading behind it; run it with [com.shortcutalter.app.brain.Actuator]. */
+        val proposal: Proposal,
     )
 
-    /** Cached per listening session: the library and settings don't change mid-sentence. */
+    /** One listening session. Call [prepare] off the main thread before the first words. */
     class Session(private val context: Context) {
-        private val shortcuts: List<Shortcut> =
-            (context.applicationContext as ShortcutAlterApp).container.repository.shortcuts.value.filter { it.enabled }
-        private val store = QuickRunStore(context)
-        private val sensitivity = store.fuzzySensitivity
-        private val packs = VoiceLanguageStore(context).enabledCodes
-        private val habits = VoiceHabits(context)
-        private val matcher by lazy { runCatching { IraqiIntentMatcher.load(context) }.getOrNull() }
+        @Volatile private var ctx: BrainContext? = null
 
-        /** Loads the intent catalog ahead of the first words (call off the main thread). */
-        fun warmUp() {
-            matcher
-        }
+        /** Loads the library, habits and intent catalog once for the whole session. */
+        suspend fun prepare(): BrainContext = ctx ?: Brain.contextFor(context).also { ctx = it }
 
         /** Shortcut names and voice phrases, to bias the recogniser towards them. */
-        val vocabulary: List<String> = shortcuts.flatMap { listOfNotNull(it.name, it.voicePhrase) + it.voicePhrases }
-            .filter { it.isNotBlank() }.distinct()
+        fun vocabulary(): List<String> =
+            (context.applicationContext as com.shortcutalter.app.ShortcutAlterApp).container.repository.shortcuts.value
+                .filter { it.enabled }
+                .flatMap { listOfNotNull(it.name, it.voicePhrase) + it.voicePhrases }
+                .filter { it.isNotBlank() }.distinct()
 
+        /** What [text] would do, on-device only (no AI call): the run pick, else the best offer. */
         fun interpret(text: String, partial: Boolean = false): Interpretation? {
-            val q = text.trim()
-            if (q.isEmpty() || ProfanityFilter.isProfane(q)) return null
+            val c = ctx ?: return null
+            if (text.isBlank()) return null
+            val trace = Brain.decideLocally(Utterance(text.trim(), partial = partial), c)
+            val p = when (val d = trace.decision) {
+                is Decision.Run -> d.proposal
+                is Decision.Ask -> if (partial) d.options.first() else d.options.first().let { it.copy(confidence = minOf(it.confidence, Arbiter.SURE - 0.01)) }
+                else -> return null
+            }
+            return describe(p)
+        }
 
-            val contextual = ContextualSearchCommand.parse(q)
-            if (contextual != null && contextual.query.isNotBlank()) {
-                val title = if (contextual.navigate) {
-                    context.getString(R.string.voice_understood_navigate)
+        fun describe(p: Proposal): Interpretation {
+            val (title, detail) = when (val t = p.target) {
+                is Target.Shortcut -> context.getString(R.string.voice_understood_shortcut) to t.name
+                is Target.AppSearch -> if (t.navigate) {
+                    context.getString(R.string.voice_understood_navigate) to t.query
                 } else {
-                    context.getString(R.string.voice_understood_search, contextual.app.aliases.first())
+                    val app = runCatching { SearchApp.valueOf(t.app).aliases.first() }.getOrDefault(t.app)
+                    context.getString(R.string.voice_understood_search, app) to t.query
                 }
-                return Interpretation(title, contextual.query, 0.97)
-            }
-
-            val learned = store.learnedShortcutId(QuickRunStore.phraseKey(q))?.let { id -> shortcuts.firstOrNull { it.id == id } }
-            val shortcut = learned ?: QuickRunMatcher.matchDetailed(q, shortcuts, sensitivity, packs)
-                ?.takeIf { f -> f.exact || matcher?.let { !ShortcutMeaningGuard.conflicts(it, q, f.shortcut) } ?: true }
-                ?.shortcut
-            if (shortcut != null) return Interpretation(context.getString(R.string.voice_understood_shortcut), shortcut.name, if (learned != null) 1.1 else 1.0)
-
-            SmartCommand.parseCallCommand(q)?.let { return Interpretation(context.getString(R.string.voice_understood_call), it, 0.95) }
-            SmartCommand.parseAlarmCommand(q)?.let { (h, m) ->
-                return Interpretation(context.getString(R.string.voice_understood_alarm), formatTime(h, m), 0.95)
-            }
-            SmartCommand.extractMathExpression(q)?.let { return Interpretation(context.getString(R.string.voice_understood_math), it, 0.95) }
-            if (contextual != null) {
-                return Interpretation(context.getString(R.string.voice_understood_search, contextual.app.aliases.first()), "", 0.8)
-            }
-
-            val m = matcher ?: return null
-            if (!partial) {
-                habits.rememberedIntent(q)?.let { id ->
-                    m.match(q, remembered = id)?.let { return Interpretation(it.intent.nameAr, it.remainder, 1.05, id, it.remainder) }
+                is Target.Smart -> when (t.kind) {
+                    "call" -> context.getString(R.string.voice_understood_call) to t.detail
+                    "alarm" -> context.getString(R.string.voice_understood_alarm) to
+                        (t.detail.split(':').mapNotNull { it.toIntOrNull() }.takeIf { it.size == 2 }?.let { formatTime(it[0], it[1]) } ?: t.detail)
+                    else -> context.getString(R.string.voice_understood_math) to t.detail
                 }
+                is Target.Intent -> t.label to intentDetail(t)
             }
-            val result = m.understand(q, partial, habits.priorFor(q))
-            val pick = result.confident ?: result.best?.takeIf { partial && it.score >= IntentEngine.SUGGEST } ?: run {
-                // Not sure enough to act: still worth showing, but scored low.
-                return result.best?.takeIf { it.score >= IntentEngine.SUGGEST }?.let { describe(it, 0.6 * it.score) }
-                    ?: m.match(q)?.let { Interpretation(it.intent.nameAr, it.remainder, 0.8, it.intent.id, it.remainder) }
-            }
-            return describe(pick, pick.score.coerceAtMost(1.0))
+            return Interpretation(title, detail, p.confidence, p)
         }
 
-        /** Runnable "did you mean" choices for a sentence nothing acted on. */
-        fun suggestions(text: String): List<Interpretation> {
-            val m = matcher ?: return emptyList()
-            return m.understand(text, prior = habits.priorFor(text)).suggestions(4)
-                .filter { IraqiIntentCommand.canRun(it.id, m.entityText(it.id, it.slot)) }
-                .take(3)
-                .map { describe(it, it.score) }
-        }
-
-        fun remember(phrase: String, intentId: String) = habits.record(phrase, intentId, pin = true)
-
-        /**
-         * Choices to offer *before* running anything, when the sentence is in doubt: no
-         * shortcut, app search, smart command or remembered phrase claims it, and the
-         * intent engine has two or more close readings (or only a weak one). Empty when
-         * the meaning is clear, so clear commands never get an extra question.
-         */
-        fun doubts(text: String): List<Interpretation> {
-            val q = text.trim()
-            val m = matcher ?: return emptyList()
-            if (q.isEmpty() || habits.rememberedIntent(q) != null) return emptyList()
-            val meaning = interpret(q) ?: return suggestions(q)
-            // Something sure claims it (shortcut, search, call, alarm, a confident intent).
-            if (meaning.score >= CLEAR) return emptyList()
-            val result = m.understand(q, prior = habits.priorFor(q))
-            if (result.confident != null) return emptyList()
-            return suggestions(q)
-        }
-
-        private fun describe(c: IntentEngine.Candidate, score: Double): Interpretation {
-            val m = matcher
-            val label = c.label.ifBlank { m?.intent(c.id)?.canonical.orEmpty() }
-            val entity = m?.entityText(c.id, c.slot) ?: c.slot
-            val detail = when (c.id) {
-                "SET_ALARM" -> IraqiEntityParsers.parseAlarmTime(entity)?.let { (h, min) -> formatTime(h, min) } ?: c.slot
-                "SET_TIMER" -> IraqiEntityParsers.parseDurationSeconds(entity)?.let(::formatDuration) ?: c.slot
-                else -> c.slot
-            }
-            return Interpretation(label, detail, score, c.id, entity)
+        private fun intentDetail(t: Target.Intent): String = when (t.id) {
+            "SET_ALARM" -> IraqiEntityParsers.parseAlarmTime(t.entity)?.let { (h, m) -> formatTime(h, m) } ?: t.entity
+            "SET_TIMER" -> IraqiEntityParsers.parseDurationSeconds(t.entity)?.let(::formatDuration) ?: t.entity
+            else -> t.entity
         }
 
         /**
@@ -160,9 +106,6 @@ object VoiceInterpreter {
             return best
         }
     }
-
-    /** At or above this, an interpretation runs without asking. */
-    private const val CLEAR = 0.74
 
     private fun formatTime(hour: Int, minute: Int): String =
         LocalTime.of(hour.coerceIn(0, 23), minute.coerceIn(0, 59)).format(DateTimeFormatter.ofPattern("h:mm a", Locale.getDefault()))

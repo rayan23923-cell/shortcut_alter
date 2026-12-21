@@ -109,7 +109,33 @@ fun AssistantSettingsGroups() {
         }
     }
 
+    AiBrainGroup()
     OfflineSpeechGroup()
+}
+
+/** Whole-language understanding by the user's AI model (Gemini / Claude key). */
+@Composable
+private fun AiBrainGroup() {
+    val context = LocalContext.current
+    val hasKey = remember { (context.applicationContext as ShortcutAlterApp).container.aiCommandBrain.available() }
+    var on by remember { mutableStateOf(com.shortcutalter.app.ai.AiBrainSettings.enabled(context)) }
+    var always by remember { mutableStateOf(com.shortcutalter.app.ai.AiBrainSettings.always(context)) }
+    SettingsGroup(stringResource(R.string.ai_brain_group), footer = stringResource(R.string.ai_brain_footer)) {
+        SettingsRow(
+            Icons.Default.AutoAwesome, Color(0xFF7F6FAF),
+            stringResource(R.string.ai_brain_title),
+            stringResource(if (hasKey) R.string.ai_brain_desc else R.string.ai_brain_needs_key),
+            trailing = { Switch(checked = on, onCheckedChange = { com.shortcutalter.app.ai.AiBrainSettings.setEnabled(context, it); on = it }) },
+        )
+        if (on) {
+            HairlineDivider()
+            SettingsRow(
+                Icons.Default.History, Color(0xFF6F8F9F),
+                stringResource(R.string.ai_brain_always_title), stringResource(R.string.ai_brain_always_desc),
+                trailing = { Switch(checked = always, onCheckedChange = { com.shortcutalter.app.ai.AiBrainSettings.setAlways(context, it); always = it }) },
+            )
+        }
+    }
 }
 
 /** Arabic voice commands without internet: the phone's own offline Arabic speech pack. */

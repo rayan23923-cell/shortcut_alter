@@ -48,7 +48,9 @@ class IraqiIntentMatcher private constructor(config: IraqiNormalizerConfig) {
                 id = intent.id,
                 label = intent.nameAr,
                 patterns = intent.patterns.filter { it.isNotBlank() }.distinct(),
-                needsSlot = intent.entities.required.isNotEmpty(),
+                // Needs its entity only if it can't run without one: "دز واتساب" alone still
+                // opens WhatsApp to write in, while "افتح" alone has no app to open.
+                needsSlot = intent.entities.required.isNotEmpty() && !IraqiIntentCommand.canRun(intent.id, ""),
                 priority = intent.priority,
             )
         },
