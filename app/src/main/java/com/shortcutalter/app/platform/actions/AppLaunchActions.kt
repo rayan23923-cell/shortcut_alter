@@ -33,22 +33,76 @@ class AppLaunchActions(private val context: Context) {
             listOf(ParamSpec("name", "App name or package", ParamKind.APP_PICKER, default = "{{input}}")),
         ),
     ) { input, ctx ->
-        val query = input.text("name").trim()
-        if (query.isBlank()) throw ShortcutException("No app name given")
-
-        val packageManager = context.packageManager
-        val launchIntent = packageManager.getLaunchIntentForPackage(query) ?: run {
-            val launchable = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-            val candidates = packageManager.queryIntentActivities(launchable, 0)
-            val match = candidates.firstOrNull { it.loadLabel(packageManager).toString().equals(query, ignoreCase = true) }
-                ?: candidates.firstOrNull { it.loadLabel(packageManager).toString().contains(query, ignoreCase = true) }
-                ?: throw ShortcutException("No installed app matches \"$query\"")
-            packageManager.getLaunchIntentForPackage(match.activityInfo.packageName)
-                ?: throw ShortcutException("\"${match.loadLabel(packageManager)}\" can't be opened directly")
-        }
-        context.startActivity(launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        context.startActivity(resolveLaunchIntent(input.text("name")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         ctx.lastResult
     }
 
-    val all = listOf(openApp)
+    /**
+     * Plan phase 9a — Android has no public API for a third-party app to force two
+     * arbitrary other apps into split screen; entering multi-window is the system's /
+     * launcher's call (usually a drag from Recents). The closest real thing is
+     * `FLAG_ACTIVITY_LAUNCH_ADJACENT` (API 24+), which opens the second app in the
+     * adjacent pane *only if the device is already in multi-window mode* — tablets,
+     * foldables, Samsung DeX. On a normal phone in full screen it just opens the two
+     * apps one after the other, so the description says so up front instead of
+     * promising a split the platform won't give us.
+     */
+    val openTwoSplit = actionHandler(
+        ActionDefinition(
+            "apps.open_two_split", "Open Two Apps (Split Screen)", ActionCategory.APPS,
+            "Opens two apps side by side when the device is already in split-screen / multi-window mode " +
+                "(tablets, foldables, DeX). On a phone in full screen, Android opens them one after the other instead.",
+            listOf(
+                ParamSpec("first", "First app", ParamKind.APP_PICKER),
+                ParamSpec("second", "Second app", ParamKind.APP_PICKER, default = "{{input}}"),
+            ),
+        ),
+    ) { input, ctx ->
+        // Resolve both before launching either, so a typo in the second app doesn't
+        // leave the first one open on its own.
+        val first = resolveLaunchIntent(input.text("first"))
+        val second = resolveLaunchIntent(input.text("second"))
+        context.startActivity(first.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        context.startActivity(second.addFlags(SplitLaunch.ADJACENT_FLAGS))
+        ctx.lastResult
+    }
+
+    private fun resolveLaunchIntent(rawQuery: String): Intent {
+        val query = rawQuery.trim()
+        if (query.isBlank()) throw ShortcutException("No app name given")
+
+        val packageManager = context.packageManager
+        packageManager.getLaunchIntentForPackage(query)?.let { return it }
+        val launchable = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        val candidates = packageManager.queryIntentActivities(launchable, 0)
+        val labels = candidates.map { it.loadLabel(packageManager).toString() }
+        val index = AppNameMatcher.bestMatch(labels, query)
+            ?: throw ShortcutException("No installed app matches \"$query\"")
+        val match = candidates[index]
+        return packageManager.getLaunchIntentForPackage(match.activityInfo.packageName)
+            ?: throw ShortcutException("\"${labels[index]}\" can't be opened directly")
+    }
+
+    val all = listOf(openApp, openTwoSplit)
+}
+
+/** Pure logic split out so it's unit-testable without a Context, same as [PhoneNumbers.sanitize]. */
+object AppNameMatcher {
+    /** Index of the label matching [query]: an exact (case-insensitive) label wins over a partial one. */
+    fun bestMatch(labels: List<String>, query: String): Int? {
+        val q = query.trim()
+        if (q.isEmpty()) return null
+        return labels.indexOfFirst { it.equals(q, ignoreCase = true) }.takeIf { it >= 0 }
+            ?: labels.indexOfFirst { it.contains(q, ignoreCase = true) }.takeIf { it >= 0 }
+    }
+}
+
+object SplitLaunch {
+    /**
+     * Flags for the second app of [AppLaunchActions.openTwoSplit]. `MULTIPLE_TASK` is what
+     * the platform docs pair with `LAUNCH_ADJACENT` so the adjacent pane gets its own task
+     * rather than the system just bringing an existing one forward in place.
+     */
+    const val ADJACENT_FLAGS: Int =
+        Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT or Intent.FLAG_ACTIVITY_MULTIPLE_TASK
 }

@@ -499,6 +499,8 @@
     <string name="act_web_get_contents_desc">Fetches a URL and returns the response body as text.</string>
     <string name="act_apps_open_app_title">Open App</string>
     <string name="act_apps_open_app_desc">Opens another installed app by its name (e.g. \"WhatsApp\") or exact package name.</string>
+    <string name="act_apps_open_two_split_title">Open Two Apps (Split Screen)</string>
+    <string name="act_apps_open_two_split_desc">Opens two apps side by side when the device is already in split-screen / multi-window mode (tablets, foldables, DeX). On a phone in full screen, Android opens them one after the other instead.</string>
     <string name="act_weather_current_title">Get Current Weather</string>
     <string name="act_weather_current_desc">Fetches the current weather for a latitude/longitude, as a dictionary (temperature/humidity/wind_speed/condition).</string>
     <string name="act_weather_forecast_title">Get Weather Forecast</string>

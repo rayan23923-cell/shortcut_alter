@@ -460,6 +460,8 @@
     <string name="act_web_get_contents_desc">يجلب رابطاً ويُعيد نص الاستجابة.</string>
     <string name="act_apps_open_app_title">فتح تطبيق</string>
     <string name="act_apps_open_app_desc">يفتح تطبيقاً آخر مثبَّتاً بالاسم (مثل \"واتساب\") أو باسم الحزمة الدقيق.</string>
+    <string name="act_apps_open_two_split_title">فتح تطبيقين (تقسيم الشاشة)</string>
+    <string name="act_apps_open_two_split_desc">يفتح تطبيقين جنباً إلى جنب إذا كان الجهاز أصلاً بوضع تقسيم الشاشة / النوافذ المتعددة (تابلت، أجهزة قابلة للطي، DeX). على هاتف بشاشة كاملة، يفتحهما أندرويد واحداً بعد الآخر بدلاً من ذلك.</string>
     <string name="act_weather_current_title">الطقس الحالي</string>
     <string name="act_weather_current_desc">يجلب الطقس الحالي لخط عرض/طول، كقاموس (درجة حرارة/رطوبة/سرعة رياح/حالة).</string>
     <string name="act_weather_forecast_title">توقعات الطقس</string>
