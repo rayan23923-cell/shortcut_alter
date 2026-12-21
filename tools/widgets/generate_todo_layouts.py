@@ -1,58 +1,115 @@
 #!/usr/bin/env python3
-"""To-do glass widget layouts (todo 0-2) and provider info.
+"""To-do widget layouts (todo 0-2), its list item layouts and provider info.
 
-Each row is a tappable container (todo_row_N) holding a check glyph and the task text;
-tapping it ticks the task. Run from the repo root: python3 tools/widgets/generate_todo_layouts.py"""
+The to-do widget is a checklist note card: a title, a scrolling list of items with square
+check boxes (ticked ones sink below a "N ticked" divider, struck through) and quick add.
+
+* todo_list is the live, scrolling collection (filled by GlassWidgetRenderer.todoItems).
+* todo_static holds six plain rows used in the in-app previews, where a collection can't
+  be bound; the renderer shows one or the other.
+
+Run from the repo root: python3 tools/widgets/generate_todo_layouts.py"""
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
-from generate_layouts import (DIM, XML, NS, box, col, glass, img, row, tv, write_layout, space, bar)  # noqa: E402
+from generate_layouts import (DIM, XML, NS, LAYOUT, attrs, box, col, glass, img, row, tv, write_layout, bar)  # noqa: E402
 
-CIRCLE = "@drawable/glass_widget_circle_edge"
+ROWS = 6
 
 
-def task_row(i, size=13, h="0dp"):
+def check_row(i, size=14):
     return row([
-        img(f"todo_check_{i}", "20dp", "20dp", "@drawable/todo_unchecked"),
-        tv(f"todo_text_{i}", size, w="0dp", layout_weight="1", layout_marginStart="9dp"),
-    ], h=h, layout_weight="1" if h == "0dp" else None, gravity="center_vertical", id=f"@+id/todo_row_{i}")
+        img(f"todo_check_{i}", "18dp", "18dp", "@drawable/todo_box", layout_marginTop="1dp"),
+        tv(f"todo_text_{i}", size, w="0dp", layout_weight="1", layout_marginStart="12dp", maxLines="2"),
+    ], gravity="top", paddingVertical="6dp", id=f"@+id/todo_row_{i}")
 
 
-def header(size=15):
+def body(size=14):
+    """The scrolling list plus its preview stand-in and the empty hint, stacked."""
+    a = {"id": "@+id/todo_list", "layout_width": "match_parent", "layout_height": "match_parent",
+         "divider": "@null", "dividerHeight": "0dp", "scrollbars": "none",
+         "listSelector": "@android:color/transparent", "clipToPadding": "false", "paddingBottom": "52dp"}
+    listview = f"<ListView{attrs(a)} />"
+    static = col([check_row(i, size) for i in range(ROWS)], id="@+id/todo_static", visibility="gone")
+    empty = tv("todo_empty", 13, DIM, w="match_parent", gravity="center", visibility="gone", maxLines="3",
+               layout_marginTop="18dp")
+    return box("FrameLayout", [listview, static, empty], h="0dp", layout_weight="1", layout_marginTop="8dp")
+
+
+def header(size=17, count=False):
+    kids = [tv("todo_title", size, font="sans-serif-medium", w="0dp", layout_weight="1")]
+    if count:
+        kids.append(tv("todo_count", 12, DIM, layout_marginStart="8dp"))
+    return row(kids, gravity="center_vertical", id="@+id/todo_header", paddingVertical="2dp")
+
+
+def fab():
+    """Round "+" in the bottom end corner, filled with the note's accent."""
+    return box("FrameLayout", [
+        img("todo_fab_fill", "match_parent", "match_parent", "@drawable/todo_fab_fill", scaleType="fitXY"),
+        img("todo_add", "match_parent", "match_parent", "@drawable/sym_add", padding="11dp"),
+    ], w="44dp", h="44dp", layout_gravity="bottom|end", id="@+id/todo_fab")
+
+
+def card(content, with_fab=True):
+    """glass() pane with the content, plus the floating add button on top."""
+    g = glass(content, padding="16dp", gravity="top")
+    if with_fab:
+        tail = "\n".join("    " + line for line in box("FrameLayout", [fab()], w="match_parent", h="match_parent",
+                                                          padding="12dp").splitlines())
+        g = g[: g.rindex("</FrameLayout>")] + tail + "\n</FrameLayout>"
+    return g
+
+
+def add_row():
     return row([
-        img("todo_icon", "18dp", "18dp", "@drawable/sym_task_alt"),
-        tv("todo_title", size, font="sans-serif-medium", w="0dp", layout_weight="1", layout_marginStart="8dp"),
-        tv("todo_count", 12, DIM, layout_marginHorizontal="8dp"),
-        img("todo_add", "30dp", "30dp", "@drawable/sym_add", padding="6dp", background=CIRCLE),
-    ], gravity="center_vertical")
+        img("todo_add", "18dp", "18dp", "@drawable/sym_add"),
+        tv("todo_add_label", 14, DIM, w="0dp", layout_weight="1", layout_marginStart="12dp"),
+    ], gravity="center_vertical", paddingVertical="8dp", id="@+id/todo_add_row", layout_marginTop="4dp")
+
+
+def items():
+    item = row([
+        img("todo_item_check", "18dp", "18dp", "@drawable/todo_box", layout_marginTop="1dp"),
+        tv("todo_item_text", 14, w="0dp", layout_weight="1", layout_marginStart="12dp", maxLines="3"),
+    ], gravity="top", paddingVertical="6dp", id="@+id/todo_item")
+    divider = col([
+        img("todo_divider_line", "match_parent", "1dp", "@drawable/todo_divider", scaleType="fitXY"),
+        row([
+            img("todo_divider_icon", "16dp", "16dp", "@drawable/sym_expand_more"),
+            tv("todo_divider_text", 12, DIM, w="0dp", layout_weight="1", layout_marginStart="10dp"),
+        ], gravity="center_vertical", layout_marginTop="8dp"),
+    ], paddingVertical="8dp", id="@+id/todo_divider")
+    # The same row with the text drawn as a bitmap in the checklist's chosen font.
+    drawn = row([
+        img("todo_item_check", "18dp", "18dp", "@drawable/todo_box", layout_marginTop="1dp"),
+        img("todo_item_image", "wrap_content", "wrap_content", layout_marginStart="12dp",
+            adjustViewBounds="true", scaleType="fitCenter", importantForAccessibility="yes"),
+    ], gravity="top", paddingVertical="6dp", id="@+id/todo_item")
+    for name, root in (("widget_todo_item", item), ("widget_todo_item_divider", divider), ("widget_todo_item_drawn", drawn)):
+        root = root.replace("<LinearLayout", f"<LinearLayout {NS}", 1)
+        with open(os.path.join(LAYOUT, name + ".xml"), "w", encoding="utf-8") as f:
+            f.write('<?xml version="1.0" encoding="utf-8"?>\n'
+                    "<!-- Generated by tools/widgets/generate_todo_layouts.py, do not edit by hand. -->\n"
+                    + root + "\n")
 
 
 def main():
-    write_layout("widget_g_todo_0", glass(col([
-        header(),
-        col([task_row(i) for i in range(5)], h="0dp", layout_weight="1", layout_marginTop="6dp"),
-        tv("todo_empty", 12, DIM, w="match_parent", gravity="center", visibility="gone", maxLines="2"),
-    ], h="match_parent"), padding="14dp"))
-    write_layout("widget_g_todo_1", glass(col([
-        header(14),
-        row([
-            tv("todo_big", 30, font="sans-serif-light"),
-            tv("todo_big_label", 12, DIM, layout_marginStart="8dp", maxLines="2"),
-        ], gravity="center_vertical", layout_marginTop="6dp"),
-        bar("todo_progress", h="6dp", layout_marginTop="6dp"),
-        col([task_row(i, 12) for i in range(3)], h="0dp", layout_weight="1", layout_marginTop="8dp"),
-        tv("todo_empty", 12, DIM, w="match_parent", gravity="center", visibility="gone", maxLines="2"),
-    ], h="match_parent"), padding="14dp"))
-    write_layout("widget_g_todo_2", glass(col([
+    # 0: the checklist note: title, list, round add button.
+    write_layout("widget_g_todo_0", card(col([header(), body()], h="match_parent")))
+    # 1: the same with a ticked-off progress line under the title.
+    write_layout("widget_g_todo_1", card(col([
         header(),
         row([
-            col([task_row(i) for i in (0, 2, 4)], w="0dp", h="match_parent", layout_weight="1"),
-            space(w="12dp", h="1dp"),
-            col([task_row(i) for i in (1, 3, 5)], w="0dp", h="match_parent", layout_weight="1"),
-        ], h="0dp", layout_weight="1", layout_marginTop="6dp"),
-        tv("todo_empty", 12, DIM, w="match_parent", gravity="center", visibility="gone", maxLines="2"),
-    ], h="match_parent"), padding="14dp"))
+            tv("todo_big", 12, DIM, font="sans-serif-medium"),
+            bar("todo_progress", h="4dp", layout_width="0dp", layout_weight="1", layout_marginStart="10dp"),
+        ], gravity="center_vertical", layout_marginTop="8dp"),
+        body(),
+    ], h="match_parent")))
+    # 2: an "+ item" row under the title instead of the floating button.
+    write_layout("widget_g_todo_2", card(col([header(), add_row(), body()], h="match_parent"), with_fab=False))
+    items()
     text = f'''<?xml version="1.0" encoding="utf-8"?>
 <!-- Generated by tools/widgets/generate_todo_layouts.py. -->
 <appwidget-provider {NS}

@@ -288,6 +288,22 @@ private fun GlassWidgetCustomizer(
                 GlassWidgetKind.TODO -> item {
                     val context = LocalContext.current
                     Section(stringResource(R.string.todo_title)) {
+                        OutlinedTextField(
+                            value = config.caption,
+                            onValueChange = { config = config.copy(caption = it.take(60)) },
+                            label = { Text(stringResource(R.string.todo_note_title)) },
+                            placeholder = { Text(stringResource(R.string.todo_title)) },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        Spacer(Modifier.height(12.dp))
+                        Text(stringResource(R.string.todo_note_color), style = MaterialTheme.typography.labelLarge)
+                        Spacer(Modifier.height(8.dp))
+                        SwatchRow(
+                            GlassPalette.noteColors.map { it.argb },
+                            selected = if (config.style.opacity == 100) config.style.tint else 0,
+                        ) { c -> config = config.copy(style = GlassPalette.noteStyle(c)) }
+                        Spacer(Modifier.height(12.dp))
                         Button(onClick = {
                             context.startActivity(android.content.Intent(context, com.shortcutalter.app.todo.TodoActivity::class.java))
                         }) { Text(stringResource(R.string.todo_open_list)) }

@@ -57,7 +57,7 @@ object GlassWidgetRenderer {
      * intents and no refresh alarms, just the look.
      */
     fun render(context: Context, kind: GlassWidgetKind, widgetId: Int, config: GlassWidgetConfig, preview: Boolean = false): RemoteViews {
-        val r = Ctx(context, widgetId, config, preview)
+        val r = Ctx(context, widgetId, if (kind == GlassWidgetKind.TODO) todoConfig(context, config) else config, preview)
         val views = when (kind) {
             GlassWidgetKind.CLOCK -> clock(r)
             GlassWidgetKind.DATE -> date(r)
@@ -1023,59 +1023,192 @@ object GlassWidgetRenderer {
     private val todoChecks = listOf(R.id.todo_check_0, R.id.todo_check_1, R.id.todo_check_2, R.id.todo_check_3, R.id.todo_check_4, R.id.todo_check_5)
     private val todoTexts = listOf(R.id.todo_text_0, R.id.todo_text_1, R.id.todo_text_2, R.id.todo_text_3, R.id.todo_text_4, R.id.todo_text_5)
 
+    /** The checklist in widget order: open items oldest first, then the ticked ones (most
+     * recent first) under a divider, the way a checklist note keeps them. */
+    private fun todoTasks(context: Context, preview: Boolean): List<com.shortcutalter.core.model.Task> {
+        val stored = (context.applicationContext as? ShortcutAlterApp)?.container?.taskRepository?.tasks?.value.orEmpty()
+        val tasks = if (stored.isEmpty() && preview) {
+            context.resources.getStringArray(R.array.todo_samples).mapIndexed { i, t ->
+                com.shortcutalter.core.model.Task("s$i", t, done = i == 3, createdAt = i.toLong())
+            }
+        } else stored
+        // The user's own order (they can drag items in the list screen).
+        return tasks.filter { !it.done } + tasks.filter { it.done }
+    }
+
+    /** The widget's own font when set, otherwise the checklist's font from the list screen. */
+    private fun todoConfig(context: Context, config: GlassWidgetConfig): GlassWidgetConfig =
+        if (config.fontKey.isNotBlank()) config
+        else config.copy(fontKey = runCatching { com.shortcutalter.app.todo.TodoFont.get(context) }.getOrDefault(""))
+
+    /** The item's text with its bold / italic / underline / size, struck through when ticked. */
+    private fun styled(task: com.shortcutalter.core.model.Task): CharSequence {
+        val s = android.text.SpannableString(task.text)
+        val n = s.length
+        val face = (if (task.bold) android.graphics.Typeface.BOLD else 0) or (if (task.italic) android.graphics.Typeface.ITALIC else 0)
+        if (face != 0) s.setSpan(android.text.style.StyleSpan(face), 0, n, 0)
+        if (task.underline) s.setSpan(android.text.style.UnderlineSpan(), 0, n, 0)
+        if (task.size != com.shortcutalter.core.model.Task.SIZE_NORMAL) {
+            s.setSpan(android.text.style.RelativeSizeSpan(com.shortcutalter.core.model.Task.scaleOf(task.size)), 0, n, 0)
+        }
+        if (task.done) s.setSpan(android.text.style.StrikethroughSpan(), 0, n, 0)
+        return s
+    }
+
+    /**
+     * Draws one item in [typeface] into an alpha-only bitmap (tinted by the ImageView),
+     * wrapped at [TODO_WRAP_DP] and at most three lines. Rendered at up to 2x so a long list
+     * stays light; the bitmap's density makes it show at the right size.
+     */
+    private fun drawTodoText(context: Context, text: CharSequence, typeface: android.graphics.Typeface, scale: Float): android.graphics.Bitmap {
+        val dm = context.resources.displayMetrics
+        val density = minOf(dm.density, 2f)
+        val paint = android.text.TextPaint(android.text.TextPaint.ANTI_ALIAS_FLAG).apply {
+            this.typeface = typeface
+            textSize = 14f * scale * dm.scaledDensity / dm.density * density
+            color = android.graphics.Color.BLACK
+        }
+        val maxW = (TODO_WRAP_DP * density).toInt()
+        val lineW = kotlin.math.ceil(android.text.Layout.getDesiredWidth(text, paint)).toInt() + 2
+        val width = lineW.coerceIn(1, maxW)
+        val layout = android.text.StaticLayout.Builder.obtain(text, 0, text.length, paint, width)
+            .setIncludePad(true).setMaxLines(3).setEllipsize(android.text.TextUtils.TruncateAt.END).build()
+        val bmp = android.graphics.Bitmap.createBitmap(width, layout.height.coerceAtLeast(1), android.graphics.Bitmap.Config.ALPHA_8)
+        layout.draw(android.graphics.Canvas(bmp))
+        bmp.density = (density * android.util.DisplayMetrics.DENSITY_DEFAULT).toInt()
+        return bmp
+    }
+
+    /** True when the to-do rows are drawn as bitmaps in a chosen font (see [todoItems]). */
+    private fun todoDrawn(config: GlassWidgetConfig) = config.fontKey.isNotBlank()
+
+    /**
+     * One RemoteViews per list row of a placed to-do widget: the items, with a "N ticked"
+     * divider before the ticked ones. Each row carries a fill-in intent for the list's
+     * toggle template. Used by [todo] (Android 12+) and [TodoWidgetService] (older).
+     */
+    fun todoItems(context: Context, widgetConfig: GlassWidgetConfig): List<Pair<Long, RemoteViews>> {
+        val config = todoConfig(context, widgetConfig)
+        val style = config.style
+        val typeface = if (todoDrawn(config)) WidgetFonts.typeface(context, WidgetFonts.byKey(config.fontKey)) else null
+        val ink = primaryText(style)
+        val dim = dimText(style)
+        val accent = style.accentOn() or OPAQUE
+        val tasks = todoTasks(context, preview = false)
+        val doneCount = tasks.count { it.done }
+        val out = ArrayList<Pair<Long, RemoteViews>>(tasks.size + 1)
+        var dividerAdded = false
+        tasks.forEach { task ->
+            if (task.done && !dividerAdded) {
+                dividerAdded = true
+                val d = RemoteViews(context.packageName, R.layout.widget_todo_item_divider)
+                d.setTextViewText(R.id.todo_divider_text, context.resources.getQuantityString(R.plurals.todo_ticked_count, doneCount, WidgetContent.number(doneCount, Locale.getDefault())))
+                d.setTextColor(R.id.todo_divider_text, dim)
+                d.setInt(R.id.todo_divider_icon, "setColorFilter", dim)
+                d.setInt(R.id.todo_divider_line, "setColorFilter", dim)
+                d.setInt(R.id.todo_divider_line, "setImageAlpha", 90)
+                out += Long.MIN_VALUE to d
+            }
+            val v: RemoteViews
+            if (typeface != null) {
+                v = RemoteViews(context.packageName, R.layout.widget_todo_item_drawn)
+                v.setImageViewBitmap(R.id.todo_item_image, drawTodoText(context, styled(task), typeface, com.shortcutalter.core.model.Task.scaleOf(task.size)))
+                v.setInt(R.id.todo_item_image, "setColorFilter", if (task.done) dim or OPAQUE else ink)
+                v.setInt(R.id.todo_item_image, "setImageAlpha", android.graphics.Color.alpha(if (task.done) dim else ink))
+                v.setContentDescription(R.id.todo_item_image, task.text)
+            } else {
+                v = RemoteViews(context.packageName, R.layout.widget_todo_item)
+                v.setTextViewText(R.id.todo_item_text, styled(task))
+                v.setTextColor(R.id.todo_item_text, if (task.done) dim else ink)
+            }
+            v.setImageViewResource(R.id.todo_item_check, if (task.done) R.drawable.todo_box_checked else R.drawable.todo_box)
+            v.setInt(R.id.todo_item_check, "setColorFilter", if (task.done) dim else accentOrInk(style, accent))
+            v.setOnClickFillInIntent(R.id.todo_item, Intent().putExtra(com.shortcutalter.app.todo.TodoWidgetReceiver.EXTRA_TASK, task.id))
+            out += task.id.hashCode().toLong() to v
+        }
+        return out
+    }
+
+    /** Box colour for open items: the ink on pale notes (like paper), the accent on glass. */
+    private fun accentOrInk(style: GlassWidgetStyle, accent: Int) = if (style.opacity >= 90) primaryText(style) else accent
+
     private fun todo(r: Ctx): RemoteViews {
         val context = r.context
         val style = r.style
         val layout = r.config.layout.coerceIn(0, 2)
         val views = r.views(listOf(R.layout.widget_g_todo_0, R.layout.widget_g_todo_1, R.layout.widget_g_todo_2)[layout])
-        val stored = (context.applicationContext as? ShortcutAlterApp)?.container?.taskRepository?.tasks?.value.orEmpty()
-        val tasks = if (stored.isEmpty() && r.preview) {
-            context.resources.getStringArray(R.array.todo_samples).mapIndexed { i, t ->
-                com.shortcutalter.core.model.Task("s$i", t, done = i == 3, createdAt = i.toLong())
-            }
-        } else stored
-        val open = tasks.filter { !it.done }.sortedBy { it.createdAt }
-        val done = tasks.filter { it.done }.sortedByDescending { it.createdAt }
-        val shown = (open + done)
-        val slots = when (layout) { 1 -> 3; 2 -> 6; else -> 5 }
+        val tasks = todoTasks(context, r.preview)
+        val open = tasks.filter { !it.done }
+        val done = tasks.filter { it.done }
         val ink = primaryText(style)
         val dim = dimText(style)
         val accent = style.accentOn() or OPAQUE
 
         views.setTextViewText(R.id.todo_title, r.config.caption.ifBlank { r.string(R.string.todo_title) })
-        views.setTextViewText(R.id.todo_count, if (open.isEmpty()) "" else WidgetContent.number(open.size, r.locale))
-        colorTexts(views, style, listOf(R.id.todo_title, R.id.todo_big), listOf(R.id.todo_count, R.id.todo_big_label, R.id.todo_empty))
-        views.setInt(R.id.todo_icon, "setColorFilter", accent)
-        tintIcon(views, style, R.id.todo_add)
+        views.setTextViewText(R.id.todo_add_label, r.string(R.string.todo_list_item))
+        colorTexts(views, style, listOf(R.id.todo_title), listOf(R.id.todo_big, R.id.todo_add_label, R.id.todo_empty))
+        if (layout == 2) {
+            views.setInt(R.id.todo_add, "setColorFilter", dim)
+        } else {
+            // A filled round button: accent on glass, the ink on pale paper notes.
+            val fill = accentOrInk(style, accent)
+            views.setInt(R.id.todo_fab_fill, "setColorFilter", fill)
+            views.setInt(R.id.todo_add, "setColorFilter", if (androidx.core.graphics.ColorUtils.calculateLuminance(fill) > 0.5) GlassPalette.TEXT_DARK else GlassPalette.TEXT_LIGHT)
+        }
         if (layout == 1) {
             val total = tasks.size
             views.setTextViewText(R.id.todo_big, r.string(R.string.todo_progress, WidgetContent.number(done.size, r.locale), WidgetContent.number(total, r.locale)))
-            views.setTextViewText(R.id.todo_big_label, r.string(R.string.todo_done_label))
             accentBar(views, R.id.todo_progress, if (total == 0) 0f else done.size.toFloat() / total, style)
         }
         views.setViewVisibility(R.id.todo_empty, if (tasks.isEmpty()) View.VISIBLE else View.GONE)
         views.setTextViewText(R.id.todo_empty, r.string(R.string.todo_widget_empty))
-        todoRows.forEachIndexed { i, rowId ->
-            val task = shown.getOrNull(i)
-            if (task == null || i >= slots) {
-                views.setViewVisibility(rowId, View.INVISIBLE)
-                return@forEachIndexed
+
+        if (r.preview) {
+            // Previews are drawn in the app, where a collection can't be bound: plain rows.
+            views.setViewVisibility(R.id.todo_list, View.GONE)
+            views.setViewVisibility(R.id.todo_static, View.VISIBLE)
+            todoRows.forEachIndexed { i, rowId ->
+                val task = tasks.getOrNull(i)
+                if (task == null) {
+                    views.setViewVisibility(rowId, View.GONE)
+                    return@forEachIndexed
+                }
+                views.setViewVisibility(rowId, View.VISIBLE)
+                views.setTextViewText(todoTexts[i], styled(task))
+                views.setTextColor(todoTexts[i], if (task.done) dim else ink)
+                views.setImageViewResource(todoChecks[i], if (task.done) R.drawable.todo_box_checked else R.drawable.todo_box)
+                views.setInt(todoChecks[i], "setColorFilter", if (task.done) dim else accentOrInk(style, accent))
             }
-            views.setViewVisibility(rowId, View.VISIBLE)
-            views.setTextViewText(todoTexts[i], task.text)
-            views.setTextColor(todoTexts[i], if (task.done) dim else ink)
-            views.setImageViewResource(todoChecks[i], if (task.done) R.drawable.sym_task_alt else R.drawable.todo_unchecked)
-            views.setInt(todoChecks[i], "setColorFilter", if (task.done) accent else dim)
-            r.click(views, rowId, com.shortcutalter.app.todo.TodoWidgetReceiver.toggleIntent(context, r.widgetId * DOCK_REQUEST_STRIDE + i, task.id))
+        } else {
+            views.setViewVisibility(R.id.todo_static, View.GONE)
+            views.setViewVisibility(R.id.todo_list, View.VISIBLE)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !todoDrawn(r.config)) {
+                val builder = RemoteViews.RemoteCollectionItems.Builder().setHasStableIds(true).setViewTypeCount(3)
+                todoItems(context, r.config).forEach { (id, item) -> builder.addItem(id, item) }
+                views.setRemoteAdapter(R.id.todo_list, builder.build())
+            } else {
+                val service = Intent(context, com.shortcutalter.app.todo.TodoWidgetService::class.java)
+                    .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, r.widgetId)
+                    // A new address when the look changes, so the launcher binds afresh.
+                    .setData(Uri.parse("shortcutalter://todo/items/${r.widgetId}/${r.config.fontKey}/${r.config.style.hashCode()}"))
+                @Suppress("DEPRECATION")
+                views.setRemoteAdapter(R.id.todo_list, service)
+            }
+            views.setPendingIntentTemplate(R.id.todo_list, com.shortcutalter.app.todo.TodoWidgetReceiver.template(context, r.widgetId))
         }
+
         val list = Intent(context, com.shortcutalter.app.todo.TodoActivity::class.java)
             .setData(Uri.parse("shortcutalter://todo/list/${r.widgetId}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        val add = Intent(context, com.shortcutalter.app.todo.TodoActivity::class.java)
-            .putExtra(com.shortcutalter.app.todo.TodoActivity.EXTRA_ADD, true)
-            .setData(Uri.parse("shortcutalter://todo/add/${r.widgetId}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val add = Intent(context, com.shortcutalter.app.todo.TodoQuickAddActivity::class.java)
+            .setData(Uri.parse("shortcutalter://todo/add/${r.widgetId}"))
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
         val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        r.click(views, R.id.glass_root, PendingIntent.getActivity(context, r.widgetId * DOCK_REQUEST_STRIDE + 10, list, flags))
-        r.click(views, R.id.todo_add, PendingIntent.getActivity(context, r.widgetId * DOCK_REQUEST_STRIDE + 11, add, flags))
+        val openList = PendingIntent.getActivity(context, r.widgetId * DOCK_REQUEST_STRIDE + 10, list, flags)
+        val addItem = PendingIntent.getActivity(context, r.widgetId * DOCK_REQUEST_STRIDE + 11, add, flags)
+        r.click(views, R.id.glass_root, openList)
+        r.click(views, R.id.todo_header, openList)
+        r.click(views, R.id.todo_empty, addItem)
+        r.click(views, if (layout == 2) R.id.todo_add_row else R.id.todo_fab, addItem)
         return views
     }
 
@@ -1368,6 +1501,7 @@ object GlassWidgetRenderer {
     private const val TAP_SLOT = 15
     private const val COMPASS_PX = 360
     private const val DIAL_PX = 420
+    private const val TODO_WRAP_DP = 260
     private const val ICON_PX = 144
     private const val SMALL_ICON_PX = 72
 }

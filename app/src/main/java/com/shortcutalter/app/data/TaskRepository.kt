@@ -2,6 +2,7 @@ package com.shortcutalter.app.data
 
 import com.shortcutalter.core.model.Task
 import com.shortcutalter.core.model.TaskCodec
+import com.shortcutalter.core.model.moveOpen
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -29,6 +30,20 @@ class TaskRepository(private val file: File, private val onChange: () -> Unit = 
     suspend fun delete(id: String) = mutate { list -> list.filterNot { it.id == id } }
 
     suspend fun toggle(id: String) = mutate { list -> list.map { if (it.id == id) it.copy(done = !it.done) else it } }
+
+    /** Changes one item (its text or style); an unknown id changes nothing. */
+    suspend fun update(id: String, transform: (Task) -> Task) = mutate { list ->
+        list.map { if (it.id == id) transform(it) else it }
+    }
+
+    /** Puts the open item [id] at [toIndex] among the open items (drag to reorder). */
+    suspend fun moveOpen(id: String, toIndex: Int) = mutate { list -> list.moveOpen(id, toIndex) }
+
+    /** Adds [task] right after the open item [afterId] (Enter in the middle of the list). */
+    suspend fun addAfter(afterId: String, task: Task) = mutate { list ->
+        val i = list.indexOfFirst { it.id == afterId }
+        if (i < 0) list + task else list.toMutableList().apply { add(i + 1, task) }
+    }
 
     suspend fun clearDone() = mutate { list -> list.filterNot { it.done } }
 

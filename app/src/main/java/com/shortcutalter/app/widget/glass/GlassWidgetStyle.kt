@@ -98,6 +98,28 @@ object GlassPalette {
     )
     const val CLOCK_FINISHES = 4
 
+    /** Solid paper colours for the checklist note (to-do widget): soft pastels and two
+     * darks. Picking one makes the pane opaque, with ink or white text to suit. */
+    val noteColors = listOf(
+        NamedColor("chalk", 0xFFF7F6F2.toInt()),
+        NamedColor("lemon", 0xFFFFF4B0.toInt()),
+        NamedColor("peach", 0xFFF9D2B6.toInt()),
+        NamedColor("coral", 0xFFF4B9B0.toInt()),
+        NamedColor("mint", 0xFFD7EFCD.toInt()),
+        NamedColor("lagoon", 0xFFC6E5DF.toInt()),
+        NamedColor("sky", 0xFFD2E3EF.toInt()),
+        NamedColor("lilac", 0xFFDDD2EA.toInt()),
+        NamedColor("blush", 0xFFF2DEDD.toInt()),
+        NamedColor("stone", 0xFFE5DECF.toInt()),
+        NamedColor("graphite", 0xFF2B2D31.toInt()),
+        NamedColor("night", 0xFF151617.toInt()),
+    )
+
+    fun noteStyle(color: Int): GlassWidgetStyle {
+        val light = androidx.core.graphics.ColorUtils.calculateLuminance(color) > 0.5
+        return GlassWidgetStyle(color, 100, !light, if (light) 0xFF2B59C3.toInt() else 0xFF8AB4F8.toInt())
+    }
+
     const val TEXT_LIGHT = 0xFFFFFFFF.toInt()
     const val TEXT_LIGHT_DIM = 0xB3FFFFFF.toInt()
     const val TEXT_DARK = 0xFF1C1B19.toInt()

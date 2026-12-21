@@ -954,9 +954,9 @@
     <string name="glass_widget_todo_name">مهام زجاجية</string>
     <string name="glass_widget_todo_desc">قائمة مهامك على الشاشة الرئيسية: اضغط على المهمة لإنجازها و+ لإضافة مهمة.</string>
     <string-array name="glass_todo_names">
-        <item>قائمة</item>
-        <item>التقدّم</item>
-        <item>عمودان</item>
+        <item>قائمة تحقق</item>
+        <item>قائمة مع التقدّم</item>
+        <item>قائمة مع سطر إضافة</item>
     </string-array>
     <string-array name="todo_samples">
         <item>شراء خبز وحليب</item>
@@ -1132,6 +1132,30 @@
     <string name="screenshot_thumb_description">معاينة لقطة الشاشة. اضغط مطولًا واسحبها إلى تطبيق آخر.</string>
     <string name="screenshot_thumb_share">مشاركة لقطة الشاشة</string>
     <string name="screenshot_thumb_close">إغلاق</string>
+    <string name="todo_list_item">عنصر في القائمة</string>
+    <string name="todo_done_adding">تم</string>
+    <plurals name="todo_ticked_count">
+        <item quantity="zero">%s عنصر محدد</item>
+        <item quantity="one">عنصر محدد واحد</item>
+        <item quantity="two">عنصران محددان</item>
+        <item quantity="few">%s عناصر محددة</item>
+        <item quantity="many">%s عنصرًا محددًا</item>
+        <item quantity="other">%s عنصر محدد</item>
+    </plurals>
+    <string name="todo_note_title">العنوان</string>
+    <string name="todo_note_color">لون الملاحظة</string>
+    <string name="todo_font">الخط</string>
+    <string name="todo_font_system">خط النظام</string>
+    <string name="todo_bold">عريض</string>
+    <string name="todo_italic">مائل</string>
+    <string name="todo_underline">تسطير</string>
+    <string name="todo_heading">عنوان</string>
+    <string name="todo_subheading">عنوان فرعي</string>
+    <string name="todo_normal_text">نص عادي</string>
+    <string name="todo_move_up">نقل للأعلى</string>
+    <string name="todo_move_down">نقل للأسفل</string>
+    <string name="todo_drag">اسحب لتغيير الترتيب</string>
+    <string name="todo_font_hint">يُستخدم في القائمة وفي كل ودجت مهام خطّه على الافتراضي.</string>
     <string name="lib_section_yours">اختصاراتك</string>
     <string name="lib_section_ready">جاهزة لك</string>
     <string name="editor_steps_caption">الخطوات (%1$d)</string>

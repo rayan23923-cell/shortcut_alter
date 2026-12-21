@@ -87,6 +87,23 @@ class WidgetScreenshotTest {
         println("sheet $name: ${out.width}x${out.height}")
     }
 
+    @Test fun `todo checklist designs`() = runCatching {
+        val d = context.resources.displayMetrics.density
+        fun shot(layout: Int, style: GlassWidgetStyle) = snap(
+            GlassWidgetRenderer.render(context, GlassWidgetKind.TODO, 7, GlassWidgetConfig(style = style, layout = layout), preview = true)
+                .apply(context, FrameLayout(context)),
+            (300 * d).toInt(), (250 * d).toInt(),
+        )
+        val glass = GlassPalette.finishes.first { it.key == "frost" }.style
+        val lemon = GlassPalette.noteStyle(GlassPalette.noteColors[1].argb)
+        val night = GlassPalette.noteStyle(GlassPalette.noteColors.last().argb)
+        sheet("widget-todo.png", listOf(
+            (0..2).map { shot(it, glass) },
+            (0..2).map { shot(it, lemon) },
+            (0..2).map { shot(it, night) },
+        ))
+    }.onFailure { println("todo screenshots skipped: $it") }.let { }
+
     @Test fun `clock designs`() = runCatching {
         val sizes = listOf(170 to 170, 170 to 170, 170 to 170, 340 to 160, 340 to 150, 340 to 150, 170 to 150, 170 to 170)
         val col = { finish: String -> sizes.mapIndexed { i, (w, h) -> draw(GlassWidgetKind.CLOCK, i, finish, w, h) } }
@@ -107,12 +124,6 @@ class WidgetScreenshotTest {
         val col = { finish: String -> sizes.mapIndexed { i, (w, h) -> draw(GlassWidgetKind.WEATHER, i, finish, w, h, preview = true) } }
         sheet("widget-weather.png", listOf(col("smoke"), col("frost")))
     }.onFailure { println("weather screenshots skipped: $it") }.let { }
-
-    @Test fun `todo widgets`() = runCatching {
-        val sizes = listOf(320 to 230, 320 to 230, 340 to 170)
-        val col = { finish: String -> sizes.mapIndexed { i, (w, h) -> draw(GlassWidgetKind.TODO, i, finish, w, h, preview = true) } }
-        sheet("widget-todo.png", listOf(col("smoke"), col("paper")))
-    }.onFailure { println("todo screenshots skipped: $it") }.let { }
 
     @Test fun `launcher widgets`() = runCatching {
         val col = { finish: String ->

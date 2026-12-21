@@ -233,6 +233,7 @@ class AppContainer(context: Context) {
 
     val taskRepository = TaskRepository(File(context.filesDir, "tasks.json")) {
         com.shortcutalter.app.widget.glass.GlassWidgets.refreshKind(appContext, com.shortcutalter.app.widget.glass.GlassWidgetKind.TODO)
+        com.shortcutalter.app.todo.TodoWidgetService.notifyChanged(appContext)
     }
 
     val nfcTagRepository = NfcTagRepository(File(context.filesDir, "nfc_tags.json"))
