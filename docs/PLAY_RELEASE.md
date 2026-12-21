@@ -45,7 +45,10 @@ Before each upload raise `versionCode` in `app/build.gradle.kts`.
   Location (approximate) is sent to Open-Meteo for the weather widget only when the user
   uses it, so declare "Location › Approximate" as *shared* for "App functionality", not stored.
   Text typed to the optional AI helper goes to the provider of the user's own key: declare
-  "Messages / other user content" shared for "App functionality", optional.
+  "Messages / other user content" shared for "App functionality", optional. With a key set,
+  voice/typed commands the app is unsure about also go there (with shortcut names), same row.
+  Crash reports stay on the phone and leave only if the user taps Share: nothing to declare.
+  "Data is encrypted in transit": Yes (all HTTPS).
 - **Notification access** and **Do Not Disturb access**: special settings the user turns on
   themselves after the in-app explanation (`PermissionDisclosure`). Mention both in the
   listing description and in the review notes.
@@ -65,5 +68,27 @@ as it is ready and invite the testers by email or a Google Group.
 
 - `R.string.support_email` and the contact line in `docs/PRIVACY_POLICY.md` are empty.
 - Feature graphic 1024×500 and 2–8 phone screenshots.
-- Open-Meteo's free API is for non-commercial use; if the app ever earns money, take their
-  paid plan or switch provider.
+- Open-Meteo's free API is for non-commercial use: their terms count apps with ads or
+  subscriptions as commercial (tips/donations are fine). The app is free with no ads, so it
+  fits; the moment it gets ads, subscriptions or paid features, take their API plan
+  (customer-api.open-meteo.com with a key, which then must live on a server, not in the app)
+  or switch provider. Free limit: 10,000 calls a day per caller.
+- AI keys: the app ships with no key; each user adds their own. Never put a developer key in
+  the app or repo (public repo, and an APK can be unpacked). Built-in AI for everyone would
+  need a small server holding the key.
+
+## 6. Test builds / نسخ الاختبار
+
+- `./gradlew :app:assembleBeta`: the same R8-shrunk code as the Play release, every feature
+  on (special services included), signed with the public test key, arm64 only, compressed
+  native libraries. This is the APK testers install; it updates over the old debug test APK.
+- `assembleDebug` stays for development (unshrunk, ~85 MB).
+- Size on Play: the bundle is split per phone, so a user downloads only their CPU's libraries
+  (measured with bundletool: ~23 MB download on arm64; native libraries are most of it: ML Kit translation 15.5 MB, text recognition 11 MB
+  and barcode 5 MB). Moving text recognition and barcode to the Play-services ML Kit variants
+  would save ~16 MB more, at the cost of needing Google Play services.
+
+## 7. Crash reports / تقارير التوقف
+
+`CrashLog` keeps the last crash on the phone and offers to share it on the next launch.
+On Play, Android vitals in the Console also shows crashes and ANRs.

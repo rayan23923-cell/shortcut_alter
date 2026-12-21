@@ -234,6 +234,8 @@ class MainActivity : ComponentActivity() {
             }
         }
 
+        if (savedInstanceState == null) CrashLog.offerReport(this)
+
         // Cold-launched by a tag scan (see the manifest's TAG_DISCOVERED intent-filter).
         handleNfcIntent(intent)
     }

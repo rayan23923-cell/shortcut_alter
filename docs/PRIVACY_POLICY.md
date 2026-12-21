@@ -1,6 +1,6 @@
 # Privacy Policy — Wamid (وميض) / سياسة الخصوصية
 
-_Last updated: 19 December 2026 · آخر تحديث: 19 ديسمبر 2026_
+_Last updated: 21 December 2026 · آخر تحديث: 21 ديسمبر 2026_
 
 > **Contact / التواصل:** _support email to be added before publishing_ — يُضاف بريد الدعم قبل النشر.
 
@@ -34,16 +34,18 @@ The app asks for a permission only when a shortcut you built needs it, after an 
 None of this data is uploaded by the app except as described in sections 3 and 4.
 
 ### 3. Voice recognition
-Voice commands use **Google's speech recognition service on your device** (the Android system recognizer). Your voice is processed by Google according to [Google's Privacy Policy](https://policies.google.com/privacy). The app receives only the recognized text and does not store or send audio anywhere.
+Voice commands use **Google's speech recognition service on your device** (the Android system recognizer). Your voice is processed by Google according to [Google's Privacy Policy](https://policies.google.com/privacy). The app receives only the recognized text and does not store or send audio anywhere. On phones that offer it, Google's on-device speech model (ML Kit) may be used instead; it runs entirely on the phone.
 
 ### 4. Optional AI features
-If you choose to enable the AI assistant and enter **your own API key** (Anthropic Claude or Google Gemini), the text you type or say to the assistant is sent directly from your device to that provider to generate a shortcut. The key is stored encrypted on your device. Those requests are governed by the provider's policy ([Anthropic](https://www.anthropic.com/legal/privacy), [Google](https://policies.google.com/privacy)). AI features are off until you add a key. AI-generated shortcuts are shown for your review before saving, and you can report harmful or wrong output from inside the app.
+If you choose to enable the AI assistant and enter **your own API key** (Anthropic Claude or Google Gemini), the text you type or say to the assistant is sent directly from your device to that provider to generate a shortcut. With a key added, a voice or typed command that the app is unsure about (or every command, if you turn on that option) is also sent to that provider, together with the names of the app's commands and of your saved shortcuts, to work out what you meant. You can turn this off in the assistant settings. The key is stored encrypted on your device. Those requests are governed by the provider's policy ([Anthropic](https://www.anthropic.com/legal/privacy), [Google](https://policies.google.com/privacy)). AI features are off until you add a key. AI-generated shortcuts are shown for your review before saving, and you can report harmful or wrong output from inside the app.
 
 ### 5. Other network use
 Actions you build that fetch a web page or open a link connect only to the address you entered. Some ready-made shortcuts from the in-app store send your approximate coordinates to a public service to get a result, only when you run them: weather (Open-Meteo) and prayer times / Qibla (AlAdhan). The weather widget and weather screen do the same: about every 30 minutes while a weather widget is on your home screen, they send the chosen city's coordinates, or your approximate location rounded to about 1 km if you chose "my location", to Open-Meteo to get the forecast. Nothing else is attached to those requests. The Wallpapers tab downloads images from Wikipedia / Wikimedia (picture of the day) and from the app's public image collection on GitHub (served through jsDelivr); these requests carry no personal data, and those services see only your IP address as with any web request. Photos you pick from your gallery for a wallpaper stay on your device. On-device ML Kit features (barcode, text recognition, translation, language detection) may download their models from Google once.
 
 ### 6. Backups
 Backup files you export are saved where you choose. The app does not upload them.
+
+If the app crashes, a short report (app version, Android version, phone model and the technical error, no content of yours) is kept on the phone. The next time you open the app it asks whether you want to share it; it is sent only if you choose to, through the app you pick.
 
 ### 7. Children
 The app is not directed at children under 13.
@@ -84,16 +86,18 @@ Updates to this policy will be published at this same address.
 لا يرفع التطبيق أيًا من هذه البيانات إلا كما هو موضّح في البندين ٣ و ٤.
 
 ### ٣. التعرّف على الصوت
-تستخدم الأوامر الصوتية **خدمة التعرّف على الكلام من Google على جهازك** (أداة التعرّف الخاصة بنظام أندرويد). تعالج Google صوتك وفق [سياسة خصوصية Google](https://policies.google.com/privacy). يستلم التطبيق النص المتعرَّف عليه فقط، ولا يخزّن الصوت ولا يرسله إلى أي مكان.
+تستخدم الأوامر الصوتية **خدمة التعرّف على الكلام من Google على جهازك** (أداة التعرّف الخاصة بنظام أندرويد). تعالج Google صوتك وفق [سياسة خصوصية Google](https://policies.google.com/privacy). يستلم التطبيق النص المتعرَّف عليه فقط، ولا يخزّن الصوت ولا يرسله إلى أي مكان. على الأجهزة التي تدعمه، قد يُستخدم نموذج الكلام من Google العامل على الجهاز نفسه (ML Kit) بدلاً من ذلك، ويعمل بالكامل على الهاتف.
 
 ### ٤. ميزات الذكاء الاصطناعي الاختيارية
-إذا فعّلت المساعد الذكي وأدخلت **مفتاح API الخاص بك** (Anthropic Claude أو Google Gemini)، يُرسَل النص الذي تكتبه أو تقوله للمساعد مباشرة من جهازك إلى ذلك المزوّد لإنشاء اختصار. يُخزَّن المفتاح مشفّرًا على جهازك. تخضع هذه الطلبات لسياسة المزوّد ([Anthropic](https://www.anthropic.com/legal/privacy)، [Google](https://policies.google.com/privacy)). تبقى ميزات الذكاء الاصطناعي معطّلة حتى تضيف مفتاحًا. تُعرض الاختصارات المولَّدة بالذكاء الاصطناعي عليك للمراجعة قبل الحفظ، ويمكنك الإبلاغ عن أي نتيجة ضارة أو خاطئة من داخل التطبيق.
+إذا فعّلت المساعد الذكي وأدخلت **مفتاح API الخاص بك** (Anthropic Claude أو Google Gemini)، يُرسَل النص الذي تكتبه أو تقوله للمساعد مباشرة من جهازك إلى ذلك المزوّد لإنشاء اختصار. وعند إضافة مفتاح، الأمر الصوتي أو المكتوب الذي لا يكون التطبيق متأكداً منه (أو كل الأوامر إذا فعّلت ذلك الخيار) يُرسل أيضاً إلى ذلك المزوّد مع أسماء أوامر التطبيق وأسماء اختصاراتك المحفوظة، لمعرفة المقصود. يمكنك إيقاف ذلك من إعدادات المساعد. يُخزَّن المفتاح مشفّرًا على جهازك. تخضع هذه الطلبات لسياسة المزوّد ([Anthropic](https://www.anthropic.com/legal/privacy)، [Google](https://policies.google.com/privacy)). تبقى ميزات الذكاء الاصطناعي معطّلة حتى تضيف مفتاحًا. تُعرض الاختصارات المولَّدة بالذكاء الاصطناعي عليك للمراجعة قبل الحفظ، ويمكنك الإبلاغ عن أي نتيجة ضارة أو خاطئة من داخل التطبيق.
 
 ### ٥. استخدامات الشبكة الأخرى
 الإجراءات التي تنشئها لجلب صفحة ويب أو فتح رابط تتصل بالعنوان الذي أدخلته فقط. بعض الاختصارات الجاهزة من متجر التطبيق ترسل إحداثياتك التقريبية إلى خدمة عامة للحصول على النتيجة، وذلك فقط عند تشغيلها: الطقس (Open-Meteo) ومواقيت الصلاة والقبلة (AlAdhan). ويفعل ودجت الطقس وشاشة الطقس الشيء نفسه: كل ٣٠ دقيقة تقريباً ما دام ودجت الطقس على الشاشة الرئيسية، يُرسل إحداثيات المدينة المختارة، أو موقعك التقريبي مقرّباً لحوالي ١ كم إذا اخترت "موقعي"، إلى Open-Meteo للحصول على التوقعات. لا يُرفق أي شيء آخر بهذه الطلبات. ينزّل تبويب الخلفيات صورًا من ويكيبيديا / ويكيميديا (صورة اليوم) ومن مجموعة الصور العامة الخاصة بالتطبيق على GitHub (عبر jsDelivr)؛ لا تحمل هذه الطلبات أي بيانات شخصية، ولا ترى هذه الخدمات إلا عنوان IP الخاص بك كأي طلب ويب. الصور التي تختارها من معرضك كخلفية تبقى على جهازك. قد تنزّل ميزات ML Kit العاملة على الجهاز (الباركود، التعرّف على النص، الترجمة، كشف اللغة) نماذجها من Google مرة واحدة.
 
 ### ٦. النسخ الاحتياطي
 ملفات النسخ الاحتياطي التي تصدّرها تُحفظ في المكان الذي تختاره، ولا يرفعها التطبيق.
+
+إذا توقف التطبيق فجأة، يُحفظ تقرير قصير على الهاتف (نسخة التطبيق، نسخة أندرويد، نوع الجهاز والخطأ التقني، بدون أي محتوى يخصّك). عند فتح التطبيق المرة القادمة يسألك إن كنت تريد مشاركته، ولا يُرسل إلا إذا اخترت ذلك وعبر التطبيق الذي تختاره.
 
 ### ٧. الأطفال
 التطبيق غير موجّه للأطفال دون 13 عامًا.

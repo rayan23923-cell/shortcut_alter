@@ -866,6 +866,7 @@
     <string name="qr_add_event">Add to calendar</string>
     <string name="qr_search_product">Search the web</string>
     <string name="qr_no_app">No app found to open this</string>
+    <string name="safe_start_no_app">This phone has no app or screen for this</string>
     <string name="qr_copied">Copied</string>
     <string name="shortcut_scan_qr">Scan QR</string>
     <string name="permission_denied_error">This shortcut needs %1$s access. Allow it when asked, or from Settings › Permissions.</string>
@@ -1290,4 +1291,9 @@
     <string name="convo_cancelled">OK, nothing done</string>
     <string name="convo_undone">Undone</string>
     <string name="convo_cant_undo">That one can\'t be undone</string>
+    <string name="crash_title">Wamid closed unexpectedly</string>
+    <string name="crash_body">Last time the app stopped because of a bug. Share the report (app version, phone model and the error, nothing personal) so it can be fixed?</string>
+    <string name="crash_share">Share report</string>
+    <string name="crash_dismiss">Not now</string>
+    <string name="crash_subject">Wamid crash report</string>
 </resources>

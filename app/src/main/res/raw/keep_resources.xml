@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Resource shrinking (release and beta) removes resources it can't see used. Widget layouts
+    and their per-font copies, view ids and static texts are looked up by name at run time
+    (GlassWidgetRenderer, FontRemoteViews), so keep those families whole.
+-->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@layout/widget_*,@id/*,@string/*,@font/*,@raw/*,@drawable/*" />

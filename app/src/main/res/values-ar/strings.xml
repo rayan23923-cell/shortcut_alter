@@ -824,6 +824,7 @@
     <string name="qr_add_event">إضافة للتقويم</string>
     <string name="qr_search_product">بحث في الويب</string>
     <string name="qr_no_app">لا يوجد تطبيق لفتح هذا</string>
+    <string name="safe_start_no_app">هذا الجهاز ما بيه تطبيق أو شاشة لهذا</string>
     <string name="qr_copied">تم النسخ</string>
     <string name="shortcut_scan_qr">مسح كيوار</string>
     <string name="permission_denied_error">هذا الاختصار يحتاج إذن %1$s. اسمح به عند الطلب، أو من الإعدادات ← الأذونات.</string>
@@ -1252,4 +1253,9 @@
     <string name="convo_cancelled">تمام، ما سويت شي</string>
     <string name="convo_undone">رجعتها مثل ما چانت</string>
     <string name="convo_cant_undo">هذا الأمر ما ينرجع</string>
+    <string name="crash_title">وميض انغلق فجأة</string>
+    <string name="crash_body">آخر مرة التطبيق وكف بسبب خلل. تحب تشارك التقرير (نسخة التطبيق، نوع الجهاز والخطأ، بدون أي شي شخصي) حتى ينصلح؟</string>
+    <string name="crash_share">شارك التقرير</string>
+    <string name="crash_dismiss">مو هسه</string>
+    <string name="crash_subject">تقرير توقف وميض</string>
 </resources>
