@@ -152,45 +152,23 @@ fun StoreScreen(
         },
     ) { padding ->
         val data = catalog
-        if (data == null) {
-            Box(Modifier.fillMaxSize().padding(padding))
-            return@Scaffold
-        }
-        val results = remember(data, query, category) { data.search(query, category) }
-        LazyVerticalGrid(
-            columns = GridCells.Adaptive(160.dp),
-            modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 120.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            item(span = { GridItemSpan(maxLineSpan) }) {
+        Column(Modifier.fillMaxSize().padding(padding)) {
+            // Search and categories stay pinned above the grid instead of scrolling away.
+            Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 SearchField(query) { query = it }
-            }
-            item(span = { GridItemSpan(maxLineSpan) }) {
+                val counts = remember(data) { data?.categories?.associate { it.id to data.itemsIn(it.id).size }.orEmpty() }
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     item {
-                        CategoryChip(stringResource(R.string.store_all), data.items.size, "ic:grid_view", category == null) { category = null }
+                        CategoryChip(stringResource(R.string.store_all), data?.items?.size ?: 0, "ic:grid_view", category == null) { category = null }
                     }
-                    items(data.categories, key = { it.id }) { c ->
-                        CategoryChip(c.name.get(arabic), data.itemsIn(c.id).size, c.icon, category == c.id) {
+                    items(data?.categories.orEmpty(), key = { it.id }) { c ->
+                        CategoryChip(c.name.get(arabic), counts[c.id] ?: 0, c.icon, category == c.id) {
                             category = if (category == c.id) null else c.id
                         }
                     }
                 }
             }
-            if (results.isEmpty()) {
-                item(span = { GridItemSpan(maxLineSpan) }) {
-                    Text(
-                        stringResource(R.string.store_no_results),
-                        modifier = Modifier.padding(32.dp),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-            items(results, key = { it.id }) { item ->
-                StoreCard(item, arabic, item.id in added, onClick = { selected = item }, onAdd = { add(item, false) })
-            }
+            if (data != null) StoreGrid(data, query, category, arabic, added, onOpen = { selected = it }, onAdd = { add(it, false) })
         }
     }
 
@@ -208,6 +186,46 @@ fun StoreScreen(
                 onAdd = { add(item, false); selected = null },
                 onAddAndEdit = { add(item, true); selected = null },
             )
+        }
+    }
+}
+
+@Composable
+private fun StoreGrid(
+    data: StoreCatalog,
+    query: String,
+    category: String?,
+    arabic: Boolean,
+    added: List<String>,
+    onOpen: (StoreItem) -> Unit,
+    onAdd: (StoreItem) -> Unit,
+) {
+    val results = remember(data, query, category) { data.search(query, category) }
+    val gridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
+    // A new filter starts from the top (but a restored scroll position is kept).
+    var lastFilter by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(query to category.toString()) }
+    androidx.compose.runtime.LaunchedEffect(query, category) {
+        if (query to category.toString() != lastFilter) { lastFilter = query to category.toString(); gridState.scrollToItem(0) }
+    }
+    LazyVerticalGrid(
+        columns = GridCells.Adaptive(160.dp),
+        state = gridState,
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 120.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        if (results.isEmpty()) {
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                Text(
+                    stringResource(R.string.store_no_results),
+                    modifier = Modifier.padding(32.dp),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        items(results, key = { it.id }) { item ->
+            StoreCard(item, arabic, item.id in added, onClick = { onOpen(item) }, onAdd = { onAdd(item) })
         }
     }
 }
