@@ -81,6 +81,11 @@ object VoiceInterpreter {
             }
 
             val m = matcher ?: return null
+            if (!partial) {
+                habits.rememberedIntent(q)?.let { id ->
+                    m.match(q, remembered = id)?.let { return Interpretation(it.intent.nameAr, it.remainder, 1.05, id, it.remainder) }
+                }
+            }
             val result = m.understand(q, partial, habits.priorFor(q))
             val pick = result.confident ?: result.best?.takeIf { partial && it.score >= IntentEngine.SUGGEST } ?: run {
                 // Not sure enough to act: still worth showing, but scored low.
@@ -99,7 +104,25 @@ object VoiceInterpreter {
                 .map { describe(it, it.score) }
         }
 
-        fun remember(phrase: String, intentId: String) = habits.record(phrase, intentId)
+        fun remember(phrase: String, intentId: String) = habits.record(phrase, intentId, pin = true)
+
+        /**
+         * Choices to offer *before* running anything, when the sentence is in doubt: no
+         * shortcut, app search, smart command or remembered phrase claims it, and the
+         * intent engine has two or more close readings (or only a weak one). Empty when
+         * the meaning is clear, so clear commands never get an extra question.
+         */
+        fun doubts(text: String): List<Interpretation> {
+            val q = text.trim()
+            val m = matcher ?: return emptyList()
+            if (q.isEmpty() || habits.rememberedIntent(q) != null) return emptyList()
+            val meaning = interpret(q) ?: return suggestions(q)
+            // Something sure claims it (shortcut, search, call, alarm, a confident intent).
+            if (meaning.score >= CLEAR) return emptyList()
+            val result = m.understand(q, prior = habits.priorFor(q))
+            if (result.confident != null) return emptyList()
+            return suggestions(q)
+        }
 
         private fun describe(c: IntentEngine.Candidate, score: Double): Interpretation {
             val m = matcher
@@ -135,6 +158,9 @@ object VoiceInterpreter {
             return best
         }
     }
+
+    /** At or above this, an interpretation runs without asking. */
+    private const val CLEAR = 0.74
 
     private fun formatTime(hour: Int, minute: Int): String =
         LocalTime.of(hour.coerceIn(0, 23), minute.coerceIn(0, 59)).format(DateTimeFormatter.ofPattern("h:mm a", Locale.getDefault()))

@@ -294,8 +294,16 @@ class VoiceRunActivity : ComponentActivity() {
         // الطقس" is confirmed in Arabic even on an English-locale device and vice versa.
         val locale = VoiceMessages.detectLanguage(text)
         delay(RAW_TEXT_HOLD_MS)
-        var outcome = QuickRunExecutor.execute(this@VoiceRunActivity, text)
-        if (outcome == QuickRunOutcome.NoMatch) outcome = askWhichOne(text, locale) ?: outcome
+        // In doubt: ask first ("did you mean ...?") rather than guess; the choice is kept
+        // for these exact words. No answer: carry on as before.
+        val doubts = if (understood == null) {
+            withContext(Dispatchers.Default) { runCatching { interpreter.doubts(text) }.getOrDefault(emptyList()) }
+        } else {
+            emptyList()
+        }
+        var outcome = (if (doubts.isNotEmpty()) askWhichOne(text, locale, doubts) else null)
+            ?: QuickRunExecutor.execute(this@VoiceRunActivity, text)
+        if (outcome == QuickRunOutcome.NoMatch && doubts.isEmpty()) outcome = askWhichOne(text, locale) ?: outcome
         if (outcome == QuickRunOutcome.NoMatch) understood = null
         val message = when (outcome) {
             is QuickRunOutcome.Ran -> VoiceMessages.ran(locale, outcome.shortcut.name)
@@ -321,8 +329,12 @@ class VoiceRunActivity : ComponentActivity() {
     /** Nothing was sure enough to act on: offer the closest runnable intents, Siri-style,
      * and run the one tapped. The choice is remembered, so the same words work directly
      * next time. Null if there was nothing to offer or nothing was picked. */
-    private suspend fun askWhichOne(text: String, locale: Locale): QuickRunOutcome? {
-        val options = withContext(Dispatchers.Default) { runCatching { interpreter.suggestions(text) }.getOrDefault(emptyList()) }
+    private suspend fun askWhichOne(
+        text: String,
+        locale: Locale,
+        offered: List<VoiceInterpreter.Interpretation>? = null,
+    ): QuickRunOutcome? {
+        val options = offered ?: withContext(Dispatchers.Default) { runCatching { interpreter.suggestions(text) }.getOrDefault(emptyList()) }
         if (options.isEmpty()) return null
         val picked = CompletableDeferred<VoiceInterpreter.Interpretation?>()
         choicePicked = picked

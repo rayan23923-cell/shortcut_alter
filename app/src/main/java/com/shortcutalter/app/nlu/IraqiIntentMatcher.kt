@@ -111,8 +111,15 @@ class IraqiIntentMatcher private constructor(config: IraqiNormalizerConfig) {
      * one (see [IraqiIntentActionMapper]), handed over exactly as spoken/typed rather than
      * further parsed here, since only the mapper for a specific intent knows how to
      * interpret it (a bare phrase, a time expression, a phone number, ...). */
-    fun match(text: String, prior: (String) -> Double = { 0.0 }): Match? {
+    fun match(text: String, prior: (String) -> Double = { 0.0 }, remembered: String? = null): Match? {
         val result = understand(text, prior = prior)
+        // A phrase the user already confirmed: straight to that intent, with its entity
+        // read the way that intent reads it.
+        remembered?.let { id ->
+            val intent = byId[id] ?: return@let
+            val c = result.ranked.firstOrNull { it.id == id }
+            return Match(intent, entityText(id, c?.slot.orEmpty()))
+        }
         result.confident?.let { c ->
             byId[c.id]?.let { return Match(it, entityText(c.id, c.slot)) }
         }

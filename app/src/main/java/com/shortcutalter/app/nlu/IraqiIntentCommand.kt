@@ -18,7 +18,7 @@ object IraqiIntentCommand {
      * stop, rather than falling through to the AI fallback or "no match". */
     suspend fun tryHandle(context: Context, query: String): Boolean {
         val habits = VoiceHabits(context)
-        val match = IraqiIntentMatcher.load(context).match(query, habits.priorFor(query)) ?: return false
+        val match = IraqiIntentMatcher.load(context).match(query, habits.priorFor(query), habits.rememberedIntent(query)) ?: return false
         val handled = run(context, match.intent.id, match.remainder)
         if (handled) habits.record(query, match.intent.id)
         return handled

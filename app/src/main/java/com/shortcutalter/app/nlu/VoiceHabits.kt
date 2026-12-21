@@ -18,13 +18,15 @@ class VoiceHabits(context: Context) {
     private val prefs = context.getSharedPreferences("voice_habits", Context.MODE_PRIVATE)
     private val enabled = QuickRunStore(context).learningEnabled
 
-    fun record(phrase: String, intentId: String) {
+    /** Counts a run of [intentId]; [pin] (a "did you mean" choice) also ties these exact
+     * words to it. A plain run never pins, so a wrong guess is never made permanent. */
+    fun record(phrase: String, intentId: String, pin: Boolean = false) {
         if (!enabled) return
         val counts = counts().toMutableMap()
         counts[intentId] = (counts[intentId] ?: 0) + 1
         val phrases = LinkedHashMap(phrases())
         val key = QuickRunStore.phraseKey(phrase)
-        if (key.isNotBlank()) {
+        if (pin && key.isNotBlank()) {
             phrases.remove(key)
             phrases[key] = intentId
             while (phrases.size > MAX_PHRASES) phrases.remove(phrases.keys.first())
@@ -47,6 +49,11 @@ class VoiceHabits(context: Context) {
             habit + if (id == remembered) REMEMBERED else 0.0
         }
     }
+
+    /** The intent the user confirmed for exactly this phrase ("did you mean" choice or a
+     * command that ran), so the same words go straight to it from now on. */
+    fun rememberedIntent(phrase: String): String? =
+        if (!enabled) null else phrases()[QuickRunStore.phraseKey(phrase)]?.takeIf { it.isNotBlank() }
 
     fun clear() = prefs.edit().clear().apply()
 

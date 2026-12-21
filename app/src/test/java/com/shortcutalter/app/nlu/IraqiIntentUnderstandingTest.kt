@@ -40,6 +40,12 @@ class IraqiIntentUnderstandingTest {
     }
 
     @Test
+    fun `a confirmed choice wins for the same words`() {
+        val m = matcher.match("الفلاش", remembered = "SET_FLASHLIGHT_OFF")
+        assertEquals("SET_FLASHLIGHT_OFF", m?.intent?.id)
+    }
+
+    @Test
     fun `old prefix phrasing still works`() {
         assertEquals("OPEN_APP", matcher.match("افتح يوتيوب")?.intent?.id)
         assertEquals("يوتيوب", matcher.match("افتح يوتيوب")?.remainder)
