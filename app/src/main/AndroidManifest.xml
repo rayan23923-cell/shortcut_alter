@@ -17,8 +17,8 @@
     <uses-permission android:name="android.permission.CALL_PHONE" /> <!-- communication.call -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" /> <!-- device.get_location -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" /> <!-- device.get_location -->
-    <uses-permission android:name="android.permission.RECORD_AUDIO" />
-    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" /> <!-- offline speech: online or not -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" /> <!-- media.record_audio -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" /> <!-- voice.offline_speech -->
     <uses-permission android:name="android.permission.READ_CALENDAR" /> <!-- calendar.find_events -->
     <uses-permission android:name="android.permission.WRITE_CALENDAR" /> <!-- calendar.add_event -->
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" /> <!-- device.bluetooth_panel -->
