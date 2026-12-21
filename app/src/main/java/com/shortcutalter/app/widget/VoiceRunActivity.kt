@@ -76,8 +76,32 @@ import com.shortcutalter.app.trigger.QuickRunOutcome
 import com.shortcutalter.app.trigger.VoiceBorderStore
 import com.shortcutalter.app.trigger.VoiceBorderStyle
 import com.shortcutalter.app.ui.theme.ShortcutAlterTheme
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
+import com.shortcutalter.app.nlu.IraqiIntentCommand
+import com.shortcutalter.app.nlu.VoiceInterpreter
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.util.Locale
 
 /**
@@ -94,7 +118,17 @@ class VoiceRunActivity : ComponentActivity() {
     private var session: SpeechSession? = null
     private var level by mutableFloatStateOf(0f)
     private var heardText by mutableStateOf("")
+    /** The tail of [heardText] the recogniser may still revise, drawn dimmer. */
+    private var unstableText by mutableStateOf("")
     private var isListening by mutableStateOf(false)
+    /** What the sentence is understood to mean, updated live while speaking. */
+    private var understood by mutableStateOf<VoiceInterpreter.Interpretation?>(null)
+    private var understoodFinal by mutableStateOf(false)
+    /** "Did you mean ...?" choices when nothing matched for sure. */
+    private var choices by mutableStateOf<List<VoiceInterpreter.Interpretation>>(emptyList())
+    private var choicePicked: CompletableDeferred<VoiceInterpreter.Interpretation?>? = null
+    private lateinit var interpreter: VoiceInterpreter.Session
+    private val partials = MutableStateFlow("")
     // Guards against a second onFinalText/onError callback after the first one already
     // resolved: session?.stop() doesn't cancel a callback the recognizer already had in
     // flight, so a trailing onError (e.g. from the mic closing) could otherwise land after
@@ -138,6 +172,11 @@ class VoiceRunActivity : ComponentActivity() {
                 ListeningOverlay(
                     level = level,
                     heardText = heardText,
+                    unstableText = unstableText,
+                    understood = understood,
+                    understoodFinal = understoodFinal,
+                    choices = choices,
+                    onChoice = { choicePicked?.complete(it) },
                     isListening = isListening,
                     style = borderStore.style,
                     maxThicknessCm = borderStore.maxThicknessCm,
@@ -147,6 +186,9 @@ class VoiceRunActivity : ComponentActivity() {
                 )
             }
         }
+        interpreter = VoiceInterpreter.Session(this)
+        lifecycleScope.launch(Dispatchers.Default) { interpreter.warmUp() }
+        livePreview()
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
             startListening()
         } else {
@@ -156,22 +198,34 @@ class VoiceRunActivity : ComponentActivity() {
 
     /** Starts a listening session on the system (Google) speech recognizer. */
     private fun startListening() = lifecycleScope.launch {
-        val newSession = SystemSpeechSession(this@VoiceRunActivity)
+        val newSession = SystemSpeechSession(this@VoiceRunActivity, biasing = interpreter.vocabulary)
         session = newSession
         // isListening flips only once start() returns, i.e. once the mic is genuinely live.
         newSession.start(object : SpeechSessionListener {
             override fun onPartialText(text: String) {
                 heardText = text
+                unstableText = ""
+                partials.value = text
             }
 
-            override fun onFinalText(text: String) {
+            override fun onPartial(stable: String, unstable: String) {
+                if (resultHandled) return
+                heardText = stable
+                unstableText = unstable
+                partials.value = if (unstable.isBlank()) stable else "$stable $unstable".trim()
+            }
+
+            override fun onFinalText(text: String) = onFinalResults(listOf(text), emptyList())
+
+            override fun onFinalResults(alternatives: List<String>, confidences: List<Float>) {
                 if (resultHandled) return
                 resultHandled = true
                 // Stopped explicitly so the mic is closed through the "resolve the
                 // match, speak the outcome" phase that follows.
                 session?.stop()
-                heardText = text
-                resolveAndFinish(text)
+                heardText = alternatives.first()
+                unstableText = ""
+                resolveAndFinish(alternatives, confidences)
             }
 
             override fun onLevelChanged(level: Float) {
@@ -216,13 +270,24 @@ class VoiceRunActivity : ComponentActivity() {
      * queues) the match exactly like [QuickRunReceiver]'s notification path does, speaks
      * the outcome, and only then dismisses itself, so the result isn't a flash the user
      * has to have been staring at the right moment to catch. */
-    private fun resolveAndFinish(text: String) = lifecycleScope.launch {
+    private fun resolveAndFinish(alternatives: List<String>, confidences: List<Float>) = lifecycleScope.launch {
+        // Of the recogniser's guesses, the one that means something wins, and what it is
+        // understood to mean is shown (with a tick) before it runs.
+        val (text, meaning) = withContext(Dispatchers.Default) {
+            val best = interpreter.pickBest(alternatives, confidences)
+            best to interpreter.interpret(best)
+        }
+        heardText = text
+        understood = meaning?.takeIf { it.score >= CONFIDENT_SCORE }
+        understoodFinal = understood != null
         // The language of the command itself decides the language of the answer — see
         // [VoiceMessages] — not the device's own configured language, so "شغل اختصار
         // الطقس" is confirmed in Arabic even on an English-locale device and vice versa.
         val locale = VoiceMessages.detectLanguage(text)
         delay(RAW_TEXT_HOLD_MS)
-        val outcome = QuickRunExecutor.execute(this@VoiceRunActivity, text)
+        var outcome = QuickRunExecutor.execute(this@VoiceRunActivity, text)
+        if (outcome == QuickRunOutcome.NoMatch) outcome = askWhichOne(text, locale) ?: outcome
+        if (outcome == QuickRunOutcome.NoMatch) understood = null
         val message = when (outcome) {
             is QuickRunOutcome.Ran -> VoiceMessages.ran(locale, outcome.shortcut.name)
             is QuickRunOutcome.QueuedForUnlock -> VoiceMessages.queuedForUnlock(locale, outcome.shortcut.name)
@@ -233,12 +298,46 @@ class VoiceRunActivity : ComponentActivity() {
         finishWithFeedback(message, locale)
     }
 
+    /** Updates [understood] from the live partial text, a beat after the words settle. */
+    @OptIn(FlowPreview::class)
+    private fun livePreview() = lifecycleScope.launch {
+        partials.collectLatest { text ->
+            if (text.isBlank() || resultHandled) return@collectLatest
+            delay(PREVIEW_DEBOUNCE_MS)
+            val meaning = withContext(Dispatchers.Default) { runCatching { interpreter.interpret(text, partial = true) }.getOrNull() }
+            if (!resultHandled) understood = meaning
+        }
+    }
+
+    /** Nothing was sure enough to act on: offer the closest runnable intents, Siri-style,
+     * and run the one tapped. The choice is remembered, so the same words work directly
+     * next time. Null if there was nothing to offer or nothing was picked. */
+    private suspend fun askWhichOne(text: String, locale: Locale): QuickRunOutcome? {
+        val options = withContext(Dispatchers.Default) { runCatching { interpreter.suggestions(text) }.getOrDefault(emptyList()) }
+        if (options.isEmpty()) return null
+        val picked = CompletableDeferred<VoiceInterpreter.Interpretation?>()
+        choicePicked = picked
+        understood = null
+        choices = options
+        signature(HapticFeedbackConstants.CONFIRM)
+        lifecycleScope.launch { feedback.speakAndAwait(getString(R.string.voice_did_you_mean_spoken, options.first().title), locale) }
+        val choice = withTimeoutOrNull(CHOICE_TIMEOUT_MS) { picked.await() }
+        choices = emptyList()
+        val id = choice?.intentId ?: return null
+        understood = choice
+        understoodFinal = true
+        interpreter.remember(text, id)
+        return if (IraqiIntentCommand.run(this, id, choice.slot)) QuickRunOutcome.SmartHandled else null
+    }
+
     /** Shows [message] (replacing whatever was there), speaks it in [locale], updates the
      * always-on Quick Run notification the same way [QuickRunReceiver] does so it reflects
      * the latest action regardless of which path triggered it, and only finishes once the
      * speech is done — so the visible/spoken result and the activity's lifetime line up. */
     private fun finishWithFeedback(message: String, locale: Locale = Locale.getDefault()) = lifecycleScope.launch {
         heardText = message
+        unstableText = ""
+        choices = emptyList()
         isListening = false
         signature(if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) HapticFeedbackConstants.GESTURE_END else HapticFeedbackConstants.VIRTUAL_KEY)
         QuickRunNotification.post(this@VoiceRunActivity, message)
@@ -253,7 +352,10 @@ class VoiceRunActivity : ComponentActivity() {
     }
 
     companion object {
-        private const val RAW_TEXT_HOLD_MS = 550L
+        private const val RAW_TEXT_HOLD_MS = 650L
+        private const val PREVIEW_DEBOUNCE_MS = 90L
+        private const val CONFIDENT_SCORE = 0.7
+        private const val CHOICE_TIMEOUT_MS = 9000L
 
         /** Where it was opened from (an [com.shortcutalter.app.trigger.AssistantLauncher.Source] name). */
         const val EXTRA_SOURCE = "assistant_source"
@@ -274,6 +376,11 @@ class VoiceRunActivity : ComponentActivity() {
 private fun ListeningOverlay(
     level: Float,
     heardText: String,
+    unstableText: String,
+    understood: VoiceInterpreter.Interpretation?,
+    understoodFinal: Boolean,
+    choices: List<VoiceInterpreter.Interpretation>,
+    onChoice: (VoiceInterpreter.Interpretation) -> Unit,
     isListening: Boolean,
     style: VoiceBorderStyle,
     maxThicknessCm: Float,
@@ -311,14 +418,44 @@ private fun ListeningOverlay(
                 }
             } else {
                 Text(
-                    text = heardText,
+                    text = buildAnnotatedString {
+                        append(heardText)
+                        if (unstableText.isNotBlank()) {
+                            if (heardText.isNotBlank()) append(' ')
+                            withStyle(SpanStyle(color = Color.White.copy(alpha = 0.5f))) { append(unstableText) }
+                        }
+                    },
                     color = Color.White,
                     style = MaterialTheme.typography.titleLarge,
                     textAlign = TextAlign.Center,
                     modifier = Modifier
+                        .animateContentSize()
                         .background(Color.White.copy(alpha = 0.08f), RoundedCornerShape(20.dp))
                         .padding(horizontal = 18.dp, vertical = 12.dp),
                 )
+            }
+            AnimatedVisibility(visible = understood != null && choices.isEmpty(), enter = fadeIn(), exit = fadeOut()) {
+                understood?.let { UnderstoodPill(it, understoodFinal, colors.first()) }
+            }
+            if (choices.isNotEmpty()) {
+                Text(
+                    stringResource(R.string.voice_did_you_mean),
+                    color = Color.White.copy(alpha = 0.75f),
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.padding(top = 18.dp, bottom = 8.dp),
+                )
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    choices.forEach { choice ->
+                        Box(
+                            Modifier
+                                .widthIn(min = 200.dp)
+                                .background(Color.White.copy(alpha = 0.14f), RoundedCornerShape(16.dp))
+                                .clickable { onChoice(choice) }
+                                .padding(horizontal = 18.dp, vertical = 12.dp),
+                            contentAlignment = Alignment.Center,
+                        ) { MeaningText(choice, Color.White) }
+                    }
+                }
             }
         }
 
@@ -337,6 +474,45 @@ private fun ListeningOverlay(
             }
         }
     }
+}
+
+/** "منبّه · 7:00 ص": what the words are understood to mean, shown under them while
+ * speaking (a soft sparkle) and confirmed with a tick once final. */
+@Composable
+private fun UnderstoodPill(meaning: VoiceInterpreter.Interpretation, final: Boolean, accent: Color) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .padding(top = 14.dp)
+            .animateContentSize()
+            .background(accent.copy(alpha = if (final) 0.32f else 0.18f), RoundedCornerShape(50))
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+    ) {
+        Icon(
+            if (final) Icons.Default.CheckCircle else Icons.Default.AutoAwesome,
+            contentDescription = null,
+            tint = Color.White,
+            modifier = Modifier.size(18.dp),
+        )
+        Spacer(Modifier.size(8.dp))
+        MeaningText(meaning, Color.White)
+    }
+}
+
+@Composable
+private fun MeaningText(meaning: VoiceInterpreter.Interpretation, color: Color) {
+    Text(
+        buildAnnotatedString {
+            withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { append(meaning.title) }
+            if (meaning.detail.isNotBlank()) {
+                withStyle(SpanStyle(color = color.copy(alpha = 0.75f))) { append("  ·  ${meaning.detail}") }
+            }
+        },
+        color = color,
+        style = MaterialTheme.typography.bodyLarge,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+    )
 }
 
 /**

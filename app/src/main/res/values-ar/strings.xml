@@ -113,6 +113,15 @@
     <string name="voice_listening">جارٍ الاستماع…</string>
     <string name="voice_speak_now">تحدّث الآن بوضوح</string>
     <string name="voice_preparing">جارٍ التحضير…</string>
+    <string name="voice_understood_shortcut">تشغيل اختصار</string>
+    <string name="voice_understood_search">بحث في %1$s</string>
+    <string name="voice_understood_navigate">الطريق إلى</string>
+    <string name="voice_understood_call">اتصال</string>
+    <string name="voice_understood_alarm">منبّه</string>
+    <string name="voice_understood_math">حساب</string>
+    <string name="voice_understood_thinking">دا أفهم…</string>
+    <string name="voice_did_you_mean">تقصد؟</string>
+    <string name="voice_did_you_mean_spoken">تقصد %1$s؟</string>
 
     <string name="messages_title">الرسائل</string>
     <string name="messages_add_rule">إضافة قاعدة</string>

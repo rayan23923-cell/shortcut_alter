@@ -17,20 +17,33 @@ object IraqiIntentCommand {
     /** True if this was recognized and handled (successfully or not) — the caller should
      * stop, rather than falling through to the AI fallback or "no match". */
     suspend fun tryHandle(context: Context, query: String): Boolean {
-        val match = IraqiIntentMatcher.load(context).match(query) ?: return false
+        val habits = VoiceHabits(context)
+        val match = IraqiIntentMatcher.load(context).match(query, habits.priorFor(query)) ?: return false
+        val handled = run(context, match.intent.id, match.remainder)
+        if (handled) habits.record(query, match.intent.id)
+        return handled
+    }
 
+    /** Whether [intentId] can be carried out with [remainder] as its entity — used to offer
+     * only runnable choices in "did you mean ...?". */
+    fun canRun(intentId: String, remainder: String): Boolean =
+        intentId == "EMERGENCY_SOS" || intentId.startsWith("WAMID_") ||
+            IraqiIntentActionMapper.buildSteps(intentId, remainder) != null
+
+    /** Runs one catalog intent with its entity text. True if it was carried out. */
+    suspend fun run(context: Context, intentId: String, remainder: String): Boolean {
         // EMERGENCY_SOS deliberately never goes through IraqiIntentActionMapper/
         // runEphemeralShortcut like every other intent here — see EmergencySosExecutor's
         // own doc comment for exactly why (sensitive-step confirmation must not gate an
         // emergency trigger, and the headless interaction that'd otherwise handle it
         // always declines a sensitive step by design).
-        if (match.intent.id == "EMERGENCY_SOS") {
+        if (intentId == "EMERGENCY_SOS") {
             val result = EmergencySosExecutor.run(context, EmergencySettingsStore(context))
             QuickRunNotification.post(context, emergencyResultMessage(result))
             return true
         }
 
-        when (val outcome = WamidVoiceIntents.handle(context, match.intent.id)) {
+        when (val outcome = WamidVoiceIntents.handle(context, intentId)) {
             is WamidVoiceIntents.Outcome.Say -> {
                 runEphemeralShortcut(
                     context, "Wamid",
@@ -45,7 +58,7 @@ object IraqiIntentCommand {
             null -> Unit
         }
 
-        val steps = IraqiIntentActionMapper.buildSteps(match.intent.id, match.remainder) ?: return false
+        val steps = IraqiIntentActionMapper.buildSteps(intentId, remainder) ?: return false
         runEphemeralShortcut(context, "Iraqi Voice Command", steps)
         return true
     }

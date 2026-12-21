@@ -2,6 +2,7 @@ package com.shortcutalter.app.speech
 
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
@@ -27,6 +28,9 @@ class SystemSpeechSession(
     private val context: Context,
     private val languageTag: String? = null,
     private val longPauses: Boolean = false,
+    /** Words the user is likely to say (their shortcut names), to steer recognition towards
+     * them on Android 13+ recognisers that support it. */
+    private val biasing: List<String> = emptyList(),
 ) : SpeechSession {
     private var recognizer: SpeechRecognizer? = null
 
@@ -58,13 +62,20 @@ class SystemSpeechSession(
             }
 
             override fun onPartialResults(partialResults: Bundle?) {
-                partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()
-                    ?.let { listener.onPartialText(it) }
+                val stable = partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty()
+                val unstable = partialResults?.getStringArrayList(UNSTABLE_TEXT)?.firstOrNull().orEmpty()
+                if (stable.isNotBlank() || unstable.isNotBlank()) listener.onPartial(stable, unstable)
             }
 
             override fun onResults(results: Bundle?) {
-                val text = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()
-                if (text.isNullOrBlank()) listener.onError(SpeechErrorKind.NO_MATCH) else listener.onFinalText(text)
+                val alternatives = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+                    ?.filter { it.isNotBlank() }.orEmpty()
+                if (alternatives.isEmpty()) {
+                    listener.onError(SpeechErrorKind.NO_MATCH)
+                } else {
+                    val scores = results?.getFloatArray(SpeechRecognizer.CONFIDENCE_SCORES)?.toList().orEmpty()
+                    listener.onFinalResults(alternatives, scores)
+                }
             }
 
             override fun onEvent(eventType: Int, params: Bundle?) {}
@@ -72,8 +83,13 @@ class SystemSpeechSession(
         r.startListening(
             Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
                 putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                putExtra(RecognizerIntent.EXTRA_LANGUAGE, languageTag ?: Locale.getDefault().toLanguageTag())
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE, languageTag ?: deviceSpeechTag())
                 putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+                // Several guesses instead of one: the app picks the one that makes sense.
+                putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5)
+                if (biasing.isNotEmpty() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    putStringArrayListExtra(RecognizerIntent.EXTRA_BIASING_STRINGS, ArrayList(biasing.take(MAX_BIASING)))
+                }
                 if (longPauses) {
                     putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, LONG_PAUSE_MS)
                     putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, LONG_PAUSE_MS)
@@ -94,3 +110,14 @@ class SystemSpeechSession(
 }
 
 private const val LONG_PAUSE_MS = 5000L
+private const val MAX_BIASING = 100
+
+/** Google's recogniser puts the still-changing tail of a partial result here. */
+private const val UNSTABLE_TEXT = "android.speech.extra.UNSTABLE_TEXT"
+
+/** The device language, with Arabic given a region (Iraqi) when the phone names none, so
+ * the recogniser expects the dialect most users here speak rather than generic Arabic. */
+private fun deviceSpeechTag(): String {
+    val locale = Locale.getDefault()
+    return if (locale.language == "ar" && locale.country.isNullOrEmpty()) "ar-IQ" else locale.toLanguageTag()
+}

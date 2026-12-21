@@ -122,6 +122,15 @@
     <string name="voice_listening">Listening…</string>
     <string name="voice_speak_now">Speak now clearly</string>
     <string name="voice_preparing">Getting ready…</string>
+    <string name="voice_understood_shortcut">Run shortcut</string>
+    <string name="voice_understood_search">Search in %1$s</string>
+    <string name="voice_understood_navigate">Directions</string>
+    <string name="voice_understood_call">Call</string>
+    <string name="voice_understood_alarm">Alarm</string>
+    <string name="voice_understood_math">Calculate</string>
+    <string name="voice_understood_thinking">Understanding…</string>
+    <string name="voice_did_you_mean">Did you mean?</string>
+    <string name="voice_did_you_mean_spoken">Did you mean %1$s?</string>
 
     <!-- i18n: MessagesScreen chrome. -->
     <string name="messages_title">Messages</string>

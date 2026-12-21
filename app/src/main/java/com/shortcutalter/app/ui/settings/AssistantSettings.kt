@@ -97,7 +97,7 @@ fun AssistantSettingsGroups() {
                 Icons.Default.DeleteSweep, Color(0xFFC0615A),
                 stringResource(R.string.predict_clear_title), stringResource(R.string.predict_clear_desc, learnedCount),
                 trailing = {
-                    TextButton(onClick = { quickRun.clearLearned(); learnedCount = 0 }) { Text(stringResource(R.string.predict_clear_action)) }
+                    TextButton(onClick = { quickRun.clearLearned(); com.shortcutalter.app.nlu.VoiceHabits(context).clear(); learnedCount = 0 }) { Text(stringResource(R.string.predict_clear_action)) }
                 },
             )
         }
