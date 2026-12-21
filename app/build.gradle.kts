@@ -124,6 +124,8 @@ dependencies {
     implementation(libs.mlkit.text.recognition)
     implementation(libs.mlkit.translate)
     implementation(libs.mlkit.language.id)
+    // Google on-device speech (Gemini Nano devices): offline Arabic fallback.
+    implementation("com.google.mlkit:genai-speech-recognition:1.0.0-beta1")
     implementation(libs.androidx.security.crypto)
 
 

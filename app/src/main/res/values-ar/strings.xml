@@ -113,6 +113,10 @@
     <string name="voice_listening">جارٍ الاستماع…</string>
     <string name="voice_speak_now">تحدّث الآن بوضوح</string>
     <string name="voice_preparing">جارٍ التحضير…</string>
+    <string name="mlkit_title">عربي Google داخل الجهاز (ذكاء)</string>
+    <string name="mlkit_ready">جاهز: يشتغل تلقائياً إذا ماكو إنترنت</string>
+    <string name="mlkit_downloadable">هاتفك يدعمه: نزّله مرة وحدة (واي فاي)</string>
+    <string name="mlkit_unavailable">هاتفك ما يدعمه: Google توفره بس للهواتف اللي بيها Gemini Nano (Pixel 10 والهواتف الرائدة الحديثة)</string>
     <string name="offline_group">بدون إنترنت</string>
     <string name="offline_footer">يستعمل حزمة الكلام الموجودة بهاتفك نفسه (من Google). وميض ما يرسل صوتك ولا يخزنه. التحكم من هنا يحتاج أندرويد 13 أو أحدث.</string>
     <string name="offline_arabic_title">العربي بدون إنترنت</string>

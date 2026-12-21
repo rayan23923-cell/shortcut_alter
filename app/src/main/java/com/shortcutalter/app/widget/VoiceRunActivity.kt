@@ -198,7 +198,16 @@ class VoiceRunActivity : ComponentActivity() {
 
     /** Starts a listening session on the system (Google) speech recognizer. */
     private fun startListening() = lifecycleScope.launch {
-        val newSession = SystemSpeechSession(this@VoiceRunActivity, biasing = interpreter.vocabulary)
+        // No connection: Google's on-device Arabic (ML Kit, Gemini Nano phones) if this
+        // phone has it; otherwise the system recogniser (which uses its own offline pack
+        // when one is installed).
+        val offlineMlKit = !com.shortcutalter.app.speech.MlKitSpeech.isOnline(this@VoiceRunActivity) &&
+            com.shortcutalter.app.speech.MlKitSpeech.status() == com.google.mlkit.genai.common.FeatureStatus.AVAILABLE
+        val newSession: SpeechSession = if (offlineMlKit) {
+            com.shortcutalter.app.speech.MlKitSpeechSession(this@VoiceRunActivity)
+        } else {
+            SystemSpeechSession(this@VoiceRunActivity, biasing = interpreter.vocabulary)
+        }
         session = newSession
         // isListening flips only once start() returns, i.e. once the mic is genuinely live.
         newSession.start(object : SpeechSessionListener {

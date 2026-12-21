@@ -122,6 +122,10 @@
     <string name="voice_listening">Listening…</string>
     <string name="voice_speak_now">Speak now clearly</string>
     <string name="voice_preparing">Getting ready…</string>
+    <string name="mlkit_title">Google on-device Arabic (AI)</string>
+    <string name="mlkit_ready">Ready: used automatically when there is no internet</string>
+    <string name="mlkit_downloadable">Supported on this phone: download once (Wi-Fi)</string>
+    <string name="mlkit_unavailable">Not supported on this phone: Google offers it only on phones with Gemini Nano (Pixel 10 and newer flagships)</string>
     <string name="offline_group">Without internet</string>
     <string name="offline_footer">Uses your phone\'s own offline speech pack (Google). Wamid does not send or store your voice. Needs Android 13+ to manage from here.</string>
     <string name="offline_arabic_title">Offline Arabic</string>

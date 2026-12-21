@@ -29,7 +29,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.shortcutalter.app.R
 import com.shortcutalter.app.ShortcutAlterApp
+import com.google.mlkit.genai.common.FeatureStatus
+import com.shortcutalter.app.speech.MlKitSpeech
 import com.shortcutalter.app.speech.OfflineSpeech
+import kotlinx.coroutines.launch
 import com.shortcutalter.app.trigger.QuickRunStore
 import com.shortcutalter.app.trigger.VoiceBorderStore
 import com.shortcutalter.app.ui.more.HairlineDivider
@@ -145,12 +148,48 @@ private fun OfflineSpeechGroup() {
             },
         )
         HairlineDivider()
+        MlKitRow()
+        HairlineDivider()
         SettingsRow(
             Icons.Default.CloudOff, Color(0xFF7F8FAF),
             stringResource(R.string.offline_prefer_title), stringResource(R.string.offline_prefer_desc),
             trailing = { Switch(checked = preferOffline, onCheckedChange = { OfflineSpeech.setPreferOffline(context, it); preferOffline = it }) },
         )
     }
+}
+
+/** Google's on-device Arabic model (ML Kit GenAI, Gemini Nano phones only). */
+@Composable
+private fun MlKitRow() {
+    var status by remember { mutableStateOf<Int?>(null) }
+    var downloading by remember { mutableStateOf(false) }
+    var refresh by remember { mutableIntStateOf(0) }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    LaunchedEffect(refresh) { status = MlKitSpeech.status() }
+    val subtitle = when {
+        downloading -> stringResource(R.string.offline_downloading)
+        status == null -> stringResource(R.string.offline_checking)
+        status == FeatureStatus.AVAILABLE -> stringResource(R.string.mlkit_ready)
+        status == FeatureStatus.DOWNLOADABLE -> stringResource(R.string.mlkit_downloadable)
+        status == FeatureStatus.DOWNLOADING -> stringResource(R.string.offline_downloading)
+        else -> stringResource(R.string.mlkit_unavailable)
+    }
+    SettingsRow(
+        Icons.Default.AutoAwesome, Color(0xFF8F7FAF),
+        stringResource(R.string.mlkit_title), subtitle,
+        trailing = {
+            if (status == FeatureStatus.DOWNLOADABLE && !downloading) {
+                TextButton(onClick = {
+                    downloading = true
+                    scope.launch {
+                        MlKitSpeech.download()
+                        downloading = false
+                        refresh++
+                    }
+                }) { Text(stringResource(R.string.offline_download_action)) }
+            }
+        },
+    )
 }
 
 private fun isDefaultAssistant(context: Context): Boolean =
