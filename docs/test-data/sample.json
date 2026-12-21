@@ -1,0 +1,24 @@
+{
+  "app": "وميض",
+  "message": "أهلاً! هذا JSON تجريبي لاختبار جلب الرابط",
+  "version": 1,
+  "active": true,
+  "user": {
+    "name": "حكم",
+    "city": "بغداد",
+    "address": {
+      "street": "شارع المتنبي",
+      "zip": "10001"
+    }
+  },
+  "weather": {
+    "temp": 18,
+    "condition": "مشمس"
+  },
+  "tasks": [
+    { "title": "شراء خبز", "done": false },
+    { "title": "صلاة العصر", "done": true },
+    { "title": "تجربة الاختصار", "done": false }
+  ],
+  "tags": ["تجربة", "اختصارات", "json"]
+}
