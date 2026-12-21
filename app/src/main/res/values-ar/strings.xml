@@ -196,8 +196,8 @@
     <string name="run_shortcut_failed_toast">فشل %1$s: %2$s</string>
 
     <string name="floating_button_channel_name">الزر العائم</string>
-    <string name="floating_button_notif_title">الزر العائم للاختصارات مفعّل</string>
-    <string name="floating_button_notif_text">اسحبه لأي مكان؛ اضغط للكتابة أو النطق أو تسجيل ملاحظة صوتية، أو اضغط مطولاً للتحدث فوراً</string>
+    <string name="floating_button_notif_title">المساعد العائم مفعّل</string>
+    <string name="floating_button_notif_text">اضغطه حتى تحچي، اضغط مطوّلاً للقائمة، واسحبه لـ ✕ حتى تطفيه</string>
 
     <string name="quickrun_channel_name">التشغيل السريع</string>
     <string name="quickrun_notif_type_label">اسم الاختصار</string>
@@ -286,8 +286,8 @@
 
     <string name="settings_theme_title">المظهر</string>
     <string name="settings_theme_desc">اتبع إعداد النظام، أو فرض الوضع الفاتح/الداكن.</string>
-    <string name="settings_floating_button_title">الزر العائم للاختصارات</string>
-    <string name="settings_floating_button_desc">فقاعة قابلة للسحب يمكن وضعها في أي مكان بالشاشة، بأي تطبيق — مثل AssistiveTouch بآيفون — لكتابة أو نطق اسم اختصار.</string>
+    <string name="settings_floating_button_title">المساعد العائم</string>
+    <string name="settings_floating_button_desc">كرة صغيرة على حافة الشاشة فوق أي تطبيق: ضغطة تحچي ويّا وميض، ضغطة طويلة للكتابة والملاحظة الصوتية، وتنطوي على الحافة لمن ما تستعمله.</string>
     <string name="settings_not_enabled_yet">لم يتم تفعيلها بعد.</string>
     <string name="settings_open_settings">فتح الإعدادات</string>
     <string name="settings_ringer_title">صلاحية الرنين</string>
@@ -1237,4 +1237,19 @@
     <string name="quick_tile_static_6">اختصار 6</string>
     <string name="quick_tile_static_7">اختصار 7</string>
     <string name="quick_tile_static_8">اختصار 8</string>
+    <string name="convo_group">المحادثة</string>
+    <string name="convo_footer">مثل سيري: بعد الأمر تگدر تگول «الغي» حتى يتراجع، أو «لا قصدي…» حتى يبدّله، أو تگول الأمر اللي بعده مباشرة.</string>
+    <string name="convo_confirm_title">تأكيد قبل الاتصال والإرسال</string>
+    <string name="convo_confirm_desc">يعرض ويسأل «أتصل بأحمد؟» أول. جاوب اي، لا، أو صحّح</string>
+    <string name="convo_follow_title">يسمع التصحيح بعد التنفيذ</string>
+    <string name="convo_follow_desc">المايك يبقى مفتوح ثواني للإلغاء أو التصحيح أو الأمر الجاي</string>
+    <string name="convo_ask_confirm">%1$s؟</string>
+    <string name="convo_hint_confirm">گول اي، لا، أو صحّح الطلب</string>
+    <string name="convo_hint_follow">گول «الغي» أو «لا قصدي…» أو الأمر الجاي</string>
+    <string name="convo_do_it">نفّذ</string>
+    <string name="convo_undo">تراجع</string>
+    <string name="convo_done">تم</string>
+    <string name="convo_cancelled">تمام، ما سويت شي</string>
+    <string name="convo_undone">رجعتها مثل ما چانت</string>
+    <string name="convo_cant_undo">هذا الأمر ما ينرجع</string>
 </resources>

@@ -214,8 +214,8 @@
 
     <!-- i18n: FloatingButtonService's persistent notification chrome. -->
     <string name="floating_button_channel_name">Floating Button</string>
-    <string name="floating_button_notif_title">Floating shortcut button is on</string>
-    <string name="floating_button_notif_text">Drag it anywhere; tap to type, say, or record a voice note, or hold it down to talk right away</string>
+    <string name="floating_button_notif_title">Floating assistant is on</string>
+    <string name="floating_button_notif_text">Tap to talk, hold for more, drag onto ✕ to turn it off</string>
 
     <!-- i18n: QuickRunNotification's persistent notification chrome. -->
     <string name="quickrun_channel_name">Quick Run</string>
@@ -316,8 +316,8 @@
 
     <string name="settings_theme_title">Theme</string>
     <string name="settings_theme_desc">Follow the system setting, or force light/dark mode.</string>
-    <string name="settings_floating_button_title">Floating shortcut button</string>
-    <string name="settings_floating_button_desc">A draggable bubble you can put anywhere on screen, in any app — like iPhone\'s AssistiveTouch — to type or say a shortcut\'s name.</string>
+    <string name="settings_floating_button_title">Floating assistant</string>
+    <string name="settings_floating_button_desc">A small orb on the screen edge over any app: tap to talk to Wamid, hold to type or record a voice note. It tucks into the edge when idle.</string>
     <string name="settings_not_enabled_yet">Not turned on yet.</string>
     <string name="settings_open_settings">Open Settings</string>
     <string name="settings_ringer_title">Ringer access</string>
@@ -1275,4 +1275,19 @@
     <string name="quick_tile_static_6">Shortcut 6</string>
     <string name="quick_tile_static_7">Shortcut 7</string>
     <string name="quick_tile_static_8">Shortcut 8</string>
+    <string name="convo_group">Conversation</string>
+    <string name="convo_footer">Like Siri: after a command you can say \"cancel\" to undo it, \"no, I meant…\" to replace it, or just say the next command.</string>
+    <string name="convo_confirm_title">Confirm before calling or sending</string>
+    <string name="convo_confirm_desc">Shows and asks \"Call Ahmed?\" first. Answer yes, no, or correct it</string>
+    <string name="convo_follow_title">Listen for a correction after running</string>
+    <string name="convo_follow_desc">The mic stays open a few seconds for cancel, a correction or the next command</string>
+    <string name="convo_ask_confirm">%1$s?</string>
+    <string name="convo_hint_confirm">Say yes, no, or correct it</string>
+    <string name="convo_hint_follow">Say \"cancel\", \"no, I meant…\" or the next command</string>
+    <string name="convo_do_it">Do it</string>
+    <string name="convo_undo">Undo</string>
+    <string name="convo_done">Done</string>
+    <string name="convo_cancelled">OK, nothing done</string>
+    <string name="convo_undone">Undone</string>
+    <string name="convo_cant_undo">That one can\'t be undone</string>
 </resources>

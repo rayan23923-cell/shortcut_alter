@@ -109,8 +109,30 @@ fun AssistantSettingsGroups() {
         }
     }
 
+    ConversationGroup()
     AiBrainGroup()
     OfflineSpeechGroup()
+}
+
+/** Siri-style back-and-forth: confirm sensitive requests, cancel or correct after running. */
+@Composable
+private fun ConversationGroup() {
+    val context = LocalContext.current
+    var confirm by remember { mutableStateOf(com.shortcutalter.app.brain.ConversationSettings.confirmSensitive(context)) }
+    var follow by remember { mutableStateOf(com.shortcutalter.app.brain.ConversationSettings.followUp(context)) }
+    SettingsGroup(stringResource(R.string.convo_group), footer = stringResource(R.string.convo_footer)) {
+        SettingsRow(
+            Icons.Default.History, Color(0xFF8F7F5F),
+            stringResource(R.string.convo_confirm_title), stringResource(R.string.convo_confirm_desc),
+            trailing = { Switch(checked = confirm, onCheckedChange = { com.shortcutalter.app.brain.ConversationSettings.setConfirmSensitive(context, it); confirm = it }) },
+        )
+        HairlineDivider()
+        SettingsRow(
+            Icons.Default.AutoAwesome, Color(0xFF5F8F7F),
+            stringResource(R.string.convo_follow_title), stringResource(R.string.convo_follow_desc),
+            trailing = { Switch(checked = follow, onCheckedChange = { com.shortcutalter.app.brain.ConversationSettings.setFollowUp(context, it); follow = it }) },
+        )
+    }
 }
 
 /** Whole-language understanding by the user's AI model (Gemini / Claude key). */

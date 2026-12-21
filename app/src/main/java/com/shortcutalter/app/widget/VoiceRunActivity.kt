@@ -95,6 +95,9 @@ import com.shortcutalter.app.nlu.VoiceInterpreter
 import com.shortcutalter.app.brain.Actuator
 import com.shortcutalter.app.brain.Brain
 import com.shortcutalter.app.brain.Decision
+import com.shortcutalter.app.brain.Conversation
+import com.shortcutalter.app.brain.ConversationSettings
+import com.shortcutalter.app.brain.Proposal
 import com.shortcutalter.app.brain.Source
 import com.shortcutalter.app.brain.Utterance
 import kotlinx.coroutines.CompletableDeferred
@@ -132,6 +135,10 @@ class VoiceRunActivity : ComponentActivity() {
     private var choices by mutableStateOf<List<VoiceInterpreter.Interpretation>>(emptyList())
     private var choicePicked: CompletableDeferred<VoiceInterpreter.Interpretation?>? = null
     private lateinit var interpreter: VoiceInterpreter.Session
+    /** While the mic is open for an answer: which kind, and where a button's answer goes. */
+    private var replyMode by mutableStateOf<ReplyMode?>(null)
+    private var replyAnswer: CompletableDeferred<String?>? = null
+    private var canUndo by mutableStateOf(false)
     private val partials = MutableStateFlow("")
     // Guards against a second onFinalText/onError callback after the first one already
     // resolved: session?.stop() doesn't cancel a callback the recognizer already had in
@@ -181,6 +188,20 @@ class VoiceRunActivity : ComponentActivity() {
                     understoodFinal = understoodFinal,
                     choices = choices,
                     onChoice = { choicePicked?.complete(it) },
+                    replyHint = when (replyMode) {
+                        ReplyMode.CONFIRM -> stringResource(R.string.convo_hint_confirm)
+                        ReplyMode.FOLLOW_UP -> stringResource(R.string.convo_hint_follow)
+                        null -> null
+                    },
+                    replyButtons = when (replyMode) {
+                        ReplyMode.CONFIRM -> listOf(stringResource(R.string.convo_do_it) to "اي", stringResource(R.string.common_cancel) to "لا")
+                        ReplyMode.FOLLOW_UP -> listOfNotNull(
+                            (stringResource(R.string.convo_undo) to "الغي").takeIf { canUndo },
+                            stringResource(R.string.convo_done) to null,
+                        )
+                        null -> emptyList()
+                    },
+                    onReply = { answer -> replyAnswer?.complete(answer); session?.stop() },
                     isListening = isListening,
                     style = borderStore.style,
                     maxThicknessCm = borderStore.maxThicknessCm,
@@ -202,16 +223,7 @@ class VoiceRunActivity : ComponentActivity() {
 
     /** Starts a listening session on the system (Google) speech recognizer. */
     private fun startListening() = lifecycleScope.launch {
-        // No connection: Google's on-device Arabic (ML Kit, Gemini Nano phones) if this
-        // phone has it; otherwise the system recogniser (which uses its own offline pack
-        // when one is installed).
-        val offlineMlKit = !com.shortcutalter.app.speech.MlKitSpeech.isOnline(this@VoiceRunActivity) &&
-            com.shortcutalter.app.speech.MlKitSpeech.status() == com.google.mlkit.genai.common.FeatureStatus.AVAILABLE
-        val newSession: SpeechSession = if (offlineMlKit) {
-            com.shortcutalter.app.speech.MlKitSpeechSession(this@VoiceRunActivity)
-        } else {
-            SystemSpeechSession(this@VoiceRunActivity, biasing = interpreter.vocabulary())
-        }
+        val newSession = newSpeechSession()
         session = newSession
         // isListening flips only once start() returns, i.e. once the mic is genuinely live.
         newSession.start(object : SpeechSessionListener {
@@ -278,11 +290,8 @@ class VoiceRunActivity : ComponentActivity() {
         SpeechErrorKind.OTHER -> VoiceMessages.recognitionError(locale)
     }
 
-    /** Holds the raw transcription on screen briefly before switching to the resolved
-     * outcome — "show what I heard, then what I understood it to mean" — then runs (or
-     * queues) the match exactly like [QuickRunReceiver]'s notification path does, speaks
-     * the outcome, and only then dismisses itself, so the result isn't a flash the user
-     * has to have been staring at the right moment to catch. */
+    /** Holds the raw transcription on screen briefly, shows what it was understood to
+     * mean, then holds a short Siri-style conversation about it ([converse]). */
     private fun resolveAndFinish(alternatives: List<String>, confidences: List<Float>) = lifecycleScope.launch {
         // Of the recogniser's guesses, the one that means something wins, and what it is
         // understood to mean is shown (with a tick) before it runs.
@@ -294,34 +303,157 @@ class VoiceRunActivity : ComponentActivity() {
         understood = meaning?.takeIf { it.score >= CONFIDENT_SCORE }
         understoodFinal = understood != null
         // The language of the command itself decides the language of the answer — see
-        // [VoiceMessages] — not the device's own configured language, so "شغل اختصار
-        // الطقس" is confirmed in Arabic even on an English-locale device and vice versa.
+        // [VoiceMessages] — not the device's own configured language.
         val locale = VoiceMessages.detectLanguage(text)
         delay(RAW_TEXT_HOLD_MS)
-        // The brain decides (asking the AI model when unsure and a key is set): run it,
-        // ask "did you mean ...?" between close readings, or give up.
-        val trace = runCatching {
-            Brain.think(this@VoiceRunActivity, Utterance(text, alternatives), interpreter.prepare())
-        }.getOrNull()
-        var outcome = when (val d = trace?.decision) {
-            null -> QuickRunExecutor.execute(this@VoiceRunActivity, text)
-            is Decision.Ask -> askWhichOne(text, locale, d.options.map(interpreter::describe)) ?: QuickRunOutcome.NoMatch
-            is Decision.Run -> {
-                understood = interpreter.describe(d.proposal)
-                understoodFinal = true
-                Actuator.runProposal(this@VoiceRunActivity, text, d.proposal)
+        converse(text, alternatives, locale)
+        finish()
+    }
+
+    /**
+     * One request and what the user says around it, like Siri:
+     * - a sensitive request (a call, a message) is shown and confirmed first; the answer can
+     *   be yes, no, or a correction;
+     * - after running, the mic stays open a few seconds: "الغي" undoes it (when it can be
+     *   undone), "لا قصدي ..." undoes it and runs the correction, another command just runs.
+     * The decisions themselves come from [Brain] and [Conversation]; this only drives the screen.
+     */
+    private suspend fun converse(firstText: String, firstAlternatives: List<String>, locale: Locale) {
+        var text = firstText
+        var alternatives = firstAlternatives
+        repeat(MAX_TURNS) {
+            val trace = runCatching {
+                Brain.think(this@VoiceRunActivity, Utterance(text, alternatives), interpreter.prepare())
+            }.getOrNull()
+            val proposal: Proposal = when (val d = trace?.decision) {
+                is Decision.Run -> d.proposal
+                is Decision.Ask -> askWhichOne(text, locale, d.options.map(interpreter::describe)) ?: run {
+                    say(VoiceMessages.noMatch(locale, text), locale)
+                    return
+                }
+                is Decision.Blocked -> return say(d.message, locale)
+                else -> return say(VoiceMessages.noMatch(locale, text), locale)
             }
-            else -> Actuator.run(this@VoiceRunActivity, text, d)
+            understood = interpreter.describe(proposal)
+            understoodFinal = true
+
+            if (ConversationSettings.confirmSensitive(this) && Conversation.needsConfirmation(proposal)) {
+                val meaning = understood!!
+                val question = getString(R.string.convo_ask_confirm, listOf(meaning.title, meaning.detail).filter { it.isNotBlank() }.joinToString(" "))
+                feedback.speakAndAwait(question, locale)
+                when (val r = listenForReply(ReplyMode.CONFIRM)) {
+                    Conversation.Reply.Confirm -> Unit
+                    is Conversation.Reply.Replace -> { text = r.text; alternatives = emptyList(); heardText = r.text; return@repeat }
+                    is Conversation.Reply.Other -> if (r.text.isNotBlank()) {
+                        text = r.text; alternatives = emptyList(); heardText = r.text; return@repeat
+                    } else {
+                        return say(getString(R.string.convo_cancelled), locale)
+                    }
+                    else -> return say(getString(R.string.convo_cancelled), locale)
+                }
+            }
+
+            val outcome = Actuator.runProposal(this, text, proposal)
+            say(messageFor(outcome, locale, text), locale)
+            if (outcome == QuickRunOutcome.NoMatch || outcome is QuickRunOutcome.Blocked || !ConversationSettings.followUp(this)) return
+            // Never listen unseen: if the command opened another app, the conversation ends.
+            delay(FOREGROUND_SETTLE_MS)
+            if (!lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) return
+
+            val undo = Conversation.undoOf(proposal)
+            canUndo = undo != null
+            when (val r = listenForReply(ReplyMode.FOLLOW_UP)) {
+                Conversation.Reply.Cancel -> {
+                    if (undo == null) return say(getString(R.string.convo_cant_undo), locale)
+                    Actuator.runProposal(this, text, undo)
+                    return say(getString(R.string.convo_undone), locale)
+                }
+                is Conversation.Reply.Replace -> {
+                    if (undo != null) Actuator.runProposal(this, text, undo)
+                    text = r.text; alternatives = emptyList(); heardText = r.text
+                }
+                is Conversation.Reply.Other -> if (r.text.isNotBlank()) {
+                    // Straight into the next command, no need to call the assistant again.
+                    text = r.text; alternatives = emptyList(); heardText = r.text
+                } else {
+                    return
+                }
+                else -> return
+            }
         }
-        if (outcome == QuickRunOutcome.NoMatch) understood = null
-        val message = when (outcome) {
-            is QuickRunOutcome.Ran -> VoiceMessages.ran(locale, outcome.shortcut.name)
-            is QuickRunOutcome.QueuedForUnlock -> VoiceMessages.queuedForUnlock(locale, outcome.shortcut.name)
-            QuickRunOutcome.SmartHandled -> VoiceMessages.smartHandled(locale)
-            QuickRunOutcome.NoMatch -> VoiceMessages.noMatch(locale, text)
-            is QuickRunOutcome.Blocked -> outcome.message
+    }
+
+    private fun messageFor(outcome: QuickRunOutcome, locale: Locale, text: String): String = when (outcome) {
+        is QuickRunOutcome.Ran -> VoiceMessages.ran(locale, outcome.shortcut.name)
+        is QuickRunOutcome.QueuedForUnlock -> VoiceMessages.queuedForUnlock(locale, outcome.shortcut.name)
+        QuickRunOutcome.SmartHandled -> VoiceMessages.smartHandled(locale)
+        QuickRunOutcome.NoMatch -> VoiceMessages.noMatch(locale, text)
+        is QuickRunOutcome.Blocked -> outcome.message
+    }
+
+    private enum class ReplyMode { CONFIRM, FOLLOW_UP }
+
+    /**
+     * Opens the mic once more for the user's answer, with buttons for the same answers.
+     * Null when nothing was said (silence, error or timeout).
+     */
+    private suspend fun listenForReply(mode: ReplyMode): Conversation.Reply? {
+        val answer = CompletableDeferred<String?>()
+        replyAnswer = answer
+        replyMode = mode
+        heardText = ""
+        unstableText = ""
+        val s = newSpeechSession()
+        session?.release()
+        session = s
+        runCatching {
+            s.start(object : SpeechSessionListener {
+                override fun onPartialText(text: String) {
+                    heardText = text
+                }
+
+                override fun onPartial(stable: String, unstable: String) {
+                    heardText = stable
+                    unstableText = unstable
+                }
+
+                override fun onFinalText(text: String) {
+                    answer.complete(text)
+                }
+
+                override fun onLevelChanged(level: Float) {
+                    this@VoiceRunActivity.level = level
+                }
+
+                override fun onError(kind: SpeechErrorKind, detail: String?) {
+                    answer.complete(null)
+                }
+            })
+            isListening = true
+            signature(HapticFeedbackConstants.CONFIRM)
+        }.onFailure { answer.complete(null) }
+        val said = withTimeoutOrNull(if (mode == ReplyMode.CONFIRM) CONFIRM_LISTEN_MS else FOLLOW_UP_LISTEN_MS) { answer.await() }
+        s.stop()
+        isListening = false
+        replyMode = null
+        replyAnswer = null
+        canUndo = false
+        unstableText = ""
+        if (!said.isNullOrBlank()) heardText = said
+        return said?.takeIf { it.isNotBlank() }?.let { Conversation.read(it) }
+    }
+
+    private suspend fun newSpeechSession(): SpeechSession {
+        // No connection: Google's on-device Arabic (ML Kit, Gemini Nano phones) if this
+        // phone has it; otherwise the system recogniser (which uses its own offline pack
+        // when one is installed).
+        val offlineMlKit = !com.shortcutalter.app.speech.MlKitSpeech.isOnline(this) &&
+            com.shortcutalter.app.speech.MlKitSpeech.status() == com.google.mlkit.genai.common.FeatureStatus.AVAILABLE
+        return if (offlineMlKit) {
+            com.shortcutalter.app.speech.MlKitSpeechSession(this)
+        } else {
+            SystemSpeechSession(this, biasing = interpreter.vocabulary())
         }
-        finishWithFeedback(message, locale)
     }
 
     /** Updates [understood] from the live partial text, a beat after the words settle. */
@@ -335,13 +467,14 @@ class VoiceRunActivity : ComponentActivity() {
         }
     }
 
-    /** Close readings: offer them, Siri-style, and run the one tapped. The choice is pinned
-     * to these words, so they run directly next time. Null if nothing was picked. */
+    /** Close readings: offer them, Siri-style. The pick comes back as the user's own
+     * choice ([Source.REMEMBERED]), so the Actuator pins it to these words. Null if nothing
+     * was picked. */
     private suspend fun askWhichOne(
         text: String,
         locale: Locale,
         options: List<VoiceInterpreter.Interpretation>,
-    ): QuickRunOutcome? {
+    ): Proposal? {
         if (options.isEmpty()) return null
         val picked = CompletableDeferred<VoiceInterpreter.Interpretation?>()
         choicePicked = picked
@@ -349,30 +482,32 @@ class VoiceRunActivity : ComponentActivity() {
         choices = options
         signature(HapticFeedbackConstants.CONFIRM)
         lifecycleScope.launch { feedback.speakAndAwait(getString(R.string.voice_did_you_mean_spoken, options.first().title), locale) }
-        val choice = withTimeoutOrNull(CHOICE_TIMEOUT_MS) { picked.await() } ?: run {
-            choices = emptyList()
-            return null
-        }
+        val choice = withTimeoutOrNull(CHOICE_TIMEOUT_MS) { picked.await() }
         choices = emptyList()
-        understood = choice
-        understoodFinal = true
-        // REMEMBERED: the user's own choice, so the Actuator pins it (intent) or learns it (shortcut).
-        return Actuator.runProposal(this, text, choice.proposal.copy(source = Source.REMEMBERED))
+        return choice?.proposal?.copy(source = Source.REMEMBERED)
     }
 
-    /** Shows [message] (replacing whatever was there), speaks it in [locale], updates the
-     * always-on Quick Run notification the same way [QuickRunReceiver] does so it reflects
-     * the latest action regardless of which path triggered it, and only finishes once the
-     * speech is done — so the visible/spoken result and the activity's lifetime line up. */
-    private fun finishWithFeedback(message: String, locale: Locale = Locale.getDefault()) = lifecycleScope.launch {
+    /** Shows [message], posts it to the Quick Run notification and speaks it in [locale]. */
+    private suspend fun say(message: String, locale: Locale) {
         heardText = message
         unstableText = ""
         choices = emptyList()
         isListening = false
         signature(if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) HapticFeedbackConstants.GESTURE_END else HapticFeedbackConstants.VIRTUAL_KEY)
-        QuickRunNotification.post(this@VoiceRunActivity, message)
+        QuickRunNotification.post(this, message)
         feedback.speakAndAwait(message, locale)
+    }
+
+    /** Speaks [message] and closes: errors before anything was understood. */
+    private fun finishWithFeedback(message: String, locale: Locale = Locale.getDefault()) = lifecycleScope.launch {
+        say(message, locale)
         finish()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        // The mic is only ever open while this screen is in front.
+        replyAnswer?.complete(null)
     }
 
     override fun onDestroy() {
@@ -386,6 +521,11 @@ class VoiceRunActivity : ComponentActivity() {
         private const val PREVIEW_DEBOUNCE_MS = 90L
         private const val CONFIDENT_SCORE = 0.7
         private const val CHOICE_TIMEOUT_MS = 9000L
+        private const val CONFIRM_LISTEN_MS = 8000L
+        private const val FOLLOW_UP_LISTEN_MS = 6000L
+        private const val FOREGROUND_SETTLE_MS = 350L
+        /** A request plus at most this many corrections / follow-up commands per opening. */
+        private const val MAX_TURNS = 4
 
         /** Where it was opened from (an [com.shortcutalter.app.trigger.AssistantLauncher.Source] name). */
         const val EXTRA_SOURCE = "assistant_source"
@@ -411,6 +551,9 @@ private fun ListeningOverlay(
     understoodFinal: Boolean,
     choices: List<VoiceInterpreter.Interpretation>,
     onChoice: (VoiceInterpreter.Interpretation) -> Unit,
+    replyHint: String?,
+    replyButtons: List<Pair<String, String?>>,
+    onReply: (String?) -> Unit,
     isListening: Boolean,
     style: VoiceBorderStyle,
     maxThicknessCm: Float,
@@ -484,6 +627,29 @@ private fun ListeningOverlay(
                                 .padding(horizontal = 18.dp, vertical = 12.dp),
                             contentAlignment = Alignment.Center,
                         ) { MeaningText(choice, Color.White) }
+                    }
+                }
+            }
+            AnimatedVisibility(visible = replyHint != null, enter = fadeIn(), exit = fadeOut()) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(top = 18.dp)) {
+                    Text(
+                        replyHint.orEmpty(),
+                        color = Color.White.copy(alpha = 0.7f),
+                        style = MaterialTheme.typography.labelLarge,
+                        textAlign = TextAlign.Center,
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 10.dp)) {
+                        replyButtons.forEachIndexed { i, (label, answer) ->
+                            Box(
+                                Modifier
+                                    .background(
+                                        if (i == 0) colors.first().copy(alpha = 0.38f) else Color.White.copy(alpha = 0.14f),
+                                        RoundedCornerShape(50),
+                                    )
+                                    .clickable { onReply(answer) }
+                                    .padding(horizontal = 20.dp, vertical = 10.dp),
+                            ) { Text(label, color = Color.White, style = MaterialTheme.typography.labelLarge) }
+                        }
                     }
                 }
             }

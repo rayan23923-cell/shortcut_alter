@@ -135,6 +135,22 @@ confidences, so you can see which understander was wrong.
 Never special-case one sentence in Kotlin (`if (text == ...)`). Fix the word family, the
 catalog or the policy, so that every similar sentence gets fixed too.
 
+## Conversation (confirm, cancel, correct)
+
+`brain/Conversation.kt` (pure, `ConversationTest`) reads what the user says *around* a
+request. `VoiceRunActivity.converse` drives it:
+
+* **Confirm first**: `Conversation.needsConfirmation` covers calls and messages
+  (`CONFIRM_FIRST`). The screen asks "اتصل بأحمد؟". Yes runs it. No cancels it. A
+  correction ("لا قصدي امي") or a new sentence is thought through again.
+* **After running**: the mic stays open a few seconds, but only while the screen is in front.
+  "الغي" runs `Conversation.undoOf` (the `OPPOSITE` pairs). "لا قصدي ..." undoes the request
+  and runs the correction. Any other sentence runs as the next command, with no need to call
+  the assistant again.
+* `Reply` words (`YES`, `NO`, `CORRECTION`, `FILLER`) are word families. Extend them there,
+  and add a case to `ConversationTest`. Both behaviours can be turned off in Settings >
+  Assistant > Conversation (`ConversationSettings`).
+
 ## Learning on the phone
 
 * A shortcut that ran from the user's exact words is learned (`QuickRunStore.learn`). A loose
