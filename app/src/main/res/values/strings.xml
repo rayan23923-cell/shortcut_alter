@@ -1174,4 +1174,26 @@
     <string name="screenshot_thumb_description">Screenshot preview. Long-press and drag into another app.</string>
     <string name="screenshot_thumb_share">Share screenshot</string>
     <string name="screenshot_thumb_close">Dismiss</string>
+    <string name="lib_section_yours">Your shortcuts</string>
+    <string name="lib_section_ready">Ready-made</string>
+    <string name="editor_steps_caption">Steps (%1$d)</string>
+    <string name="editor_empty_title">No steps yet</string>
+    <string name="editor_empty_body">Add the first action, then keep adding steps. They run from top to bottom.</string>
+    <string name="editor_quick_add">Add a step</string>
+    <string name="editor_all_actions">All actions</string>
+    <string name="param_previous_result">Previous step\'s result</string>
+    <string name="param_choose_myself">Choose myself</string>
+    <string name="param_previous_hint">Takes whatever the step before it produced.</string>
+    <string name="param_pick_app">Choose an app</string>
+    <string name="param_pick_contact">Choose from contacts</string>
+    <string name="param_or_type_number">Or type a number</string>
+    <string name="param_or_type_email">Or type an email</string>
+    <string name="param_pick_place">Search for a place</string>
+    <string name="param_place_here">My current location</string>
+    <string name="param_place_search_hint">Place, street or city</string>
+    <string name="param_place_use_text">Use these words as the address</string>
+    <string name="param_pick_time">Choose a time</string>
+    <string name="param_pick_date">Choose a date and time</string>
+    <string name="param_type_here">Type here</string>
+    <string name="lib_shortcut_off">Off: runs only by hand</string>
 </resources>

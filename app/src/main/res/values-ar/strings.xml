@@ -1132,4 +1132,26 @@
     <string name="screenshot_thumb_description">معاينة لقطة الشاشة. اضغط مطولًا واسحبها إلى تطبيق آخر.</string>
     <string name="screenshot_thumb_share">مشاركة لقطة الشاشة</string>
     <string name="screenshot_thumb_close">إغلاق</string>
+    <string name="lib_section_yours">اختصاراتك</string>
+    <string name="lib_section_ready">جاهزة لك</string>
+    <string name="editor_steps_caption">الخطوات (%1$d)</string>
+    <string name="editor_empty_title">لا توجد خطوات بعد</string>
+    <string name="editor_empty_body">أضف أول إجراء ثم تابع إضافة الخطوات. تعمل بالترتيب من الأعلى إلى الأسفل.</string>
+    <string name="editor_quick_add">أضف خطوة</string>
+    <string name="editor_all_actions">كل الإجراءات</string>
+    <string name="param_previous_result">نتيجة الخطوة السابقة</string>
+    <string name="param_choose_myself">أختار بنفسي</string>
+    <string name="param_previous_hint">يأخذ ما أخرجته الخطوة التي قبلها.</string>
+    <string name="param_pick_app">اختر تطبيقاً</string>
+    <string name="param_pick_contact">اختر من جهات الاتصال</string>
+    <string name="param_or_type_number">أو اكتب الرقم</string>
+    <string name="param_or_type_email">أو اكتب البريد</string>
+    <string name="param_pick_place">ابحث عن مكان</string>
+    <string name="param_place_here">موقعي الحالي</string>
+    <string name="param_place_search_hint">اسم المكان أو الشارع أو المدينة</string>
+    <string name="param_place_use_text">استخدم هذا النص كعنوان</string>
+    <string name="param_pick_time">اختر الوقت</string>
+    <string name="param_pick_date">اختر التاريخ والوقت</string>
+    <string name="param_type_here">اكتب هنا</string>
+    <string name="lib_shortcut_off">متوقف: يشتغل يدويًا فقط</string>
 </resources>

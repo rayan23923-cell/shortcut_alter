@@ -400,6 +400,13 @@ private fun TabsHost(selected: String, onBackToHome: () -> Unit, content: @Compo
     val stateHolder = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
     androidx.compose.ui.layout.Layout(
         content = {
+            // The first time a tab opens, a skeleton of its layout shows at once (outside the
+            // fade) while the real screen is built, then the screen fades in over it.
+            if (selected !in ready) {
+                androidx.compose.foundation.layout.Box(Modifier.layoutId(LOADING_ID)) {
+                    com.shortcutalter.app.ui.theme.TabSkeleton(grid = selected == Routes.STORE || selected == Routes.GLASS_WIDGETS || selected == Routes.WALLPAPERS)
+                }
+            }
             visited.forEach { tab ->
                 androidx.compose.runtime.key(tab) {
                     androidx.compose.foundation.layout.Box(Modifier.layoutId(tab)) {
@@ -410,7 +417,9 @@ private fun TabsHost(selected: String, onBackToHome: () -> Unit, content: @Compo
         },
     ) { measurables, constraints ->
         val placeable = measurables.firstOrNull { it.layoutId == selected }?.measure(constraints)
+        val loading = measurables.firstOrNull { it.layoutId == LOADING_ID }?.measure(constraints)
         layout(constraints.maxWidth, constraints.maxHeight) {
+            loading?.place(0, 0)
             placeable?.placeWithLayer(0, 0) {
                 val a = if (fadingTab == selected) alpha.value else 0f
                 this.alpha = a
@@ -419,3 +428,5 @@ private fun TabsHost(selected: String, onBackToHome: () -> Unit, content: @Compo
         }
     }
 }
+
+private const val LOADING_ID = "__tab_loading"

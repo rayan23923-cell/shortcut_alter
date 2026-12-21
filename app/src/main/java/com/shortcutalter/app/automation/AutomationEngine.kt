@@ -66,7 +66,7 @@ object AutomationActions {
             )
             is AutoAction.RunShortcut -> {
                 val container = (context.applicationContext as ShortcutAlterApp).container
-                container.repository.get(action.shortcutId)?.let {
+                container.repository.get(action.shortcutId)?.takeIf { it.enabled }?.let {
                     container.runner.run(it, HeadlessUserInteraction(context), Value.Empty)
                 }
             }

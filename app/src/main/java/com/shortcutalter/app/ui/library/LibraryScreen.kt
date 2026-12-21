@@ -60,6 +60,12 @@ import com.shortcutalter.app.speech.SystemSpeechSession
 import com.shortcutalter.app.ui.RunPromptHost
 import com.shortcutalter.app.ui.RunResultDialog
 import com.shortcutalter.app.ui.ShortcutGlyphBadge
+import androidx.compose.ui.draw.alpha
+import androidx.compose.foundation.shape.CircleShape
+import com.shortcutalter.app.ui.automation.PrimaryCapsule
+import com.shortcutalter.app.ui.picker.GlassSearchField
+import com.shortcutalter.app.ui.theme.LocalGlass
+import com.shortcutalter.app.ui.theme.glass
 import com.shortcutalter.core.engine.RunResult
 import com.shortcutalter.core.engine.Value
 import com.shortcutalter.core.model.Shortcut
@@ -133,7 +139,6 @@ fun LibraryScreen(
                         stringResource(if (listView) R.string.lib_view_grid else R.string.lib_view_list),
                     )
                 }
-                FilledTonalIconButton(onClick = { showAiPrompt = true }) { Icon(Icons.Default.AutoAwesome, stringResource(R.string.lib_create_with_ai)) }
                 Box {
                     IconButton(onClick = { headerMenu = true }) { Icon(Icons.Default.MoreVert, stringResource(R.string.common_more)) }
                     DropdownMenu(expanded = headerMenu, onDismissRequest = { headerMenu = false }) {
@@ -156,23 +161,27 @@ fun LibraryScreen(
                 }
             }
         },
-        floatingActionButton = {
-            FloatingActionButton(onClick = { onCreate(viewModel.createBlank()) }) { Icon(Icons.Default.Add, stringResource(R.string.lib_new_shortcut)) }
+        // The Automations screen's bottom bar: one wide accent capsule to build a new one
+        // by hand, and a round glass button beside it to describe one instead (AI).
+        bottomBar = {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp),
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+            ) {
+                PrimaryCapsule(stringResource(R.string.lib_new_shortcut), Modifier.weight(1f), leading = Icons.Default.Add) { onCreate(viewModel.createBlank()) }
+                Spacer(Modifier.size(12.dp))
+                Box(
+                    Modifier.size(52.dp).glass(CircleShape) { showAiPrompt = true },
+                    contentAlignment = androidx.compose.ui.Alignment.Center,
+                ) { Icon(Icons.Default.AutoAwesome, stringResource(R.string.lib_create_with_ai), tint = LocalGlass.current.accent) }
+            }
         },
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
-            OutlinedTextField(
-                value = searchQuery,
-                onValueChange = { searchQuery = it },
-                placeholder = { Text(stringResource(R.string.lib_search_placeholder)) },
-                leadingIcon = { Icon(Icons.Default.Search, null) },
-                trailingIcon = {
-                    if (searchQuery.isNotEmpty()) IconButton(onClick = { searchQuery = "" }) { Icon(Icons.Default.Clear, stringResource(R.string.common_clear)) }
-                },
-                singleLine = true,
-                shape = SmoothCornerShape(18.dp),
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
-            )
+            Box(Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
+                GlassSearchField(searchQuery, stringResource(R.string.lib_search_placeholder)) { searchQuery = it }
+            }
 
             if (folders.isNotEmpty()) {
                 LazyRowFilterChips(
@@ -182,17 +191,31 @@ fun LibraryScreen(
                 )
             }
 
-            if (shortcuts.isEmpty()) {
-                Box(Modifier.fillMaxSize(), contentAlignment = androidx.compose.ui.Alignment.Center) {
-                    Text(stringResource(R.string.lib_empty), style = MaterialTheme.typography.bodyLarge)
-                }
-            } else if (filteredShortcuts.isEmpty()) {
+            if (filteredShortcuts.isEmpty() && searchQuery.isNotBlank()) {
                 Box(Modifier.fillMaxSize(), contentAlignment = androidx.compose.ui.Alignment.Center) {
                     Text(stringResource(R.string.lib_no_match), style = MaterialTheme.typography.bodyLarge)
                 }
             } else {
+                if (listView || filteredShortcuts.isEmpty()) {
+                    GroupedShortcutList(
+                        shortcuts = filteredShortcuts,
+                        showEmpty = shortcuts.isEmpty(),
+                        library = shortcuts,
+                        onRun = { viewModel.run(it) },
+                        onToggle = { shortcut, on -> viewModel.setEnabled(shortcut, on) },
+                        onAdd = { viewModel.add(it) },
+                        onOpenDetail = onOpenDetail,
+                        menu = { shortcut ->
+                            ShortcutMenu(
+                                shortcut, viewModel, onEdit,
+                                { schedulingShortcut = it }, { wifiTriggerShortcut = it }, { movingShortcut = it }, { voicePhraseShortcut = it },
+                                withEdit = true,
+                            )
+                        },
+                    )
+                } else {
                 LazyVerticalGrid(
-                    columns = GridCells.Fixed(if (listView) 1 else 2),
+                    columns = GridCells.Fixed(2),
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 96.dp),
                     verticalArrangement = Arrangement.spacedBy(if (listView) 8.dp else 0.dp),
@@ -210,6 +233,7 @@ fun LibraryScreen(
                             onVoicePhrase = { voicePhraseShortcut = it },
                         )
                     }
+                }
                 }
             }
         }
@@ -352,21 +376,14 @@ fun LibraryScreen(
 @Composable
 private fun LazyRowFilterChips(folders: List<String>, selected: String?, onSelect: (String?) -> Unit) {
     Row(
-        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp),
+        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        FilterChip(
-            selected = selected == null,
-            onClick = { onSelect(null) },
-            label = { Text(stringResource(R.string.common_all)) },
-            modifier = Modifier.padding(end = 8.dp),
-        )
+        com.shortcutalter.app.ui.picker.CategoryChip(stringResource(R.string.common_all), null, androidx.compose.ui.graphics.Color.Unspecified, selected == null) { onSelect(null) }
         folders.forEach { folder ->
-            FilterChip(
-                selected = selected == folder,
-                onClick = { onSelect(folder) },
-                label = { Text(folder) },
-                modifier = Modifier.padding(end = 8.dp),
-            )
+            com.shortcutalter.app.ui.picker.CategoryChip(folder, Icons.Default.Folder, MaterialTheme.colorScheme.onSurfaceVariant, selected == folder) {
+                onSelect(if (selected == folder) null else folder)
+            }
         }
     }
 }
@@ -392,7 +409,7 @@ private fun ShortcutCard(
         Column(modifier) {
             Text(shortcut.name, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             Text(
-                stringResource(R.string.lib_action_count, shortcut.actions.size),
+                if (shortcut.enabled) stringResource(R.string.lib_action_count, shortcut.actions.size) else stringResource(R.string.lib_shortcut_off),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -415,15 +432,25 @@ private fun ShortcutCard(
             return@Card
         }
         Column(Modifier.padding(12.dp)) {
-            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+            Row(
+                Modifier.alpha(if (shortcut.enabled) 1f else 0.45f),
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+            ) {
                 ShortcutGlyphBadge(shortcut, size = 40.dp)
                 Spacer(Modifier.width(8.dp))
                 titles(Modifier.weight(1f))
             }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            Spacer(Modifier.height(6.dp))
+            // Same on/off switch as the list rows; Edit moves into the ⋮ menu to make room.
+            Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                Switch(
+                    checked = shortcut.enabled,
+                    onCheckedChange = { viewModel.setEnabled(shortcut, it) },
+                    colors = SwitchDefaults.colors(checkedTrackColor = com.shortcutalter.app.ui.theme.LocalGlass.current.accent, checkedBorderColor = androidx.compose.ui.graphics.Color.Transparent),
+                )
+                Spacer(Modifier.weight(1f))
                 IconButton(onClick = { viewModel.run(shortcut) }) { Icon(Icons.Default.PlayArrow, stringResource(R.string.common_run)) }
-                IconButton(onClick = { onEdit(shortcut.id) }) { Icon(Icons.Default.Edit, stringResource(R.string.common_edit)) }
-                ShortcutMenu(shortcut, viewModel, onEdit, onSchedule, onWifiTrigger, onMoveToFolder, onVoicePhrase, withEdit = false)
+                ShortcutMenu(shortcut, viewModel, onEdit, onSchedule, onWifiTrigger, onMoveToFolder, onVoicePhrase, withEdit = true)
             }
         }
     }

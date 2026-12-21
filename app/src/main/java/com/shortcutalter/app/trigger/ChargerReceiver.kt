@@ -39,7 +39,7 @@ class ChargerReceiver : BroadcastReceiver() {
             try {
                 val shortcut = container.repository.get(shortcutId)
                 Log.d("ChargerReceiver", "repository.get($shortcutId) = $shortcut")
-                if (shortcut != null) {
+                if (shortcut != null && shortcut.enabled) {
                     container.runner.run(shortcut, HeadlessUserInteraction(context), Value.Empty)
                     Log.d("ChargerReceiver", "run() completed")
                 }
