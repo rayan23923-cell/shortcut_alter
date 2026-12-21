@@ -1,10 +1,12 @@
 package com.shortcutalter.app.ui.detail
 
+import android.content.Intent
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.PlayArrow
@@ -28,6 +30,7 @@ import com.shortcutalter.app.i18n.localizedTitle
 import com.shortcutalter.app.ui.RunPromptHost
 import com.shortcutalter.app.ui.RunResultDialog
 import com.shortcutalter.app.ui.ShortcutGlyphBadge
+import com.shortcutalter.app.widget.TileSlotActivity
 import com.shortcutalter.core.engine.RunResult
 import com.shortcutalter.core.engine.Value
 
@@ -114,6 +117,21 @@ fun ShortcutDetailScreen(
                     Icon(Icons.Default.PlayArrow, null)
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(R.string.detail_run))
+                }
+                Spacer(Modifier.height(8.dp))
+                val context = LocalContext.current
+                OutlinedButton(
+                    onClick = {
+                        context.startActivity(
+                            Intent(context, TileSlotActivity::class.java)
+                                .putExtra(TileSlotActivity.EXTRA_SHORTCUT_ID, current.id),
+                        )
+                    },
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(48.dp),
+                ) {
+                    Icon(Icons.Default.Add, null)
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.detail_add_quick_settings))
                 }
                 Spacer(Modifier.height(16.dp))
 

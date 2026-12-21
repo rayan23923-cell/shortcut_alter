@@ -29,7 +29,7 @@ class TimeTriggerReceiver : BroadcastReceiver() {
             try {
                 val trigger = container.timeTriggerRepository.forShortcut(shortcutId)
                 val shortcut = container.repository.get(shortcutId)
-                if (trigger != null && shortcut != null) {
+                if (trigger != null && shortcut != null && shortcut.enabled) {
                     container.runner.run(shortcut, HeadlessUserInteraction(context), Value.Empty)
                     if (trigger.enabled) container.timeTriggerScheduler.schedule(trigger)
                 }

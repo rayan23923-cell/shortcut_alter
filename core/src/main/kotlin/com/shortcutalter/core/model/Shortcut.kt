@@ -32,6 +32,10 @@ data class Shortcut(
      * happens to say it; matched exactly like [voicePhrase], alongside the name. Empty by
      * default, so older exports decode unchanged. */
     val voicePhrases: List<String> = emptyList(),
+    /** Off = it never runs by itself: no time/Wi-Fi/charger/Bluetooth/shake/notification
+     * trigger, no voice command, no automation. Running it by hand still works. Defaults to
+     * on so older exports decode unchanged. */
+    val enabled: Boolean = true,
 )
 
 /**

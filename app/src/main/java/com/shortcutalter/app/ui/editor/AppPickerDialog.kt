@@ -5,6 +5,9 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -69,7 +72,7 @@ fun AppPickerDialog(onPick: (String) -> Unit, onDismiss: () -> Unit, returnPacka
                 .distinctBy { it.activityInfo.packageName }
                 .map { info ->
                     val label = info.loadLabel(packageManager).toString()
-                    val icon = runCatching { info.loadIcon(packageManager).toBitmap().asImageBitmap() }.getOrNull()
+                    val icon = runCatching { info.loadIcon(packageManager).toBitmap(96, 96).asImageBitmap() }.getOrNull()
                     Triple(label, info.activityInfo.packageName, icon)
                 }
                 .sortedBy { it.first.lowercase() }
@@ -78,50 +81,64 @@ fun AppPickerDialog(onPick: (String) -> Unit, onDismiss: () -> Unit, returnPacka
     var query by remember { mutableStateOf("") }
     val filtered = remember(query, apps) {
         val loaded = apps ?: return@remember null
-        if (query.isBlank()) loaded else loaded.filter { it.first.contains(query, ignoreCase = true) }
+        val q = query.trim()
+        if (q.isBlank()) loaded else loaded.filter { it.first.contains(q, ignoreCase = true) || it.second.contains(q, ignoreCase = true) }
     }
 
-    AlertDialog(
+    // A tall sheet with the apps as an icon grid, the way a home screen shows them: easier
+    // to find by sight than a list of names, and search narrows it as you type.
+    androidx.compose.material3.ModalBottomSheet(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.app_picker_title)) },
-        text = {
-            Column {
-                OutlinedTextField(
-                    value = query,
-                    onValueChange = { query = it },
-                    placeholder = { Text(stringResource(R.string.app_picker_search_placeholder)) },
-                    leadingIcon = { Icon(Icons.Default.Search, null) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
+        sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true),
+    ) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+            Text(
+                stringResource(R.string.app_picker_title),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                modifier = Modifier.padding(start = 4.dp, bottom = 12.dp),
+            )
+            com.shortcutalter.app.ui.picker.GlassSearchField(query, stringResource(R.string.app_picker_search_placeholder)) { query = it }
+            Spacer(Modifier.height(12.dp))
+            when {
+                filtered == null -> Box(Modifier.fillMaxWidth().padding(48.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+                filtered.isEmpty() -> Text(
+                    stringResource(R.string.app_picker_no_matches),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(24.dp),
                 )
-                if (filtered == null) {
-                    Box(modifier = Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator()
-                    }
-                } else if (filtered.isEmpty()) {
-                    Text(
-                        stringResource(R.string.app_picker_no_matches),
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.padding(16.dp),
-                    )
-                } else {
-                    LazyColumn(modifier = Modifier.heightIn(max = 360.dp)) {
-                        items(filtered, key = { it.second }) { (label, pkg, icon) ->
-                            ListItem(
-                                headlineContent = { Text(label) },
-                                leadingContent = {
-                                    if (icon != null) {
-                                        Image(bitmap = icon, contentDescription = null, modifier = Modifier.size(32.dp))
-                                    }
-                                },
-                                modifier = Modifier.clickable { onPick(if (returnPackage) pkg else label) },
+                else -> androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
+                    columns = androidx.compose.foundation.lazy.grid.GridCells.Fixed(4),
+                    modifier = Modifier.fillMaxWidth().heightIn(max = 520.dp),
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 24.dp),
+                ) {
+                    items(filtered.size, key = { filtered[it].second }) { i ->
+                        val (label, pkg, icon) = filtered[i]
+                        Column(
+                            Modifier
+                                .clip(com.shortcutalter.app.ui.theme.SmoothCornerShape(16.dp))
+                                .clickable { onPick(if (returnPackage) pkg else label) }
+                                .padding(vertical = 10.dp, horizontal = 4.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            if (icon != null) {
+                                Image(bitmap = icon, contentDescription = null, modifier = Modifier.size(48.dp))
+                            } else {
+                                Box(Modifier.size(48.dp))
+                            }
+                            Spacer(Modifier.height(6.dp))
+                            Text(
+                                label,
+                                style = MaterialTheme.typography.labelMedium,
+                                maxLines = 2,
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                             )
                         }
                     }
                 }
             }
-        },
-        confirmButton = {},
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) } },
-    )
+        }
+    }
 }

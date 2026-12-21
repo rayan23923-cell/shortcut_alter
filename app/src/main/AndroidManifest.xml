@@ -613,6 +613,114 @@
             </intent-filter>
         </service>
 
+        <!-- Per-shortcut Quick Settings tiles (see widget/QuickTiles): Android only lists
+             tiles declared here, so there are 8 fixed slots the user links to shortcuts. -->
+        <service
+            android:name=".widget.ShortcutSlotTile1"
+            android:exported="true"
+            android:icon="@drawable/glyph_bolt"
+            android:label="@string/quick_tile_static_1"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+        <service
+            android:name=".widget.ShortcutSlotTile2"
+            android:exported="true"
+            android:icon="@drawable/glyph_bolt"
+            android:label="@string/quick_tile_static_2"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+        <service
+            android:name=".widget.ShortcutSlotTile3"
+            android:exported="true"
+            android:icon="@drawable/glyph_bolt"
+            android:label="@string/quick_tile_static_3"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+        <service
+            android:name=".widget.ShortcutSlotTile4"
+            android:exported="true"
+            android:icon="@drawable/glyph_bolt"
+            android:label="@string/quick_tile_static_4"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+        <service
+            android:name=".widget.ShortcutSlotTile5"
+            android:exported="true"
+            android:icon="@drawable/glyph_bolt"
+            android:label="@string/quick_tile_static_5"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+        <service
+            android:name=".widget.ShortcutSlotTile6"
+            android:exported="true"
+            android:icon="@drawable/glyph_bolt"
+            android:label="@string/quick_tile_static_6"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+        <service
+            android:name=".widget.ShortcutSlotTile7"
+            android:exported="true"
+            android:icon="@drawable/glyph_bolt"
+            android:label="@string/quick_tile_static_7"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+        <service
+            android:name=".widget.ShortcutSlotTile8"
+            android:exported="true"
+            android:icon="@drawable/glyph_bolt"
+            android:label="@string/quick_tile_static_8"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <!-- Links a slot tile to a shortcut. Exported only for the system's long-press
+             "tile preferences" intent, which opens it to change a tile's shortcut. -->
+        <activity
+            android:name=".widget.TileSlotActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:theme="@style/Theme.ShortcutAlter">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES" />
+            </intent-filter>
+        </activity>
+
+        <!-- Shortcuts in the system Device controls panel (power menu), like Tasker.
+             Only the system can bind (BIND_CONTROLS). Android 11+. -->
+        <service
+            android:name=".widget.ShortcutControlsService"
+            tools:targetApi="30"
+            android:exported="true"
+            android:label="@string/controls_label"
+            android:permission="android.permission.BIND_CONTROLS">
+            <intent-filter>
+                <action android:name="android.service.controls.ControlsProviderService" />
+            </intent-filter>
+        </service>
+
         <!-- Opened by ShortcutTileService.onClick() via startActivityAndCollapse() — an
              internal-only picker over the whole library, so unlike the tile service itself
              this is not exported. -->

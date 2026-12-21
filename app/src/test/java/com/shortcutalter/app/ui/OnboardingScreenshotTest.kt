@@ -15,6 +15,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.shortcutalter.app.automation.AutomationStore
 import com.shortcutalter.app.automation.AutomationTemplates
 import com.shortcutalter.app.ui.automation.AutomationsScreen
+import com.shortcutalter.app.ui.library.LibraryViewModel
 import com.shortcutalter.app.ui.onboarding.Interest
 import com.shortcutalter.app.ui.onboarding.InterestsPage
 import com.shortcutalter.app.ui.onboarding.ReadyPage
@@ -95,5 +96,32 @@ class OnboardingScreenshotTest {
         }
         store.rules.value.last().let { store.setEnabled(it.id, false) }
         shot("auto-screen.png") { AutomationsScreen(onBack = {}) }
+    }
+
+    @Test fun shortcuts() {
+        val registry = com.shortcutalter.core.engine.ActionRegistry(com.shortcutalter.core.actions.CoreActions.all)
+        val catalog = kotlinx.coroutines.runBlocking { com.shortcutalter.app.ui.store.StoreCatalogLoader.load(context) }
+        val samples = catalog.items.filter { it.steps.size >= 3 }.take(5).mapIndexed { i, item ->
+            item.toShortcut(true, if (i < 3) null else "العمل", 0L) { java.util.UUID.randomUUID().toString() }.copy(enabled = i != 1)
+        }
+        shot("sc-library.png") {
+            com.shortcutalter.app.ui.library.GroupedShortcutList(samples, false, samples, {}, { _, _ -> }, {}, {}) {
+                androidx.compose.material3.Text("  ⋮  ")
+            }
+        }
+        shot("sc-picker.png") {
+            com.shortcutalter.app.ui.picker.ActionPickerScreen(registry, registry.catalog.take(2).map { it.type }, {}, {})
+        }
+    }
+
+    @Test fun shortcutEditor() {
+        val registry = com.shortcutalter.core.engine.ActionRegistry(com.shortcutalter.core.actions.CoreActions.all)
+        val repository = com.shortcutalter.app.data.FileShortcutRepository(File(context.filesDir, "s.json"), kotlinx.coroutines.MainScope())
+        val catalog = kotlinx.coroutines.runBlocking { com.shortcutalter.app.ui.store.StoreCatalogLoader.load(context) }
+        val target = catalog.items.filter { item -> item.steps.size in 4..7 }.first().toShortcut(true, null, 0L) { java.util.UUID.randomUUID().toString() }
+        val editor = com.shortcutalter.app.ui.editor.EditorViewModel.Factory(
+            repository, registry, com.shortcutalter.core.engine.ShortcutRunner(registry), target.id, target, {},
+        ).create(com.shortcutalter.app.ui.editor.EditorViewModel::class.java)
+        shot("sc-editor.png") { com.shortcutalter.app.ui.editor.EditorScreen(editor, {}, {}) }
     }
 }

@@ -276,7 +276,7 @@ private fun SectionTitle(title: String, subtitle: String?) {
 
 @Composable
 private fun Loading() {
-    Box(Modifier.fillMaxWidth().height(80.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(Modifier.size(28.dp)) }
+    com.shortcutalter.app.ui.theme.SkeletonGrid(rows = 2)
 }
 
 @Composable

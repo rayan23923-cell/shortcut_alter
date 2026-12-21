@@ -37,7 +37,7 @@ object QuickRunExecutor {
         val container = (context.applicationContext as ShortcutAlterApp).container
         val fuzzySensitivity = QuickRunStore(context).fuzzySensitivity
         val enabledPacks = VoiceLanguageStore(context).enabledCodes
-        val shortcuts = container.repository.shortcuts.value
+        val shortcuts = container.repository.shortcuts.value.filter { it.enabled }
 
         // "افتح يوتيوب على الصيصان": an app plus what to find in it goes straight to that
         // app's search, before fuzzy shortcut matching could grab just the app name.
