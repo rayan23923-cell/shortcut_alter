@@ -7,6 +7,8 @@ import android.os.Build
 import android.provider.Settings
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.CloudOff
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.PowerSettingsNew
@@ -27,6 +29,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.shortcutalter.app.R
 import com.shortcutalter.app.ShortcutAlterApp
+import com.shortcutalter.app.speech.OfflineSpeech
 import com.shortcutalter.app.trigger.QuickRunStore
 import com.shortcutalter.app.trigger.VoiceBorderStore
 import com.shortcutalter.app.ui.more.HairlineDivider
@@ -102,6 +105,52 @@ fun AssistantSettingsGroups() {
             )
         }
     }
+
+    OfflineSpeechGroup()
+}
+
+/** Arabic voice commands without internet: the phone's own offline Arabic speech pack. */
+@Composable
+private fun OfflineSpeechGroup() {
+    val context = LocalContext.current
+    var preferOffline by remember { mutableStateOf(OfflineSpeech.preferOffline(context)) }
+    var status by remember { mutableStateOf<OfflineSpeech.Status?>(null) }
+    var refresh by remember { mutableIntStateOf(0) }
+    LaunchedEffect(refresh) { status = OfflineSpeech.arabicStatus(context) }
+
+    SettingsGroup(stringResource(R.string.offline_group), footer = stringResource(R.string.offline_footer)) {
+        val s = status
+        val subtitle = when (s?.state) {
+            null -> stringResource(R.string.offline_checking)
+            OfflineSpeech.State.INSTALLED -> stringResource(R.string.offline_installed, s.languageTag.orEmpty())
+            OfflineSpeech.State.DOWNLOADING -> stringResource(R.string.offline_downloading)
+            OfflineSpeech.State.DOWNLOADABLE -> stringResource(R.string.offline_downloadable, s.languageTag.orEmpty())
+            OfflineSpeech.State.UNSUPPORTED, OfflineSpeech.State.UNKNOWN -> stringResource(R.string.offline_unsupported)
+        }
+        SettingsRow(
+            Icons.Default.Download, Color(0xFF6F9F8F),
+            stringResource(R.string.offline_arabic_title), subtitle,
+            trailing = {
+                when (s?.state) {
+                    OfflineSpeech.State.DOWNLOADABLE -> TextButton(onClick = {
+                        OfflineSpeech.download(context, s.languageTag ?: "ar")
+                        refresh++
+                    }) { Text(stringResource(R.string.offline_download_action)) }
+                    OfflineSpeech.State.DOWNLOADING -> TextButton(onClick = { refresh++ }) { Text(stringResource(R.string.offline_refresh_action)) }
+                    OfflineSpeech.State.UNSUPPORTED, OfflineSpeech.State.UNKNOWN -> TextButton(onClick = { openAssistantSettings(context, voiceFirst = true) }) {
+                        Text(stringResource(R.string.offline_open_settings))
+                    }
+                    else -> Unit
+                }
+            },
+        )
+        HairlineDivider()
+        SettingsRow(
+            Icons.Default.CloudOff, Color(0xFF7F8FAF),
+            stringResource(R.string.offline_prefer_title), stringResource(R.string.offline_prefer_desc),
+            trailing = { Switch(checked = preferOffline, onCheckedChange = { OfflineSpeech.setPreferOffline(context, it); preferOffline = it }) },
+        )
+    }
 }
 
 private fun isDefaultAssistant(context: Context): Boolean =
@@ -112,8 +161,13 @@ private fun isDefaultAssistant(context: Context): Boolean =
     }
 
 /** "Digital assistant app" lives under Default apps on most phones, or under Assist & voice input. */
-private fun openAssistantSettings(context: Context) {
-    val candidates = listOf(
+private fun openAssistantSettings(context: Context, voiceFirst: Boolean = false) {
+    val candidates = if (voiceFirst) {
+        listOf(
+            Intent(Settings.ACTION_VOICE_INPUT_SETTINGS),
+            Intent(Settings.ACTION_SETTINGS),
+        )
+    } else listOf(
         Intent(Settings.ACTION_VOICE_INPUT_SETTINGS),
         Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS),
         Intent(Settings.ACTION_SETTINGS),
