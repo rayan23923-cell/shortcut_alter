@@ -112,10 +112,15 @@ class IraqiIntentMatcher private constructor(config: IraqiNormalizerConfig) {
      * further parsed here, since only the mapper for a specific intent knows how to
      * interpret it (a bare phrase, a time expression, a phone number, ...). */
     fun match(text: String, prior: (String) -> Double = { 0.0 }): Match? {
-        understand(text, prior = prior).confident?.let { c ->
+        val result = understand(text, prior = prior)
+        result.confident?.let { c ->
             byId[c.id]?.let { return Match(it, entityText(c.id, c.slot)) }
         }
-        return prefixMatch(text)
+        // The old prefix match only when the engine has no better idea: otherwise a bare
+        // "شغل ..." would open an app called "فلاش الموبايل" instead of asking.
+        val prefix = prefixMatch(text) ?: return null
+        val best = result.best
+        return prefix.takeIf { best == null || best.score < IntentEngine.SUGGEST || best.id == it.intent.id }
     }
 
     /** The original matcher: the sentence must start with one of the catalog's patterns.

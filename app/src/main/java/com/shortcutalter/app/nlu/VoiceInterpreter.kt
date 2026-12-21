@@ -85,7 +85,7 @@ object VoiceInterpreter {
             val pick = result.confident ?: result.best?.takeIf { partial && it.score >= IntentEngine.SUGGEST } ?: run {
                 // Not sure enough to act: still worth showing, but scored low.
                 return result.best?.takeIf { it.score >= IntentEngine.SUGGEST }?.let { describe(it, 0.6 * it.score) }
-                    ?: m.prefixMatch(q)?.let { Interpretation(it.intent.nameAr, it.remainder, 0.8, it.intent.id, it.remainder) }
+                    ?: m.match(q)?.let { Interpretation(it.intent.nameAr, it.remainder, 0.8, it.intent.id, it.remainder) }
             }
             return describe(pick, pick.score.coerceAtMost(1.0))
         }

@@ -19,6 +19,9 @@ class IraqiIntentUnderstandingTest {
         assertEquals("SET_FLASHLIGHT_ON", matcher.match("حبيبي ممكن تولعلي الضوء لو سمحت")?.intent?.id)
         assertEquals("REQUEST_BLUETOOTH_ENABLE", matcher.match("البلوتوث شغله")?.intent?.id)
         assertEquals("VOLUME_UP", matcher.match("عيني ارفعلي الصوت شوية")?.intent?.id)
+        assertEquals("SET_FLASHLIGHT_ON", matcher.match("شغل فلاش الموبايل")?.intent?.id)
+        assertEquals("OPEN_CAMERA", matcher.match("افتح كاميرا الموبايل")?.intent?.id)
+        assertEquals("OPEN_SETTINGS", matcher.match("افتح اعدادات الموبايل")?.intent?.id)
     }
 
     @Test

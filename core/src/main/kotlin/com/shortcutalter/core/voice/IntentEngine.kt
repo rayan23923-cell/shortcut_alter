@@ -104,14 +104,23 @@ class IntentEngine(
         for ((_, pats) in tokenized) {
             pats.flatMap { (_, t) -> t.filterNot { it.soft }.map { it.stem } }.toSet().forEach { df[it] = (df[it] ?: 0) + 1 }
         }
-        telling = df.filter { (stem, count) -> count <= 3 && stem.length >= 3 }.keys
+        // Words of the commands that take no entity ("كاميرا", "اعدادات", "فلاش"): heard as
+        // an app name or search, they more likely mean that command.
+        val slotlessDf = HashMap<String, Int>()
+        for ((spec, pats) in tokenized) {
+            if (spec.needsSlot) continue
+            pats.flatMap { (_, t) -> t.filterNot { it.soft }.map { it.stem } }.toSet().forEach { slotlessDf[it] = (slotlessDf[it] ?: 0) + 1 }
+        }
+        val verbs = setOf("ON", "OFF", "MAKE", "FIND", "SHOW", "TELL", "UP", "DOWN")
+        telling = slotlessDf.filter { (stem, count) -> count <= 15 && stem.length >= 3 && ArabicFold.concept(stem) !in verbs }.keys
         val n = max(1, specs.size).toDouble()
         patterns = tokenized.flatMap { (spec, pats) ->
             pats.mapNotNull { (text, t) ->
                 // "اتصل بـ" / "وديني لـ": the one-letter preposition is glued to the entity
                 // when spoken ("اتصل باحمد"), so it is not a word to look for.
                 val content = t.filterNot { it.soft || it.fold.length == 1 }
-                if (content.isEmpty()) return@mapNotNull null
+                // Nothing left but connectors ("خلي الموبايل على" -> "على"): not a trigger.
+                if (content.all { it.fold in LIGHT || it.fold in SLOT_GLUE }) return@mapNotNull null
                 val w = DoubleArray(content.size) { i -> 0.6 + ln(n / (df[content[i].stem] ?: 1).toDouble()) }
                 val clitic = t.lastOrNull()?.fold?.takeIf { it.length == 1 }
                 Pattern(spec, text, content, w, clitic)
@@ -247,7 +256,8 @@ class IntentEngine(
                 val st = query[i].stem
                 st in telling || (partial && i == lastIndex && st.length >= 3 && telling.any { it.startsWith(st) })
             }
-            if (suspicious > 0) coverage *= 0.9
+            // Mostly such words: almost certainly the other intent ("افتح كاميرا").
+            if (suspicious > 0) coverage *= if (suspicious * 2 >= slotIdx.size) 0.72 else 0.9
             // Words stuck *inside* the trigger ("اتصل بسرعه على") are tolerated, not slot.
         } else {
             slot = ""
