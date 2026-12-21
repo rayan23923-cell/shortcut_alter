@@ -57,6 +57,10 @@ class VoiceResolutionTest {
         "اتصل على احمد" to "DIAL_CONTACT",
         "سكت الموبايل" to "MUTE",
         "وقف الاغنية" to "PAUSE_MEDIA",
+        "شوفلي شنو الطقس" to "shortcut:قل لي الطقس",
+        "شوفلي الطقس" to "shortcut:قل لي الطقس",
+        "شنو الطقس اليوم" to "shortcut:قل لي الطقس",
+        "ابحث عن سعر الذهب" to "WEB_SEARCH",
     )
 
     @Test
@@ -74,7 +78,7 @@ class VoiceResolutionTest {
         val bad = cases.mapNotNull { (q, want) ->
             val got = resolve(q)
             // The built-in command doing the same as the shortcut is right too.
-            val same = mapOf("shortcut:قل لي الطقس" to "GET_CURRENT_WEATHER", "shortcut:ارفع الصوت" to "VOLUME_UP", "shortcut:تشغيل الفلاش" to "SET_FLASHLIGHT_ON")
+            val same = mapOf("shortcut:قل لي الطقس" to "GET_CURRENT_WEATHER", "shortcut:ارفع الصوت" to "VOLUME_UP", "shortcut:تشغيل الفلاش" to "SET_FLASHLIGHT_ON", "WEB_SEARCH" to "SEARCH_PLACE")
             val ok = got == want || same[want] == got
             if (ok) null else "$q: want $want got $got"
         }

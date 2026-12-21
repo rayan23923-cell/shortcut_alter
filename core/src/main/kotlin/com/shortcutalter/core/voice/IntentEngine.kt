@@ -261,7 +261,10 @@ class IntentEngine(
             // Words stuck *inside* the trigger ("اتصل بسرعه على") are tolerated, not slot.
         } else {
             slot = ""
-            val unexplained = content.filter { !used[it] }.sumOf { if (query[it].fold in LIGHT) 0.1 else 0.3 }
+            // "شوفلي الطقس", "كلي شنو الوقت": asking/showing words don't change the command.
+            val unexplained = content.filter { !used[it] }.sumOf {
+                if (query[it].fold in LIGHT || query[it].concept in ASKING) 0.1 else 0.3
+            }
             coverage /= 1.0 + unexplained
         }
         val fit = coverage
@@ -310,6 +313,8 @@ class IntentEngine(
 
         /** Prepositions and the like: an extra one barely changes what was asked. */
         private val LIGHT = setOf("صوب", "اتجاه", "علي", "الى", "عن", "في", "بي", "من", "مال", "مالت", "شوي", "شويه", "شوية", "كلش", "هواي", "بيها", "بيه", "اليوم", "to", "in", "on", "of", "the", "a")
+
+        private val ASKING = setOf("SHOW", "TELL", "WHAT")
 
         private val SLOT_GLUE = setOf("علي", "عن", "ب", "الى", "ال", "لل", "to", "on", "for")
     }

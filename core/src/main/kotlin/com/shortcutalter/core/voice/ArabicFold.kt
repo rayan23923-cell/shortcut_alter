@@ -96,7 +96,7 @@ object ArabicFold {
         "UP" to listOf("زيد", "ارفع", "رفع", "كبر", "increase", "raise", "louder"),
         "DOWN" to listOf("نزل", "قلل", "وطي", "صغر", "خفض", "خفف", "decrease", "lower", "quieter"),
         "TELL" to listOf("كلي", "كولي", "كول", "قول", "قلي", "خبرني", "احجيلي", "احجي", "tell", "say"),
-        "SHOW" to listOf("وريني", "وري", "راويني", "راوي", "اعرض", "عرض", "show"),
+        "SHOW" to listOf("وريني", "وري", "راويني", "راوي", "اعرض", "عرض", "شوف", "شوفلي", "جيب", "جيبلي", "طلعلي", "show"),
         "HOW_MUCH" to listOf("شكد", "قديش", "كم", "how"),
         "WHAT" to listOf("شنو", "شو", "ايش", "وش", "شنهو", "what"),
         "TORCH" to listOf("فلاش", "كشاف", "ضو", "ضوء", "لايت", "تورج", "torch", "flashlight"),
