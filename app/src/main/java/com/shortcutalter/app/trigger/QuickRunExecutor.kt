@@ -6,6 +6,8 @@ import android.content.Context
 import com.shortcutalter.app.ShortcutAlterApp
 import com.shortcutalter.app.nlu.ContextualSearchCommand
 import com.shortcutalter.app.nlu.IraqiIntentCommand
+import com.shortcutalter.app.nlu.IraqiIntentMatcher
+import com.shortcutalter.app.nlu.ShortcutMeaningGuard
 import com.shortcutalter.app.widget.HeadlessUserInteraction
 import com.shortcutalter.core.engine.Value
 
@@ -51,7 +53,15 @@ object QuickRunExecutor {
         val usage = runCatching { container.recentRunsStore.runCounts.first() }.getOrDefault(emptyMap())
         // A phrase said before that ran a shortcut goes straight to it.
         val learned = store.learnedShortcutId(phraseKey)?.let { id -> shortcuts.firstOrNull { it.id == id } }
-        val shortcut = learned ?: QuickRunMatcher.match(query, shortcuts, fuzzySensitivity, enabledPacks, usage) ?: run {
+        // A shortcut found only loosely (spelling, part of a name) must not override a
+        // sentence that clearly means another command ("نزل الصوت" vs "ارفع الصوت").
+        val found = QuickRunMatcher.matchDetailed(query, shortcuts, fuzzySensitivity, enabledPacks, usage)
+            ?.takeIf { f ->
+                f.exact || runCatching {
+                    !ShortcutMeaningGuard.conflicts(IraqiIntentMatcher.load(context), query, f.shortcut)
+                }.getOrDefault(true)
+            }?.shortcut
+        val shortcut = learned ?: found ?: run {
             if (SmartCommand.tryHandle(context, query)) return QuickRunOutcome.SmartHandled
             if (contextual != null && ContextualSearchCommand.launch(context, contextual)) return QuickRunOutcome.SmartHandled
             if (IraqiIntentCommand.tryHandle(context, query)) return QuickRunOutcome.SmartHandled

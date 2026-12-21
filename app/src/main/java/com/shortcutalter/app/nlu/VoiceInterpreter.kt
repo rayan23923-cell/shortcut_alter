@@ -68,7 +68,9 @@ object VoiceInterpreter {
             }
 
             val learned = store.learnedShortcutId(QuickRunStore.phraseKey(q))?.let { id -> shortcuts.firstOrNull { it.id == id } }
-            val shortcut = learned ?: QuickRunMatcher.match(q, shortcuts, sensitivity, packs)
+            val shortcut = learned ?: QuickRunMatcher.matchDetailed(q, shortcuts, sensitivity, packs)
+                ?.takeIf { f -> f.exact || matcher?.let { !ShortcutMeaningGuard.conflicts(it, q, f.shortcut) } ?: true }
+                ?.shortcut
             if (shortcut != null) return Interpretation(context.getString(R.string.voice_understood_shortcut), shortcut.name, if (learned != null) 1.1 else 1.0)
 
             SmartCommand.parseCallCommand(q)?.let { return Interpretation(context.getString(R.string.voice_understood_call), it, 0.95) }
