@@ -140,26 +140,43 @@ class WakeWordService : Service() {
 
     /** The name was heard: a soft chime, then the assistant opens (over the lock screen too). */
     private fun onHeard() {
-        runCatching { ToneGenerator(AudioManager.STREAM_MUSIC, 55).startTone(ToneGenerator.TONE_PROP_ACK, 120) }
+        // One tone, released after it plays: an unreleased ToneGenerator keeps an audio track
+        // open each time, and after a few wakes the phone's audio got slow and late.
+        runCatching {
+            val tone = ToneGenerator(AudioManager.STREAM_MUSIC, 55)
+            tone.startTone(ToneGenerator.TONE_PROP_ACK, 120)
+            android.os.Handler(mainLooper).postDelayed({ tone.release() }, 300)
+        }
         val open = Intent(this, VoiceRunActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
             .putExtra(VoiceRunActivity.EXTRA_SOURCE, SOURCE)
             .putExtra(VoiceRunActivity.EXTRA_OVER_LOCK, true)
-        // Android lets a background app open a screen only with "display over other apps";
-        // without it, a heads-up notification the user taps instead.
-        val canOpen = Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || Settings.canDrawOverlays(this)
-        if (canOpen) runCatching { startActivity(open) }
-        // Android can drop a background launch without an error: if no listening screen
-        // came up, show a heads-up the user can tap, and listen again either way.
+        // Locked or screen off: a full-screen notification is the way Android opens a screen
+        // at once over the lock screen (an alarm or a call does the same); a plain background
+        // start is held back or dropped there, which made the assistant late or missing.
+        val power = getSystemService(android.os.PowerManager::class.java)
+        val keyguard = getSystemService(android.app.KeyguardManager::class.java)
+        val asleep = power?.isInteractive == false || keyguard?.isKeyguardLocked == true
         val main = android.os.Handler(mainLooper)
-        main.postDelayed({
-            if (VoiceRunActivity.openCount > 0) return@postDelayed
-            notifyHeard(open)
-            main.postDelayed({ if (VoiceRunActivity.openCount == 0) paused = false }, 6000)
-        }, if (canOpen) 2500 else 0)
+        if (asleep && canFullScreen()) {
+            notifyHeard(open, fullScreen = true)
+        } else {
+            // Unlocked: Android lets a background app open a screen only with "display over
+            // other apps"; without it, a heads-up notification the user taps instead.
+            val canOpen = Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || Settings.canDrawOverlays(this)
+            if (canOpen) runCatching { startActivity(open) }
+            // Android can drop a background launch without an error: if no listening screen
+            // came up, show a heads-up the user can tap.
+            main.postDelayed({ if (VoiceRunActivity.openCount == 0) notifyHeard(open, fullScreen = false) }, if (canOpen) 2500 else 0)
+        }
+        // Listen again if nothing opened after all.
+        main.postDelayed({ if (VoiceRunActivity.openCount == 0) paused = false }, 9000)
     }
 
-    private fun notifyHeard(open: Intent) {
+    private fun canFullScreen(): Boolean =
+        Build.VERSION.SDK_INT < 34 || getSystemService(NotificationManager::class.java).canUseFullScreenIntent()
+
+    private fun notifyHeard(open: Intent, fullScreen: Boolean) {
         val pi = PendingIntent.getActivity(this, 1, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         ensureChannel(HEARD_CHANNEL, getString(R.string.wake_heard_channel), NotificationManager.IMPORTANCE_HIGH)
         getSystemService(NotificationManager::class.java).notify(
@@ -172,6 +189,8 @@ class WakeWordService : Service() {
                 .setAutoCancel(true)
                 .setTimeoutAfter(8000)
                 .setContentIntent(pi)
+                .setCategory(NotificationCompat.CATEGORY_CALL)
+                .apply { if (fullScreen) setFullScreenIntent(pi, true) }
                 .build(),
         )
     }
@@ -208,7 +227,7 @@ class WakeWordService : Service() {
         private const val CHANNEL = "wake_word"
         private const val HEARD_CHANNEL = "wake_word_heard"
         private const val NOTIFICATION_ID = 4931
-        private const val HEARD_ID = 4932
+        const val HEARD_ID = 4932
         private const val ACTION_STOP = "com.shortcutalter.app.wake.STOP"
 
         @Volatile private var instance: WakeWordService? = null

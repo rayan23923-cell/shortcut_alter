@@ -159,8 +159,16 @@ class VoiceRunActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // One listening screen at a time: a second launch (a late start plus the tapped
+        // notification) would stack another screen on top of it.
+        val duplicate = openCount > 0
         // The wake-word listener hands the mic over while the assistant is open.
         openCount++
+        if (duplicate) {
+            finish()
+            return
+        }
+        getSystemService(android.app.NotificationManager::class.java)?.cancel(com.shortcutalter.app.wake.WakeWordService.HEARD_ID)
         com.shortcutalter.app.wake.WakeWordService.pause()
         // Voice commands use Google's (the system's) speech recognizer only.
         if (!SpeechRecognizer.isRecognitionAvailable(this)) {
