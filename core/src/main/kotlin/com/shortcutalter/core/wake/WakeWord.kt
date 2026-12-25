@@ -249,7 +249,8 @@ class WakeWordDetector(
     }
 
     companion object {
-        private const val START_DB = 12f
+        private const val START_DB = 10f
+        private const val TRIM_DB = 9f
         private const val END_DB = 7f
         private const val START_FRAMES = 3
         private const val END_FRAMES = 30
@@ -276,7 +277,7 @@ class WakeWordDetector(
             val levels = (0 until pcm.size / hop).map { k -> levelDb(pcm.copyOfRange(k * hop, (k + 1) * hop)) }
             if (levels.isEmpty()) return null
             val floor = levels.sorted()[levels.size / 10]
-            val loud = levels.indices.filter { levels[it] > floor + START_DB }
+            val loud = levels.indices.filter { levels[it] > floor + TRIM_DB }
             if (loud.size < START_FRAMES) return null
             val from = max(0, loud.first() - 5) * hop
             val to = min(levels.size, loud.last() + 6) * hop

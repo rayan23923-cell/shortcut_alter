@@ -228,6 +228,8 @@ class VoiceRunActivity : ComponentActivity() {
 
     /** Starts a listening session on the system (Google) speech recognizer. */
     private fun startListening() = lifecycleScope.launch {
+        // The "ريان" listener must have let go of the mic before Google's recogniser starts.
+        com.shortcutalter.app.wake.WakeWordService.pauseAndWait()
         val newSession = newSpeechSession()
         session = newSession
         // isListening flips only once start() returns, i.e. once the mic is genuinely live.
@@ -271,7 +273,9 @@ class VoiceRunActivity : ComponentActivity() {
                 // device's own language for a "nothing was heard at all" error, which is the
                 // best guess available with no spoken text to go by.
                 val locale = if (heardText.isNotBlank()) VoiceMessages.detectLanguage(heardText) else Locale.getDefault()
-                finishWithFeedback(errorMessage(kind, locale), locale)
+                // The recogniser's error number, so a screenshot says exactly what failed.
+                val code = detail?.takeIf { kind == SpeechErrorKind.OTHER || kind == SpeechErrorKind.AUDIO }?.let { " ($it)" }.orEmpty()
+                finishWithFeedback(errorMessage(kind, locale) + code, locale)
             }
         })
         isListening = true
@@ -403,6 +407,7 @@ class VoiceRunActivity : ComponentActivity() {
      * Null when nothing was said (silence, error or timeout).
      */
     private suspend fun listenForReply(mode: ReplyMode): Conversation.Reply? {
+        com.shortcutalter.app.wake.WakeWordService.pauseAndWait()
         val answer = CompletableDeferred<String?>()
         replyAnswer = answer
         replyMode = mode

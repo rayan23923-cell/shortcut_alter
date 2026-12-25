@@ -41,6 +41,8 @@ import com.shortcutalter.core.wake.WakeWordDetector
 class WakeWordService : Service() {
     @Volatile private var running = false
     @Volatile private var paused = false
+    /** True while this service holds the microphone. */
+    @Volatile private var micOpen = false
     private var thread: Thread? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -99,6 +101,7 @@ class WakeWordService : Service() {
                     if (paused) {
                         record?.run { runCatching { stop() }; release() }
                         record = null
+                        micOpen = false
                         detector.reset()
                         Thread.sleep(250)
                         continue
@@ -112,6 +115,7 @@ class WakeWordService : Service() {
                             continue
                         }
                         record.startRecording()
+                        micOpen = true
                     }
                     val n = record.read(buf, 0, buf.size)
                     if (n <= 0) {
@@ -122,12 +126,14 @@ class WakeWordService : Service() {
                         paused = true
                         record.run { runCatching { stop() }; release() }
                         record = null
+                        micOpen = false
                         onHeard()
                     }
                 }
             } catch (_: InterruptedException) {
             } finally {
                 record?.run { runCatching { stop() }; release() }
+                micOpen = false
             }
         }, "wake-word").apply { isDaemon = true; start() }
     }
@@ -221,6 +227,20 @@ class WakeWordService : Service() {
         /** The assistant is using the mic: step aside. */
         fun pause() {
             instance?.paused = true
+        }
+
+        /**
+         * Pauses and waits (briefly) until the microphone is really let go, so Google's
+         * recogniser or a recording that starts next gets the mic, not an error.
+         */
+        suspend fun pauseAndWait(maxMs: Long = 900) {
+            val s = instance ?: return
+            s.paused = true
+            var waited = 0L
+            while (s.micOpen && waited < maxMs) {
+                kotlinx.coroutines.delay(30)
+                waited += 30
+            }
         }
 
         /** The assistant closed: listen for the name again. */

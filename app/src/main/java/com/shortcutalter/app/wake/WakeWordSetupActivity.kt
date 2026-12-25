@@ -70,6 +70,7 @@ import com.shortcutalter.core.wake.WakeWordDetector
 import com.shortcutalter.core.wake.WakeWordModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -105,17 +106,27 @@ class WakeWordSetupActivity : ComponentActivity() {
 
     override fun onPause() {
         super.onPause()
+        // Never keep the mic after leaving this screen (the "try it" loop included).
+        testJob?.cancel()
+        testJob = null
         WakeWordService.resume()
     }
+
+    private var testJob: Job? = null
 
     /** Records one utterance: stops 0.6 s after speech ends, or after 3 s. Null if nothing was said. */
     @SuppressLint("MissingPermission")
     private suspend fun recordOnce(): ShortArray? = withContext(Dispatchers.IO) {
+        WakeWordService.pauseAndWait()
+        testJob?.cancelAndJoin()
+        // A short tone says "now": speaking starts after it, so the first moments measure the room.
+        runCatching { android.media.ToneGenerator(android.media.AudioManager.STREAM_MUSIC, 50).startTone(android.media.ToneGenerator.TONE_PROP_BEEP, 90) }
+        kotlinx.coroutines.delay(220)
         val rate = Mfcc.SAMPLE_RATE
         val min = AudioRecord.getMinBufferSize(rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
         val rec = AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, maxOf(min, 4096))
         if (rec.state != AudioRecord.STATE_INITIALIZED) return@withContext null.also { rec.release() }
-        val all = ShortArray(rate * 3)
+        val all = ShortArray(rate * 4)
         var total = 0
         val hop = Mfcc.hopSamples()
         val buf = ShortArray(hop)
@@ -131,8 +142,8 @@ class WakeWordSetupActivity : ComponentActivity() {
                 total += n
                 val db = WakeWordDetector.levelDb(buf)
                 level = ((db - 30f) / 50f).coerceIn(0f, 1f)
-                if (total < hop * 15) floor = minOf(floor, db) // first 150 ms: the room
-                if (db > floor + 12f) {
+                if (total < hop * 12) floor = minOf(floor, db) // first 120 ms: the room
+                if (total >= hop * 12 && db > floor + 9f) {
                     spoke = true
                     quiet = 0
                 } else if (spoke && ++quiet > 60) {
@@ -144,11 +155,12 @@ class WakeWordSetupActivity : ComponentActivity() {
             rec.release()
             level = 0f
         }
-        WakeWordDetector.trimRecording(all.copyOf(total))
+        if (!spoke) null else WakeWordDetector.trimRecording(all.copyOf(total)) ?: all.copyOf(total).takeIf { it.size > hop * 30 }
     }
 
     @SuppressLint("MissingPermission")
     private fun testLoop(model: WakeWordModel, sensitivity: Float, onHeard: (Float) -> Unit): Job = lifecycleScope.launch(Dispatchers.IO) {
+        WakeWordService.pauseAndWait()
         val rate = Mfcc.SAMPLE_RATE
         val min = AudioRecord.getMinBufferSize(rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
         val rec = AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, maxOf(min, 4096))
@@ -290,6 +302,7 @@ class WakeWordSetupActivity : ComponentActivity() {
                             } else {
                                 val m = store.model() ?: return@SettingsRow
                                 testing = testLoop(m, sensitivity) { heardCount++ }
+                                testJob = testing
                             }
                         },
                     )

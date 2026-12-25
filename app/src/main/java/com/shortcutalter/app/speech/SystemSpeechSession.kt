@@ -33,8 +33,22 @@ class SystemSpeechSession(
     private val biasing: List<String> = emptyList(),
 ) : SpeechSession {
     private var recognizer: SpeechRecognizer? = null
+    private val main = android.os.Handler(android.os.Looper.getMainLooper())
+    private var stopped = false
 
-    override suspend fun start(listener: SpeechSessionListener) {
+    override suspend fun start(listener: SpeechSessionListener) = begin(listener, attempt = 0)
+
+    /**
+     * [attempt] 0 uses every option; if Google refuses straight away (before hearing any words:
+     * busy, the offline pack or the dialect not available, a client error), one more try runs
+     * with plain settings: no "prefer offline", plain "ar" instead of a region. Many phones
+     * have no offline Arabic pack, and "prefer offline" then fails at once on Android 12+.
+     */
+    private fun begin(listener: SpeechSessionListener, attempt: Int) {
+        val startedAt = android.os.SystemClock.elapsedRealtime()
+        var heardWords = false
+        val plain = attempt > 0
+        recognizer?.destroy()
         val r = SpeechRecognizer.createSpeechRecognizer(context)
         recognizer = r
         r.setRecognitionListener(object : RecognitionListener {
@@ -51,6 +65,12 @@ class SystemSpeechSession(
             override fun onEndOfSpeech() = listener.onLevelChanged(0f)
 
             override fun onError(error: Int) {
+                val early = !heardWords && android.os.SystemClock.elapsedRealtime() - startedAt < RETRY_WINDOW_MS
+                if (attempt == 0 && early && !stopped && error in RETRYABLE) {
+                    // Give the mic a moment (another listener may just be letting go), then retry.
+                    main.postDelayed({ if (!stopped) begin(listener, attempt + 1) }, RETRY_DELAY_MS)
+                    return
+                }
                 val kind = when (error) {
                     SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> SpeechErrorKind.NO_MATCH
                     SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> SpeechErrorKind.NETWORK
@@ -58,13 +78,16 @@ class SystemSpeechSession(
                     SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> SpeechErrorKind.PERMISSION
                     else -> SpeechErrorKind.OTHER
                 }
-                listener.onError(kind)
+                listener.onError(kind, error.toString())
             }
 
             override fun onPartialResults(partialResults: Bundle?) {
                 val stable = partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty()
                 val unstable = partialResults?.getStringArrayList(UNSTABLE_TEXT)?.firstOrNull().orEmpty()
-                if (stable.isNotBlank() || unstable.isNotBlank()) listener.onPartial(stable, unstable)
+                if (stable.isNotBlank() || unstable.isNotBlank()) {
+                    heardWords = true
+                    listener.onPartial(stable, unstable)
+                }
             }
 
             override fun onResults(results: Bundle?) {
@@ -83,9 +106,10 @@ class SystemSpeechSession(
         r.startListening(
             Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
                 putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                putExtra(RecognizerIntent.EXTRA_LANGUAGE, languageTag ?: deviceSpeechTag())
+                val tag = languageTag ?: deviceSpeechTag()
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE, if (plain) tag.substringBefore('-') else tag)
                 putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
-                if (OfflineSpeech.preferOffline(context)) putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
+                if (!plain && OfflineSpeech.preferOffline(context)) putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
                 // Several guesses instead of one: the app picks the one that makes sense.
                 putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5)
                 if (biasing.isNotEmpty() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -101,16 +125,29 @@ class SystemSpeechSession(
     }
 
     override fun stop() {
+        stopped = true
+        main.removeCallbacksAndMessages(null)
         recognizer?.stopListening()
     }
 
     override fun release() {
+        stopped = true
+        main.removeCallbacksAndMessages(null)
         recognizer?.destroy()
         recognizer = null
     }
 }
 
 private const val LONG_PAUSE_MS = 5000L
+private const val RETRY_WINDOW_MS = 2500L
+private const val RETRY_DELAY_MS = 450L
+
+/** Errors worth one plain retry when they come before any words were heard. */
+private val RETRYABLE = setOf(
+    SpeechRecognizer.ERROR_AUDIO, SpeechRecognizer.ERROR_CLIENT, SpeechRecognizer.ERROR_SERVER,
+    SpeechRecognizer.ERROR_RECOGNIZER_BUSY, 11 /* SERVER_DISCONNECTED */, 12 /* LANGUAGE_NOT_SUPPORTED */,
+    13 /* LANGUAGE_UNAVAILABLE */, 14 /* CANNOT_CHECK_SUPPORT */,
+)
 private const val MAX_BIASING = 100
 
 /** Google's recogniser puts the still-changing tail of a partial result here. */
