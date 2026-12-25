@@ -126,6 +126,10 @@ class VoiceRunActivity : ComponentActivity() {
     private var session: SpeechSession? = null
     private var level by mutableFloatStateOf(0f)
     private var heardText by mutableStateOf("")
+    /** Opened by the wake word, and whether the user then said something (see WakeWordService.learnFromWake). */
+    private var fromWake = false
+    private var userSpoke = false
+    private var duplicate = false
     /** The tail of [heardText] the recogniser may still revise, drawn dimmer. */
     private var unstableText by mutableStateOf("")
     private var isListening by mutableStateOf(false)
@@ -161,7 +165,7 @@ class VoiceRunActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         // One listening screen at a time: a second launch (a late start plus the tapped
         // notification) would stack another screen on top of it.
-        val duplicate = openCount > 0
+        duplicate = openCount > 0
         // The wake-word listener hands the mic over while the assistant is open.
         openCount++
         if (duplicate) {
@@ -180,6 +184,7 @@ class VoiceRunActivity : ComponentActivity() {
         // or from the lock-screen icons: show over the lock screen like Siri does. Anything
         // that must not run while locked is still queued for unlock by QuickRunExecutor.
         val source = intent?.getStringExtra(EXTRA_SOURCE)
+        fromWake = source == com.shortcutalter.app.wake.WakeWordService.SOURCE
         val overLock = intent?.action == Intent.ACTION_ASSIST || intent?.action == Intent.ACTION_VOICE_COMMAND ||
             intent?.getBooleanExtra(EXTRA_OVER_LOCK, false) == true || source != null
         if (overLock && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
@@ -265,6 +270,7 @@ class VoiceRunActivity : ComponentActivity() {
                 // match, speak the outcome" phase that follows.
                 session?.stop()
                 heardText = alternatives.first()
+                if (alternatives.any { it.isNotBlank() }) userSpoke = true
                 unstableText = ""
                 resolveAndFinish(alternatives, confidences)
             }
@@ -530,6 +536,7 @@ class VoiceRunActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        if (fromWake && !duplicate) com.shortcutalter.app.wake.WakeWordService.learnFromWake(this, userSpoke)
         openCount = (openCount - 1).coerceAtLeast(0)
         if (openCount == 0) com.shortcutalter.app.wake.WakeWordService.resume()
         session?.release()

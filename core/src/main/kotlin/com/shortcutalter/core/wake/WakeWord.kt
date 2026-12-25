@@ -25,9 +25,31 @@ class WakeWordModel(
      * test; most names sit well below it.
      */
     val selfCohort: Float = 0.85f,
+    /**
+     * Learned on the phone: times the name was heard and the user then spoke to the assistant
+     * (a real call, kept as extra examples so it keeps up with how the user really says it,
+     * across rooms and moods). Newest last, at most [MAX_LEARNED].
+     */
+    val learned: List<Array<FloatArray>> = emptyList(),
+    /**
+     * Learned on the phone: sounds that woke it by mistake (the user said nothing after). A
+     * sound closer to one of these than to the name is refused. Newest last, at most [MAX_NEGATIVES].
+     */
+    val negatives: List<Array<FloatArray>> = emptyList(),
 ) {
+    /** The user's own takes plus the calls learned since. */
+    private val positives: List<Array<FloatArray>> = templates + learned
+
     /** The recordings played backwards: same sounds, wrong order. A cheap "impostor". */
     private val reversed: List<Array<FloatArray>> = templates.map { it.reversedArray() }
+
+    /** A copy that also knows [features] as a real call of the name. */
+    fun withConfirmed(features: Array<FloatArray>): WakeWordModel =
+        WakeWordModel(templates, spread, selfCohort, (learned + listOf(features)).takeLast(MAX_LEARNED), negatives)
+
+    /** A copy that knows [features] as a sound that is not the name. */
+    fun withRejected(features: Array<FloatArray>): WakeWordModel =
+        WakeWordModel(templates, spread, selfCohort, learned, (negatives + listOf(features)).takeLast(MAX_NEGATIVES))
 
     /** How far [features] is from the wake word, relative to [spread] (≈1 = like the recordings). */
     fun score(features: Array<FloatArray>): Float = check(features).score
@@ -39,13 +61,31 @@ class WakeWordModel(
      * right order, is much closer to the recordings (well below 1). This is what stops
      * random sounds from waking it.
      */
-    data class Check(val score: Float, val cohort: Float)
+    data class Check(
+        val score: Float,
+        val cohort: Float,
+        /** Distance to the name over distance to the nearest known mistake (0 when none are known). */
+        val mistake: Float = 0f,
+        /** Distance to the name over distance to everyday speech heard around it (0 while too little is known). */
+        val background: Float = 0f,
+    )
 
-    fun check(features: Array<FloatArray>): Check {
+    /** [heardAround]: everyday sounds the detector heard recently that were not the name. */
+    fun check(features: Array<FloatArray>, heardAround: List<Array<FloatArray>> = emptyList()): Check {
         if (features.isEmpty() || templates.isEmpty() || spread <= 0f) return Check(Float.MAX_VALUE, Float.MAX_VALUE)
-        val best = closest(templates.map { Dtw.openEnd(features, it) })
+        val best = closest(positives.map { Dtw.openEnd(features, it) })
         val impostor = closest(reversed.map { Dtw.openEnd(features, it) })
-        return Check(best / spread, if (impostor <= 0f) Float.MAX_VALUE else best / impostor)
+        fun ratioTo(others: List<Array<FloatArray>>, min: Int): Float {
+            if (others.size < min) return 0f
+            val near = others.minOf { Dtw.full(features, it) }
+            return if (near <= 0f) Float.MAX_VALUE else best / near
+        }
+        return Check(
+            score = best / spread,
+            cohort = if (impostor <= 0f) Float.MAX_VALUE else best / impostor,
+            mistake = ratioTo(negatives, 1),
+            background = ratioTo(heardAround, MIN_BACKGROUND),
+        )
     }
 
     /** Average of the two closest: steadier than the single best. */
@@ -60,7 +100,11 @@ class WakeWordModel(
     fun accepts(c: Check, sensitivity: Float): Boolean {
         val sens = sensitivity.coerceIn(0f, 1f)
         val cohortMax = min(selfCohort + 0.3f + 0.15f * sens, 0.9f)
-        return c.score <= thresholdFor(sens) && c.cohort <= cohortMax
+        return c.score <= thresholdFor(sens) && c.cohort <= cohortMax &&
+            // Closer to the name than to anything that woke it by mistake…
+            c.mistake <= MISTAKE_MAX &&
+            // …and clearly closer to the name than to the everyday talk around it.
+            c.background <= BACKGROUND_MAX + 0.15f * sens
     }
 
     val maxFrames: Int get() = templates.maxOf { it.size }
@@ -69,21 +113,32 @@ class WakeWordModel(
     fun toBytes(): ByteArray {
         val bytes = ByteArrayOutputStream()
         DataOutputStream(bytes).use { out ->
+            fun write(list: List<Array<FloatArray>>) {
+                out.writeInt(list.size)
+                for (t in list) {
+                    out.writeInt(t.size)
+                    out.writeInt(t.firstOrNull()?.size ?: 0)
+                    for (f in t) for (v in f) out.writeFloat(v)
+                }
+            }
             out.writeInt(VERSION)
             out.writeFloat(spread)
             out.writeFloat(selfCohort)
-            out.writeInt(templates.size)
-            for (t in templates) {
-                out.writeInt(t.size)
-                out.writeInt(t.firstOrNull()?.size ?: 0)
-                for (f in t) for (v in f) out.writeFloat(v)
-            }
+            write(templates)
+            write(learned)
+            write(negatives)
         }
         return bytes.toByteArray()
     }
 
     companion object {
-        private const val VERSION = 2
+        private const val VERSION = 3
+        const val MAX_LEARNED = 6
+        const val MAX_NEGATIVES = 12
+        /** Background talk needed before it is used to judge. */
+        const val MIN_BACKGROUND = 6
+        private const val MISTAKE_MAX = 0.92f
+        private const val BACKGROUND_MAX = 0.72f
 
         /** Accepting score for a 0..1 sensitivity (0.5 default): higher wakes more easily. */
         fun thresholdFor(sensitivity: Float): Float = 1.9f + 1.2f * sensitivity.coerceIn(0f, 1f)
@@ -91,16 +146,19 @@ class WakeWordModel(
         fun fromBytes(bytes: ByteArray): WakeWordModel? = runCatching {
             DataInputStream(ByteArrayInputStream(bytes)).use { input ->
                 val version = input.readInt()
-                require(version == 1 || version == VERSION)
+                require(version in 1..VERSION)
                 val spread = input.readFloat()
                 val selfCohort = if (version >= 2) input.readFloat() else 0.85f
-                val n = input.readInt()
-                val templates = List(n) {
+                fun read(): List<Array<FloatArray>> = List(input.readInt()) {
                     val frames = input.readInt()
                     val dim = input.readInt()
                     Array(frames) { FloatArray(dim) { input.readFloat() } }
                 }
-                WakeWordModel(templates, spread, selfCohort)
+                val templates = read()
+                // Older files (the user's saved voice) keep working; they just start learning now.
+                val learned = if (version >= 3) read() else emptyList()
+                val negatives = if (version >= 3) read() else emptyList()
+                WakeWordModel(templates, spread, selfCohort, learned, negatives)
             }
         }.getOrNull()
 
@@ -205,10 +263,24 @@ object Dtw {
  * hold the wake word.
  */
 class WakeWordDetector(
-    private val model: WakeWordModel,
-    private val sensitivity: Float = 0.5f,
+    model: WakeWordModel,
+    val sensitivity: Float = 0.5f,
     private val mfcc: Mfcc = Mfcc(),
 ) {
+    /** Swapped in when the model learns something (see [WakeWordModel.withConfirmed]). */
+    @Volatile var model: WakeWordModel = model
+
+    /**
+     * Everyday talk heard lately that clearly was not the name: the yardstick that keeps
+     * ordinary conversation from waking it. Kept in memory, refilled within minutes of talk.
+     */
+    private val heardAround = ArrayDeque<Array<FloatArray>>()
+    private var aroundTick = 0
+
+    /** The sound of the last wake, so the app can learn from what the user did next. */
+    var lastHeard: Array<FloatArray>? = null
+        private set
+
     private val hop = Mfcc.hopSamples()
     private val pending = ShortArray(hop)
     private var pendingCount = 0
@@ -295,10 +367,19 @@ class WakeWordDetector(
         val feats = trimSilence(mfcc.features(pcm))
         // A knock, a click or a cough is far shorter than the name; a long burst is not the name alone.
         if (whole && feats.size !in (model.minFrames * 0.6).toInt()..(model.maxFrames * 1.8).toInt()) return false
-        val c = model.check(feats)
+        val m = model
+        val c = m.check(feats, heardAround.toList())
         lastScore = c.score
         lastCohort = c.cohort
-        return model.accepts(c, sensitivity)
+        val accepted = m.accepts(c, sensitivity)
+        if (accepted) {
+            lastHeard = feats
+        } else if (whole && c.score > WakeWordModel.thresholdFor(sensitivity) * FAR_FROM_NAME && aroundTick++ % 2 == 0) {
+            // Clearly not the name (a near miss could be the name said oddly, so it is left out).
+            heardAround.addLast(feats)
+            if (heardAround.size > MAX_AROUND) heardAround.removeFirst()
+        }
+        return accepted
     }
 
     /** Last checked burst's cohort ratio (see [WakeWordModel.Check]). */
@@ -313,6 +394,8 @@ class WakeWordDetector(
         private const val END_FRAMES = 30
         private const val PRE_ROLL_FRAMES = 15
         private const val MAX_BURST_FRAMES = 600
+        private const val MAX_AROUND = 20
+        private const val FAR_FROM_NAME = 1.3f
 
         fun levelDb(f: ShortArray): Float {
             var s = 0.0

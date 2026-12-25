@@ -26,6 +26,7 @@ import com.shortcutalter.app.R
 import com.shortcutalter.app.widget.VoiceRunActivity
 import com.shortcutalter.core.wake.Mfcc
 import com.shortcutalter.core.wake.WakeWordDetector
+import com.shortcutalter.core.wake.WakeWordModel
 
 /**
  * Listens for the assistant's name ("ريان"), Hey-Siri style, and opens the voice assistant.
@@ -43,6 +44,7 @@ class WakeWordService : Service() {
     @Volatile private var paused = false
     /** True while this service holds the microphone. */
     @Volatile private var micOpen = false
+    @Volatile private var detector: WakeWordDetector? = null
     /** Set to drop the current recording and open the mic again (see [ensureRunning]). */
     @Volatile private var reopenMic = false
     private var thread: Thread? = null
@@ -95,6 +97,7 @@ class WakeWordService : Service() {
             val store = WakeWordStore(this)
             val model = store.model() ?: return@Thread
             val detector = WakeWordDetector(model, store.sensitivity)
+            this.detector = detector
             val rate = Mfcc.SAMPLE_RATE
             val minBuf = AudioRecord.getMinBufferSize(rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
             val buf = ShortArray(1024)
@@ -237,6 +240,8 @@ class WakeWordService : Service() {
         private const val HEARD_CHANNEL = "wake_word_heard"
         private const val NOTIFICATION_ID = 4931
         const val HEARD_ID = 4932
+        /** Under this share of the threshold a wake is a clear match of the name. */
+        private const val STRONG_MATCH = 0.7f
         private const val ACTION_STOP = "com.shortcutalter.app.wake.STOP"
 
         @Volatile private var instance: WakeWordService? = null
@@ -265,6 +270,29 @@ class WakeWordService : Service() {
                 return
             }
             runCatching { start(context) }
+        }
+
+        /**
+         * What the user did after the last wake teaches the detector (Siri-like, on the phone
+         * only): they spoke to the assistant, so it was a real call, kept as one more example;
+         * they said nothing, so it was probably a sound that woke it by mistake, kept as one to
+         * refuse. A wake that matched the name strongly is never taken as a mistake, so one
+         * silent real call can't teach it to ignore the name.
+         */
+        fun learnFromWake(context: Context, userSpoke: Boolean) {
+            val s = instance ?: return
+            val d = s.detector ?: return
+            val heard = d.lastHeard ?: return
+            val strong = d.lastScore <= WakeWordModel.thresholdFor(d.sensitivity) * STRONG_MATCH
+            if (!userSpoke && strong) return
+            val app = context.applicationContext
+            Thread {
+                val store = WakeWordStore(app)
+                val current = store.model() ?: return@Thread
+                val next = if (userSpoke) current.withConfirmed(heard) else current.withRejected(heard)
+                store.save(next)
+                d.model = next
+            }.start()
         }
 
         fun stop(context: Context) {

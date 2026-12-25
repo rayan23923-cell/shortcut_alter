@@ -191,6 +191,13 @@ The assistant answers to its name, Hey-Siri style, fully on the phone:
   sound with the recordings and with the same recordings reversed: noise is equally close to
   both, the real name is much closer forwards. The **length** gate rejects knocks and long sounds.
   Enrollment refuses a take that is noise.
+* Two more gates learn on the phone. **Background**: the detector keeps the last ~20 bursts of
+  everyday talk that were clearly not the name, and a burst must be much closer to the name
+  than to that talk (`BACKGROUND_MAX`), which stops ordinary conversation from waking it.
+  **Mistakes**: after each wake, `VoiceRunActivity` tells `WakeWordService.learnFromWake`
+  whether the user then spoke. If they did, the sound is kept as one more example of the name
+  (`learned`, max 6). If they stayed silent, it is kept as a sound to refuse (`negatives`,
+  max 12), unless it matched the name strongly. Model file v3; v1/v2 files still load.
 * Limits: personal (one speaker), DTW (not a neural model). Tune the score scale in
   `WakeWordModel.thresholdFor` and keep `WakeWordTest` passing.
 

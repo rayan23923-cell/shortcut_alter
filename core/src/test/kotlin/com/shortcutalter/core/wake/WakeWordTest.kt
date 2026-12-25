@@ -136,4 +136,51 @@ class WakeWordTest {
         val back = WakeWordModel.fromBytes(m.toBytes())!!
         assertTrue(back.templates.size == m.templates.size && back.spread == m.spread)
     }
+
+    /** A random everyday word: its own formant path. */
+    private fun chatter(seed: Int): ShortArray {
+        val r = Random(seed)
+        val path = List(4 + r.nextInt(3)) { (280.0 + r.nextDouble() * 500) to (800.0 + r.nextDouble() * 1600) }
+        return word(path, 0.4 + r.nextDouble() * 0.5, 105.0 + r.nextDouble() * 40, 0.03, seed)
+    }
+
+    private fun feedAll(d: WakeWordDetector, pcm: ShortArray): Boolean {
+        var hit = false
+        pcm.toList().chunked(1024).forEach { if (d.feed(it.toShortArray())) hit = true }
+        return hit
+    }
+
+    @Test
+    fun `after hearing everyday talk it still answers to the name`() {
+        val d = WakeWordDetector(enrolled(), 0.5f)
+        var wokeOnTalk = 0
+        for (k in 0 until 30) if (feedAll(d, silence(0.5, 100 + k) + chatter(200 + k) + silence(0.5, 300 + k))) wokeOnTalk++
+        println("woke on talk: $wokeOnTalk of 30")
+        assertTrue(wokeOnTalk <= 1, "woke on $wokeOnTalk ordinary words")
+        assertTrue(feedAll(d, silence(1.0, 400) + word(rayan, 0.6, 126.0, 0.03, 401) + silence(0.8, 402)), "name after talk")
+        assertTrue(feedAll(d, silence(1.0, 403) + word(rayan, 0.52, 119.0, 0.04, 404) + silence(0.8, 405)), "name again")
+    }
+
+    @Test
+    fun `a sound that woke it by mistake is refused next time, the name is not`() {
+        val mfcc = Mfcc()
+        // A word close to the name: at the highest sensitivity it can slip through.
+        val near = listOf(450.0 to 1300.0, 300.0 to 2300.0, 330.0 to 2100.0, 700.0 to 1150.0, 420.0 to 1700.0)
+        val nearPcm = word(near, 0.58, 122.0, 0.03, 60)
+        val base = enrolled()
+        val nearFeats = WakeWordDetector.trimSilence(mfcc.features(WakeWordDetector.trimRecording(silence(0.3, 61) + nearPcm + silence(0.3, 62))!!))
+        val learned = base.withRejected(nearFeats)
+        assertFalse(learned.matches(WakeWordDetector.trimSilence(mfcc.features(word(near, 0.6, 124.0, 0.03, 63))), 1f), "the mistake again")
+        assertTrue(learned.matches(WakeWordDetector.trimSilence(mfcc.features(word(rayan, 0.6, 127.0, 0.03, 64))), 0.5f), "the name")
+    }
+
+    @Test
+    fun `what it learned survives saving, and a confirmed call helps`() {
+        val mfcc = Mfcc()
+        val call = WakeWordDetector.trimSilence(mfcc.features(word(rayan, 0.75, 140.0, 0.05, 70)))
+        val m = enrolled().withConfirmed(call).withRejected(WakeWordDetector.trimSilence(mfcc.features(word(other, 0.6, 120.0, 0.03, 71))))
+        val back = WakeWordModel.fromBytes(m.toBytes())!!
+        assertTrue(back.learned.size == 1 && back.negatives.size == 1 && back.templates.size == 3)
+        assertTrue(back.score(call) < enrolled().score(call), "a learned call is closer")
+    }
 }
