@@ -115,20 +115,34 @@ class FloatingButtonService : Service() {
     private val screenWidth get() = resources.displayMetrics.widthPixels
     private val screenHeight get() = resources.displayMetrics.heightPixels
 
-    /** The orb: a soft gradient halo around a dark glass core with the mic glyph. */
+    /**
+     * The orb, macOS-inspired and matching the listening screen's: an Aqua-style glass bead
+     * (glossy crescent, frosted edge, hairline rim) over a Big Sur aurora. Red while a voice
+     * note records.
+     */
     private fun orbBackground(recording: Boolean): LayerDrawable {
-        val halo = GradientDrawable(
-            GradientDrawable.Orientation.TL_BR,
-            if (recording) intArrayOf(0xFFE5484D.toInt(), 0xFFFF8A65.toInt()) else HALO,
-        ).apply { shape = GradientDrawable.OVAL }
-        val core = GradientDrawable().apply {
+        val size = dp(ORB_DP)
+        val aurora = GradientDrawable().apply {
             shape = GradientDrawable.OVAL
-            setColor(0xF2121418.toInt())
-            setStroke(dp(1), 0x33FFFFFF)
+            gradientType = GradientDrawable.SWEEP_GRADIENT
+            colors = if (recording) intArrayOf(0xFFFF453A.toInt(), 0xFFFF9F0A.toInt(), 0xFFFF375F.toInt(), 0xFFFF453A.toInt()) else AURORA
         }
-        return LayerDrawable(arrayOf(halo, core)).apply {
-            val inset = dp(3)
-            setLayerInset(1, inset, inset, inset, inset)
+        val frost = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            gradientType = GradientDrawable.RADIAL_GRADIENT
+            gradientRadius = size / 2f
+            colors = intArrayOf(0x00000000, 0x00000000, 0x8C0A0A1A.toInt())
+        }
+        val gloss = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(0xA0FFFFFF.toInt(), 0x00FFFFFF)).apply {
+            shape = GradientDrawable.OVAL
+        }
+        val rim = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(Color.TRANSPARENT)
+            setStroke(dp(1), 0x59FFFFFF)
+        }
+        return LayerDrawable(arrayOf(aurora, frost, gloss, rim)).apply {
+            setLayerInset(2, size * 16 / 100, size * 4 / 100, size * 16 / 100, size * 50 / 100)
         }
     }
 
@@ -524,7 +538,7 @@ class FloatingButtonService : Service() {
         const val ACTIVE_ALPHA = 0.96f
         const val TUCKED_ALPHA = 0.5f
 
-        /** Wamid's signature halo (violet → blue → teal). */
-        val HALO = intArrayOf(0xFF8B7CF6.toInt(), 0xFF4F8FEF.toInt(), 0xFF3FC6A8.toInt())
+        /** Big Sur aurora: violet, pink, amber, cyan, blue (and back to violet). */
+        val AURORA = intArrayOf(0xFF7B61FF.toInt(), 0xFFFF5FA2.toInt(), 0xFFFFA94D.toInt(), 0xFF3EC6FF.toInt(), 0xFF4F7BFF.toInt(), 0xFF7B61FF.toInt())
     }
 }

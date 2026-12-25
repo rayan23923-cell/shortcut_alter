@@ -1,8 +1,8 @@
 package com.shortcutalter.app.trigger
 
-import android.app.KeyguardManager
 import android.content.Context
 import com.shortcutalter.app.ShortcutAlterApp
+import com.shortcutalter.app.brain.LockScreenPolicy
 import com.shortcutalter.app.widget.HeadlessUserInteraction
 import com.shortcutalter.app.widget.QuickRunNotification
 import com.shortcutalter.core.engine.Value
@@ -21,8 +21,8 @@ import com.shortcutalter.core.model.Shortcut
  * caller needed the exact same behavior.
  */
 internal suspend fun runEphemeralShortcut(context: Context, name: String, actions: List<ActionStep>) {
-    val keyguard = context.getSystemService(KeyguardManager::class.java)
-    if (keyguard?.isKeyguardLocked == true) {
+    // Harmless switches (flashlight, volume, a timer...) run on the lock screen too.
+    if (LockScreenPolicy.isLocked(context) && !LockScreenPolicy.stepsAllowed(actions)) {
         QuickRunNotification.post(context, "Unlock your phone first to run this")
         return
     }

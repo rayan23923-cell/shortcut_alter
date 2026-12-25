@@ -1,0 +1,11 @@
+Wake word: app/src/main/assets/wake/melspectrogram.tflite and embedding_model.tflite
+
+The embedding network is Google's "speech_embedding" model (https://tfhub.dev/google/speech_embedding/1,
+paper https://arxiv.org/abs/2002.01322), released by Google under the Apache License 2.0.
+The TFLite files are the conversion published by the openWakeWord project
+(https://github.com/dscripka/openWakeWord, release v0.5.1, code under Apache License 2.0),
+which re-implements that model and its mel-spectrogram front end. openWakeWord's own
+pre-trained wake-word classifiers (CC BY-NC-SA) are NOT used: Wamid learns the name on the phone
+from the user's own recordings.
+
+Apache License 2.0: https://www.apache.org/licenses/LICENSE-2.0

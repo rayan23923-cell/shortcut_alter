@@ -70,6 +70,7 @@ import com.shortcutalter.core.wake.WakeWordDetector
 import com.shortcutalter.core.wake.WakeWordModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -105,17 +106,27 @@ class WakeWordSetupActivity : ComponentActivity() {
 
     override fun onPause() {
         super.onPause()
+        // Never keep the mic after leaving this screen (the "try it" loop included).
+        testJob?.cancel()
+        testJob = null
         WakeWordService.resume()
     }
+
+    private var testJob: Job? = null
 
     /** Records one utterance: stops 0.6 s after speech ends, or after 3 s. Null if nothing was said. */
     @SuppressLint("MissingPermission")
     private suspend fun recordOnce(): ShortArray? = withContext(Dispatchers.IO) {
+        WakeWordService.pauseAndWait()
+        testJob?.cancelAndJoin()
+        // A short tone says "now": speaking starts after it, so the first moments measure the room.
+        runCatching { android.media.ToneGenerator(android.media.AudioManager.STREAM_MUSIC, 50).startTone(android.media.ToneGenerator.TONE_PROP_BEEP, 90) }
+        kotlinx.coroutines.delay(220)
         val rate = Mfcc.SAMPLE_RATE
         val min = AudioRecord.getMinBufferSize(rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
         val rec = AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, maxOf(min, 4096))
         if (rec.state != AudioRecord.STATE_INITIALIZED) return@withContext null.also { rec.release() }
-        val all = ShortArray(rate * 3)
+        val all = ShortArray(rate * 4)
         var total = 0
         val hop = Mfcc.hopSamples()
         val buf = ShortArray(hop)
@@ -131,8 +142,8 @@ class WakeWordSetupActivity : ComponentActivity() {
                 total += n
                 val db = WakeWordDetector.levelDb(buf)
                 level = ((db - 30f) / 50f).coerceIn(0f, 1f)
-                if (total < hop * 15) floor = minOf(floor, db) // first 150 ms: the room
-                if (db > floor + 12f) {
+                if (total < hop * 12) floor = minOf(floor, db) // first 120 ms: the room
+                if (total >= hop * 12 && db > floor + 9f) {
                     spoke = true
                     quiet = 0
                 } else if (spoke && ++quiet > 60) {
@@ -144,16 +155,18 @@ class WakeWordSetupActivity : ComponentActivity() {
             rec.release()
             level = 0f
         }
-        WakeWordDetector.trimRecording(all.copyOf(total))
+        if (!spoke) null else WakeWordDetector.trimRecording(all.copyOf(total))
     }
 
     @SuppressLint("MissingPermission")
     private fun testLoop(model: WakeWordModel, sensitivity: Float, onHeard: (Float) -> Unit): Job = lifecycleScope.launch(Dispatchers.IO) {
+        WakeWordService.pauseAndWait()
         val rate = Mfcc.SAMPLE_RATE
         val min = AudioRecord.getMinBufferSize(rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
         val rec = AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, maxOf(min, 4096))
         if (rec.state != AudioRecord.STATE_INITIALIZED) return@launch rec.release()
-        val detector = WakeWordDetector(model, sensitivity)
+        val embedder = TfliteSpeechEmbedder.create(this@WakeWordSetupActivity)
+        val detector = WakeWordDetector(model, sensitivity, names = store.names(), embedder = embedder)
         val buf = ShortArray(1024)
         rec.startRecording()
         try {
@@ -166,6 +179,7 @@ class WakeWordSetupActivity : ComponentActivity() {
         } finally {
             runCatching { rec.stop() }
             rec.release()
+            embedder?.close()
             level = 0f
         }
     }
@@ -207,7 +221,16 @@ class WakeWordSetupActivity : ComponentActivity() {
                 if (takes.size >= TAKES) {
                     when (val e = withContext(Dispatchers.Default) { WakeWordModel.enroll(takes.toList()) }) {
                         is WakeWordModel.Companion.Enrollment.Ready -> {
+                            // The neural matcher learns from the same takes; it can still send one back.
+                            val neural = withContext(Dispatchers.Default) { enrollNames(this@WakeWordSetupActivity, takes.toList()) }
+                            if (neural is com.shortcutalter.core.wake.NameEmbeddings.Companion.Enrollment.Redo) {
+                                takes.removeAt(neural.index)
+                                message = redoFmt.format(neural.index + 1)
+                                return@launch
+                            }
                             store.save(e.model)
+                            (neural as? com.shortcutalter.core.wake.NameEmbeddings.Companion.Enrollment.Ready)?.let { store.saveNames(it.model) }
+                            store.saveTakes(takes.toList())
                             store.assistantName = name
                             hasModel = true
                             takes.clear()
@@ -271,7 +294,7 @@ class WakeWordSetupActivity : ComponentActivity() {
                 }
                 Spacer(Modifier.height(12.dp))
                 Text(
-                    message ?: if (hasModel) stringResource(R.string.wake_retrain, name) else stringResource(R.string.wake_take, takes.size + 1, TAKES, name),
+                    message ?: if (hasModel && !store.hasNames) stringResource(R.string.wake_upgrade, name) else if (hasModel) stringResource(R.string.wake_retrain, name) else stringResource(R.string.wake_take, takes.size + 1, TAKES, name),
                     textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.bodyLarge,
                 )
@@ -290,6 +313,7 @@ class WakeWordSetupActivity : ComponentActivity() {
                             } else {
                                 val m = store.model() ?: return@SettingsRow
                                 testing = testLoop(m, sensitivity) { heardCount++ }
+                                testJob = testing
                             }
                         },
                     )

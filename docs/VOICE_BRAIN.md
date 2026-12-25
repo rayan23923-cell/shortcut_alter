@@ -151,6 +151,18 @@ request. `VoiceRunActivity.converse` drives it:
   and add a case to `ConversationTest`. Both behaviours can be turned off in Settings >
   Assistant > Conversation (`ConversationSettings`).
 
+## Locked phone
+
+`brain/LockScreenPolicy` decides, in one place, what runs while the phone is locked, like Siri:
+harmless switches (flashlight, volume, brightness, ringer, timer, alarm, do-not-disturb, media
+keys, a spoken answer) run straight from the lock screen. Anything that opens an app, shows
+private content or reaches someone (calls, messages, contacts, gallery, settings, app search)
+makes `Actuator` show the system unlock prompt over the listening screen
+(`requestDismissKeyguard`) and carry on by itself once unlocked. A saved shortcut runs locked
+only if every step is in `SAFE_STEPS`. To allow a new action on the lock screen, add its step
+type to `SAFE_STEPS` (or its intent id to `SAFE_INTENTS`), and only if it reveals nothing and
+contacts no one. `LockScreenPolicyTest` holds the examples.
+
 ## Learning on the phone
 
 * A shortcut that ran from the user's exact words is learned (`QuickRunStore.learn`). A loose
@@ -172,10 +184,31 @@ The assistant answers to its name, Hey-Siri style, fully on the phone:
   forget), `WakeWordStore` (settings, assistant name, model file), and `WakeWordService` (a
   microphone foreground service with a visible notification). It pauses while any
   `VoiceRunActivity` is open, because Google's recogniser needs the mic.
-* No audio leaves the phone or is stored. Only the MFCC fingerprints of the enrollment are
-  kept. Opening the assistant from the background needs "display over other apps". Without
+* No audio leaves the phone. The enrollment takes are kept on the phone only. Opening the assistant from the background needs "display over other apps". Without
   it, a heads-up notification is shown instead.
-* Limits: personal (one speaker), DTW (not a neural model). Tune the score scale in
+* False wakes are stopped by two gates besides the distance. The **cohort** gate compares the
+  sound with the recordings and with the same recordings reversed: noise is equally close to
+  both, the real name is much closer forwards. The **length** gate rejects knocks and long sounds.
+  Enrollment refuses a take that is noise.
+* Two more gates learn on the phone. **Background**: the detector keeps the last ~20 bursts of
+  everyday talk that were clearly not the name, and a burst must be much closer to the name
+  than to that talk (`BACKGROUND_MAX`), which stops ordinary conversation from waking it.
+  **Mistakes**: after each wake, `VoiceRunActivity` tells `WakeWordService.learnFromWake`
+  whether the user then spoke. If they did, the sound is kept as one more example of the name
+  (`learned`, max 6). If they stayed silent, it is kept as a sound to refuse (`negatives`,
+  max 12), unless it matched the name strongly. Model file v3; v1/v2 files still load.
+* **Neural ear (main matcher).** `core/wake/NameEmbeddings` compares speech embeddings from
+  Google's pre-trained `speech_embedding` network (Apache-2.0, TFLite via LiteRT in
+  `app/wake/TfliteSpeechEmbedder`, files in `assets/wake`, notice in docs/licenses). Each 80 ms
+  gives a 96-value vector of the last 775 ms of sound; the windows that end on the name are
+  compared, after taking away the average of everyday sound (`mean`, refined as it listens),
+  by cosine similarity with the user's takes. Measured on recorded speech
+  (`NameEmbeddingsTest`, fixture from `tools/wake/`): own name about 0.94, other words about
+  0.1, closest look-alikes about 0.55, threshold 0.76 at the default sensitivity. It learns
+  from wakes the same way (`learned`, `negatives`). The takes' audio is kept on the phone
+  (`WakeWordStore.saveTakes`), so a better matcher later never needs a new recording. If the
+  network can't load, the MFCC/DTW matcher below is used.
+* Limits of the MFCC matcher: personal (one speaker), DTW (not a neural model). Tune the score scale in
   `WakeWordModel.thresholdFor` and keep `WakeWordTest` passing.
 
 ## Speech input

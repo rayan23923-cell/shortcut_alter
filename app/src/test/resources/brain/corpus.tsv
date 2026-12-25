@@ -114,3 +114,16 @@
 دز واتساب	intent:WHATSAPP_MESSAGE
 دز تليغرام	intent:TELEGRAM_MESSAGE
 شغل اغنية فيروز	intent:PLAY_MEDIA_SEARCH|search:YOUTUBE|search:SPOTIFY|search:ANGHAMI
+
+# Stop / off words (the whole family, owner report 2026-12-25)
+ايقاف الفلاش	intent:SET_FLASHLIGHT_OFF	"ايقاف" is off, not on
+إيقاف الفلاش	intent:SET_FLASHLIGHT_OFF
+اطفاء الفلاش	intent:SET_FLASHLIGHT_OFF
+وقف الفلاش	intent:SET_FLASHLIGHT_OFF
+سكر الفلاش	intent:SET_FLASHLIGHT_OFF
+اطفي الكشاف	intent:SET_FLASHLIGHT_OFF
+تشغيل الفلاش	shortcut:تشغيل الفلاش|intent:SET_FLASHLIGHT_ON
+ايقاف البلوتوث	intent:OPEN_BLUETOOTH_SETTINGS|intent:REQUEST_BLUETOOTH_ENABLE
+ايقاف الاغنية	intent:PAUSE_MEDIA
+ايقاف عدم الازعاج	intent:DISABLE_DND
+تفعيل عدم الازعاج	intent:SET_DND

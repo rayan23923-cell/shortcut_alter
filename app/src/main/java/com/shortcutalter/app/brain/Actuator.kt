@@ -1,7 +1,8 @@
 package com.shortcutalter.app.brain
 
-import android.app.KeyguardManager
+import android.app.Activity
 import android.content.Context
+import com.shortcutalter.app.R
 import com.shortcutalter.app.ShortcutAlterApp
 import com.shortcutalter.app.nlu.ContextualSearchCommand
 import com.shortcutalter.app.nlu.IraqiIntentCommand
@@ -26,6 +27,14 @@ object Actuator {
     }
 
     suspend fun runProposal(context: Context, utterance: String, p: Proposal): QuickRunOutcome {
+        // Locked phone: harmless switches run as they are; the rest asks for the unlock
+        // first, on screen, and goes on once it's given (see LockScreenPolicy).
+        if (LockScreenPolicy.isLocked(context) && !LockScreenPolicy.allowedLocked(p) { savedSteps(context, it) }) {
+            val activity = context as? Activity
+            if (activity != null && !LockScreenPolicy.requestUnlock(activity)) {
+                return QuickRunOutcome.Blocked(context.getString(R.string.voice_unlock_needed))
+            }
+        }
         return when (val t = p.target) {
             is Target.Shortcut -> runShortcut(context, utterance, t.id, learn = p.source != Source.SHORTCUT_LOOSE)
             is Target.Intent -> {
@@ -51,8 +60,7 @@ object Actuator {
         val container = (context.applicationContext as ShortcutAlterApp).container
         val shortcut = container.repository.shortcuts.value.firstOrNull { it.id == id } ?: return QuickRunOutcome.NoMatch
         if (learn) QuickRunStore(context).learn(QuickRunStore.phraseKey(utterance), shortcut.id)
-        val keyguard = context.getSystemService(KeyguardManager::class.java)
-        if (keyguard?.isKeyguardLocked == true) {
+        if (LockScreenPolicy.isLocked(context) && !LockScreenPolicy.stepsAllowed(shortcut.actions)) {
             QuickRunStore(context).setPending(shortcut.id)
             return QuickRunOutcome.QueuedForUnlock(shortcut)
         }
@@ -60,4 +68,7 @@ object Actuator {
         container.runner.run(shortcut, HeadlessUserInteraction(context), Value.Empty)
         return QuickRunOutcome.Ran(shortcut)
     }
+
+    private fun savedSteps(context: Context, id: String) =
+        (context.applicationContext as ShortcutAlterApp).container.repository.shortcuts.value.firstOrNull { it.id == id }?.actions
 }

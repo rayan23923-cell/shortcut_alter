@@ -138,6 +138,8 @@ dependencies {
     implementation(libs.camerax.mlkit)
     implementation(libs.mlkit.text.recognition)
     implementation(libs.mlkit.translate)
+    // The wake word's neural ear: Google's speech_embedding run on the phone (app/wake/TfliteSpeechEmbedder).
+    implementation(libs.litert)
     implementation(libs.mlkit.language.id)
     // Google on-device speech (Gemini Nano devices): offline Arabic fallback.
     implementation("com.google.mlkit:genai-speech-recognition:1.0.0-beta1")

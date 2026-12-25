@@ -87,8 +87,10 @@ object ArabicFold {
      * never share a group, so a synonym can't flip what a command does.
      */
     private val conceptGroups: Map<String, List<String>> = mapOf(
-        "ON" to listOf("شغل", "افتح", "فتح", "ولع", "شعل", "فعل", "تشغيل", "start", "open", "on", "enable"),
-        "OFF" to listOf("طفي", "اطفي", "سكر", "بند", "اغلق", "سد", "عطل", "اطفا", "طفا", "اقفل", "قفل", "close", "off", "disable"),
+        "ON" to listOf("شغل", "افتح", "فتح", "ولع", "شعل", "فعل", "تشغيل", "تفعيل", "اشعال", "start", "open", "on", "enable"),
+        "OFF" to listOf("طفي", "اطفي", "سكر", "بند", "اغلق", "سد", "عطل", "اطفا", "طفا", "اقفل", "قفل",
+            // Formal / verbal-noun forms ("ايقاف الفلاش", "اطفاء", "تعطيل"): same meaning.
+            "ايقاف", "اوقف", "وقف", "اطفاء", "تعطيل", "اغلاق", "ابطال", "close", "off", "disable", "stop"),
         "MAKE" to listOf("سوي", "اضبط", "ضبط", "ظبط", "حط", "عدل", "set", "make", "create", "اعمل"),
         "FIND" to listOf("دور", "ابحث", "بحث", "فتش", "لكي", "لكا", "search", "find"),
         "CALL" to listOf("اتصل", "دك", "رن", "خابر", "كلم", "call", "ring", "phone"),

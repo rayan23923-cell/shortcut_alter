@@ -25,7 +25,9 @@ import androidx.core.content.ContextCompat
 import com.shortcutalter.app.R
 import com.shortcutalter.app.widget.VoiceRunActivity
 import com.shortcutalter.core.wake.Mfcc
+import com.shortcutalter.core.wake.NameEmbeddings
 import com.shortcutalter.core.wake.WakeWordDetector
+import com.shortcutalter.core.wake.WakeWordModel
 
 /**
  * Listens for the assistant's name ("ريان"), Hey-Siri style, and opens the voice assistant.
@@ -41,6 +43,11 @@ import com.shortcutalter.core.wake.WakeWordDetector
 class WakeWordService : Service() {
     @Volatile private var running = false
     @Volatile private var paused = false
+    /** True while this service holds the microphone. */
+    @Volatile private var micOpen = false
+    @Volatile private var detector: WakeWordDetector? = null
+    /** Set to drop the current recording and open the mic again (see [ensureRunning]). */
+    @Volatile private var reopenMic = false
     private var thread: Thread? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -68,7 +75,8 @@ class WakeWordService : Service() {
             )
         }.onFailure {
             // Started from the background (e.g. after the system restarted it): Android
-            // won't open the mic for us now. Stay off until the user opens Wamid again.
+            // won't open the mic for us now. Stay off until the user opens Wamid again
+            // (MainActivity calls ensureRunning), the setting stays on.
             stopSelf()
             return START_NOT_STICKY
         }
@@ -89,7 +97,20 @@ class WakeWordService : Service() {
         thread = Thread({
             val store = WakeWordStore(this)
             val model = store.model() ?: return@Thread
-            val detector = WakeWordDetector(model, store.sensitivity)
+            val embedder = TfliteSpeechEmbedder.create(this)
+            var names = store.names()
+            if (names == null && embedder != null) {
+                // Saved takes from before the neural matcher: learn from them, no new recording needed.
+                val takes = store.takes()
+                if (takes.size >= 2) {
+                    (NameEmbeddings.enroll(takes.map { embedder.takeWindows(it) }) as? NameEmbeddings.Companion.Enrollment.Ready)?.let {
+                        store.saveNames(it.model)
+                        names = it.model
+                    }
+                }
+            }
+            val detector = WakeWordDetector(model, store.sensitivity, names = names, embedder = embedder)
+            this.detector = detector
             val rate = Mfcc.SAMPLE_RATE
             val minBuf = AudioRecord.getMinBufferSize(rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
             val buf = ShortArray(1024)
@@ -99,9 +120,16 @@ class WakeWordService : Service() {
                     if (paused) {
                         record?.run { runCatching { stop() }; release() }
                         record = null
+                        micOpen = false
                         detector.reset()
                         Thread.sleep(250)
                         continue
+                    }
+                    if (reopenMic) {
+                        reopenMic = false
+                        record?.run { runCatching { stop() }; release() }
+                        record = null
+                        micOpen = false
                     }
                     if (record == null) {
                         record = AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, maxOf(minBuf, 4096))
@@ -112,6 +140,7 @@ class WakeWordService : Service() {
                             continue
                         }
                         record.startRecording()
+                        micOpen = true
                     }
                     val n = record.read(buf, 0, buf.size)
                     if (n <= 0) {
@@ -122,38 +151,60 @@ class WakeWordService : Service() {
                         paused = true
                         record.run { runCatching { stop() }; release() }
                         record = null
+                        micOpen = false
                         onHeard()
                     }
                 }
             } catch (_: InterruptedException) {
             } finally {
                 record?.run { runCatching { stop() }; release() }
+                micOpen = false
+                // Keep what it learned about the room.
+                detector.names?.let { runCatching { store.saveNames(it) } }
+                embedder?.close()
             }
         }, "wake-word").apply { isDaemon = true; start() }
     }
 
     /** The name was heard: a soft chime, then the assistant opens (over the lock screen too). */
     private fun onHeard() {
-        runCatching { ToneGenerator(AudioManager.STREAM_MUSIC, 55).startTone(ToneGenerator.TONE_PROP_ACK, 120) }
+        // One tone, released after it plays: an unreleased ToneGenerator keeps an audio track
+        // open each time, and after a few wakes the phone's audio got slow and late.
+        runCatching {
+            val tone = ToneGenerator(AudioManager.STREAM_MUSIC, 55)
+            tone.startTone(ToneGenerator.TONE_PROP_ACK, 120)
+            android.os.Handler(mainLooper).postDelayed({ tone.release() }, 300)
+        }
         val open = Intent(this, VoiceRunActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
             .putExtra(VoiceRunActivity.EXTRA_SOURCE, SOURCE)
             .putExtra(VoiceRunActivity.EXTRA_OVER_LOCK, true)
-        // Android lets a background app open a screen only with "display over other apps";
-        // without it, a heads-up notification the user taps instead.
-        val canOpen = Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || Settings.canDrawOverlays(this)
-        if (canOpen) runCatching { startActivity(open) }
-        // Android can drop a background launch without an error: if no listening screen
-        // came up, show a heads-up the user can tap, and listen again either way.
+        // Locked or screen off: a full-screen notification is the way Android opens a screen
+        // at once over the lock screen (an alarm or a call does the same); a plain background
+        // start is held back or dropped there, which made the assistant late or missing.
+        val power = getSystemService(android.os.PowerManager::class.java)
+        val keyguard = getSystemService(android.app.KeyguardManager::class.java)
+        val asleep = power?.isInteractive == false || keyguard?.isKeyguardLocked == true
         val main = android.os.Handler(mainLooper)
-        main.postDelayed({
-            if (VoiceRunActivity.openCount > 0) return@postDelayed
-            notifyHeard(open)
-            main.postDelayed({ if (VoiceRunActivity.openCount == 0) paused = false }, 6000)
-        }, if (canOpen) 2500 else 0)
+        if (asleep && canFullScreen()) {
+            notifyHeard(open, fullScreen = true)
+        } else {
+            // Unlocked: Android lets a background app open a screen only with "display over
+            // other apps"; without it, a heads-up notification the user taps instead.
+            val canOpen = Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || Settings.canDrawOverlays(this)
+            if (canOpen) runCatching { startActivity(open) }
+            // Android can drop a background launch without an error: if no listening screen
+            // came up, show a heads-up the user can tap.
+            main.postDelayed({ if (VoiceRunActivity.openCount == 0) notifyHeard(open, fullScreen = false) }, if (canOpen) 2500 else 0)
+        }
+        // Listen again if nothing opened after all.
+        main.postDelayed({ if (VoiceRunActivity.openCount == 0) paused = false }, 9000)
     }
 
-    private fun notifyHeard(open: Intent) {
+    private fun canFullScreen(): Boolean =
+        Build.VERSION.SDK_INT < 34 || getSystemService(NotificationManager::class.java).canUseFullScreenIntent()
+
+    private fun notifyHeard(open: Intent, fullScreen: Boolean) {
         val pi = PendingIntent.getActivity(this, 1, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         ensureChannel(HEARD_CHANNEL, getString(R.string.wake_heard_channel), NotificationManager.IMPORTANCE_HIGH)
         getSystemService(NotificationManager::class.java).notify(
@@ -166,6 +217,8 @@ class WakeWordService : Service() {
                 .setAutoCancel(true)
                 .setTimeoutAfter(8000)
                 .setContentIntent(pi)
+                .setCategory(NotificationCompat.CATEGORY_CALL)
+                .apply { if (fullScreen) setFullScreenIntent(pi, true) }
                 .build(),
         )
     }
@@ -202,7 +255,9 @@ class WakeWordService : Service() {
         private const val CHANNEL = "wake_word"
         private const val HEARD_CHANNEL = "wake_word_heard"
         private const val NOTIFICATION_ID = 4931
-        private const val HEARD_ID = 4932
+        const val HEARD_ID = 4932
+        /** Under this share of the threshold a wake is a clear match of the name. */
+        private const val STRONG_MATCH = 0.7f
         private const val ACTION_STOP = "com.shortcutalter.app.wake.STOP"
 
         @Volatile private var instance: WakeWordService? = null
@@ -214,6 +269,58 @@ class WakeWordService : Service() {
             ContextCompat.startForegroundService(context, Intent(context, WakeWordService::class.java))
         }
 
+        /**
+         * Brings the listener back if the user turned it on: after an app update, a restart of
+         * the phone, or the system closing it. Called when Wamid comes to the front (the
+         * reliable moment: Android gives the mic to a service started then) and from the boot
+         * / update broadcast. Already running: the mic is opened afresh, since one opened from
+         * the background can be handed silence.
+         */
+        fun ensureRunning(context: Context, fromForeground: Boolean) {
+            val store = WakeWordStore(context)
+            if (!store.enabled || !store.hasModel) return
+            if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) return
+            val running = instance
+            if (running != null && running.running) {
+                if (fromForeground) running.reopenMic = true
+                return
+            }
+            runCatching { start(context) }
+        }
+
+        /**
+         * What the user did after the last wake teaches the detector (Siri-like, on the phone
+         * only): they spoke to the assistant, so it was a real call, kept as one more example;
+         * they said nothing, so it was probably a sound that woke it by mistake, kept as one to
+         * refuse. A wake that matched the name strongly is never taken as a mistake, so one
+         * silent real call can't teach it to ignore the name.
+         */
+        fun learnFromWake(context: Context, userSpoke: Boolean) {
+            val s = instance ?: return
+            val d = s.detector ?: return
+            val names = d.names
+            if (names != null) {
+                val heard = d.lastHeardEmbedding ?: return
+                if (!userSpoke && d.lastScore >= NameEmbeddings.strong(d.sensitivity)) return
+                val next = if (userSpoke) names.withConfirmed(heard) else names.withRejected(heard)
+                d.names = next
+                val app = context.applicationContext
+                Thread { runCatching { WakeWordStore(app).saveNames(next) } }.start()
+                return
+            }
+            val heard = d.lastHeard ?: return
+            val strong = d.lastScore <= WakeWordModel.thresholdFor(d.sensitivity) * STRONG_MATCH
+            if (!userSpoke && strong) return
+            val app = context.applicationContext
+            Thread {
+                val store = WakeWordStore(app)
+                val current = store.model() ?: return@Thread
+                val next = if (userSpoke) current.withConfirmed(heard) else current.withRejected(heard)
+                store.save(next)
+                d.model = next
+            }.start()
+        }
+
         fun stop(context: Context) {
             context.stopService(Intent(context, WakeWordService::class.java))
         }
@@ -221,6 +328,20 @@ class WakeWordService : Service() {
         /** The assistant is using the mic: step aside. */
         fun pause() {
             instance?.paused = true
+        }
+
+        /**
+         * Pauses and waits (briefly) until the microphone is really let go, so Google's
+         * recogniser or a recording that starts next gets the mic, not an error.
+         */
+        suspend fun pauseAndWait(maxMs: Long = 900) {
+            val s = instance ?: return
+            s.paused = true
+            var waited = 0L
+            while (s.micOpen && waited < maxMs) {
+                kotlinx.coroutines.delay(30)
+                waited += 30
+            }
         }
 
         /** The assistant closed: listen for the name again. */
