@@ -144,8 +144,13 @@ class NameEmbeddings(
          * (from just before its end to a little after, so a slightly early or late cut still
          * covers the whole name).
          */
-        fun around(frames: Array<FloatArray>, speechEnd: Int): Array<FloatArray> =
-            between(frames, speechEnd - 1_900, speechEnd + 4_000)
+        fun around(frames: Array<FloatArray>, speechEnd: Int): Array<FloatArray> {
+            val (from, to) = aroundRange(speechEnd)
+            return between(frames, from, to)
+        }
+
+        /** The window ends [around] keeps for a word ending at [speechEnd]. */
+        fun aroundRange(speechEnd: Int): Pair<Int, Int> = (speechEnd - 1_900) to (speechEnd + 4_000)
 
         /** The windows that end between samples [from] and [to]. */
         fun between(frames: Array<FloatArray>, from: Int, to: Int): Array<FloatArray> {

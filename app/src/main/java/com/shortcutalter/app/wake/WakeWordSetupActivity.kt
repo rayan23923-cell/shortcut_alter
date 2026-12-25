@@ -33,6 +33,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.BatteryChargingFull
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Hearing
 import androidx.compose.material.icons.filled.Layers
@@ -85,6 +86,7 @@ class WakeWordSetupActivity : ComponentActivity() {
     private var level by mutableFloatStateOf(0f)
     private var micGranted by mutableStateOf(false)
     private var canOverlay by mutableStateOf(true)
+    private var batteryFree by mutableStateOf(true)
 
     private val askMic = registerForActivityResult(ActivityResultContracts.RequestPermission()) { micGranted = it }
     private val askNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
@@ -102,6 +104,7 @@ class WakeWordSetupActivity : ComponentActivity() {
         // The setup screen records too: the background listener steps aside meanwhile.
         WakeWordService.pause()
         canOverlay = Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(this)
+        batteryFree = getSystemService(android.os.PowerManager::class.java)?.isIgnoringBatteryOptimizations(packageName) != false
     }
 
     override fun onPause() {
@@ -124,7 +127,7 @@ class WakeWordSetupActivity : ComponentActivity() {
         kotlinx.coroutines.delay(220)
         val rate = Mfcc.SAMPLE_RATE
         val min = AudioRecord.getMinBufferSize(rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
-        val rec = AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, maxOf(min, 4096))
+        val rec = AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, maxOf(min, MIC_BUFFER_BYTES))
         if (rec.state != AudioRecord.STATE_INITIALIZED) return@withContext null.also { rec.release() }
         val all = ShortArray(rate * 4)
         var total = 0
@@ -163,7 +166,7 @@ class WakeWordSetupActivity : ComponentActivity() {
         WakeWordService.pauseAndWait()
         val rate = Mfcc.SAMPLE_RATE
         val min = AudioRecord.getMinBufferSize(rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
-        val rec = AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, maxOf(min, 4096))
+        val rec = AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, maxOf(min, MIC_BUFFER_BYTES))
         if (rec.state != AudioRecord.STATE_INITIALIZED) return@launch rec.release()
         val embedder = TfliteSpeechEmbedder.create(this@WakeWordSetupActivity)
         val detector = WakeWordDetector(model, sensitivity, names = store.names(), embedder = embedder)
@@ -353,6 +356,19 @@ class WakeWordSetupActivity : ComponentActivity() {
                             stringResource(R.string.wake_overlay_desc, name),
                             onClick = {
                                 startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
+                            },
+                        )
+                    }
+                    if (!batteryFree) {
+                        // Battery savers (Tecno HiOS, Xiaomi, Oppo...) pause the listener's mic in the
+                        // background: letting Wamid run unrestricted keeps the name heard.
+                        SettingsRow(
+                            Icons.Default.BatteryChargingFull, Color(0xFF34C759),
+                            stringResource(R.string.wake_battery_title),
+                            stringResource(R.string.wake_battery_desc, name),
+                            onClick = {
+                                runCatching { startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
+                                    .onFailure { startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))) }
                             },
                         )
                     }
