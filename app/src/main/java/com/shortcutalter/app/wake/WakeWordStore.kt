@@ -77,3 +77,9 @@ class WakeWordStore(context: Context) {
         const val DEFAULT_NAME = "ريان"
     }
 }
+
+/**
+ * Two seconds of microphone buffer: while the name check runs on a burst, the sound keeps
+ * arriving and is waited for, instead of being dropped (which cut words and made it miss).
+ */
+internal const val MIC_BUFFER_BYTES = 16_000 * 2 * 2

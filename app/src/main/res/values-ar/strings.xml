@@ -1287,4 +1287,6 @@
     <string name="voice_listening_named">%1$s يسمعك…</string>
     <string name="voice_unlock_needed">افتح القفل حتى أكمل الطلب</string>
     <string name="wake_upgrade">صار عند %1$s سمع أذكى: سجّل اسمه مرة وحدة بعد (3 مرات) حتى يشتغل بيه.</string>
+    <string name="wake_battery_title">اسمح له يشتغل بالخلفية</string>
+    <string name="wake_battery_desc">توفير البطارية يوقف المايك، فما يسمعك %1$s. اختار وميض، بعدين «عدم التحسين». بأجهزة تكنو هم فعّل التشغيل التلقائي من Phone Master.</string>
 </resources>

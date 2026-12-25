@@ -114,6 +114,8 @@ class WakeWordService : Service() {
             val rate = Mfcc.SAMPLE_RATE
             val minBuf = AudioRecord.getMinBufferSize(rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
             val buf = ShortArray(1024)
+            var failedReads = 0
+            var silentSamples = 0
             var record: AudioRecord? = null
             try {
                 while (running) {
@@ -132,7 +134,7 @@ class WakeWordService : Service() {
                         micOpen = false
                     }
                     if (record == null) {
-                        record = AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, maxOf(minBuf, 4096))
+                        record = AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, maxOf(minBuf, MIC_BUFFER_BYTES))
                         if (record.state != AudioRecord.STATE_INITIALIZED) {
                             record.release()
                             record = null
@@ -144,8 +146,17 @@ class WakeWordService : Service() {
                     }
                     val n = record.read(buf, 0, buf.size)
                     if (n <= 0) {
+                        // The system took the mic away (another app, a battery saver): open it again.
+                        if (++failedReads >= 20) reopenMic = true
                         Thread.sleep(50)
                         continue
+                    }
+                    failedReads = 0
+                    // Pure digital silence for a few seconds means the mic is muted for us, not a quiet room.
+                    silentSamples = if ((0 until n).all { buf[it] == 0.toShort() }) silentSamples + n else 0
+                    if (silentSamples > rate * 4) {
+                        silentSamples = 0
+                        reopenMic = true
                     }
                     if (detector.feed(buf, n)) {
                         paused = true

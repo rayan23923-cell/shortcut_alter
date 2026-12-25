@@ -1325,4 +1325,6 @@
     <string name="voice_listening_named">%1$s is listening…</string>
     <string name="voice_unlock_needed">Unlock your phone and I\'ll carry on</string>
     <string name="wake_upgrade">A smarter ear for %1$s is here: record the name once more (3 times) to switch to it.</string>
+    <string name="wake_battery_title">Let it run in the background</string>
+    <string name="wake_battery_desc">Battery saving pauses the microphone, so %1$s stops hearing you. Choose Wamid, then "Do not optimize". On Tecno phones also allow auto-start in Phone Master.</string>
 </resources>

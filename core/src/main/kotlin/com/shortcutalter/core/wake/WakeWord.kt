@@ -409,16 +409,25 @@ class WakeWordDetector(
     private fun checkEmbedding(n: NameEmbeddings, e: SpeechEmbedder, frames: List<ShortArray>, whole: Boolean): Boolean {
         // A whole burst keeps its quiet tail too, so the windows can end a little after the name.
         val all = burstContext + (if (whole) speech else frames)
-        val pcm = ShortArray(all.size * hop)
-        all.forEachIndexed { k, f -> System.arraycopy(f, 0, pcm, k * hop, hop) }
-        val windows = runCatching { e.embed(pcm) }.getOrNull() ?: return false
         val start = burstContext.size * hop
-        val picked = if (whole) {
-            NameEmbeddings.around(windows, start + frames.size * hop)
+        // Only the windows that can end on the name are worked out: from..to are their ends.
+        val (from, to) = if (whole) {
+            val end = start + frames.size * hop
+            NameEmbeddings.aroundRange(end)
         } else {
             // "ريان شغل ...": the name ends somewhere in the first part of the burst.
-            NameEmbeddings.between(windows, start + (model.minFrames * 0.6).toInt() * hop, start + (model.maxFrames * 1.4).toInt() * hop)
+            (start + (model.minFrames * 0.6).toInt() * hop) to (start + (model.maxFrames * 1.4).toInt() * hop)
         }
+        // So the network only ever sees ~2 s of sound, however long the burst: it stays quick
+        // and the microphone is never left waiting.
+        val firstFrame = ((from - WINDOW_SAMPLES) / hop - 2).coerceIn(0, all.size)
+        val lastFrame = (to / hop + 2).coerceIn(firstFrame, all.size)
+        val part = all.subList(firstFrame, lastFrame)
+        val pcm = ShortArray(part.size * hop)
+        part.forEachIndexed { k, f -> System.arraycopy(f, 0, pcm, k * hop, hop) }
+        val offset = firstFrame * hop
+        val windows = runCatching { e.embed(pcm) }.getOrNull() ?: return false
+        val picked = NameEmbeddings.between(windows, from - offset, to - offset)
         val c = n.check(picked)
         lastScore = c.score
         lastCohort = c.mistake
@@ -447,6 +456,8 @@ class WakeWordDetector(
         private const val MAX_AROUND = 20
         /** 1.2 s of sound kept before a burst for the embedding windows. */
         private const val CONTEXT_FRAMES = 120
+        /** Sound one embedding window covers (76 mel frames of 10 ms, 25 ms wide). */
+        private const val WINDOW_SAMPLES = 160 * 75 + 480
         private const val FAR_FROM_NAME = 1.3f
 
         fun levelDb(f: ShortArray): Float {
