@@ -19,17 +19,49 @@ class WakeWordModel(
     val templates: List<Array<FloatArray>>,
     /** Typical distance between the user's own recordings; scores are relative to it. */
     val spread: Float,
+    /**
+     * The recordings' own cohort ratio (each against the others forwards vs backwards). A word
+     * whose sounds read the same both ways sits near 1 and gets little help from the cohort
+     * test; most names sit well below it.
+     */
+    val selfCohort: Float = 0.85f,
 ) {
+    /** The recordings played backwards: same sounds, wrong order. A cheap "impostor". */
+    private val reversed: List<Array<FloatArray>> = templates.map { it.reversedArray() }
+
     /** How far [features] is from the wake word, relative to [spread] (≈1 = like the recordings). */
-    fun score(features: Array<FloatArray>): Float {
-        if (features.isEmpty() || templates.isEmpty() || spread <= 0f) return Float.MAX_VALUE
-        // Average of the two closest recordings: steadier than the single best.
-        val d = templates.map { Dtw.openEnd(features, it) }.sorted()
-        val best = if (d.size >= 2) (d[0] + d[1]) / 2 else d[0]
-        return best / spread
+    fun score(features: Array<FloatArray>): Float = check(features).score
+
+    /**
+     * [score]: distance to the user's recordings over their own spread.
+     * [cohort]: distance to the recordings over distance to the same recordings reversed.
+     * Noise, a knock or music is about as close to both (≈1); the real word, said in the
+     * right order, is much closer to the recordings (well below 1). This is what stops
+     * random sounds from waking it.
+     */
+    data class Check(val score: Float, val cohort: Float)
+
+    fun check(features: Array<FloatArray>): Check {
+        if (features.isEmpty() || templates.isEmpty() || spread <= 0f) return Check(Float.MAX_VALUE, Float.MAX_VALUE)
+        val best = closest(templates.map { Dtw.openEnd(features, it) })
+        val impostor = closest(reversed.map { Dtw.openEnd(features, it) })
+        return Check(best / spread, if (impostor <= 0f) Float.MAX_VALUE else best / impostor)
     }
 
-    fun matches(features: Array<FloatArray>, sensitivity: Float): Boolean = score(features) <= thresholdFor(sensitivity)
+    /** Average of the two closest: steadier than the single best. */
+    private fun closest(d: List<Float>): Float {
+        val s = d.sorted()
+        return if (s.size >= 2) (s[0] + s[1]) / 2 else s[0]
+    }
+
+    fun matches(features: Array<FloatArray>, sensitivity: Float): Boolean = accepts(check(features), sensitivity)
+
+    /** Accepts a check for a 0..1 sensitivity: close to the recordings, and in the right order. */
+    fun accepts(c: Check, sensitivity: Float): Boolean {
+        val sens = sensitivity.coerceIn(0f, 1f)
+        val cohortMax = min(selfCohort + 0.3f + 0.15f * sens, 0.9f)
+        return c.score <= thresholdFor(sens) && c.cohort <= cohortMax
+    }
 
     val maxFrames: Int get() = templates.maxOf { it.size }
     val minFrames: Int get() = templates.minOf { it.size }
@@ -39,6 +71,7 @@ class WakeWordModel(
         DataOutputStream(bytes).use { out ->
             out.writeInt(VERSION)
             out.writeFloat(spread)
+            out.writeFloat(selfCohort)
             out.writeInt(templates.size)
             for (t in templates) {
                 out.writeInt(t.size)
@@ -50,22 +83,24 @@ class WakeWordModel(
     }
 
     companion object {
-        private const val VERSION = 1
+        private const val VERSION = 2
 
         /** Accepting score for a 0..1 sensitivity (0.5 default): higher wakes more easily. */
-        fun thresholdFor(sensitivity: Float): Float = 1.8f + 1.4f * sensitivity.coerceIn(0f, 1f)
+        fun thresholdFor(sensitivity: Float): Float = 1.9f + 1.2f * sensitivity.coerceIn(0f, 1f)
 
         fun fromBytes(bytes: ByteArray): WakeWordModel? = runCatching {
             DataInputStream(ByteArrayInputStream(bytes)).use { input ->
-                require(input.readInt() == VERSION)
+                val version = input.readInt()
+                require(version == 1 || version == VERSION)
                 val spread = input.readFloat()
+                val selfCohort = if (version >= 2) input.readFloat() else 0.85f
                 val n = input.readInt()
                 val templates = List(n) {
                     val frames = input.readInt()
                     val dim = input.readInt()
                     Array(frames) { FloatArray(dim) { input.readFloat() } }
                 }
-                WakeWordModel(templates, spread)
+                WakeWordModel(templates, spread, selfCohort)
             }
         }.getOrNull()
 
@@ -92,14 +127,27 @@ class WakeWordModel(
             val median = meanTo.sorted()[meanTo.size / 2]
             val worst = meanTo.indices.maxBy { meanTo[it] }
             if (feats.size >= 3 && meanTo[worst] > median * OUTLIER) return Enrollment.Redo(worst)
+            // Each take must be a word in a clear order (like the others forwards, unlike them
+            // backwards); a take of noise or mumbling would make the model wake on anything.
+            val cohorts = feats.indices.map { i ->
+                feats.indices.filter { it != i }.map { j ->
+                    dist[i][j] / max(Dtw.full(feats[i], feats[j].reversedArray()), 1e-6f)
+                }.average().toFloat()
+            }
+            // A take that is no closer to the others than to them backwards is noise, not the word.
+            val noisy = cohorts.indices.maxBy { cohorts[it] }
+            if (feats.size >= 3 && cohorts[noisy] > ENROLL_COHORT && cohorts[noisy] > cohorts.sorted()[cohorts.size / 2] + 0.1f) {
+                return Enrollment.Redo(noisy)
+            }
             val pairs = feats.indices.flatMap { i -> (i + 1 until feats.size).map { dist[i][it] } }
-            return Enrollment.Ready(WakeWordModel(feats, max(pairs.average().toFloat(), 1e-3f)))
+            return Enrollment.Ready(WakeWordModel(feats, max(pairs.average().toFloat(), 1e-3f), cohorts.average().toFloat()))
         }
 
         /** 0.25 s .. 1.6 s. */
         const val MIN_FRAMES = 23
         const val MAX_FRAMES = 160
         private const val OUTLIER = 1.6f
+        private const val ENROLL_COHORT = 0.9f
     }
 }
 
@@ -229,7 +277,7 @@ class WakeWordDetector(
         if (!checked && (ended || frames >= (model.maxFrames * 1.6).toInt() + PRE_ROLL_FRAMES)) {
             checked = true
             if (frames in WakeWordModel.MIN_FRAMES..(WakeWordModel.MAX_FRAMES * 3)) {
-                heard = check(speech.subList(0, frames))
+                heard = check(speech.subList(0, frames), whole = ended)
             }
         }
         if (ended || speech.size > MAX_BURST_FRAMES) {
@@ -240,13 +288,22 @@ class WakeWordDetector(
         return heard
     }
 
-    private fun check(frames: List<ShortArray>): Boolean {
+    /** [whole]: the burst ended (its length must suit the name); else it is the start of a longer sentence. */
+    private fun check(frames: List<ShortArray>, whole: Boolean): Boolean {
         val pcm = ShortArray(frames.size * hop)
         frames.forEachIndexed { k, f -> System.arraycopy(f, 0, pcm, k * hop, hop) }
         val feats = trimSilence(mfcc.features(pcm))
-        lastScore = model.score(feats)
-        return lastScore <= WakeWordModel.thresholdFor(sensitivity)
+        // A knock, a click or a cough is far shorter than the name; a long burst is not the name alone.
+        if (whole && feats.size !in (model.minFrames * 0.6).toInt()..(model.maxFrames * 1.8).toInt()) return false
+        val c = model.check(feats)
+        lastScore = c.score
+        lastCohort = c.cohort
+        return model.accepts(c, sensitivity)
     }
+
+    /** Last checked burst's cohort ratio (see [WakeWordModel.Check]). */
+    var lastCohort: Float = Float.NaN
+        private set
 
     companion object {
         private const val START_DB = 10f

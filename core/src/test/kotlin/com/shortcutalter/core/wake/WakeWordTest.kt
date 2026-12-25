@@ -43,7 +43,8 @@ class WakeWordTest {
         return out
     }
 
-    private val rayan = listOf(400.0 to 1400.0, 750.0 to 1300.0, 300.0 to 2300.0, 750.0 to 1300.0, 350.0 to 1500.0)
+    /** r-i-y-aa-n: not the same both ways, like real names. */
+    private val rayan = listOf(450.0 to 1300.0, 300.0 to 2300.0, 320.0 to 2200.0, 750.0 to 1250.0, 350.0 to 1400.0)
     private val other = listOf(300.0 to 2300.0, 350.0 to 900.0, 700.0 to 1100.0, 300.0 to 800.0, 600.0 to 1800.0)
 
     private fun silence(seconds: Double, seed: Int) = word(listOf(0.0 to 0.0, 0.0 to 0.0), seconds, 100.0, 0.01, seed).also { a ->
@@ -86,6 +87,47 @@ class WakeWordTest {
         assertTrue(heard(silence(1.0, 23) + word(rayan, 0.58, 120.0, 0.03, 24) + word(other, 1.2, 120.0, 0.03, 25) + silence(0.8, 26)), "name then command")
         assertFalse(heard(silence(1.0, 27) + word(other, 0.6, 120.0, 0.03, 28) + silence(0.8, 29)), "other word")
         assertFalse(heard(silence(3.0, 30)), "silence")
+    }
+
+    private fun noise(seconds: Double, amp: Double, seed: Int): ShortArray {
+        val r = Random(seed)
+        return ShortArray((seconds * rate).toInt()) { (amp * 12000 * (r.nextDouble() - 0.5)).toInt().toShort() }
+    }
+
+    private fun tone(seconds: Double, hz: Double): ShortArray =
+        ShortArray((seconds * rate).toInt()) { (6000 * sin(2 * PI * hz * it / rate)).toInt().toShort() }
+
+    /** A knock: a sharp click decaying in 60 ms. */
+    private fun knock(seed: Int): ShortArray {
+        val r = Random(seed)
+        return ShortArray((0.06 * rate).toInt()) { i -> (20000 * exp(-i / 200.0) * (r.nextDouble() - 0.5)).toInt().toShort() }
+    }
+
+    @Test
+    fun `random sounds do not wake it`() {
+        val m = enrolled()
+        for (sens in listOf(0.5f, 1f)) {
+            fun heard(pcm: ShortArray): Boolean {
+                val d = WakeWordDetector(m, sens)
+                var hit = false
+                pcm.toList().chunked(1024).forEach { if (d.feed(it.toShortArray())) hit = true }
+                println("sens=$sens score=${d.lastScore} cohort=${d.lastCohort} hit=$hit")
+                return hit
+            }
+            assertFalse(heard(silence(1.0, 40) + noise(0.6, 0.8, 41) + silence(0.8, 42)), "noise burst")
+            assertFalse(heard(silence(1.0, 43) + knock(44) + silence(0.8, 45)), "knock")
+            assertFalse(heard(silence(1.0, 46) + knock(47) + silence(0.15, 48) + knock(49) + silence(0.8, 50)), "double knock")
+            assertFalse(heard(silence(1.0, 51) + tone(0.6, 440.0) + silence(0.8, 52)), "beep")
+            assertFalse(heard(silence(1.0, 53) + word(other, 0.6, 120.0, 0.03, 54) + silence(0.8, 55)), "other word")
+            assertFalse(heard(silence(1.0, 56) + word(rayan.reversed(), 0.6, 120.0, 0.03, 57) + silence(0.8, 58)), "name backwards")
+        }
+    }
+
+    @Test
+    fun `a take of noise is refused`() {
+        val good = listOf(word(rayan, 0.55, 120.0, 0.02, 1), word(rayan, 0.62, 125.0, 0.02, 2))
+        val e = WakeWordModel.enroll(good + listOf(noise(0.6, 0.8, 3)))
+        assertTrue(e !is WakeWordModel.Companion.Enrollment.Ready, "$e")
     }
 
     @Test

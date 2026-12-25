@@ -175,6 +175,10 @@ The assistant answers to its name, Hey-Siri style, fully on the phone:
 * No audio leaves the phone or is stored. Only the MFCC fingerprints of the enrollment are
   kept. Opening the assistant from the background needs "display over other apps". Without
   it, a heads-up notification is shown instead.
+* False wakes are stopped by two gates besides the distance. The **cohort** gate compares the
+  sound with the recordings and with the same recordings reversed: noise is equally close to
+  both, the real name is much closer forwards. The **length** gate rejects knocks and long sounds.
+  Enrollment refuses a take that is noise.
 * Limits: personal (one speaker), DTW (not a neural model). Tune the score scale in
   `WakeWordModel.thresholdFor` and keep `WakeWordTest` passing.
 

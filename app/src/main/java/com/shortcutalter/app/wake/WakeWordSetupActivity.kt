@@ -155,7 +155,7 @@ class WakeWordSetupActivity : ComponentActivity() {
             rec.release()
             level = 0f
         }
-        if (!spoke) null else WakeWordDetector.trimRecording(all.copyOf(total)) ?: all.copyOf(total).takeIf { it.size > hop * 30 }
+        if (!spoke) null else WakeWordDetector.trimRecording(all.copyOf(total))
     }
 
     @SuppressLint("MissingPermission")
