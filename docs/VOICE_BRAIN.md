@@ -151,6 +151,18 @@ request. `VoiceRunActivity.converse` drives it:
   and add a case to `ConversationTest`. Both behaviours can be turned off in Settings >
   Assistant > Conversation (`ConversationSettings`).
 
+## Locked phone
+
+`brain/LockScreenPolicy` decides, in one place, what runs while the phone is locked, like Siri:
+harmless switches (flashlight, volume, brightness, ringer, timer, alarm, do-not-disturb, media
+keys, a spoken answer) run straight from the lock screen. Anything that opens an app, shows
+private content or reaches someone (calls, messages, contacts, gallery, settings, app search)
+makes `Actuator` show the system unlock prompt over the listening screen
+(`requestDismissKeyguard`) and carry on by itself once unlocked. A saved shortcut runs locked
+only if every step is in `SAFE_STEPS`. To allow a new action on the lock screen, add its step
+type to `SAFE_STEPS` (or its intent id to `SAFE_INTENTS`), and only if it reveals nothing and
+contacts no one. `LockScreenPolicyTest` holds the examples.
+
 ## Learning on the phone
 
 * A shortcut that ran from the user's exact words is learned (`QuickRunStore.learn`). A loose
