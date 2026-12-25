@@ -165,7 +165,8 @@ class WakeWordSetupActivity : ComponentActivity() {
         val min = AudioRecord.getMinBufferSize(rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
         val rec = AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, maxOf(min, 4096))
         if (rec.state != AudioRecord.STATE_INITIALIZED) return@launch rec.release()
-        val detector = WakeWordDetector(model, sensitivity)
+        val embedder = TfliteSpeechEmbedder.create(this@WakeWordSetupActivity)
+        val detector = WakeWordDetector(model, sensitivity, names = store.names(), embedder = embedder)
         val buf = ShortArray(1024)
         rec.startRecording()
         try {
@@ -178,6 +179,7 @@ class WakeWordSetupActivity : ComponentActivity() {
         } finally {
             runCatching { rec.stop() }
             rec.release()
+            embedder?.close()
             level = 0f
         }
     }
@@ -219,7 +221,16 @@ class WakeWordSetupActivity : ComponentActivity() {
                 if (takes.size >= TAKES) {
                     when (val e = withContext(Dispatchers.Default) { WakeWordModel.enroll(takes.toList()) }) {
                         is WakeWordModel.Companion.Enrollment.Ready -> {
+                            // The neural matcher learns from the same takes; it can still send one back.
+                            val neural = withContext(Dispatchers.Default) { enrollNames(this@WakeWordSetupActivity, takes.toList()) }
+                            if (neural is com.shortcutalter.core.wake.NameEmbeddings.Companion.Enrollment.Redo) {
+                                takes.removeAt(neural.index)
+                                message = redoFmt.format(neural.index + 1)
+                                return@launch
+                            }
                             store.save(e.model)
+                            (neural as? com.shortcutalter.core.wake.NameEmbeddings.Companion.Enrollment.Ready)?.let { store.saveNames(it.model) }
+                            store.saveTakes(takes.toList())
                             store.assistantName = name
                             hasModel = true
                             takes.clear()
@@ -283,7 +294,7 @@ class WakeWordSetupActivity : ComponentActivity() {
                 }
                 Spacer(Modifier.height(12.dp))
                 Text(
-                    message ?: if (hasModel) stringResource(R.string.wake_retrain, name) else stringResource(R.string.wake_take, takes.size + 1, TAKES, name),
+                    message ?: if (hasModel && !store.hasNames) stringResource(R.string.wake_upgrade, name) else if (hasModel) stringResource(R.string.wake_retrain, name) else stringResource(R.string.wake_take, takes.size + 1, TAKES, name),
                     textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.bodyLarge,
                 )

@@ -1286,4 +1286,5 @@
     <string name="wake_settings_off">علّمه صوتك وناديه مثل «Hey Siri»</string>
     <string name="voice_listening_named">%1$s يسمعك…</string>
     <string name="voice_unlock_needed">افتح القفل حتى أكمل الطلب</string>
+    <string name="wake_upgrade">صار عند %1$s سمع أذكى: سجّل اسمه مرة وحدة بعد (3 مرات) حتى يشتغل بيه.</string>
 </resources>

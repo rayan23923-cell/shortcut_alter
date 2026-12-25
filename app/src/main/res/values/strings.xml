@@ -1324,4 +1324,5 @@
     <string name="wake_settings_off">Teach it your voice and call it like \"Hey Siri\"</string>
     <string name="voice_listening_named">%1$s is listening…</string>
     <string name="voice_unlock_needed">Unlock your phone and I\'ll carry on</string>
+    <string name="wake_upgrade">A smarter ear for %1$s is here: record the name once more (3 times) to switch to it.</string>
 </resources>

@@ -25,6 +25,7 @@ import androidx.core.content.ContextCompat
 import com.shortcutalter.app.R
 import com.shortcutalter.app.widget.VoiceRunActivity
 import com.shortcutalter.core.wake.Mfcc
+import com.shortcutalter.core.wake.NameEmbeddings
 import com.shortcutalter.core.wake.WakeWordDetector
 import com.shortcutalter.core.wake.WakeWordModel
 
@@ -96,7 +97,19 @@ class WakeWordService : Service() {
         thread = Thread({
             val store = WakeWordStore(this)
             val model = store.model() ?: return@Thread
-            val detector = WakeWordDetector(model, store.sensitivity)
+            val embedder = TfliteSpeechEmbedder.create(this)
+            var names = store.names()
+            if (names == null && embedder != null) {
+                // Saved takes from before the neural matcher: learn from them, no new recording needed.
+                val takes = store.takes()
+                if (takes.size >= 2) {
+                    (NameEmbeddings.enroll(takes.map { embedder.takeWindows(it) }) as? NameEmbeddings.Companion.Enrollment.Ready)?.let {
+                        store.saveNames(it.model)
+                        names = it.model
+                    }
+                }
+            }
+            val detector = WakeWordDetector(model, store.sensitivity, names = names, embedder = embedder)
             this.detector = detector
             val rate = Mfcc.SAMPLE_RATE
             val minBuf = AudioRecord.getMinBufferSize(rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
@@ -146,6 +159,9 @@ class WakeWordService : Service() {
             } finally {
                 record?.run { runCatching { stop() }; release() }
                 micOpen = false
+                // Keep what it learned about the room.
+                detector.names?.let { runCatching { store.saveNames(it) } }
+                embedder?.close()
             }
         }, "wake-word").apply { isDaemon = true; start() }
     }
@@ -282,6 +298,16 @@ class WakeWordService : Service() {
         fun learnFromWake(context: Context, userSpoke: Boolean) {
             val s = instance ?: return
             val d = s.detector ?: return
+            val names = d.names
+            if (names != null) {
+                val heard = d.lastHeardEmbedding ?: return
+                if (!userSpoke && d.lastScore >= NameEmbeddings.strong(d.sensitivity)) return
+                val next = if (userSpoke) names.withConfirmed(heard) else names.withRejected(heard)
+                d.names = next
+                val app = context.applicationContext
+                Thread { runCatching { WakeWordStore(app).saveNames(next) } }.start()
+                return
+            }
             val heard = d.lastHeard ?: return
             val strong = d.lastScore <= WakeWordModel.thresholdFor(d.sensitivity) * STRONG_MATCH
             if (!userSpoke && strong) return

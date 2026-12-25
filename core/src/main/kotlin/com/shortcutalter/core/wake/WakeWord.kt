@@ -266,7 +266,23 @@ class WakeWordDetector(
     model: WakeWordModel,
     val sensitivity: Float = 0.5f,
     private val mfcc: Mfcc = Mfcc(),
+    /**
+     * The name as speech embeddings, with the network that makes them. When both are given
+     * they decide (much steadier than [model]'s spectra); [model] then only gates length.
+     */
+    names: NameEmbeddings? = null,
+    private val embedder: SpeechEmbedder? = null,
 ) {
+    /** Swapped in as it learns (see [NameEmbeddings.withConfirmed]). */
+    @Volatile var names: NameEmbeddings? = names
+
+    /** The embedding windows of the last wake (the embedding path's counterpart of [lastHeard]). */
+    var lastHeardEmbedding: Array<FloatArray>? = null
+        private set
+
+    /** Sound from before the current burst, so the embedding windows see the whole name. */
+    private val context = ArrayDeque<ShortArray>()
+    private var burstContext: List<ShortArray> = emptyList()
     /** Swapped in when the model learns something (see [WakeWordModel.withConfirmed]). */
     @Volatile var model: WakeWordModel = model
 
@@ -330,6 +346,10 @@ class WakeWordDetector(
             noiseDb = if (db < noiseDb) 0.7f * noiseDb + 0.3f * db else 0.995f * noiseDb + 0.005f * db
             preRoll.addLast(f)
             if (preRoll.size > PRE_ROLL_FRAMES) preRoll.removeFirst()
+            if (embedder != null) {
+                context.addLast(f)
+                if (context.size > CONTEXT_FRAMES) context.removeFirst()
+            }
             loudFrames = if (db > noiseDb + START_DB) loudFrames + 1 else 0
             if (loudFrames >= START_FRAMES) {
                 inSpeech = true
@@ -337,6 +357,8 @@ class WakeWordDetector(
                 quietFrames = 0
                 speech.clear()
                 speech.addAll(preRoll)
+                // The context ends with the same frames as the pre-roll: keep only what came before it.
+                burstContext = context.toList().dropLast(preRoll.size)
                 preRoll.clear()
             }
             return false
@@ -367,6 +389,8 @@ class WakeWordDetector(
         val feats = trimSilence(mfcc.features(pcm))
         // A knock, a click or a cough is far shorter than the name; a long burst is not the name alone.
         if (whole && feats.size !in (model.minFrames * 0.6).toInt()..(model.maxFrames * 1.8).toInt()) return false
+        val n = names
+        if (n != null && embedder != null) return checkEmbedding(n, embedder, frames, whole)
         val m = model
         val c = m.check(feats, heardAround.toList())
         lastScore = c.score
@@ -378,6 +402,32 @@ class WakeWordDetector(
             // Clearly not the name (a near miss could be the name said oddly, so it is left out).
             heardAround.addLast(feats)
             if (heardAround.size > MAX_AROUND) heardAround.removeFirst()
+        }
+        return accepted
+    }
+
+    private fun checkEmbedding(n: NameEmbeddings, e: SpeechEmbedder, frames: List<ShortArray>, whole: Boolean): Boolean {
+        // A whole burst keeps its quiet tail too, so the windows can end a little after the name.
+        val all = burstContext + (if (whole) speech else frames)
+        val pcm = ShortArray(all.size * hop)
+        all.forEachIndexed { k, f -> System.arraycopy(f, 0, pcm, k * hop, hop) }
+        val windows = runCatching { e.embed(pcm) }.getOrNull() ?: return false
+        val start = burstContext.size * hop
+        val picked = if (whole) {
+            NameEmbeddings.around(windows, start + frames.size * hop)
+        } else {
+            // "ريان شغل ...": the name ends somewhere in the first part of the burst.
+            NameEmbeddings.between(windows, start + (model.minFrames * 0.6).toInt() * hop, start + (model.maxFrames * 1.4).toInt() * hop)
+        }
+        val c = n.check(picked)
+        lastScore = c.score
+        lastCohort = c.mistake
+        val accepted = n.accepts(c, sensitivity)
+        if (accepted) {
+            lastHeardEmbedding = picked
+        } else if (whole && c.score < NameEmbeddings.threshold(sensitivity) - 0.25f) {
+            // Clearly everyday sound: it teaches what "not the name" sounds like around here.
+            names = n.withBackground(picked)
         }
         return accepted
     }
@@ -395,6 +445,8 @@ class WakeWordDetector(
         private const val PRE_ROLL_FRAMES = 15
         private const val MAX_BURST_FRAMES = 600
         private const val MAX_AROUND = 20
+        /** 1.2 s of sound kept before a burst for the embedding windows. */
+        private const val CONTEXT_FRAMES = 120
         private const val FAR_FROM_NAME = 1.3f
 
         fun levelDb(f: ShortArray): Float {

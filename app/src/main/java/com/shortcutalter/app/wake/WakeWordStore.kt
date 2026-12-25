@@ -1,6 +1,7 @@
 package com.shortcutalter.app.wake
 
 import android.content.Context
+import com.shortcutalter.core.wake.NameEmbeddings
 import com.shortcutalter.core.wake.WakeWordModel
 import java.io.File
 
@@ -33,8 +34,42 @@ class WakeWordStore(context: Context) {
         file.writeBytes(model.toBytes())
     }
 
+    private val namesFile get() = File(app.filesDir, "wake/names.bin")
+    private val takesDir get() = File(app.filesDir, "wake/takes")
+
+    /** The name as speech embeddings (the neural matcher). Null until the user has recorded with it. */
+    fun names(): NameEmbeddings? = runCatching { if (namesFile.exists()) NameEmbeddings.fromBytes(namesFile.readBytes()) else null }.getOrNull()
+
+    val hasNames: Boolean get() = namesFile.exists()
+
+    fun saveNames(names: NameEmbeddings) {
+        namesFile.parentFile?.mkdirs()
+        namesFile.writeBytes(names.toBytes())
+    }
+
+    /**
+     * The user's takes themselves (16 kHz PCM, on the phone only), so a better matcher in a
+     * later update can learn from them without asking the user to record again.
+     */
+    fun saveTakes(takes: List<ShortArray>) {
+        takesDir.deleteRecursively()
+        takesDir.mkdirs()
+        takes.forEachIndexed { i, pcm ->
+            val bytes = java.nio.ByteBuffer.allocate(pcm.size * 2).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+            pcm.forEach { bytes.putShort(it) }
+            File(takesDir, "take$i.pcm").writeBytes(bytes.array())
+        }
+    }
+
+    fun takes(): List<ShortArray> = takesDir.listFiles { f -> f.name.endsWith(".pcm") }.orEmpty().sortedBy { it.name }.map { f ->
+        val b = java.nio.ByteBuffer.wrap(f.readBytes()).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+        ShortArray(b.remaining() / 2) { b.short }
+    }
+
     fun forget() {
         file.delete()
+        namesFile.delete()
+        takesDir.deleteRecursively()
         enabled = false
     }
 
