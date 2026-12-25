@@ -158,6 +158,9 @@ class VoiceRunActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // The wake-word listener hands the mic over while the assistant is open.
+        openCount++
+        com.shortcutalter.app.wake.WakeWordService.pause()
         // Voice commands use Google's (the system's) speech recognizer only.
         if (!SpeechRecognizer.isRecognitionAvailable(this)) {
             Toast.makeText(this, getString(R.string.voice_no_recognizer), Toast.LENGTH_SHORT).show()
@@ -174,6 +177,7 @@ class VoiceRunActivity : ComponentActivity() {
             setShowWhenLocked(true)
             setTurnScreenOn(true)
         }
+        val assistantName = com.shortcutalter.app.wake.WakeWordStore(this).assistantName
         val borderStore = VoiceBorderStore(this)
         haptics = borderStore.haptics
         val themeMode = (application as ShortcutAlterApp).container.themeStore.mode.value
@@ -188,6 +192,7 @@ class VoiceRunActivity : ComponentActivity() {
                     understoodFinal = understoodFinal,
                     choices = choices,
                     onChoice = { choicePicked?.complete(it) },
+                    assistantName = assistantName,
                     replyHint = when (replyMode) {
                         ReplyMode.CONFIRM -> stringResource(R.string.convo_hint_confirm)
                         ReplyMode.FOLLOW_UP -> stringResource(R.string.convo_hint_follow)
@@ -511,6 +516,8 @@ class VoiceRunActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        openCount = (openCount - 1).coerceAtLeast(0)
+        if (openCount == 0) com.shortcutalter.app.wake.WakeWordService.resume()
         session?.release()
         feedback.release()
         super.onDestroy()
@@ -529,6 +536,9 @@ class VoiceRunActivity : ComponentActivity() {
 
         /** Where it was opened from (an [com.shortcutalter.app.trigger.AssistantLauncher.Source] name). */
         const val EXTRA_SOURCE = "assistant_source"
+
+        /** Listening screens open now (the wake word listens again only when none is). */
+        @Volatile var openCount = 0
 
         /** Show over the lock screen. */
         const val EXTRA_OVER_LOCK = "over_lock"
@@ -551,6 +561,7 @@ private fun ListeningOverlay(
     understoodFinal: Boolean,
     choices: List<VoiceInterpreter.Interpretation>,
     onChoice: (VoiceInterpreter.Interpretation) -> Unit,
+    assistantName: String,
     replyHint: String?,
     replyButtons: List<Pair<String, String?>>,
     onReply: (String?) -> Unit,
@@ -577,7 +588,7 @@ private fun ListeningOverlay(
                 // Before isListening the recognizer is still starting — a distinct
                 // message, not "Speak now", since talking now would go unheard.
                 Text(
-                    stringResource(if (isListening) R.string.voice_listening else R.string.voice_preparing),
+                    if (isListening) stringResource(R.string.voice_listening_named, assistantName) else stringResource(R.string.voice_preparing),
                     color = Color.White,
                     style = MaterialTheme.typography.headlineSmall,
                 )
