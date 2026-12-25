@@ -185,6 +185,11 @@ class VoiceRunActivity : ComponentActivity() {
         // that must not run while locked is still queued for unlock by QuickRunExecutor.
         val source = intent?.getStringExtra(EXTRA_SOURCE)
         fromWake = source == com.shortcutalter.app.wake.WakeWordService.SOURCE
+        com.shortcutalter.app.wake.WakeLog.init(this)
+        if (fromWake) {
+            val waited = android.os.SystemClock.elapsedRealtime() - com.shortcutalter.app.wake.WakeWordService.heardAt
+            com.shortcutalter.app.wake.WakeLog.add("assistant screen up ${waited}ms after the wake")
+        }
         val overLock = intent?.action == Intent.ACTION_ASSIST || intent?.action == Intent.ACTION_VOICE_COMMAND ||
             intent?.getBooleanExtra(EXTRA_OVER_LOCK, false) == true || source != null
         if (overLock && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
@@ -271,6 +276,7 @@ class VoiceRunActivity : ComponentActivity() {
                 session?.stop()
                 heardText = alternatives.first()
                 if (alternatives.any { it.isNotBlank() }) userSpoke = true
+                com.shortcutalter.app.wake.WakeLog.add("recognised ${alternatives.size} guesses")
                 unstableText = ""
                 resolveAndFinish(alternatives, confidences)
             }
@@ -290,6 +296,7 @@ class VoiceRunActivity : ComponentActivity() {
                 val locale = if (heardText.isNotBlank()) VoiceMessages.detectLanguage(heardText) else Locale.getDefault()
                 // The recogniser's error number, so a screenshot says exactly what failed.
                 val code = detail?.takeIf { kind == SpeechErrorKind.OTHER || kind == SpeechErrorKind.AUDIO }?.let { " ($it)" }.orEmpty()
+                com.shortcutalter.app.wake.WakeLog.add("recognition error: $kind ${detail.orEmpty()}")
                 finishWithFeedback(errorMessage(kind, locale) + code, locale)
             }
         })

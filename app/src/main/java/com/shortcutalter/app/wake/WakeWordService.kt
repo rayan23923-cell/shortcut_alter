@@ -54,6 +54,8 @@ class WakeWordService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        WakeLog.init(this)
+        WakeLog.add("service created")
         instance = this
     }
 
@@ -74,6 +76,7 @@ class WakeWordService : Service() {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE else 0,
             )
         }.onFailure {
+            WakeLog.add("foreground start refused: ${it.javaClass.simpleName} ${it.message}")
             // Started from the background (e.g. after the system restarted it): Android
             // won't open the mic for us now. Stay off until the user opens Wamid again
             // (MainActivity calls ensureRunning), the setting stays on.
@@ -85,6 +88,8 @@ class WakeWordService : Service() {
     }
 
     override fun onDestroy() {
+        WakeLog.add("service destroyed")
+        WakeLog.flush()
         running = false
         thread?.interrupt()
         if (instance === this) instance = null
@@ -120,6 +125,7 @@ class WakeWordService : Service() {
             try {
                 while (running) {
                     if (paused) {
+                        if (record != null) WakeLog.add("mic handed over (assistant or setup open)")
                         record?.run { runCatching { stop() }; release() }
                         record = null
                         micOpen = false
@@ -143,11 +149,15 @@ class WakeWordService : Service() {
                         }
                         record.startRecording()
                         micOpen = true
+                        WakeLog.add("mic open (state ${record.recordingState})")
                     }
                     val n = record.read(buf, 0, buf.size)
                     if (n <= 0) {
                         // The system took the mic away (another app, a battery saver): open it again.
-                        if (++failedReads >= 20) reopenMic = true
+                        if (++failedReads >= 20) {
+                            if (!reopenMic) WakeLog.add("mic read failing (code $n): reopening")
+                            reopenMic = true
+                        }
                         Thread.sleep(50)
                         continue
                     }
@@ -155,10 +165,16 @@ class WakeWordService : Service() {
                     // Pure digital silence for a few seconds means the mic is muted for us, not a quiet room.
                     silentSamples = if ((0 until n).all { buf[it] == 0.toShort() }) silentSamples + n else 0
                     if (silentSamples > rate * 4) {
+                        WakeLog.add("mic gives pure silence (muted by the system?): reopening")
                         silentSamples = 0
                         reopenMic = true
                     }
-                    if (detector.feed(buf, n)) {
+                    val before = detector.checks
+                    val woke = detector.feed(buf, n)
+                    if (detector.checks != before) {
+                        WakeLog.add("sound: score=${"%.2f".format(detector.lastScore)} other=${"%.2f".format(detector.lastCohort)} took=${detector.lastCheckMs}ms ${if (woke) "WAKE" else "no"}")
+                    }
+                    if (woke) {
                         paused = true
                         record.run { runCatching { stop() }; release() }
                         record = null
@@ -197,6 +213,8 @@ class WakeWordService : Service() {
         val keyguard = getSystemService(android.app.KeyguardManager::class.java)
         val asleep = power?.isInteractive == false || keyguard?.isKeyguardLocked == true
         val main = android.os.Handler(mainLooper)
+        heardAt = android.os.SystemClock.elapsedRealtime()
+        WakeLog.add("wake: locked/asleep=$asleep fullScreen=${canFullScreen()} overlay=${Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || Settings.canDrawOverlays(this)}")
         if (asleep && canFullScreen()) {
             notifyHeard(open, fullScreen = true)
         } else {
@@ -206,7 +224,12 @@ class WakeWordService : Service() {
             if (canOpen) runCatching { startActivity(open) }
             // Android can drop a background launch without an error: if no listening screen
             // came up, show a heads-up the user can tap.
-            main.postDelayed({ if (VoiceRunActivity.openCount == 0) notifyHeard(open, fullScreen = false) }, if (canOpen) 2500 else 0)
+            main.postDelayed({
+                if (VoiceRunActivity.openCount == 0) {
+                    WakeLog.add("screen did not open after the wake: showing the notification")
+                    notifyHeard(open, fullScreen = false)
+                }
+            }, if (canOpen) 2500 else 0)
         }
         // Listen again if nothing opened after all.
         main.postDelayed({ if (VoiceRunActivity.openCount == 0) paused = false }, 9000)
@@ -273,6 +296,9 @@ class WakeWordService : Service() {
 
         @Volatile private var instance: WakeWordService? = null
 
+        /** When the name was last heard (elapsedRealtime), to log how long the screen took. */
+        @Volatile var heardAt = 0L
+
         val isRunning: Boolean get() = instance?.running == true
 
         /** Call from a screen that is in front (Android only lets a foreground app open the mic). */
@@ -307,6 +333,7 @@ class WakeWordService : Service() {
          * silent real call can't teach it to ignore the name.
          */
         fun learnFromWake(context: Context, userSpoke: Boolean) {
+            WakeLog.add("after the wake the user ${if (userSpoke) "spoke" else "said nothing"}")
             val s = instance ?: return
             val d = s.detector ?: return
             val names = d.names

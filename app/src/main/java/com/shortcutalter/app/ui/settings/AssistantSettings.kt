@@ -251,7 +251,7 @@ private fun MlKitRow() {
     )
 }
 
-private fun isDefaultAssistant(context: Context): Boolean =
+internal fun isDefaultAssistant(context: Context): Boolean =
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
         runCatching { context.getSystemService(RoleManager::class.java).isRoleHeld(RoleManager.ROLE_ASSISTANT) }.getOrDefault(false)
     } else {
@@ -259,7 +259,7 @@ private fun isDefaultAssistant(context: Context): Boolean =
     }
 
 /** "Digital assistant app" lives under Default apps on most phones, or under Assist & voice input. */
-private fun openAssistantSettings(context: Context, voiceFirst: Boolean = false) {
+internal fun openAssistantSettings(context: Context, voiceFirst: Boolean = false) {
     val candidates = if (voiceFirst) {
         listOf(
             Intent(Settings.ACTION_VOICE_INPUT_SETTINGS),

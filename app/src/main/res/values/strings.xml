@@ -1333,4 +1333,8 @@
     <string name="wake_upgrade">A smarter ear for %1$s is here: record the name once more (3 times) to switch to it.</string>
     <string name="wake_battery_title">Let it run in the background</string>
     <string name="wake_battery_desc">Battery saving pauses the microphone, so %1$s stops hearing you. Choose Wamid, then "Do not optimize". On Tecno phones also allow auto-start in Phone Master.</string>
+    <string name="wake_diagnostics_title">Send diagnostics</string>
+    <string name="wake_diagnostics_desc">What the listener did on this phone (no audio, no words). Share it with the developer to fix problems.</string>
+    <string name="wake_power_title">Call %1$s with the power button</string>
+    <string name="wake_power_desc">The steadiest way, like the side button on an iPhone, and it works locked. Pick Wamid as the digital assistant app. On Tecno phones also turn on holding the power button for the assistant in Settings.</string>
 </resources>
