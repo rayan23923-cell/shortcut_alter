@@ -1,5 +1,6 @@
 package com.shortcutalter.app.widget
 
+import com.shortcutalter.app.platform.enterForegroundOrStop
 import android.Manifest
 import android.animation.ValueAnimator
 import android.app.NotificationChannel
@@ -68,7 +69,7 @@ class FloatingButtonService : Service() {
 
     override fun onCreate() {
         super.onCreate()
-        startForeground(NOTIFICATION_ID, buildNotification())
+        if (!enterForegroundOrStop(NOTIFICATION_ID, buildNotification())) return
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
         store = FloatingButtonStore(this)
         buildOrb()
@@ -84,6 +85,11 @@ class FloatingButtonService : Service() {
     }
 
     override fun onDestroy() {
+        // Android refused the foreground start in onCreate: nothing was built.
+        if (!::windowManager.isInitialized) {
+            super.onDestroy()
+            return
+        }
         main.removeCallbacksAndMessages(null)
         snapAnimator?.cancel()
         hideMenu()

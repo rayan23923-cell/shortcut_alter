@@ -1,5 +1,6 @@
 package com.shortcutalter.app.trigger
 
+import com.shortcutalter.app.platform.enterForegroundOrStop
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.Service
@@ -34,7 +35,7 @@ class HeadsetButtonService : Service() {
 
     override fun onCreate() {
         super.onCreate()
-        startForeground(NOTIFICATION_ID, buildNotification())
+        if (!enterForegroundOrStop(NOTIFICATION_ID, buildNotification())) return
         mediaSession = MediaSession(this, "HeadsetButtonService").apply {
             setPlaybackState(
                 PlaybackState.Builder()
@@ -68,8 +69,11 @@ class HeadsetButtonService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int = START_STICKY
 
     override fun onDestroy() {
-        mediaSession.isActive = false
-        mediaSession.release()
+        // Not set when Android refused the foreground start in onCreate.
+        if (::mediaSession.isInitialized) {
+            mediaSession.isActive = false
+            mediaSession.release()
+        }
         super.onDestroy()
     }
 

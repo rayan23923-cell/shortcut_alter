@@ -61,7 +61,21 @@ android {
             buildConfigField("boolean", "SPECIAL_FGS", releaseSpecialFgs.toString())
             if (uploadStoreFile != null) signingConfig = signingConfigs.getByName("upload")
             isMinifyEnabled = true
+            // Drops resources nothing references (library leftovers); smaller bundle. Widget layouts looked up by name are kept by res/raw/keep_resources.xml.
+            isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+        }
+        // The test APK for phones: the same shrunk (R8) code as the Play release, so problems
+        // that only show up after shrinking are caught before upload, but signed with the
+        // public test key and with every feature on. arm64 only (every phone from the last
+        // ~8 years) and compressed native libraries: about a quarter of the debug APK's size.
+        create("beta") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
+            buildConfigField("boolean", "SPECIAL_FGS", "true")
+            matchingFallbacks += listOf("release")
+            ndk { abiFilters += listOf("arm64-v8a") }
+            // Compressed native libraries: set per variant in androidComponents below.
         }
     }
 
@@ -81,6 +95,7 @@ android {
 
     sourceSets {
         getByName("debug").manifest.srcFile("src/specialFgs/AndroidManifest.xml")
+        getByName("beta").manifest.srcFile("src/specialFgs/AndroidManifest.xml")
         if (releaseSpecialFgs) getByName("release").manifest.srcFile("src/specialFgs/AndroidManifest.xml")
     }
 
@@ -223,6 +238,11 @@ val widgetFontVariants = tasks.register<WidgetFontVariantsTask>("widgetFontVaria
 }
 
 androidComponents {
+    onVariants(selector().withBuildType("beta")) { variant ->
+        // A sideloaded test APK is downloaded over a phone connection: store its native
+        // libraries compressed (about 55% smaller). The Play bundle keeps the default.
+        variant.packaging.jniLibs.useLegacyPackaging.set(true)
+    }
     onVariants { variant ->
         variant.sources.res?.addGeneratedSourceDirectory(widgetFontVariants, WidgetFontVariantsTask::outputDir)
     }
