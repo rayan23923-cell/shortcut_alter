@@ -160,6 +160,24 @@ request. `VoiceRunActivity.converse` drives it:
   what the user usually means.
 * Settings > Assistant can clear what was learned.
 
+## Wake word ("ريان")
+
+The assistant answers to its name, Hey-Siri style, fully on the phone:
+
+* `core/wake/` (pure Kotlin, `WakeWordTest`): `Mfcc` features, `Dtw` matching, `WakeWordModel`
+  (learned from 3 recordings of the user saying the name, `enroll` rejects an odd take),
+  and `WakeWordDetector` (a streaming 10 ms loudness gate; MFCC + DTW run once per burst of
+  speech, also on the start of a longer sentence such as "ريان شغل الفلاش").
+* `app/wake/`: `WakeWordSetupActivity` (record, try live, sensitivity, always-listen switch,
+  forget), `WakeWordStore` (settings, assistant name, model file), and `WakeWordService` (a
+  microphone foreground service with a visible notification). It pauses while any
+  `VoiceRunActivity` is open, because Google's recogniser needs the mic.
+* No audio leaves the phone or is stored. Only the MFCC fingerprints of the enrollment are
+  kept. Opening the assistant from the background needs "display over other apps". Without
+  it, a heads-up notification is shown instead.
+* Limits: personal (one speaker), DTW (not a neural model). Tune the score scale in
+  `WakeWordModel.thresholdFor` and keep `WakeWordTest` passing.
+
 ## Speech input
 
 The Google (system) recogniser only (`speech/SystemSpeechSession`). It provides 5

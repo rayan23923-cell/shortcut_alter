@@ -816,6 +816,17 @@
 
         <!-- Phase 5: the floating button's press-to-start/press-to-stop voice note (see
              VoiceNoteRecordingService's doc comment). -->
+        <!-- The assistant's wake word ("ريان"): on-device keyword spotting, Hey-Siri style
+             (see WakeWordService). Started only from the setup screen, which is in front. -->
+        <service
+            android:name=".wake.WakeWordService"
+            android:exported="false"
+            android:foregroundServiceType="microphone" />
+
+        <activity
+            android:name=".wake.WakeWordSetupActivity"
+            android:exported="false" />
+
         <service
             android:name=".widget.VoiceNoteRecordingService"
             android:exported="false"

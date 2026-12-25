@@ -109,9 +109,27 @@ fun AssistantSettingsGroups() {
         }
     }
 
+    WakeWordGroup()
     ConversationGroup()
     AiBrainGroup()
     OfflineSpeechGroup()
+}
+
+/** "Hey Siri" for Wamid: the assistant answers to its name. */
+@Composable
+private fun WakeWordGroup() {
+    val context = LocalContext.current
+    val store = remember { com.shortcutalter.app.wake.WakeWordStore(context) }
+    val name = store.assistantName
+    val on = store.enabled && store.hasModel
+    SettingsGroup {
+        SettingsRow(
+            Icons.Default.AutoAwesome, Color(0xFF4F8FEF),
+            stringResource(R.string.wake_settings_title, name),
+            stringResource(if (on) R.string.wake_settings_on else R.string.wake_settings_off, name),
+            onClick = { context.startActivity(android.content.Intent(context, com.shortcutalter.app.wake.WakeWordSetupActivity::class.java)) },
+        )
+    }
 }
 
 /** Siri-style back-and-forth: confirm sensitive requests, cancel or correct after running. */
