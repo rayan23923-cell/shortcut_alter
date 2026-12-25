@@ -51,7 +51,6 @@ fun AssistantSettingsGroups() {
     var shakeOpens by remember { mutableStateOf(container.shakeTriggerStore.opensAssistant) }
     val border = remember { VoiceBorderStore(context) }
     var haptics by remember { mutableStateOf(border.haptics) }
-    var orb by remember { mutableStateOf(border.orb) }
     val quickRun = remember { QuickRunStore(context) }
     var learning by remember { mutableStateOf(quickRun.learningEnabled) }
     var learnedCount by remember { mutableIntStateOf(quickRun.learnedCount()) }
@@ -82,12 +81,6 @@ fun AssistantSettingsGroups() {
             Icons.Default.TouchApp, Color(0xFFB98A6E),
             stringResource(R.string.assistant_haptics_title), stringResource(R.string.assistant_haptics_desc),
             trailing = { Switch(checked = haptics, onCheckedChange = { border.haptics = it; haptics = it }) },
-        )
-        HairlineDivider()
-        SettingsRow(
-            Icons.Default.AutoAwesome, Color(0xFF8F7F9F),
-            stringResource(R.string.assistant_orb_title), stringResource(R.string.assistant_orb_desc),
-            trailing = { Switch(checked = orb, onCheckedChange = { border.orb = it; orb = it }) },
         )
     }
 
