@@ -12,7 +12,7 @@
     <!-- Opens the assistant over the lock screen at once when its name is heard (WakeWordService).
          Play limits this to calling/alarm apps from Android 14, so the release needs a declaration
          first; without it the service falls back to a heads-up notification. -->
-    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" /> <!-- media.record_audio -->
 
     <application>
         <!-- Sound effects for other apps' audio, only while the user switches it on (a
