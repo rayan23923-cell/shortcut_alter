@@ -123,7 +123,7 @@ class IntentEngine(
                 // A preposition says little about the intent ("خلي الصوت على" said as "خلي
                 // الصوت خمسين"): it weighs a fixed small amount, not its rarity.
                 val w = DoubleArray(content.size) { i ->
-                    if (content[i].fold in LIGHT || content[i].fold in SLOT_GLUE) 0.3 else 0.6 + ln(n / (df[content[i].stem] ?: 1).toDouble())
+                    if (content[i].fold in LIGHT || content[i].fold in SLOT_GLUE || content[i].stem in LIGHT) 0.3 else 0.6 + ln(n / (df[content[i].stem] ?: 1).toDouble())
                 }
                 val clitic = t.lastOrNull()?.fold?.takeIf { it.length == 1 }
                 Pattern(spec, text, content, w, clitic)
