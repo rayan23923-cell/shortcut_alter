@@ -382,8 +382,24 @@ class WakeWordDetector(
         return heard
     }
 
+    /** Bursts judged so far, and how long the last judgement took (for the diagnostics diary). */
+    var checks = 0
+        private set
+    var lastCheckMs = 0L
+        private set
+
     /** [whole]: the burst ended (its length must suit the name); else it is the start of a longer sentence. */
     private fun check(frames: List<ShortArray>, whole: Boolean): Boolean {
+        val t0 = System.nanoTime()
+        try {
+            return judge(frames, whole)
+        } finally {
+            checks++
+            lastCheckMs = (System.nanoTime() - t0) / 1_000_000
+        }
+    }
+
+    private fun judge(frames: List<ShortArray>, whole: Boolean): Boolean {
         val pcm = ShortArray(frames.size * hop)
         frames.forEachIndexed { k, f -> System.arraycopy(f, 0, pcm, k * hop, hop) }
         val feats = trimSilence(mfcc.features(pcm))

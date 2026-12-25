@@ -1289,4 +1289,8 @@
     <string name="wake_upgrade">صار عند %1$s سمع أذكى: سجّل اسمه مرة وحدة بعد (3 مرات) حتى يشتغل بيه.</string>
     <string name="wake_battery_title">اسمح له يشتغل بالخلفية</string>
     <string name="wake_battery_desc">توفير البطارية يوقف المايك، فما يسمعك %1$s. اختار وميض، بعدين «عدم التحسين». بأجهزة تكنو هم فعّل التشغيل التلقائي من Phone Master.</string>
+    <string name="wake_diagnostics_title">أرسل سجل التشخيص</string>
+    <string name="wake_diagnostics_desc">شنو سوّى المساعد على موبايلك (بدون أي صوت أو كلام). دزّه للمطوّر حتى يصلّح المشاكل.</string>
+    <string name="wake_power_title">نادِ %1$s بزر التشغيل</string>
+    <string name="wake_power_desc">أثبت طريقة، مثل زر سيري الجانبي، وتشتغل والموبايل مقفول. اختار وميض كتطبيق المساعد الرقمي. بأجهزة تكنو فعّل هم من الإعدادات خيار الضغط المطوّل على زر التشغيل للمساعد.</string>
 </resources>

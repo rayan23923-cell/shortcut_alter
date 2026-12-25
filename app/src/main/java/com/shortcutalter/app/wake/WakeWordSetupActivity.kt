@@ -34,6 +34,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.BatteryChargingFull
+import androidx.compose.material.icons.filled.BugReport
+import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Hearing
 import androidx.compose.material.icons.filled.Layers
@@ -87,6 +89,7 @@ class WakeWordSetupActivity : ComponentActivity() {
     private var micGranted by mutableStateOf(false)
     private var canOverlay by mutableStateOf(true)
     private var batteryFree by mutableStateOf(true)
+    private var isAssistant by mutableStateOf(true)
 
     private val askMic = registerForActivityResult(ActivityResultContracts.RequestPermission()) { micGranted = it }
     private val askNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
@@ -104,6 +107,7 @@ class WakeWordSetupActivity : ComponentActivity() {
         // The setup screen records too: the background listener steps aside meanwhile.
         WakeWordService.pause()
         canOverlay = Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(this)
+        isAssistant = com.shortcutalter.app.ui.settings.isDefaultAssistant(this)
         batteryFree = getSystemService(android.os.PowerManager::class.java)?.isIgnoringBatteryOptimizations(packageName) != false
     }
 
@@ -349,6 +353,16 @@ class WakeWordSetupActivity : ComponentActivity() {
                             })
                         },
                     )
+                    if (!isAssistant) {
+                        // The steadiest way to call the assistant on any phone: holding the power
+                        // (or home) button, like Siri's side button. Works locked too.
+                        SettingsRow(
+                            Icons.Default.PowerSettingsNew, Color(0xFF5E5CE6),
+                            stringResource(R.string.wake_power_title, name),
+                            stringResource(R.string.wake_power_desc, name),
+                            onClick = { com.shortcutalter.app.ui.settings.openAssistantSettings(this@WakeWordSetupActivity) },
+                        )
+                    }
                     if (!canOverlay) {
                         SettingsRow(
                             Icons.Default.Layers, Color(0xFFE0A040),
@@ -372,6 +386,18 @@ class WakeWordSetupActivity : ComponentActivity() {
                             },
                         )
                     }
+                    SettingsRow(
+                        Icons.Default.BugReport, Color(0xFF8E8E93),
+                        stringResource(R.string.wake_diagnostics_title),
+                        stringResource(R.string.wake_diagnostics_desc),
+                        onClick = {
+                            WakeLog.init(this@WakeWordSetupActivity)
+                            val send = Intent(Intent.ACTION_SEND).setType("text/plain")
+                                .putExtra(Intent.EXTRA_SUBJECT, "Wamid diagnostics")
+                                .putExtra(Intent.EXTRA_TEXT, WakeLog.report(this@WakeWordSetupActivity))
+                            startActivity(Intent.createChooser(send, null))
+                        },
+                    )
                     SettingsRow(
                         Icons.Default.Delete, Color(0xFFE5484D),
                         stringResource(R.string.wake_forget),
