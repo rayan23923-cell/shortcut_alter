@@ -43,6 +43,8 @@ class WakeWordService : Service() {
     @Volatile private var paused = false
     /** True while this service holds the microphone. */
     @Volatile private var micOpen = false
+    /** Set to drop the current recording and open the mic again (see [ensureRunning]). */
+    @Volatile private var reopenMic = false
     private var thread: Thread? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -70,7 +72,8 @@ class WakeWordService : Service() {
             )
         }.onFailure {
             // Started from the background (e.g. after the system restarted it): Android
-            // won't open the mic for us now. Stay off until the user opens Wamid again.
+            // won't open the mic for us now. Stay off until the user opens Wamid again
+            // (MainActivity calls ensureRunning), the setting stays on.
             stopSelf()
             return START_NOT_STICKY
         }
@@ -105,6 +108,12 @@ class WakeWordService : Service() {
                         detector.reset()
                         Thread.sleep(250)
                         continue
+                    }
+                    if (reopenMic) {
+                        reopenMic = false
+                        record?.run { runCatching { stop() }; release() }
+                        record = null
+                        micOpen = false
                     }
                     if (record == null) {
                         record = AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, maxOf(minBuf, 4096))
@@ -237,6 +246,25 @@ class WakeWordService : Service() {
         /** Call from a screen that is in front (Android only lets a foreground app open the mic). */
         fun start(context: Context) {
             ContextCompat.startForegroundService(context, Intent(context, WakeWordService::class.java))
+        }
+
+        /**
+         * Brings the listener back if the user turned it on: after an app update, a restart of
+         * the phone, or the system closing it. Called when Wamid comes to the front (the
+         * reliable moment: Android gives the mic to a service started then) and from the boot
+         * / update broadcast. Already running: the mic is opened afresh, since one opened from
+         * the background can be handed silence.
+         */
+        fun ensureRunning(context: Context, fromForeground: Boolean) {
+            val store = WakeWordStore(context)
+            if (!store.enabled || !store.hasModel) return
+            if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) return
+            val running = instance
+            if (running != null && running.running) {
+                if (fromForeground) running.reopenMic = true
+                return
+            }
+            runCatching { start(context) }
         }
 
         fun stop(context: Context) {
