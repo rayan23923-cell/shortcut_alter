@@ -127,3 +127,64 @@
 ايقاف الاغنية	intent:PAUSE_MEDIA
 ايقاف عدم الازعاج	intent:DISABLE_DND
 تفعيل عدم الازعاج	intent:SET_DND
+
+# The 10 everyday commands (owner 2026-12-25: make these solid before anything else)
+# 1 call
+اتصل بأحمد	smart:call|intent:DIAL_CONTACT|intent:CALL_CONTACT
+اتصل لاحمد	smart:call|intent:DIAL_CONTACT|intent:CALL_CONTACT
+خابر احمد	smart:call|intent:DIAL_CONTACT|intent:CALL_CONTACT
+دك على احمد	smart:call|intent:DIAL_CONTACT|intent:CALL_CONTACT
+اتصللي على ابوي	smart:call|intent:DIAL_CONTACT|intent:CALL_CONTACT
+رن على احمد	smart:call|intent:DIAL_CONTACT|intent:CALL_CONTACT
+# 2 message
+دز رسالة لاحمد	intent:SEND_SMS|intent:COMPOSE_SMS
+ارسل رسالة لامي	intent:SEND_SMS|intent:COMPOSE_SMS
+دزله واتساب لاحمد	intent:WHATSAPP_MESSAGE
+ابعث رسالة واتساب	intent:WHATSAPP_MESSAGE
+# 3 alarm
+حطلي منبه الساعة سبعة الصبح	smart:alarm|intent:SET_ALARM
+صحيني الساعة ستة	smart:alarm|intent:SET_ALARM
+كعدني الساعة خمسة الصبح	smart:alarm|intent:SET_ALARM
+اضبط المنبه على الساعة ثمانية	smart:alarm|intent:SET_ALARM
+شوكت المنبه	intent:WAMID_NEXT_ALARM
+# 4 timer
+حط مؤقت خمس دقايق	intent:SET_TIMER
+سوي تايمر عشر دقايق	intent:SET_TIMER
+مؤقت ربع ساعة	intent:SET_TIMER
+عد تنازلي دقيقتين	intent:SET_TIMER
+# 5 reminder
+ذكرني بعد ربع ساعة اطفي الطباخ	intent:SET_REMINDER
+ذكرني الساعة خمسة اتصل بامي	intent:SET_REMINDER
+حطلي تذكير بعد نص ساعة	intent:SET_REMINDER
+فكرني بعد عشر دقايق	intent:SET_REMINDER
+# 6 open an app
+افتح يوتيوب	intent:OPEN_APP
+شغل الواتساب	intent:OPEN_APP
+فتحلي الفيسبوك	intent:OPEN_APP
+افتح تطبيق تيك توك	intent:OPEN_APP
+# 7 flashlight
+شغل الفلاش	intent:SET_FLASHLIGHT_ON|shortcut:تشغيل الفلاش
+ولع الضوء	intent:SET_FLASHLIGHT_ON|shortcut:تشغيل الفلاش
+ولع الكشاف	intent:SET_FLASHLIGHT_ON|shortcut:تشغيل الفلاش
+طفي الفلاش	intent:SET_FLASHLIGHT_OFF
+# 8 volume and brightness
+علي الصوت	intent:VOLUME_UP|intent:SET_VOLUME
+نزل الصوت	intent:VOLUME_DOWN|intent:SET_VOLUME
+وطي الصوت	intent:VOLUME_DOWN|intent:SET_VOLUME
+خلي الصوت خمسين	intent:SET_VOLUME
+زيد الاضاءة	intent:BRIGHTNESS_UP
+قلل الاضاءة	intent:BRIGHTNESS_DOWN
+خلي السطوع مية	intent:SET_BRIGHTNESS
+# 9 music
+شغل الاغنية	intent:PLAY_MEDIA|intent:RESUME_MEDIA
+كمل الاغنية	intent:RESUME_MEDIA|intent:PLAY_MEDIA
+وكف الموسيقى	intent:PAUSE_MEDIA
+الاغنية الجاية	intent:NEXT_MEDIA
+رجع الاغنية السابقة	intent:PREVIOUS_MEDIA
+# 10 weather and prayer
+شلون الجو	intent:GET_CURRENT_WEATHER
+شكد الحرارة	intent:GET_CURRENT_WEATHER
+الجو باجر	intent:GET_WEATHER_FORECAST
+شوكت الاذان	intent:WAMID_NEXT_PRAYER|intent:WAMID_PRAYER_TIMES
+مواقيت الصلاة	intent:WAMID_PRAYER_TIMES
+شوكت صلاة المغرب	intent:WAMID_NEXT_PRAYER|intent:WAMID_PRAYER_TIMES

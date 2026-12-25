@@ -27,6 +27,17 @@ object Actuator {
     }
 
     suspend fun runProposal(context: Context, utterance: String, p: Proposal): QuickRunOutcome {
+        val outcome = carryOut(context, utterance, p)
+        if (outcome != QuickRunOutcome.NoMatch && outcome !is QuickRunOutcome.Blocked) ConversationMemory.remember(p)
+        return outcome
+    }
+
+    private suspend fun carryOut(context: Context, utterance: String, p: Proposal): QuickRunOutcome {
+        // A question is answered out loud, nothing to run (and nothing private to unlock for).
+        Answers.answer(context, p)?.let { text ->
+            if (p.target is Target.Intent) VoiceHabits(context).record(utterance, (p.target as Target.Intent).id, pin = p.source == Source.REMEMBERED)
+            return QuickRunOutcome.Answered(text)
+        }
         // Locked phone: harmless switches run as they are; the rest asks for the unlock
         // first, on screen, and goes on once it's given (see LockScreenPolicy).
         if (LockScreenPolicy.isLocked(context) && !LockScreenPolicy.allowedLocked(p) { savedSteps(context, it) }) {

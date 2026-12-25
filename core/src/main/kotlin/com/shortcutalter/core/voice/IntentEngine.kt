@@ -111,8 +111,7 @@ class IntentEngine(
             if (spec.needsSlot) continue
             pats.flatMap { (_, t) -> t.filterNot { it.soft }.map { it.stem } }.toSet().forEach { slotlessDf[it] = (slotlessDf[it] ?: 0) + 1 }
         }
-        val verbs = setOf("ON", "OFF", "MAKE", "FIND", "SHOW", "TELL", "UP", "DOWN")
-        telling = slotlessDf.filter { (stem, count) -> count <= 15 && stem.length >= 3 && ArabicFold.concept(stem) !in verbs }.keys
+        telling = slotlessDf.filter { (stem, count) -> count <= 15 && stem.length >= 3 && ArabicFold.concept(stem) !in VERBS }.keys
         val n = max(1, specs.size).toDouble()
         patterns = tokenized.flatMap { (spec, pats) ->
             pats.mapNotNull { (text, t) ->
@@ -121,7 +120,11 @@ class IntentEngine(
                 val content = t.filterNot { it.soft || it.fold.length == 1 }
                 // Nothing left but connectors ("خلي الموبايل على" -> "على"): not a trigger.
                 if (content.all { it.fold in LIGHT || it.fold in SLOT_GLUE }) return@mapNotNull null
-                val w = DoubleArray(content.size) { i -> 0.6 + ln(n / (df[content[i].stem] ?: 1).toDouble()) }
+                // A preposition says little about the intent ("خلي الصوت على" said as "خلي
+                // الصوت خمسين"): it weighs a fixed small amount, not its rarity.
+                val w = DoubleArray(content.size) { i ->
+                    if (content[i].fold in LIGHT || content[i].fold in SLOT_GLUE) 0.3 else 0.6 + ln(n / (df[content[i].stem] ?: 1).toDouble())
+                }
                 val clitic = t.lastOrNull()?.fold?.takeIf { it.length == 1 }
                 Pattern(spec, text, content, w, clitic)
             }
@@ -262,8 +265,11 @@ class IntentEngine(
         } else {
             slot = ""
             // "شوفلي الطقس", "كلي شنو الوقت": asking/showing words don't change the command.
+            // A pattern that is only a verb ("شغل", "وقف") explains nothing about a noun said
+            // after it: "شغل الواتساب" is opening an app, not "play".
+            val bareVerb = pattern.toks.all { it.concept in VERBS }
             val unexplained = content.filter { !used[it] }.sumOf {
-                if (query[it].fold in LIGHT || query[it].concept in ASKING) 0.1 else 0.3
+                if (query[it].fold in LIGHT || query[it].concept in ASKING) 0.1 else if (bareVerb) 0.6 else 0.3
             }
             coverage /= 1.0 + unexplained
         }
@@ -315,6 +321,9 @@ class IntentEngine(
         private val LIGHT = setOf("صوب", "اتجاه", "علي", "الى", "عن", "في", "بي", "من", "مال", "مالت", "شوي", "شويه", "شوية", "كلش", "هواي", "بيها", "بيه", "اليوم", "to", "in", "on", "of", "the", "a")
 
         private val ASKING = setOf("SHOW", "TELL", "WHAT")
+
+        /** Word families that are verbs, not things. */
+        private val VERBS = setOf("ON", "OFF", "MAKE", "FIND", "SHOW", "TELL", "UP", "DOWN")
 
         private val SLOT_GLUE = setOf("علي", "عن", "ب", "الى", "ال", "لل", "to", "on", "for")
     }

@@ -22,7 +22,7 @@ internal object IraqiEntityParsers {
 
     private val TENS_WORDS = mapOf(
         "عشره" to 10, "عشرين" to 20, "ثلاثين" to 30, "اربعين" to 40, "خمسين" to 50,
-        "ستين" to 60, "سبعين" to 70, "ثمانين" to 80, "تسعين" to 90, "مية" to 100, "مئة" to 100,
+        "ستين" to 60, "سبعين" to 70, "ثمانين" to 80, "تسعين" to 90, "مية" to 100, "مئة" to 100, "ميه" to 100, "مئه" to 100, "ميت" to 100,
     )
 
     // 11-19, both formal ("ثلاثه عشر") and the informal Iraqi "-طعش" forms ("ثلطعش") — a
@@ -110,7 +110,10 @@ internal object IraqiEntityParsers {
      * (ه) before this function ever sees it, so "ربع ساعة"/"نص ساعة"/bare "ساعة" could never
      * actually match in production — only the unaffected "ساعتين" (no ة in it) ever worked. */
     fun parseDurationSeconds(text: String): Int? {
+        Regex("(\\d+)\\s*ساع").find(text)?.groupValues?.get(1)?.toIntOrNull()?.let { return it * 3600 }
+        Regex("(\\d+)\\s*ثاني").find(text)?.groupValues?.get(1)?.toIntOrNull()?.let { return it }
         return when {
+            text.contains("ساعه ونص") || text.contains("ساعه ونصف") -> 90 * 60
             text.contains("ربع ساعه") -> 15 * 60
             text.contains("نص ساعه") || text.contains("نصف ساعه") -> 30 * 60
             text.contains("ساعتين") -> 2 * 3600
@@ -132,6 +135,18 @@ internal object IraqiEntityParsers {
     private val DIGIT_WORDS = mapOf(
         "خمس" to 5, "عشر" to 10, "ثلاث" to 3, "اربع" to 4, "ست" to 6, "سبع" to 7, "ثمان" to 8, "تسع" to 9,
     )
+
+    /**
+     * What to be reminded of: the reminder's words without the time phrase ("بعد ربع ساعة اطفي
+     * الطباخ" -> "اطفي الطباخ").
+     */
+    fun reminderLabel(text: String): String {
+        val drop = setOf("بعد", "خلال", "ب", "على", "عله", "الساعه", "ساعه", "ساعتين", "ساعات", "دقيقه", "دقايق", "دقائق", "دقيقتين", "ثانيه", "ثواني",
+            "ربع", "نص", "نصف", "الا", "و", "الصبح", "الصباح", "الظهر", "العصر", "المغرب", "بالليل", "الليل", "المسا", "المساء", "حتى", "اني", "ان", "عن", "تذكير")
+        return text.split(' ').filter { t ->
+            t.isNotBlank() && t !in drop && !isTimeVocabularyToken(t) && !t.all { it.isDigit() } && DIGIT_WORDS.keys.none { t == it || t == it + "ه" || t == it + "ة" }
+        }.joinToString(" ").trim()
+    }
 
     /** "صامت"/"الوضع الصامت" -> "Silent", "اهتزاز"/"وضع الاهتزاز" -> "Vibrate", else
      * "Normal" — the three [ParamKind.CHOICE][com.shortcutalter.core.model.ParamKind.CHOICE]

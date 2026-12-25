@@ -90,6 +90,23 @@ fun AssistantSettingsGroups() {
             stringResource(R.string.predict_learn_title), stringResource(R.string.predict_learn_desc),
             trailing = { Switch(checked = learning, onCheckedChange = { quickRun.learningEnabled = it; learning = it }) },
         )
+        HairlineDivider()
+        // The user's own sentences and what Wamid made of them, shared on request to improve it.
+        var logOn by remember { mutableStateOf(com.shortcutalter.app.brain.CommandLog.enabled(context)) }
+        SettingsRow(
+            Icons.Default.History, Color(0xFF8E8E93),
+            stringResource(R.string.command_log_title),
+            stringResource(R.string.command_log_desc, com.shortcutalter.app.brain.CommandLog.count(context)),
+            onClick = {
+                val send = android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain")
+                    .putExtra(android.content.Intent.EXTRA_SUBJECT, "Wamid commands")
+                    .putExtra(android.content.Intent.EXTRA_TEXT, com.shortcutalter.app.brain.CommandLog.report(context))
+                context.startActivity(android.content.Intent.createChooser(send, null).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+            },
+            trailing = {
+                Switch(checked = logOn, onCheckedChange = { com.shortcutalter.app.brain.CommandLog.setEnabled(context, it); logOn = it })
+            },
+        )
         if (learnedCount > 0) {
             HairlineDivider()
             SettingsRow(

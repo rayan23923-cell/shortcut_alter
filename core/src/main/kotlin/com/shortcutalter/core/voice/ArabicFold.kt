@@ -74,6 +74,8 @@ object ArabicFold {
                 break
             }
         }
+        // "حطلي" / "دزلي": the dative "لي" on a two-letter verb (too short for the rule above).
+        if (t == token && t.length == 4 && t.endsWith("لي")) t = t.dropLast(2)
         // Doubled last letter left by "شغللي" -> "شغلل".
         if (t.length >= 4 && t[t.length - 1] == t[t.length - 2]) t = t.dropLast(1)
         return t
@@ -90,11 +92,11 @@ object ArabicFold {
         "ON" to listOf("شغل", "افتح", "فتح", "ولع", "شعل", "فعل", "تشغيل", "تفعيل", "اشعال", "start", "open", "on", "enable"),
         "OFF" to listOf("طفي", "اطفي", "سكر", "بند", "اغلق", "سد", "عطل", "اطفا", "طفا", "اقفل", "قفل",
             // Formal / verbal-noun forms ("ايقاف الفلاش", "اطفاء", "تعطيل"): same meaning.
-            "ايقاف", "اوقف", "وقف", "اطفاء", "تعطيل", "اغلاق", "ابطال", "close", "off", "disable", "stop"),
+            "ايقاف", "اوقف", "وقف", "وكف", "اوكف", "اطفاء", "تعطيل", "اغلاق", "ابطال", "close", "off", "disable", "stop"),
         "MAKE" to listOf("سوي", "اضبط", "ضبط", "ظبط", "حط", "عدل", "set", "make", "create", "اعمل"),
         "FIND" to listOf("دور", "ابحث", "بحث", "فتش", "لكي", "لكا", "search", "find"),
-        "CALL" to listOf("اتصل", "دك", "رن", "خابر", "كلم", "call", "ring", "phone"),
-        "SEND" to listOf("دز", "ارسل", "ابعث", "بعث", "send"),
+        "CALL" to listOf("اتصل", "اتصلل", "دك", "رن", "خابر", "كلم", "call", "ring", "phone"),
+        "SEND" to listOf("دز", "دزل", "ارسل", "ابعث", "بعث", "ابعثل", "send"),
         "UP" to listOf("زيد", "ارفع", "رفع", "كبر", "increase", "raise", "louder"),
         "DOWN" to listOf("نزل", "قلل", "وطي", "صغر", "خفض", "خفف", "decrease", "lower", "quieter"),
         "TELL" to listOf("كلي", "كولي", "كول", "قول", "قلي", "خبرني", "احجيلي", "احجي", "tell", "say"),

@@ -95,6 +95,7 @@ import androidx.compose.ui.text.withStyle
 import com.shortcutalter.app.nlu.VoiceInterpreter
 import com.shortcutalter.app.brain.Actuator
 import com.shortcutalter.app.brain.Brain
+import com.shortcutalter.app.brain.CommandLog as LOG
 import com.shortcutalter.app.brain.Decision
 import com.shortcutalter.app.brain.Conversation
 import com.shortcutalter.app.brain.ConversationSettings
@@ -352,18 +353,51 @@ class VoiceRunActivity : ComponentActivity() {
     private suspend fun converse(firstText: String, firstAlternatives: List<String>, locale: Locale) {
         var text = firstText
         var alternatives = firstAlternatives
+        // The sentence the user corrected ("لا قصدي ..."): it gets pinned to what they meant.
+        var correctedFrom: String? = null
+        fun log(heard: String, others: List<String>, decision: String, result: String) = LOG.add(this, heard, others, decision, result)
         repeat(MAX_TURNS) {
+            val ctx = interpreter.prepare()
+            // Several requests in one sentence run one after the other.
+            val parts = runCatching {
+                withContext(Dispatchers.Default) { Brain.split(Utterance(text, alternatives), ctx.withLast(com.shortcutalter.app.brain.ConversationMemory.last())) }
+            }.getOrNull()
+            if (parts != null && parts.none { Conversation.needsConfirmation(it.second) }) {
+                val said = mutableListOf<String>()
+                for ((partText, p) in parts) {
+                    understood = interpreter.describe(p)
+                    understoodFinal = true
+                    val outcome = Actuator.runProposal(this, partText, p)
+                    log(partText, emptyList(), LOG.label(p), "part of: $text -> ${outcome.javaClass.simpleName}")
+                    said += when (outcome) {
+                        is QuickRunOutcome.Answered -> outcome.text
+                        QuickRunOutcome.NoMatch -> getString(R.string.voice_understood_failed, interpreter.describe(p).title)
+                        else -> interpreter.describe(p).title
+                    }
+                }
+                return say(getString(R.string.voice_did_all, said.joinToString("، ")), locale)
+            }
             val trace = runCatching {
-                Brain.think(this@VoiceRunActivity, Utterance(text, alternatives), interpreter.prepare())
+                Brain.think(this@VoiceRunActivity, Utterance(text, alternatives), ctx)
             }.getOrNull()
             val proposal: Proposal = when (val d = trace?.decision) {
                 is Decision.Run -> d.proposal
                 is Decision.Ask -> askWhichOne(text, locale, d.options.map(interpreter::describe)) ?: run {
+                    log(text, alternatives, LOG.label(d), "asked, nothing picked")
                     say(VoiceMessages.noMatch(locale, text), locale)
                     return
                 }
                 is Decision.Blocked -> return say(d.message, locale)
-                else -> return say(VoiceMessages.noMatch(locale, text), locale)
+                else -> {
+                    log(text, alternatives, "nothing", "not understood")
+                    return say(VoiceMessages.noMatch(locale, text), locale)
+                }
+            }
+            correctedFrom?.let { wrong ->
+                // Learn from the correction: next time these words mean this.
+                (proposal.target as? com.shortcutalter.app.brain.Target.Intent)?.let { com.shortcutalter.app.nlu.VoiceHabits(this).record(wrong, it.id, pin = true) }
+                log(wrong, emptyList(), "corrected", "user meant ${LOG.label(proposal)}")
+                correctedFrom = null
             }
             understood = interpreter.describe(proposal)
             understoodFinal = true
@@ -385,7 +419,8 @@ class VoiceRunActivity : ComponentActivity() {
             }
 
             val outcome = Actuator.runProposal(this, text, proposal)
-            say(messageFor(outcome, locale, text), locale)
+            log(text, alternatives, LOG.label(proposal), outcome.javaClass.simpleName)
+            say(if (outcome == QuickRunOutcome.NoMatch) getString(R.string.voice_understood_failed, understood!!.title) else messageFor(outcome, locale, text), locale)
             if (outcome == QuickRunOutcome.NoMatch || outcome is QuickRunOutcome.Blocked || !ConversationSettings.followUp(this)) return
             // Never listen unseen: if the command opened another app, the conversation ends.
             delay(FOREGROUND_SETTLE_MS)
@@ -395,12 +430,14 @@ class VoiceRunActivity : ComponentActivity() {
             canUndo = undo != null
             when (val r = listenForReply(ReplyMode.FOLLOW_UP)) {
                 Conversation.Reply.Cancel -> {
+                    log(text, alternatives, LOG.label(proposal), "user cancelled it right after")
                     if (undo == null) return say(getString(R.string.convo_cant_undo), locale)
                     Actuator.runProposal(this, text, undo)
                     return say(getString(R.string.convo_undone), locale)
                 }
                 is Conversation.Reply.Replace -> {
                     if (undo != null) Actuator.runProposal(this, text, undo)
+                    correctedFrom = text
                     text = r.text; alternatives = emptyList(); heardText = r.text
                 }
                 is Conversation.Reply.Other -> if (r.text.isNotBlank()) {
@@ -418,6 +455,7 @@ class VoiceRunActivity : ComponentActivity() {
         is QuickRunOutcome.Ran -> VoiceMessages.ran(locale, outcome.shortcut.name)
         is QuickRunOutcome.QueuedForUnlock -> VoiceMessages.queuedForUnlock(locale, outcome.shortcut.name)
         QuickRunOutcome.SmartHandled -> VoiceMessages.smartHandled(locale)
+        is QuickRunOutcome.Answered -> outcome.text
         QuickRunOutcome.NoMatch -> VoiceMessages.noMatch(locale, text)
         is QuickRunOutcome.Blocked -> outcome.message
     }

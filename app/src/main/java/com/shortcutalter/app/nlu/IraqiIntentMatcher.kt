@@ -159,7 +159,7 @@ class IraqiIntentMatcher private constructor(config: IraqiNormalizerConfig) {
         private const val ASSET_NAME = "iraqi_normalizer_master.json"
 
         private val PARSED_SLOTS = setOf(
-            "SET_ALARM", "SET_TIMER", "SET_VOLUME", "SET_BRIGHTNESS", "CALCULATE_MATH",
+            "SET_ALARM", "SET_TIMER", "SET_REMINDER", "SET_VOLUME", "SET_BRIGHTNESS", "CALCULATE_MATH",
             "CREATE_CALENDAR_EVENT", "SET_RINGER_MODE",
         )
 

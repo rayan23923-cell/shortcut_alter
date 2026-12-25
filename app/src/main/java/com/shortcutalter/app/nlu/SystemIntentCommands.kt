@@ -52,7 +52,10 @@ object SystemIntentCommands {
     )
 
     /** Whether [handle] can carry out [id] with [entity]. */
-    fun canRun(id: String, entity: String): Boolean = id in ids && !(id == "APP_SEARCH" && entity.isBlank())
+    fun canRun(id: String, entity: String): Boolean = id in ids && !(id in NEEDS_WORDS && entity.isBlank())
+
+    /** Commands that mean nothing without their words ("شغل اغنية" with no song is "play"). */
+    private val NEEDS_WORDS = setOf("APP_SEARCH", "PLAY_MEDIA_SEARCH")
 
     suspend fun handle(context: Context, id: String, entity: String): Outcome? {
         val e = entity.trim()

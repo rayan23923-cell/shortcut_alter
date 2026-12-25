@@ -25,7 +25,7 @@ sealed interface Target {
 }
 
 /** Who proposed it: used for tracing, tests and tie-breaking. */
-enum class Source { APP_SEARCH, LEARNED, SHORTCUT_EXACT, SHORTCUT_LOOSE, SMART, INTENT_ENGINE, REMEMBERED, AI }
+enum class Source { FOLLOW_UP, APP_SEARCH, LEARNED, SHORTCUT_EXACT, SHORTCUT_LOOSE, SMART, INTENT_ENGINE, REMEMBERED, AI }
 
 /**
  * One reading of the utterance. [confidence] is on one scale for every source:

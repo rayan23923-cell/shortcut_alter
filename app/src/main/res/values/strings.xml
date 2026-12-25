@@ -1331,4 +1331,8 @@
     <string name="wake_diagnostics_desc">What the listener did on this phone (no audio, no words). Share it with the developer to fix problems.</string>
     <string name="wake_power_title">Call %1$s with the power button</string>
     <string name="wake_power_desc">The steadiest way, like the side button on an iPhone, and it works locked. Pick Wamid as the digital assistant app. On Tecno phones also turn on holding the power button for the assistant in Settings.</string>
+    <string name="voice_understood_failed">I understood \"%1$s\" but could not do it on this phone</string>
+    <string name="voice_did_all">Done: %1$s</string>
+    <string name="command_log_title">Share my commands</string>
+    <string name="command_log_desc">What you said and what Wamid understood (%1$d kept on this phone). Tap to share it with the developer; switch off to stop keeping it.</string>
 </resources>

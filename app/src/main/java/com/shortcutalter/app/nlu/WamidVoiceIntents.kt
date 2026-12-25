@@ -39,6 +39,7 @@ object WamidVoiceIntents {
         "WAMID_PRAYER_TIMES" -> Outcome.Say(prayerTimes(context))
         "WAMID_NEXT_PRAYER" -> Outcome.Say(nextPrayer(context))
         "WAMID_HIJRI_DATE" -> Outcome.Say(hijri(context))
+        "WAMID_NEXT_ALARM" -> Outcome.Say(com.shortcutalter.app.brain.Answers.nextAlarm(context))
         "WAMID_DHIKR" -> WidgetContent.dhikrOfDay(LocalDate.now()).let { Outcome.Say("${it.text} (${it.sourceAr})") }
         "WAMID_QIBLA" -> Outcome.Open(Intent(context, QiblaActivity::class.java))
         "WAMID_OPEN_PLAYER" -> Outcome.Open(Intent(context, PlayerActivity::class.java))

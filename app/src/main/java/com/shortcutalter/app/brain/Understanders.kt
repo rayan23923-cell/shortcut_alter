@@ -27,7 +27,11 @@ class BrainContext(
     val rememberedIntent: (String) -> String? = { null },
     /** Small per-intent boost from habits (VoiceHabits.priorFor). */
     val prior: (String) -> (String) -> Double = { { 0.0 } },
-)
+    /** The request that ran a moment ago, for follow-ups like "بعد" or "طفيه" ([FollowUp]). */
+    val last: Proposal? = null,
+) {
+    fun withLast(p: Proposal?) = BrainContext(shortcuts, matcher, fuzzySensitivity, enabledPacks, usage, learnedShortcut, rememberedIntent, prior, p)
+}
 
 /**
  * One way of reading an utterance. Each understander only *proposes*: it never runs

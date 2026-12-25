@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.first
 object Brain {
     /** The on-device understanders, in tie-break order (earlier wins a tie). */
     val understanders: List<Understander> = listOf(
+        FollowUpUnderstander,
         AppSearchUnderstander,
         LearnedPhraseUnderstander,
         ShortcutNameUnderstander,
@@ -45,7 +46,8 @@ object Brain {
     /** The full decision, asking the AI model when that helps. */
     suspend fun think(context: Context, u: Utterance): Trace = think(context, u, contextFor(context))
 
-    suspend fun think(context: Context, u: Utterance, ctx: BrainContext): Trace {
+    suspend fun think(context: Context, u: Utterance, given: BrainContext): Trace {
+        val ctx = if (given.last == null) given.withLast(ConversationMemory.last()) else given
         if (ProfanityFilter.isProfane(u.text)) {
             return Trace(u.text, emptyList(), Decision.Blocked(ProfanityFilter.randomExcuse(u.text)), false)
         }
@@ -70,6 +72,47 @@ object Brain {
         val proposals = local.proposals.filter { it.source != Source.INTENT_ENGINE && it.source != Source.SHORTCUT_LOOSE || aiProposals.isEmpty() } + aiProposals
         return Trace(u.text, proposals, Arbiter.decide(proposals), escalatedToAi = true)
     }
+
+    /**
+     * "شغل الفلاش وارفع الصوت", "طفي الواي فاي وبعدين افتح يوتيوب": several requests in one
+     * sentence. Null unless every part, on its own, is a sure request (so a name with "و" in
+     * it, or "الفلاش والصوت", stays one request). Pure given [ctx].
+     */
+    fun split(u: Utterance, ctx: BrainContext): List<Pair<String, Proposal>>? {
+        val words = u.text.trim().split(Regex("\\s+")).filter { it.isNotBlank() }
+        if (words.size < 3) return null
+        return splitFrom(words, ctx, depth = 0)?.takeIf { it.size >= 2 }
+    }
+
+    private fun splitFrom(words: List<String>, ctx: BrainContext, depth: Int): List<Pair<String, Proposal>>? {
+        val whole = words.joinToString(" ")
+        fun sure(text: String): Proposal? {
+            if (text.isBlank()) return null
+            val d = decideLocally(Utterance(text), ctx).decision as? Decision.Run ?: return null
+            return d.proposal.takeIf { it.confidence >= Arbiter.SURE && it.source != Source.SHORTCUT_LOOSE }
+        }
+        if (depth >= MAX_PARTS - 1) return sure(whole)?.let { listOf(whole to it) }
+        for (i in 1 until words.size) {
+            val w = words[i]
+            val (rightFirst, joiner) = when {
+                w in JOINERS -> null to true
+                w.length >= 4 && (w.startsWith("و") || w.startsWith("ف")) -> w.substring(1) to false
+                else -> continue
+            }
+            val right = (if (joiner) emptyList() else listOf(rightFirst!!)) + words.drop(i + 1).dropWhile { it in JOINERS }
+            if (right.isEmpty()) continue
+            val left = words.subList(0, i).joinToString(" ")
+            val leftP = sure(left) ?: continue
+            val rest = splitFrom(right, ctx, depth + 1) ?: continue
+            if (rest.any { it.second.target == leftP.target }) continue
+            return listOf(left to leftP) + rest
+        }
+        return sure(whole)?.let { listOf(whole to it) }
+    }
+
+    /** Words that join two requests. */
+    private val JOINERS = setOf("و", "ثم", "بعدين", "وبعدين", "بعدها", "وبعدها", "وبعد", "and", "then")
+    private const val MAX_PARTS = 4
 
     private fun userWordsDecided(d: Decision): Boolean =
         d is Decision.Run && d.proposal.source in setOf(Source.LEARNED, Source.SHORTCUT_EXACT, Source.REMEMBERED, Source.APP_SEARCH)

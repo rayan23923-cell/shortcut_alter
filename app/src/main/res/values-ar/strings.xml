@@ -1293,4 +1293,8 @@
     <string name="wake_diagnostics_desc">شنو سوّى المساعد على موبايلك (بدون أي صوت أو كلام). دزّه للمطوّر حتى يصلّح المشاكل.</string>
     <string name="wake_power_title">نادِ %1$s بزر التشغيل</string>
     <string name="wake_power_desc">أثبت طريقة، مثل زر سيري الجانبي، وتشتغل والموبايل مقفول. اختار وميض كتطبيق المساعد الرقمي. بأجهزة تكنو فعّل هم من الإعدادات خيار الضغط المطوّل على زر التشغيل للمساعد.</string>
+    <string name="voice_understood_failed">فهمت «%1$s» بس ما گدرت أسويها على هالموبايل</string>
+    <string name="voice_did_all">تم: %1$s</string>
+    <string name="command_log_title">شارك أوامري</string>
+    <string name="command_log_desc">شنو گلت وشنو فهم وميض (%1$d محفوظة بموبايلك بس). دوس حتى تدزها للمطوّر، وطفّيها إذا ما تريد تنحفظ.</string>
 </resources>

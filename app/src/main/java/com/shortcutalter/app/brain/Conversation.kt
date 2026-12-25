@@ -84,6 +84,7 @@ object Conversation {
         }
         pair("SET_FLASHLIGHT_ON", "SET_FLASHLIGHT_OFF")
         pair("VOLUME_UP", "VOLUME_DOWN")
+        pair("BRIGHTNESS_UP", "BRIGHTNESS_DOWN")
         pair("MUTE", "UNMUTE")
         pair("SET_DND", "DISABLE_DND")
         pair("PLAY_MEDIA", "PAUSE_MEDIA")

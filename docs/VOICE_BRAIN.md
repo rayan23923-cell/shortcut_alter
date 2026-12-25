@@ -219,3 +219,18 @@ names (Android 13+). `VoiceInterpreter.pickBest` takes the alternative that *mea
 something. The offline options are the system's offline pack (`speech/OfflineSpeech`) and
 ML Kit GenAI on supported phones (`speech/MlKitSpeechSession`). Whisper and Vosk were removed
 by the owner's decision.
+
+## Conversation, answers and the command log
+
+- `brain/FollowUp.kt`: "بعد", "اقل", "طفيه", "مرة ثانية" continue the last command for 3 minutes
+  (`ConversationMemory`). It runs first, so a bare "بعد" never reaches the catalog.
+- `Brain.split`: "شغل الفلاش وعلي الصوت" runs two commands. Every part must be a sure run on its own,
+  otherwise the sentence is understood as one.
+- `brain/Answers.kt`: questions (time, battery, weather, prayer, next alarm, math) are answered out
+  loud instead of opening a screen (`QuickRunOutcome.Answered`).
+- `brain/CommandLog.kt`: what the recognizer heard, what was decided and whether it ran. The owner
+  shares it from Settings > Voice; turn its failing lines into corpus rows.
+- Engine rules worth knowing: a preposition in a pattern weighs a fixed 0.3; a pattern that is only a
+  verb ("شغل") pays more for each unexplained noun, so "شغل الواتساب" opens the app.
+- The ten everyday commands (call, message, alarm, timer, reminder, open app, flashlight,
+  volume/brightness, music, weather/prayer) have their own corpus block. Keep it green.
