@@ -1291,7 +1291,7 @@
     <string name="convo_undone">Undone</string>
     <string name="convo_cant_undo">That one can\'t be undone</string>
     <string name="wake_title">Call %1$s</string>
-    <string name="wake_intro">Like \"Hey Siri\": teach Wamid your voice by saying \"%1$s\" three times, then call it from anywhere and it answers. Your voice never leaves the phone and isn\'t stored, only the word\'s fingerprint.</string>
+    <string name="wake_intro">Like \"Hey Siri\": teach Wamid your voice by saying \"%1$s\" six times, then call it from anywhere and it answers. Your recordings stay on this phone and are never sent anywhere.</string>
     <string name="wake_name_label">Assistant name</string>
     <string name="wake_say_it">Say \"%1$s\" now…</string>
     <string name="wake_nothing_heard">Didn\'t hear anything, try again a bit louder</string>
@@ -1324,7 +1324,7 @@
     <string name="wake_settings_off">Teach it your voice and call it like \"Hey Siri\"</string>
     <string name="voice_listening_named">%1$s is listening…</string>
     <string name="voice_unlock_needed">Unlock your phone and I\'ll carry on</string>
-    <string name="wake_upgrade">A smarter ear for %1$s is here: record the name once more (3 times) to switch to it.</string>
+    <string name="wake_upgrade">A smarter ear for %1$s is here: record the name once more (6 times) to switch to it.</string>
     <string name="wake_battery_title">Let it run in the background</string>
     <string name="wake_battery_desc">Battery saving pauses the microphone, so %1$s stops hearing you. Choose Wamid, then "Do not optimize". On Tecno phones also allow auto-start in Phone Master.</string>
     <string name="wake_diagnostics_title">Send diagnostics</string>
@@ -1335,4 +1335,12 @@
     <string name="voice_did_all">Done: %1$s</string>
     <string name="command_log_title">Share my commands</string>
     <string name="command_log_desc">What you said and what Wamid understood (%1$d kept on this phone). Tap to share it with the developer; switch off to stop keeping it.</string>
+    <string-array name="wake_take_style">
+        <item>Normally</item>
+        <item>A bit faster</item>
+        <item>Quietly</item>
+        <item>From a step away</item>
+        <item>Like you are calling someone</item>
+        <item>Normally once more</item>
+    </string-array>
 </resources>

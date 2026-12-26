@@ -1253,7 +1253,7 @@
     <string name="convo_undone">رجعتها مثل ما چانت</string>
     <string name="convo_cant_undo">هذا الأمر ما ينرجع</string>
     <string name="wake_title">نداء %1$s</string>
-    <string name="wake_intro">مثل «Hey Siri»: علّم وميض صوتك وانت تگول «%1$s» ثلاث مرات، وبعدها تناديه من أي مكان وهو يجاوبك. الصوت ما يطلع من موبايلك ولا ينحفظ، بس بصمة الكلمة.</string>
+    <string name="wake_intro">مثل «Hey Siri»: علّم وميض صوتك وانت تگول «%1$s» ست مرات، وبعدها تناديه من أي مكان وهو يجاوبك. تسجيلاتك تبقى بموبايلك وما تنرسل لأي مكان.</string>
     <string name="wake_name_label">اسم المساعد</string>
     <string name="wake_say_it">گول «%1$s» هسه…</string>
     <string name="wake_nothing_heard">ما سمعت شي، جرّب مرة ثانية بصوت أوضح</string>
@@ -1286,7 +1286,7 @@
     <string name="wake_settings_off">علّمه صوتك وناديه مثل «Hey Siri»</string>
     <string name="voice_listening_named">%1$s يسمعك…</string>
     <string name="voice_unlock_needed">افتح القفل حتى أكمل الطلب</string>
-    <string name="wake_upgrade">صار عند %1$s سمع أذكى: سجّل اسمه مرة وحدة بعد (3 مرات) حتى يشتغل بيه.</string>
+    <string name="wake_upgrade">صار عند %1$s سمع أذكى: سجّل اسمه مرة وحدة بعد (6 مرات) حتى يشتغل بيه.</string>
     <string name="wake_battery_title">اسمح له يشتغل بالخلفية</string>
     <string name="wake_battery_desc">توفير البطارية يوقف المايك، فما يسمعك %1$s. اختار وميض، بعدين «عدم التحسين». بأجهزة تكنو هم فعّل التشغيل التلقائي من Phone Master.</string>
     <string name="wake_diagnostics_title">أرسل سجل التشخيص</string>
@@ -1297,4 +1297,12 @@
     <string name="voice_did_all">تم: %1$s</string>
     <string name="command_log_title">شارك أوامري</string>
     <string name="command_log_desc">شنو گلت وشنو فهم وميض (%1$d محفوظة بموبايلك بس). دوس حتى تدزها للمطوّر، وطفّيها إذا ما تريد تنحفظ.</string>
+    <string-array name="wake_take_style">
+        <item>بصوتك العادي</item>
+        <item>أسرع شوية</item>
+        <item>بصوت واطي</item>
+        <item>وانت بعيد خطوة</item>
+        <item>كأنك تنادي واحد</item>
+        <item>عادي مرة ثانية</item>
+    </string-array>
 </resources>

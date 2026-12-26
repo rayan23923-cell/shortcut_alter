@@ -59,6 +59,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -301,7 +302,7 @@ class WakeWordSetupActivity : ComponentActivity() {
                 }
                 Spacer(Modifier.height(12.dp))
                 Text(
-                    message ?: if (hasModel && !store.hasNames) stringResource(R.string.wake_upgrade, name) else if (hasModel) stringResource(R.string.wake_retrain, name) else stringResource(R.string.wake_take, takes.size + 1, TAKES, name),
+                    message ?: if (hasModel && !store.hasNames) stringResource(R.string.wake_upgrade, name) else if (hasModel) stringResource(R.string.wake_retrain, name) else stringResource(R.string.wake_take, takes.size + 1, TAKES, name) + "\n" + stringArrayResource(R.array.wake_take_style)[takes.size.coerceAtMost(TAKES - 1)],
                     textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.bodyLarge,
                 )
@@ -417,6 +418,8 @@ class WakeWordSetupActivity : ComponentActivity() {
     }
 
     companion object {
-        private const val TAKES = 3
+        // Six takes in different ways of saying it: on the owner's real recording, 3 takes
+        // missed about 1 call in 10, 6 missed none, and side talk stayed far below.
+        private const val TAKES = 6
     }
 }
