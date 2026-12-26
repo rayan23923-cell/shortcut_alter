@@ -433,7 +433,9 @@ class WakeWordService : Service() {
 
         /** The assistant closed: listen for the name again. */
         fun resume() {
-            instance?.paused = false
+            val s = instance ?: return
+            if (s.paused) WakeLog.add("listening again")
+            s.paused = false
         }
     }
 }

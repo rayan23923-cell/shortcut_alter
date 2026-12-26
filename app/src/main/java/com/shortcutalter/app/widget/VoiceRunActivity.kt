@@ -587,6 +587,13 @@ class VoiceRunActivity : ComponentActivity() {
         replyAnswer?.complete(null)
     }
 
+    override fun onStop() {
+        super.onStop()
+        // Out of sight (home pressed, screen off, another app): the screen may stay alive in the
+        // background for a long time, and the listener must not wait for it to be destroyed.
+        if (openCount <= 1) com.shortcutalter.app.wake.WakeWordService.resume()
+    }
+
     override fun onDestroy() {
         if (fromWake && !duplicate) com.shortcutalter.app.wake.WakeWordService.learnFromWake(this, userSpoke)
         openCount = (openCount - 1).coerceAtLeast(0)
