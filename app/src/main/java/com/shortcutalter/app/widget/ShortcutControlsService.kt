@@ -33,16 +33,21 @@ class ShortcutControlsService : ControlsProviderService() {
     private val live = mutableListOf<ListPublisher>()
 
     override fun createPublisherForAllAvailable(): Flow.Publisher<Control> =
-        ListPublisher(container.repository.shortcuts.value.map { stateless(it) }, complete = true)
+        ListPublisher(listOf(assistant(stateful = false)) + container.repository.shortcuts.value.map { stateless(it) }, complete = true)
 
     override fun createPublisherFor(controlIds: MutableList<String>): Flow.Publisher<Control> {
         val controls = controlIds.map { id ->
-            container.repository.get(id)?.let { stateful(it, null) } ?: missing(id)
+            if (id == ASSISTANT_ID) assistant(stateful = true) else container.repository.get(id)?.let { stateful(it, null) } ?: missing(id)
         }
         return ListPublisher(controls, complete = false).also { synchronized(live) { live += it } }
     }
 
     override fun performControlAction(controlId: String, action: ControlAction, consumer: Consumer<Int>) {
+        if (controlId == ASSISTANT_ID) {
+            consumer.accept(ControlAction.RESPONSE_OK)
+            com.shortcutalter.app.trigger.AssistantLauncher.open(this, com.shortcutalter.app.trigger.AssistantLauncher.Source.POWER_MENU)
+            return
+        }
         val shortcut = container.repository.get(controlId)
         if (shortcut == null) {
             consumer.accept(ControlAction.RESPONSE_FAIL)
@@ -95,6 +100,30 @@ class ShortcutControlsService : ControlsProviderService() {
             .setControlTemplate(StatelessTemplate(shortcut.id))
             .build()
 
+    /**
+     * "ريان" in the power menu: on phones where holding the power button opens this menu
+     * instead of the assistant (Tecno HiOS, owner 2026-12-26), one tap here calls him.
+     */
+    private fun assistant(stateful: Boolean): Control {
+        val open = PendingIntent.getActivity(
+            this, 1,
+            com.shortcutalter.app.trigger.AssistantLauncher.intent(this, com.shortcutalter.app.trigger.AssistantLauncher.Source.POWER_MENU),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        val name = com.shortcutalter.app.wake.WakeWordStore(this).assistantName
+        val b = if (stateful) Control.StatefulBuilder(ASSISTANT_ID, open) else Control.StatelessBuilder(ASSISTANT_ID, open)
+        return when (b) {
+            is Control.StatefulBuilder -> b.setTitle(name).setSubtitle(getString(R.string.controls_assistant_sub))
+                .setStructure(getString(R.string.app_name)).setZone(getString(R.string.controls_zone))
+                .setDeviceType(DeviceTypes.TYPE_ROUTINE).setStatus(Control.STATUS_OK)
+                .setStatusText(getString(R.string.controls_assistant_tap)).setControlTemplate(StatelessTemplate(ASSISTANT_ID)).build()
+            is Control.StatelessBuilder -> b.setTitle(name).setSubtitle(getString(R.string.controls_assistant_sub))
+                .setStructure(getString(R.string.app_name)).setZone(getString(R.string.controls_zone))
+                .setDeviceType(DeviceTypes.TYPE_ROUTINE).build()
+            else -> error("unreachable")
+        }
+    }
+
     /** A control whose shortcut was deleted: the system shows it as "not found". */
     private fun missing(id: String): Control =
         Control.StatefulBuilder(id, appIntent())
@@ -104,6 +133,10 @@ class ShortcutControlsService : ControlsProviderService() {
 
     /** A minimal [Flow.Publisher]: emits [initial] as demand allows, then [push]ed updates;
      * completes after [initial] when [complete] is set (the "all available" list). */
+    private companion object {
+        const val ASSISTANT_ID = "wamid_assistant"
+    }
+
     private inner class ListPublisher(initial: List<Control>, private val complete: Boolean) : Flow.Publisher<Control> {
         private val pending = ArrayDeque(initial)
         private var subscriber: Flow.Subscriber<in Control>? = null

@@ -22,11 +22,21 @@ class BrightnessActions(private val context: Context, private val permissions: P
     val setBrightness = actionHandler(
         ActionDefinition(
             "device.set_brightness", "Set Brightness", ActionCategory.DEVICE, "Sets the screen brightness, 0-100%.",
-            listOf(ParamSpec("percent", "Brightness %", ParamKind.NUMBER, "50")),
+            listOf(
+                ParamSpec("percent", "Brightness %", ParamKind.NUMBER, "50"),
+                // Voice "زيد الاضاءة" / "قلل الاضاءة": a step up or down from where it is now.
+                ParamSpec("change", "Change by % (instead of a fixed level)", ParamKind.NUMBER, "0"),
+            ),
         ),
     ) { input, ctx ->
         permissions.ensureWriteSettings()
-        val percent = input.number("percent")
+        val change = input.value("change").asNumber() ?: 0.0
+        val percent = if (change != 0.0) {
+            val now = Settings.System.getInt(context.contentResolver, Settings.System.SCREEN_BRIGHTNESS, 128) / 255.0 * 100
+            (now + change).coerceIn(5.0, 100.0)
+        } else {
+            input.number("percent")
+        }
         if (percent < 0 || percent > 100) throw ShortcutException("Brightness must be between 0 and 100")
         Settings.System.putInt(context.contentResolver, Settings.System.SCREEN_BRIGHTNESS, BrightnessLevel.fromPercent(percent))
         ctx.lastResult

@@ -18,6 +18,7 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" /> <!-- device.get_location -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" /> <!-- device.get_location -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" /> <!-- media.record_audio -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" /> <!-- voice.offline_speech -->
     <uses-permission android:name="android.permission.READ_CALENDAR" /> <!-- calendar.find_events -->
     <uses-permission android:name="android.permission.WRITE_CALENDAR" /> <!-- calendar.add_event -->
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" /> <!-- device.bluetooth_panel -->
@@ -593,6 +594,7 @@
         <receiver android:name=".trigger.BootReceiver" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
 
@@ -766,11 +768,14 @@
         <!-- No UI of its own (translucent theme, same trick as RunShortcutActivity) —
              just launches the system speech recognizer and hands the result to
              QuickRunReceiver. Android requires an unlock before showing over a locked
-             screen, which is exactly the point (see VoiceRunActivity's doc comment). -->
+             screen, which is exactly the point (see VoiceRunActivity's doc comment).
+             Its own task (empty affinity): calling ريان must not bring Wamid's main screen up
+             behind it; the user stays where they were (owner 2026-12-26). -->
         <activity
             android:name=".widget.VoiceRunActivity"
             android:exported="false"
             android:excludeFromRecents="true"
+            android:taskAffinity=""
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
         <!-- Lets the user pick Wamid as the phone's assistant (Settings > Apps > Default apps >
@@ -815,6 +820,21 @@
 
         <!-- Phase 5: the floating button's press-to-start/press-to-stop voice note (see
              VoiceNoteRecordingService's doc comment). -->
+        <!-- The assistant's wake word ("ريان"): on-device keyword spotting, Hey-Siri style
+             (see WakeWordService). Started only from the setup screen, which is in front. -->
+        <service
+            android:name=".wake.WakeWordService"
+            android:exported="false"
+            android:foregroundServiceType="microphone" />
+
+        <activity
+            android:name=".wake.WakeWordSetupActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".wake.PersonalCommandsActivity"
+            android:exported="false" />
+
         <service
             android:name=".widget.VoiceNoteRecordingService"
             android:exported="false"

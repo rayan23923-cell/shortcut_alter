@@ -113,6 +113,39 @@
     <string name="voice_listening">جارٍ الاستماع…</string>
     <string name="voice_speak_now">تحدّث الآن بوضوح</string>
     <string name="voice_preparing">جارٍ التحضير…</string>
+    <string name="ai_brain_group">فهم كامل (ذكاء اصطناعي)</string>
+    <string name="ai_brain_footer">جملتك تنرسل لمزوّد الذكاء الاصطناعي اللي اخترته بالإعدادات ← الذكاء الاصطناعي (Gemini أو Claude) بمفتاحك، بس إذا هذا الخيار شغّال. يحتاج إنترنت.</string>
+    <string name="ai_brain_title">افهم أي صياغة</string>
+    <string name="ai_brain_desc">نموذج لغة يقرأ الجملة كاملة بأي لهجة ويختار الأمر أو الاختصار الصحيح إذا الهاتف مو متأكد، ويجاوب ريان على أسئلتك اللي مو أوامر</string>
+    <string name="ai_brain_needs_key">ضيف مفتاح Gemini (مجاني) أو Claude من الإعدادات ← الذكاء الاصطناعي حتى يشتغل</string>
+    <string name="ai_brain_always_title">استعمله لكل أمر</string>
+    <string name="ai_brain_always_desc">الأدق، بس أبطأ بحدود ثانية. إذا مطفي: بس لما الهاتف مو متأكد</string>
+    <string name="mlkit_title">عربي Google داخل الجهاز (ذكاء)</string>
+    <string name="mlkit_ready">جاهز: يشتغل تلقائياً إذا ماكو إنترنت</string>
+    <string name="mlkit_downloadable">هاتفك يدعمه: نزّله مرة وحدة (واي فاي)</string>
+    <string name="mlkit_unavailable">هاتفك ما يدعمه: Google توفره بس للهواتف اللي بيها Gemini Nano (Pixel 10 والهواتف الرائدة الحديثة)</string>
+    <string name="offline_group">بدون إنترنت</string>
+    <string name="offline_footer">يستعمل حزمة الكلام الموجودة بهاتفك نفسه (من Google). وميض ما يرسل صوتك ولا يخزنه. التحكم من هنا يحتاج أندرويد 13 أو أحدث.</string>
+    <string name="offline_arabic_title">العربي بدون إنترنت</string>
+    <string name="offline_checking">دا أفحص الهاتف…</string>
+    <string name="offline_installed">مثبّتة (%1$s)، تشتغل بدون إنترنت</string>
+    <string name="offline_downloading">دا تنزل… ارجع بعد دقيقة</string>
+    <string name="offline_downloadable">متوفرة للتنزيل (%1$s)</string>
+    <string name="offline_unsupported">مُعرِّف الكلام بهاتفك ما يوفر حزمة عربية من هنا. جرّب إعدادات الصوت بتطبيق Google أو Gboard ← التعرّف على الكلام بلا إنترنت.</string>
+    <string name="offline_download_action">تنزيل</string>
+    <string name="offline_refresh_action">تحديث</string>
+    <string name="offline_open_settings">الإعدادات</string>
+    <string name="offline_prefer_title">فضّل بدون إنترنت</string>
+    <string name="offline_prefer_desc">يتعرّف على كلامك داخل الهاتف إذا الحزمة مثبّتة. أونلاين عادةً أدق شوية.</string>
+    <string name="voice_understood_shortcut">تشغيل اختصار</string>
+    <string name="voice_understood_search">بحث في %1$s</string>
+    <string name="voice_understood_navigate">الطريق إلى</string>
+    <string name="voice_understood_call">اتصال</string>
+    <string name="voice_understood_alarm">منبّه</string>
+    <string name="voice_understood_math">حساب</string>
+    <string name="voice_understood_thinking">دا أفهم…</string>
+    <string name="voice_did_you_mean">تقصد؟</string>
+    <string name="voice_did_you_mean_spoken">تقصد %1$s؟</string>
 
     <string name="messages_title">الرسائل</string>
     <string name="messages_add_rule">إضافة قاعدة</string>
@@ -163,8 +196,8 @@
     <string name="run_shortcut_failed_toast">فشل %1$s: %2$s</string>
 
     <string name="floating_button_channel_name">الزر العائم</string>
-    <string name="floating_button_notif_title">الزر العائم للاختصارات مفعّل</string>
-    <string name="floating_button_notif_text">اسحبه لأي مكان؛ اضغط للكتابة أو النطق أو تسجيل ملاحظة صوتية، أو اضغط مطولاً للتحدث فوراً</string>
+    <string name="floating_button_notif_title">المساعد العائم مفعّل</string>
+    <string name="floating_button_notif_text">اضغطه حتى تحچي، اضغط مطوّلاً للقائمة، واسحبه لـ ✕ حتى تطفيه</string>
 
     <string name="quickrun_channel_name">التشغيل السريع</string>
     <string name="quickrun_notif_type_label">اسم الاختصار</string>
@@ -253,8 +286,8 @@
 
     <string name="settings_theme_title">المظهر</string>
     <string name="settings_theme_desc">اتبع إعداد النظام، أو فرض الوضع الفاتح/الداكن.</string>
-    <string name="settings_floating_button_title">الزر العائم للاختصارات</string>
-    <string name="settings_floating_button_desc">فقاعة قابلة للسحب يمكن وضعها في أي مكان بالشاشة، بأي تطبيق — مثل AssistiveTouch بآيفون — لكتابة أو نطق اسم اختصار.</string>
+    <string name="settings_floating_button_title">المساعد العائم</string>
+    <string name="settings_floating_button_desc">كرة صغيرة على حافة الشاشة فوق أي تطبيق: ضغطة تحچي ويّا وميض، ضغطة طويلة للكتابة والملاحظة الصوتية، وتنطوي على الحافة لمن ما تستعمله.</string>
     <string name="settings_not_enabled_yet">لم يتم تفعيلها بعد.</string>
     <string name="settings_open_settings">فتح الإعدادات</string>
     <string name="settings_ringer_title">صلاحية الرنين</string>
@@ -1204,4 +1237,110 @@
     <string name="quick_tile_static_6">اختصار 6</string>
     <string name="quick_tile_static_7">اختصار 7</string>
     <string name="quick_tile_static_8">اختصار 8</string>
+    <string name="convo_group">المحادثة</string>
+    <string name="convo_footer">مثل سيري: بعد الأمر تگدر تگول «الغي» حتى يتراجع، أو «لا قصدي…» حتى يبدّله، أو تگول الأمر اللي بعده مباشرة.</string>
+    <string name="convo_confirm_title">تأكيد قبل الاتصال والإرسال</string>
+    <string name="convo_confirm_desc">يعرض ويسأل «أتصل بأحمد؟» أول. جاوب اي، لا، أو صحّح</string>
+    <string name="convo_follow_title">يسمع التصحيح بعد التنفيذ</string>
+    <string name="convo_follow_desc">المايك يبقى مفتوح ثواني للإلغاء أو التصحيح أو الأمر الجاي</string>
+    <string name="convo_ask_confirm">%1$s؟</string>
+    <string name="convo_hint_confirm">گول اي، لا، أو صحّح الطلب</string>
+    <string name="convo_hint_follow">گول «الغي» أو «لا قصدي…» أو الأمر الجاي</string>
+    <string name="convo_do_it">نفّذ</string>
+    <string name="convo_undo">تراجع</string>
+    <string name="convo_done">تم</string>
+    <string name="convo_cancelled">تمام، ما سويت شي</string>
+    <string name="convo_undone">رجعتها مثل ما چانت</string>
+    <string name="convo_cant_undo">هذا الأمر ما ينرجع</string>
+    <string name="wake_title">نداء %1$s</string>
+    <string name="wake_intro">مثل «Hey Siri»: علّم وميض صوتك وانت تگول «%1$s» ست مرات، وبعدها تناديه من أي مكان وهو يجاوبك. تسجيلاتك تبقى بموبايلك وما تنرسل لأي مكان.</string>
+    <string name="wake_name_label">اسم المساعد</string>
+    <string name="wake_say_it">گول «%1$s» هسه…</string>
+    <string name="wake_nothing_heard">ما سمعت شي، جرّب مرة ثانية بصوت أوضح</string>
+    <string name="wake_redo">التسجيل %1$d ما يشبه الباقي، عيده</string>
+    <string name="wake_bad_length">گول الاسم وحده، لا قصير هواية ولا طويل</string>
+    <string name="wake_ready">تمام! تعلّمت «%1$s». جرّبه تحت</string>
+    <string name="wake_retrain">اضغط المايك حتى تعيد تعليم «%1$s»</string>
+    <string name="wake_take">اضغط المايك وگول «%3$s» (%1$d من %2$d)</string>
+    <string name="wake_try_group">جرّب</string>
+    <string name="wake_try">جرّب: گول «%1$s»</string>
+    <string name="wake_testing">يسمع… گول «%1$s» (اضغط حتى توقف)</string>
+    <string name="wake_heard_count">سمعك %1$d مرة</string>
+    <string name="wake_sensitivity">الحساسية</string>
+    <string name="wake_sensitivity_desc">أعلى: يجاوب أسهل، بس ممكن يجاوب بالغلط</string>
+    <string name="wake_always">خلّي %1$s يسمع دائماً</string>
+    <string name="wake_always_desc">يفتح المساعد لمن تناديه، حتى والشاشة مقفولة</string>
+    <string name="wake_privacy">الاستماع كله على موبايلك وبلا إنترنت: يقيس علو الصوت بس، ولمن تحچي يقارن الكلمة ببصمتك. أكو إشعار ظاهر دائماً وبي زر إيقاف. يستهلك بطارية قليلة.</string>
+    <string name="wake_overlay_title">اسمح بالظهور فوق التطبيقات</string>
+    <string name="wake_overlay_desc">حتى يفتح %1$s مباشرة لمن تناديه وانت بتطبيق ثاني</string>
+    <string name="wake_forget">امسح صوتي المتعلَّم</string>
+    <string name="wake_channel">نداء المساعد</string>
+    <string name="wake_notif_title">%1$s يسمع اسمه</string>
+    <string name="wake_notif_text">نادِه بأي وقت. اضغط للإعدادات</string>
+    <string name="wake_stop">إيقاف</string>
+    <string name="wake_heard_channel">لمن تنادي المساعد</string>
+    <string name="wake_heard_title">%1$s يسمعك</string>
+    <string name="wake_heard_text">اضغط وگول طلبك</string>
+    <string name="wake_settings_title">نداء %1$s</string>
+    <string name="wake_settings_on">شغّال: گول «%1$s» من أي مكان</string>
+    <string name="wake_settings_off">علّمه صوتك وناديه مثل «Hey Siri»</string>
+    <string name="voice_listening_named">%1$s يسمعك…</string>
+    <string name="voice_unlock_needed">افتح القفل حتى أكمل الطلب</string>
+    <string name="wake_upgrade">صار عند %1$s سمع أذكى: سجّل اسمه مرة وحدة بعد (6 مرات) حتى يشتغل بيه.</string>
+    <string name="wake_battery_title">اسمح له يشتغل بالخلفية</string>
+    <string name="wake_battery_desc">توفير البطارية يوقف المايك، فما يسمعك %1$s. اختار وميض، بعدين «عدم التحسين». بأجهزة تكنو هم فعّل التشغيل التلقائي من Phone Master.</string>
+    <string name="wake_diagnostics_title">أرسل سجل التشخيص</string>
+    <string name="wake_diagnostics_desc">شنو سوّى المساعد على موبايلك (بدون أي صوت أو كلام). دزّه للمطوّر حتى يصلّح المشاكل.</string>
+    <string name="wake_power_title">نادِ %1$s بزر التشغيل</string>
+    <string name="wake_power_desc">أثبت طريقة، مثل زر سيري الجانبي، وتشتغل والموبايل مقفول. اختار وميض كتطبيق المساعد الرقمي. بأجهزة تكنو فعّل هم من الإعدادات خيار الضغط المطوّل على زر التشغيل للمساعد.</string>
+    <string name="voice_understood_failed">فهمت «%1$s» بس ما گدرت أسويها على هالموبايل</string>
+    <string name="voice_did_all">تم: %1$s</string>
+    <string name="command_log_title">شارك أوامري</string>
+    <string name="command_log_desc">شنو گلت وشنو فهم وميض (%1$d محفوظة بموبايلك بس). دوس حتى تدزها للمطوّر، وطفّيها إذا ما تريد تنحفظ.</string>
+    <string-array name="wake_take_style">
+        <item>بصوتك العادي</item>
+        <item>أسرع شوية</item>
+        <item>بصوت واطي</item>
+        <item>وانت بعيد خطوة</item>
+        <item>كأنك تنادي واحد</item>
+        <item>عادي مرة ثانية</item>
+    </string-array>
+    <string name="wake_blocked_title">%1$s ما يسمعك</string>
+    <string name="wake_blocked_text">أندرويد وكّف المايك بعد التحديث أو إعادة التشغيل. اضغط مرة وحدة حتى يرجع يسمع.</string>
+    <string name="controls_assistant_sub">مساعدك</string>
+    <string name="controls_assistant_tap">اضغط وتكلّم</string>
+    <string name="mycmd_title">أوامري بصوتي</string>
+    <string name="mycmd_intro">اكتب الأمر وقوله مرتين بصوتك. بعدها ريان يعرفه من صوتك وينفذه فوراً بدون إنترنت. أي شي ما سجلته يروح لكوكل مثل قبل. التسجيلات تبقى على هاتفك.</string>
+    <string name="mycmd_on_title">استخدم أوامري قبل كوكل</string>
+    <string name="mycmd_on_desc">ريان يسمع أوامرك المسجلة أول. إذا ما طابقت، تعيد الجملة لكوكل</string>
+    <string name="mycmd_phrase_label">الأمر، مثل: شغل الفلاش</string>
+    <string name="mycmd_type_first">اكتب الأمر أو اختاره من فوك</string>
+    <string name="mycmd_tap_to_record">اضغط المايك وقول الأمر</string>
+    <string name="mycmd_say">قول «%1$s» (%2$d من %3$d)</string>
+    <string name="mycmd_again">المرتين ما تشابهن. قوله مرة ثانية بنفس الطريقة</string>
+    <string name="mycmd_saved">انحفظ «%1$s»</string>
+    <string name="mycmd_too_close">هذا يشبه «%1$s». قوله بكلمات مختلفة شوية حتى ما يتلخبط</string>
+    <string name="mycmd_list_group">أوامري المسجلة</string>
+    <string name="mycmd_test">جرّب: قول أمر</string>
+    <string name="mycmd_test_say">قول أي أمر</string>
+    <string name="mycmd_test_heard">سمعت: «%1$s»</string>
+    <string name="mycmd_test_none">ما طابق أي أمر مسجل، فيروح لكوكل</string>
+    <string name="mycmd_delete">حذف</string>
+    <string name="mycmd_settings_title">أوامري بصوتي</string>
+    <string name="mycmd_settings_desc">أوامر تسجلها بصوتك وتشتغل بدون إنترنت</string>
+    <string name="mycmd_say_again">عيدها</string>
+    <string-array name="mycmd_suggestions">
+        <item>شغل الفلاش</item>
+        <item>طفي الفلاش</item>
+        <item>ارفع الصوت</item>
+        <item>نزل الصوت</item>
+        <item>شنو الطقس</item>
+        <item>شكد الشحن</item>
+        <item>افتح يوتيوب</item>
+        <item>اتصل بأمي</item>
+        <item>شغل الواي فاي</item>
+        <item>وكف الاغنية</item>
+    </string-array>
+    <string name="mycmd_learn_title">يتعلم أوامري لحاله</string>
+    <string name="mycmd_learn_desc">لما كوكل يفهم أمر وينفذ صح وما تلغيه، ريان يحفظ صوتك. بعد مرتين متشابهات يصير الأمر من أوامرك، وتكدر تحذفه من القائمة</string>
 </resources>

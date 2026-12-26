@@ -15,6 +15,7 @@ mlkitBarcode = "17.3.0"
 camerax = "1.4.1"
 mlkitTextRecognition = "16.0.1"
 mlkitTranslate = "17.0.2"
+litert = "1.4.2"
 mlkitLanguageId = "17.0.4"
 securityCrypto = "1.1.0-alpha06"
 
@@ -45,6 +46,7 @@ camerax-mlkit = { module = "androidx.camera:camera-mlkit-vision", version.ref = 
 mlkit-barcode-scanning = { module = "com.google.mlkit:barcode-scanning", version.ref = "mlkitBarcode" }
 mlkit-text-recognition = { module = "com.google.mlkit:text-recognition", version.ref = "mlkitTextRecognition" }
 mlkit-translate = { module = "com.google.mlkit:translate", version.ref = "mlkitTranslate" }
+litert = { module = "com.google.ai.edge.litert:litert", version.ref = "litert" }
 mlkit-language-id = { module = "com.google.mlkit:language-id", version.ref = "mlkitLanguageId" }
 androidx-security-crypto = { module = "androidx.security:security-crypto", version.ref = "securityCrypto" }
 

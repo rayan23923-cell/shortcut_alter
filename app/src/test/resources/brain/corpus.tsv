@@ -1,0 +1,199 @@
+# Wamid brain corpus: what each sentence must lead to on-device (no AI).
+# Read by app/src/test/java/com/shortcutalter/app/brain/BrainCorpusTest.kt; see docs/VOICE_BRAIN.md.
+#
+# Columns (TAB separated): sentence, expected, optional note.
+# expected is one or more of these, joined by | (any one counts as right):
+#   intent:ID        a built-in command from assets/iraqi_normalizer_master.json
+#   shortcut:NAME    a saved shortcut from the @library line
+#   search:APP       an app search (SearchApp enum name), e.g. search:YOUTUBE
+#   smart:KIND       call | alarm | math
+#   ask              must ask "did you mean" rather than guess
+#   nothing          must not run anything
+# Add a sentence whenever a real user sentence goes wrong, before fixing the brain.
+@library	قل لي الطقس|وقت صلاة الفجر|ارفع الصوت|تشغيل الفلاش|اهتزاز|وضع النوم|روتين الصباح|افتح الكاميرا
+
+# Flashlight
+شغل فلاش الموبايل	shortcut:تشغيل الفلاش|intent:SET_FLASHLIGHT_ON
+شغل الفلاش	shortcut:تشغيل الفلاش|intent:SET_FLASHLIGHT_ON
+ولع ضوء التلفون	shortcut:تشغيل الفلاش|intent:SET_FLASHLIGHT_ON
+طفي الفلاش	intent:SET_FLASHLIGHT_OFF	the opposite shortcut must not run
+طفي فلاش الموبايل	intent:SET_FLASHLIGHT_OFF
+سكر الضوء مال الموبايل	intent:SET_FLASHLIGHT_OFF
+
+# Sound
+نزل الصوت	intent:VOLUME_DOWN
+وطي الصوت	intent:VOLUME_DOWN
+نزل صوت الجهاز شوية	intent:VOLUME_DOWN
+ارفع الصوت	shortcut:ارفع الصوت
+علي الصوت	shortcut:ارفع الصوت|intent:VOLUME_UP
+ارفع صوت الموبايل	shortcut:ارفع الصوت|intent:VOLUME_UP
+شغل الصوت	intent:UNMUTE	not "raise volume"
+سكت الموبايل	intent:MUTE
+خلي الموبايل صامت	intent:SET_DND|intent:MUTE|intent:SET_RINGER_MODE
+
+# Connectivity and settings
+شغل البلوتوث	intent:REQUEST_BLUETOOTH_ENABLE|intent:OPEN_BLUETOOTH_SETTINGS
+شغل البلوتوث مال الموبايل	intent:REQUEST_BLUETOOTH_ENABLE|intent:OPEN_BLUETOOTH_SETTINGS
+افتح واي فاي	intent:OPEN_WIFI_SETTINGS
+افتح الاعدادات	intent:OPEN_SETTINGS
+افتح اعدادات الموبايل	intent:OPEN_SETTINGS
+فعل عدم الازعاج	intent:SET_DND
+
+# Camera and gallery
+افتح الكاميرا	shortcut:افتح الكاميرا|intent:OPEN_CAMERA
+افتح كاميرا الموبايل	shortcut:افتح الكاميرا|intent:OPEN_CAMERA
+افتح الكاميرا الامامية	intent:OPEN_FRONT_CAMERA
+صورني سيلفي	intent:OPEN_FRONT_CAMERA
+افتح المعرض	intent:OPEN_GALLERY
+افتح الصور مالتي	intent:OPEN_GALLERY
+خذ سكرين شوت	intent:TAKE_SCREENSHOT
+صور الشاشة	intent:TAKE_SCREENSHOT
+
+# Phone state and time
+كم بطارية الموبايل	intent:GET_BATTERY_LEVEL
+شكد شحن الموبايل	intent:GET_BATTERY_LEVEL
+شكد الساعة	intent:GET_CURRENT_TIME
+هز الموبايل	intent:VIBRATE_DEVICE
+اهتزاز	shortcut:اهتزاز
+
+# Weather
+شلون الجو	shortcut:قل لي الطقس|intent:GET_CURRENT_WEATHER
+شلون الجو باجر	intent:GET_WEATHER_FORECAST
+شوفلي شنو الطقس	shortcut:قل لي الطقس|intent:GET_CURRENT_WEATHER	not a web search
+شوفلي الطقس	shortcut:قل لي الطقس|intent:GET_CURRENT_WEATHER
+شنو الطقس اليوم	shortcut:قل لي الطقس|intent:GET_CURRENT_WEATHER
+
+# Apps, media, places, people
+افتح واتساب	intent:OPEN_APP	not the vibrate shortcut
+شغل يوتيوب	intent:OPEN_APP
+افتح الكالكوليتر	intent:OPEN_APP
+افتح يوتيوب على الصيصان	search:YOUTUBE
+وقف الاغنية	intent:PAUSE_MEDIA
+الاغنية الجاية	intent:NEXT_MEDIA
+وديني للمنصور	intent:NAVIGATE_TO_PLACE|search:MAPS
+افتح الخرائط	intent:OPEN_MAP
+اتصل على احمد	smart:call|intent:DIAL_CONTACT|intent:CALL_CONTACT
+اتصل على امي	smart:call|intent:DIAL_CONTACT|intent:CALL_CONTACT
+ابحث عن سعر الذهب	intent:WEB_SEARCH|intent:SEARCH_PLACE
+
+# Prayer
+شوكت الاذان	intent:WAMID_PRAYER_TIMES
+وين القبلة	intent:WAMID_QIBLA
+وقت صلاة الفجر	shortcut:وقت صلاة الفجر
+
+# Alarms, routines
+سويلي منبه الساعة ستة الصبح	smart:alarm|intent:SET_ALARM
+افتح الساعة	intent:OPEN_ALARM_APP
+روتين الصباح	shortcut:روتين الصباح
+شغل روتين الصباح	shortcut:روتين الصباح
+
+# Things that are not commands
+شلونك اليوم حبيبي	nothing|ask
+
+# Settings screens
+افتح اعدادات الصوت	intent:OPEN_SOUND_SETTINGS
+افتح اعدادات الشاشة	intent:OPEN_DISPLAY_SETTINGS
+افتح اعدادات البطارية	intent:OPEN_BATTERY_SETTINGS
+افتح اعدادات الموقع	intent:OPEN_LOCATION_SETTINGS
+افتح الاشعارات	intent:OPEN_NOTIFICATION_SETTINGS
+افتح اعدادات الشبكة	intent:OPEN_NETWORK_SETTINGS
+طفي عدم الازعاج	intent:DISABLE_DND
+بدل الفلاش	intent:TOGGLE_FLASHLIGHT
+
+# Apps of the phone
+افتح التقويم	intent:OPEN_CALENDAR
+شنو مواعيدي اليوم	intent:FIND_CALENDAR_EVENTS
+افتح جهات الاتصال	intent:OPEN_CONTACTS
+افتح الملفات	intent:OPEN_FILES
+سجل فيديو	intent:RECORD_VIDEO
+سجل صوت	intent:RECORD_VOICE_NOTE
+افتح المنبه	intent:OPEN_ALARM_APP
+
+# Messages
+دز رسالة	intent:SEND_SMS|intent:COMPOSE_SMS
+دز واتساب	intent:WHATSAPP_MESSAGE
+دز تليغرام	intent:TELEGRAM_MESSAGE
+شغل اغنية فيروز	intent:PLAY_MEDIA_SEARCH|search:YOUTUBE|search:SPOTIFY|search:ANGHAMI
+
+# Stop / off words (the whole family, owner report 2026-12-25)
+ايقاف الفلاش	intent:SET_FLASHLIGHT_OFF	"ايقاف" is off, not on
+إيقاف الفلاش	intent:SET_FLASHLIGHT_OFF
+اطفاء الفلاش	intent:SET_FLASHLIGHT_OFF
+وقف الفلاش	intent:SET_FLASHLIGHT_OFF
+سكر الفلاش	intent:SET_FLASHLIGHT_OFF
+اطفي الكشاف	intent:SET_FLASHLIGHT_OFF
+تشغيل الفلاش	shortcut:تشغيل الفلاش|intent:SET_FLASHLIGHT_ON
+ايقاف البلوتوث	intent:OPEN_BLUETOOTH_SETTINGS|intent:REQUEST_BLUETOOTH_ENABLE
+ايقاف الاغنية	intent:PAUSE_MEDIA
+ايقاف عدم الازعاج	intent:DISABLE_DND
+تفعيل عدم الازعاج	intent:SET_DND
+
+# The 10 everyday commands (owner 2026-12-25: make these solid before anything else)
+# 1 call
+اتصل بأحمد	smart:call|intent:DIAL_CONTACT|intent:CALL_CONTACT
+اتصل لاحمد	smart:call|intent:DIAL_CONTACT|intent:CALL_CONTACT
+خابر احمد	smart:call|intent:DIAL_CONTACT|intent:CALL_CONTACT
+دك على احمد	smart:call|intent:DIAL_CONTACT|intent:CALL_CONTACT
+اتصللي على ابوي	smart:call|intent:DIAL_CONTACT|intent:CALL_CONTACT
+رن على احمد	smart:call|intent:DIAL_CONTACT|intent:CALL_CONTACT
+# 2 message
+دز رسالة لاحمد	intent:SEND_SMS|intent:COMPOSE_SMS
+ارسل رسالة لامي	intent:SEND_SMS|intent:COMPOSE_SMS
+دزله واتساب لاحمد	intent:WHATSAPP_MESSAGE
+ابعث رسالة واتساب	intent:WHATSAPP_MESSAGE
+# 3 alarm
+حطلي منبه الساعة سبعة الصبح	smart:alarm|intent:SET_ALARM
+صحيني الساعة ستة	smart:alarm|intent:SET_ALARM
+كعدني الساعة خمسة الصبح	smart:alarm|intent:SET_ALARM
+اضبط المنبه على الساعة ثمانية	smart:alarm|intent:SET_ALARM
+شوكت المنبه	intent:WAMID_NEXT_ALARM
+# 4 timer
+حط مؤقت خمس دقايق	intent:SET_TIMER
+سوي تايمر عشر دقايق	intent:SET_TIMER
+مؤقت ربع ساعة	intent:SET_TIMER
+عد تنازلي دقيقتين	intent:SET_TIMER
+# 5 reminder
+ذكرني بعد ربع ساعة اطفي الطباخ	intent:SET_REMINDER
+ذكرني الساعة خمسة اتصل بامي	intent:SET_REMINDER
+حطلي تذكير بعد نص ساعة	intent:SET_REMINDER
+فكرني بعد عشر دقايق	intent:SET_REMINDER
+# 6 open an app
+افتح يوتيوب	intent:OPEN_APP
+شغل الواتساب	intent:OPEN_APP
+فتحلي الفيسبوك	intent:OPEN_APP
+افتح تطبيق تيك توك	intent:OPEN_APP
+# 7 flashlight
+شغل الفلاش	intent:SET_FLASHLIGHT_ON|shortcut:تشغيل الفلاش
+ولع الضوء	intent:SET_FLASHLIGHT_ON|shortcut:تشغيل الفلاش
+ولع الكشاف	intent:SET_FLASHLIGHT_ON|shortcut:تشغيل الفلاش
+طفي الفلاش	intent:SET_FLASHLIGHT_OFF
+# 8 volume and brightness
+علي الصوت	intent:VOLUME_UP|intent:SET_VOLUME
+نزل الصوت	intent:VOLUME_DOWN|intent:SET_VOLUME
+وطي الصوت	intent:VOLUME_DOWN|intent:SET_VOLUME
+خلي الصوت خمسين	intent:SET_VOLUME
+زيد الاضاءة	intent:BRIGHTNESS_UP
+قلل الاضاءة	intent:BRIGHTNESS_DOWN
+خلي السطوع مية	intent:SET_BRIGHTNESS
+# 9 music
+شغل الاغنية	intent:PLAY_MEDIA|intent:RESUME_MEDIA
+كمل الاغنية	intent:RESUME_MEDIA|intent:PLAY_MEDIA
+وكف الموسيقى	intent:PAUSE_MEDIA
+الاغنية الجاية	intent:NEXT_MEDIA
+رجع الاغنية السابقة	intent:PREVIOUS_MEDIA
+# 10 weather and prayer
+شلون الجو	intent:GET_CURRENT_WEATHER
+شكد الحرارة	intent:GET_CURRENT_WEATHER
+الجو باجر	intent:GET_WEATHER_FORECAST
+شوكت الاذان	intent:WAMID_NEXT_PRAYER|intent:WAMID_PRAYER_TIMES
+مواقيت الصلاة	intent:WAMID_PRAYER_TIMES
+شوكت صلاة المغرب	intent:WAMID_NEXT_PRAYER|intent:WAMID_PRAYER_TIMES
+
+# Owner's command log 2026-12-26
+طفي الكاميرا	ask|nothing|intent:SET_FLASHLIGHT_OFF	not "pause the music"
+صلاه الفجر	intent:WAMID_PRAYER_TIMES|intent:WAMID_NEXT_PRAYER|shortcut:وقت صلاة الفجر
+موعد صلاه الفجر	intent:WAMID_PRAYER_TIMES|intent:WAMID_NEXT_PRAYER|shortcut:وقت صلاة الفجر
+وقت صلاة المغرب	intent:WAMID_PRAYER_TIMES|intent:WAMID_NEXT_PRAYER
+الشحن	intent:GET_BATTERY_LEVEL
+شكد الشحن	intent:GET_BATTERY_LEVEL
+اذان الفجر شوكت	intent:WAMID_PRAYER_TIMES|intent:WAMID_NEXT_PRAYER|shortcut:وقت صلاة الفجر

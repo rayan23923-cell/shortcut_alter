@@ -58,6 +58,8 @@ object IraqiIntentActionMapper {
             "UNMUTE" -> listOf(step("device.set_volume", "percent" to "50"))
             "VOLUME_UP" -> listOf(step("device.adjust_volume", "direction" to "Up"))
             "VOLUME_DOWN" -> listOf(step("device.adjust_volume", "direction" to "Down"))
+            "BRIGHTNESS_UP" -> listOf(step("device.set_brightness", "percent" to "50", "change" to "25"))
+            "BRIGHTNESS_DOWN" -> listOf(step("device.set_brightness", "percent" to "50", "change" to "-25"))
 
             "PLAY_MEDIA", "RESUME_MEDIA" -> listOf(step("media.control", "command" to "Play"))
             "PAUSE_MEDIA" -> listOf(step("media.control", "command" to "Pause"))
@@ -142,6 +144,18 @@ object IraqiIntentActionMapper {
             }
             "SET_ALARM" -> IraqiEntityParsers.parseAlarmTime(e)?.let { (hour, minute) ->
                 listOf(step("device.set_alarm", "hour" to hour.toString(), "minute" to minute.toString()))
+            }
+            // "ذكرني بعد ربع ساعة اطفي الطباخ", "ذكرني الساعة خمسة اتصل بامي": a labelled timer
+            // or alarm in the phone's own clock (it rings even if Wamid is closed). No time: a task.
+            "SET_REMINDER" -> {
+                val label = IraqiEntityParsers.reminderLabel(e)
+                // "الساعة خمسة" is a time of day; "بعد ساعة" / "ربع ساعة" is a wait.
+                val clock = e.split(' ').contains("الساعه") && !e.split(' ').any { it == "بعد" || it == "خلال" }
+                (if (clock) null else IraqiEntityParsers.parseDurationSeconds(e))?.let { listOf(step("device.set_timer", "seconds" to it.toString(), "label" to label.ifBlank { "تذكير" })) }
+                    ?: IraqiEntityParsers.parseAlarmTime(e)?.let { (hour, minute) ->
+                        listOf(step("device.set_alarm", "hour" to hour.toString(), "minute" to minute.toString(), "label" to label.ifBlank { "تذكير" }))
+                    }
+                    ?: label.takeIf { it.isNotBlank() }?.let { listOf(step("tasks.add", "text" to it)) }
             }
             "CREATE_CALENDAR_EVENT" -> IraqiCalendarParser.parse(e)?.let { fields ->
                 listOf(

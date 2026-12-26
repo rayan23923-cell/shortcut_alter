@@ -63,7 +63,17 @@ class AiSettingsStore(context: Context) {
             }
         }
 
-    fun hasApiKey(): Boolean = activeApiKey.isNotBlank()
+    fun hasApiKey(): Boolean = bestProvider != null
+
+    /** Gemini whenever its (free) key is set, else the selected provider if it has a key:
+     * a user who only pasted a Gemini key gets ريان's AI help without also switching the
+     * provider picker. */
+    val bestProvider: AiProvider?
+        get() = when {
+            geminiApiKey.isNotBlank() -> AiProvider.GEMINI
+            activeApiKey.isNotBlank() -> provider
+            else -> null
+        }
 
     private companion object {
         const val KEY_PROVIDER = "ai_provider"

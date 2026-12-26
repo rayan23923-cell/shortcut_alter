@@ -15,11 +15,18 @@ import kotlinx.coroutines.launch
  * [com.shortcutalter.core.model.TimeTrigger] (`AlarmManager` alarms don't survive a
  * reboot), and running whichever shortcut is assigned (see [BootTriggerStore]) as the
  * user-facing "run this on startup" trigger — unrelated to each other, just sharing the
- * one broadcast both need to react to.
+ * one broadcast both need to react to. Also brings the wake-word listener back after a
+ * reboot or an app update (`ACTION_MY_PACKAGE_REPLACED`).
  */
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) {
+            // An update stops the wake-word listener; bring it back (the saved voice is kept).
+            com.shortcutalter.app.wake.WakeWordService.ensureRunning(context, fromForeground = false)
+            return
+        }
         if (intent.action != Intent.ACTION_BOOT_COMPLETED) return
+        com.shortcutalter.app.wake.WakeWordService.ensureRunning(context, fromForeground = false)
         val container = (context.applicationContext as ShortcutAlterApp).container
 
         container.timeTriggerRepository.triggers.value

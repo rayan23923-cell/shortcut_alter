@@ -13,6 +13,7 @@ fun QuickRunOutcome.notificationText(context: Context, query: String): String? =
     is QuickRunOutcome.Ran -> context.getString(R.string.quickrun_ran, shortcut.name)
     is QuickRunOutcome.QueuedForUnlock -> context.getString(R.string.quickrun_queued, shortcut.name)
     QuickRunOutcome.SmartHandled -> null
+    is QuickRunOutcome.Answered -> text
     QuickRunOutcome.NoMatch -> context.getString(R.string.quickrun_no_match, query)
     is QuickRunOutcome.Blocked -> message
 }

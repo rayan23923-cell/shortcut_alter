@@ -305,6 +305,8 @@ class AppContainer(context: Context) {
     val aiShortcutGenerator = AiShortcutGenerator(appContext, aiSettingsStore, actionRegistry, voicePhraseGenerator)
 
     val aiCommandFallback = AiCommandFallback(aiSettingsStore)
+    val aiCommandBrain = com.shortcutalter.app.ai.AiCommandBrain(aiSettingsStore)
+    val aiAnswer = com.shortcutalter.app.ai.AiAnswer(aiSettingsStore)
 
     val runner = ShortcutRunner(actionRegistry, lookup = { nameOrId ->
         repository.shortcuts.value.find { it.id == nameOrId } ?: repository.shortcuts.value.find { it.name == nameOrId }
