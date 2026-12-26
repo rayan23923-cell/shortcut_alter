@@ -768,11 +768,14 @@
         <!-- No UI of its own (translucent theme, same trick as RunShortcutActivity) —
              just launches the system speech recognizer and hands the result to
              QuickRunReceiver. Android requires an unlock before showing over a locked
-             screen, which is exactly the point (see VoiceRunActivity's doc comment). -->
+             screen, which is exactly the point (see VoiceRunActivity's doc comment).
+             Its own task (empty affinity): calling ريان must not bring Wamid's main screen up
+             behind it; the user stays where they were (owner 2026-12-26). -->
         <activity
             android:name=".widget.VoiceRunActivity"
             android:exported="false"
             android:excludeFromRecents="true"
+            android:taskAffinity=""
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
         <!-- Lets the user pick Wamid as the phone's assistant (Settings > Apps > Default apps >
