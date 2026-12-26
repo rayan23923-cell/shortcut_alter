@@ -304,6 +304,9 @@ class WakeWordDetector(
     private var noiseDb = 40f
     private var loudFrames = 0
     private var quietFrames = 0
+
+    /** Where in the burst the last sliding check was made. */
+    private var slidAt = 0
     private var inSpeech = false
     private var checked = false
     private val preRoll = ArrayDeque<ShortArray>()
@@ -370,8 +373,25 @@ class WakeWordDetector(
         var heard = false
         if (!checked && (ended || frames >= (model.maxFrames * 1.6).toInt() + PRE_ROLL_FRAMES)) {
             checked = true
+            slidAt = speech.size
             if (frames in WakeWordModel.MIN_FRAMES..(WakeWordModel.MAX_FRAMES * 3)) {
                 heard = check(speech.subList(0, frames), whole = ended)
+            }
+        } else if (checked && !ended && speech.size - slidAt >= SLIDE_FRAMES) {
+            // Sound that never pauses ("ريان... ريان" in a row, a busy room): the name can be
+            // anywhere in it, so the newest stretch is checked again and again instead of once
+            // per burst. The owner's calls in a row were missed for minutes before this.
+            slidAt = speech.size
+            val n = names
+            if (n != null && embedder != null) {
+                val t0 = System.nanoTime()
+                try {
+                    val end = burstContext.size * hop + speech.size * hop
+                    heard = checkEmbedding(n, embedder, speech, whole = false, range = (end - SLIDE_FRAMES * hop - 1_900) to end)
+                } finally {
+                    checks++
+                    lastCheckMs = (System.nanoTime() - t0) / 1_000_000
+                }
             }
         }
         if (ended || speech.size > MAX_BURST_FRAMES) {
@@ -422,12 +442,14 @@ class WakeWordDetector(
         return accepted
     }
 
-    private fun checkEmbedding(n: NameEmbeddings, e: SpeechEmbedder, frames: List<ShortArray>, whole: Boolean): Boolean {
+    private fun checkEmbedding(n: NameEmbeddings, e: SpeechEmbedder, frames: List<ShortArray>, whole: Boolean, range: Pair<Int, Int>? = null): Boolean {
         // A whole burst keeps its quiet tail too, so the windows can end a little after the name.
         val all = burstContext + (if (whole) speech else frames)
         val start = burstContext.size * hop
         // Only the windows that can end on the name are worked out: from..to are their ends.
-        val (from, to) = if (whole) {
+        val (from, to) = if (range != null) {
+            range
+        } else if (whole) {
             val end = start + frames.size * hop
             NameEmbeddings.aroundRange(end)
         } else {
@@ -469,6 +491,8 @@ class WakeWordDetector(
         private const val END_FRAMES = 30
         private const val PRE_ROLL_FRAMES = 15
         private const val MAX_BURST_FRAMES = 600
+        /** How often (10 ms frames) sound that never pauses is checked again: 0.6 s. */
+        private const val SLIDE_FRAMES = 60
         private const val MAX_AROUND = 20
         /** 1.2 s of sound kept before a burst for the embedding windows. */
         private const val CONTEXT_FRAMES = 120
