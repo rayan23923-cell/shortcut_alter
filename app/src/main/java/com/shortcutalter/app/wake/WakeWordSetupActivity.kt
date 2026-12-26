@@ -174,7 +174,7 @@ class WakeWordSetupActivity : ComponentActivity() {
         val rec = AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, maxOf(min, MIC_BUFFER_BYTES))
         if (rec.state != AudioRecord.STATE_INITIALIZED) return@launch rec.release()
         val embedder = TfliteSpeechEmbedder.create(this@WakeWordSetupActivity)
-        val detector = WakeWordDetector(model, sensitivity, names = store.names(), embedder = embedder)
+        val detector = WakeWordDetector(model, sensitivity, names = store.names(), embedder = embedder, minNameDb = store.quietestNameDb())
         val buf = ShortArray(1024)
         rec.startRecording()
         try {

@@ -117,7 +117,7 @@ class WakeWordService : Service() {
                     }
                 }
             }
-            val detector = WakeWordDetector(model, store.sensitivity, names = names, embedder = embedder)
+            val detector = WakeWordDetector(model, store.sensitivity, names = names, embedder = embedder, minNameDb = store.quietestNameDb())
             this.detector = detector
             val rate = Mfcc.SAMPLE_RATE
             val minBuf = AudioRecord.getMinBufferSize(rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
@@ -192,7 +192,7 @@ class WakeWordService : Service() {
                     val before = detector.checks
                     val woke = detector.feed(buf, n)
                     if (detector.checks != before) {
-                        WakeLog.add("sound: score=${"%.2f".format(detector.lastScore)} other=${"%.2f".format(detector.lastCohort)} took=${detector.lastCheckMs}ms ${if (woke) "WAKE" else "no"}")
+                        WakeLog.add("sound: score=${"%.2f".format(detector.lastScore)} other=${"%.2f".format(detector.lastCohort)} level=${"%.0f".format(detector.lastLevelDb)}/${"%.0f".format(detector.minNameDb)}dB took=${detector.lastCheckMs}ms ${if (woke) "WAKE" else "no"}")
                     }
                     if (woke) {
                         paused = true
@@ -389,11 +389,10 @@ class WakeWordService : Service() {
                 // Silence after a wake is not proof of a false wake: the owner often calls the
                 // name just to check it answers. Learning those as "not the name" taught it to
                 // refuse the owner's own voice (diagnostics 2026-12-26), so only real calls teach.
-                if (!userSpoke) return
-                val next = names.withConfirmed(heard)
-                d.names = next
-                val app = context.applicationContext
-                Thread { runCatching { WakeWordStore(app).saveNames(next) } }.start()
+                // Speech after a wake is not proof either: a TV or people talking far away
+                // woke it, the recognizer heard them, and each such wake was learned as the
+                // name, so it woke more and more (diagnostics 2026-12-26). The six takes the
+                // owner recorded are the only examples of the name.
                 return
             }
             val heard = d.lastHeard ?: return

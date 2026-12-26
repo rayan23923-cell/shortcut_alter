@@ -272,7 +272,13 @@ class WakeWordDetector(
      */
     names: NameEmbeddings? = null,
     private val embedder: SpeechEmbedder? = null,
+    /** Loudest part of a call must reach this (dB, see [levelDb]); quieter is far away. */
+    val minNameDb: Float? = null,
 ) {
+    /** Loudness of the last checked sound (dB), for the diagnostics diary. */
+    var lastLevelDb = 0f
+        private set
+
     /** Swapped in as it learns (see [NameEmbeddings.withConfirmed]). */
     @Volatile var names: NameEmbeddings? = names
 
@@ -464,12 +470,15 @@ class WakeWordDetector(
         val pcm = ShortArray(part.size * hop)
         part.forEachIndexed { k, f -> System.arraycopy(f, 0, pcm, k * hop, hop) }
         val offset = firstFrame * hop
+        // The owner talks to the phone; a TV or people far off reach it much quieter.
+        lastLevelDb = part.map { levelDb(it) }.sortedDescending().getOrNull(part.size / 20) ?: 0f
+        val near = minNameDb == null || lastLevelDb >= minNameDb
         val windows = runCatching { e.embed(pcm) }.getOrNull() ?: return false
         val picked = NameEmbeddings.between(windows, from - offset, to - offset)
         val c = n.check(picked)
         lastScore = c.score
         lastCohort = c.mistake
-        val accepted = n.accepts(c, sensitivity)
+        val accepted = near && n.accepts(c, sensitivity)
         if (accepted) {
             lastHeardEmbedding = picked
         } else if (whole && c.score < NameEmbeddings.threshold(sensitivity) - 0.25f) {

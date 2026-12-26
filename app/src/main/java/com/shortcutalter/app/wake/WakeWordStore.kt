@@ -43,10 +43,12 @@ class WakeWordStore(context: Context) {
     fun names(): NameEmbeddings? = runCatching { if (namesFile.exists()) NameEmbeddings.fromBytes(namesFile.readBytes()) else null }.getOrNull()
         ?.let { n ->
             // Builds before 2026-12-26 learned the owner's own silent calls as mistakes: drop them once.
-            if (n.negatives.isNotEmpty() && !prefs.getBoolean("negatives_cleared", false)) {
-                NameEmbeddings(n.templates, n.mean, n.learned, emptyList()).also {
+            // Earlier builds learned from wakes after the fact (silent calls as mistakes, far-off
+            // voices as the name): both went wrong, so what they learned is dropped once.
+            if ((n.negatives.isNotEmpty() || n.learned.isNotEmpty()) && !prefs.getBoolean("learning_cleared", false)) {
+                NameEmbeddings(n.templates, n.mean, emptyList(), emptyList()).also {
                     saveNames(it)
-                    prefs.edit().putBoolean("negatives_cleared", true).apply()
+                    prefs.edit().putBoolean("learning_cleared", true).apply()
                 }
             } else {
                 n
@@ -79,6 +81,19 @@ class WakeWordStore(context: Context) {
         ShortArray(b.remaining() / 2) { b.short }
     }
 
+    /**
+     * How loud the owner's quietest take was, minus a margin (dB, same scale as
+     * WakeWordDetector.levelDb). A voice far quieter than any take is someone across the room
+     * or a TV, not the owner talking to the phone. Null with no takes kept.
+     */
+    fun quietestNameDb(): Float? {
+        val levels = takes().mapNotNull { t ->
+            val frames = (0 until t.size / 160).map { k -> com.shortcutalter.core.wake.WakeWordDetector.levelDb(t.copyOfRange(k * 160, k * 160 + 160)) }
+            frames.sortedDescending().getOrNull(frames.size / 20)
+        }
+        return levels.minOrNull()?.minus(FAR_MARGIN_DB)
+    }
+
     fun forget() {
         file.delete()
         namesFile.delete()
@@ -95,4 +110,7 @@ class WakeWordStore(context: Context) {
  * Two seconds of microphone buffer: while the name check runs on a burst, the sound keeps
  * arriving and is waited for, instead of being dropped (which cut words and made it miss).
  */
+/** "From a step away" is one of the takes; this leaves room for a little further still. */
+private const val FAR_MARGIN_DB = 9f
+
 internal const val MIC_BUFFER_BYTES = 16_000 * 2 * 2
