@@ -22,8 +22,15 @@ import com.shortcutalter.core.voice.SearchApp
 object Actuator {
     suspend fun run(context: Context, utterance: String, decision: Decision): QuickRunOutcome = when (decision) {
         is Decision.Blocked -> QuickRunOutcome.Blocked(decision.message)
-        is Decision.Ask, Decision.Nothing -> QuickRunOutcome.NoMatch
+        is Decision.Ask -> QuickRunOutcome.NoMatch
+        // Not a command: a question for the user's AI key, if they set one (see AiAnswer).
+        Decision.Nothing -> askAi(context, utterance)?.let { QuickRunOutcome.Answered(it) } ?: QuickRunOutcome.NoMatch
         is Decision.Run -> runProposal(context, utterance, decision.proposal)
+    }
+
+    private suspend fun askAi(context: Context, utterance: String): String? {
+        if (!com.shortcutalter.app.ai.AiBrainSettings.enabled(context)) return null
+        return (context.applicationContext as? ShortcutAlterApp)?.container?.aiAnswer?.answer(utterance)
     }
 
     suspend fun runProposal(context: Context, utterance: String, p: Proposal): QuickRunOutcome {

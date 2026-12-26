@@ -36,7 +36,7 @@ class AiCommandBrain(private val settings: AiSettingsStore) {
         withContext(Dispatchers.IO) {
             if (!available() || query.isBlank()) return@withContext null
             val reply = withTimeoutOrNull(TIMEOUT_MS) {
-                runCatching { AiRouter.sendMessage(settings, systemPrompt(intents, shortcutNames), query.trim(), maxTokens = 200) }.getOrNull()
+                runCatching { AiRouter.sendBest(settings, systemPrompt(intents, shortcutNames), query.trim(), maxTokens = 200) }.getOrNull()
             } ?: return@withContext null
             parse(reply, intents, shortcutNames)
         }

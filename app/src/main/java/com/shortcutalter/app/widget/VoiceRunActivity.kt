@@ -396,6 +396,12 @@ class VoiceRunActivity : ComponentActivity() {
                 }
                 is Decision.Blocked -> return say(d.message, locale)
                 else -> {
+                    // Not a command: a question for ريان's AI, when the user set a key.
+                    val answer = (Actuator.run(this@VoiceRunActivity, text, Decision.Nothing) as? QuickRunOutcome.Answered)?.text
+                    if (answer != null) {
+                        log(text, alternatives, "ai answer", "answered")
+                        return say(answer, locale)
+                    }
                     log(text, alternatives, "nothing", "not understood")
                     return say(VoiceMessages.noMatch(locale, text), locale)
                 }

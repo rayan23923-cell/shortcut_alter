@@ -125,7 +125,7 @@
     <string name="ai_brain_group">Full understanding (AI)</string>
     <string name="ai_brain_footer">Your sentence is sent to the AI provider you chose in Settings > AI (Gemini or Claude), with your key, only when this is on. Needs internet.</string>
     <string name="ai_brain_title">Understand any wording</string>
-    <string name="ai_brain_desc">A language model reads the whole sentence in any dialect and picks the right command or shortcut when the phone isn\'t sure</string>
+    <string name="ai_brain_desc">A language model reads the whole sentence in any dialect and picks the right command or shortcut when the phone isn\'t sure, and lets ريان answer questions that aren\'t commands</string>
     <string name="ai_brain_needs_key">Add a Gemini (free) or Claude key in Settings > AI to turn this on</string>
     <string name="ai_brain_always_title">Use it for every command</string>
     <string name="ai_brain_always_desc">Most accurate; about a second slower. Off: only when the phone isn\'t sure</string>

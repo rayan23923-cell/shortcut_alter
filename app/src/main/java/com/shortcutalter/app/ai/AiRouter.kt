@@ -18,6 +18,10 @@ object AiRouter {
     fun sendMessage(settingsStore: AiSettingsStore, system: String, userMessage: String, maxTokens: Int): String =
         sendMessageVia(settingsStore.provider, settingsStore, system, userMessage, maxTokens)
 
+    /** To [AiSettingsStore.bestProvider] (Gemini first when its key is set). */
+    fun sendBest(settingsStore: AiSettingsStore, system: String, userMessage: String, maxTokens: Int): String =
+        sendMessageVia(settingsStore.bestProvider ?: settingsStore.provider, settingsStore, system, userMessage, maxTokens)
+
     /** Like [sendMessage], but to [provider] regardless of which one Settings selects —
      * used where one provider is preferred whenever its key is set (see
      * [AiShortcutGenerator], which always tries Gemini first). */
