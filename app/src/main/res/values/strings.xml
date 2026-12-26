@@ -1345,4 +1345,6 @@
     </string-array>
     <string name="wake_blocked_title">%1$s can\'t hear you</string>
     <string name="wake_blocked_text">Android paused the microphone after an update or restart. Tap once to turn it back on.</string>
+    <string name="controls_assistant_sub">Your assistant</string>
+    <string name="controls_assistant_tap">Tap to talk</string>
 </resources>

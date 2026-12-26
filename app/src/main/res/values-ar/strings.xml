@@ -1307,4 +1307,6 @@
     </string-array>
     <string name="wake_blocked_title">%1$s ما يسمعك</string>
     <string name="wake_blocked_text">أندرويد وكّف المايك بعد التحديث أو إعادة التشغيل. اضغط مرة وحدة حتى يرجع يسمع.</string>
+    <string name="controls_assistant_sub">مساعدك</string>
+    <string name="controls_assistant_tap">اضغط وتكلّم</string>
 </resources>
