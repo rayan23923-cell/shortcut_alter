@@ -60,7 +60,11 @@ object WakeLog {
             "Enabled: ${store.enabled}, neural: ${store.hasNames}, sensitivity: ${store.sensitivity}, running: ${WakeWordService.isRunning}",
             "----",
         )
-        return (header + lines).joinToString("\n")
+        // Newest last, and only the latest stretch: a long diary pasted into a chat gets cut at
+        // the end, which hid every line of a new build (owner 2026-12-26).
+        val version = runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull()
+        val recent = lines.toList().takeLast(SHARE_LINES)
+        return (header.dropLast(1) + "App: $version, lines ${recent.size} of ${lines.size} (newest at the end)" + "----" + recent).joinToString("\n")
     }
 
     @Synchronized
@@ -68,4 +72,7 @@ object WakeLog {
         lines.clear()
         flush()
     }
+
+    /** About 15,000 characters: fits a chat message whole. */
+    private const val SHARE_LINES = 250
 }

@@ -58,7 +58,7 @@ class WakeWordService : Service() {
     override fun onCreate() {
         super.onCreate()
         WakeLog.init(this)
-        WakeLog.add("service created")
+        WakeLog.add("service created (build ${com.shortcutalter.app.BuildConfig.VERSION_CODE}, ${com.shortcutalter.app.BuildConfig.BUILD_TYPE}, ear 2026-12-26b)")
         instance = this
     }
 
@@ -192,7 +192,7 @@ class WakeWordService : Service() {
                     val before = detector.checks
                     val woke = detector.feed(buf, n)
                     if (detector.checks != before) {
-                        WakeLog.add("sound: score=${"%.2f".format(detector.lastScore)} other=${"%.2f".format(detector.lastCohort)} level=${"%.0f".format(detector.lastLevelDb)}/${"%.0f".format(detector.minNameDb)}dB took=${detector.lastCheckMs}ms ${if (woke) "WAKE" else "no"}")
+                        WakeLog.add("sound: score=${"%.2f".format(java.util.Locale.US, detector.lastScore)} other=${"%.2f".format(java.util.Locale.US, detector.lastCohort)} level=${"%.0f".format(java.util.Locale.US, detector.lastLevelDb)}/${"%.0f".format(java.util.Locale.US, detector.minNameDb)}dB took=${detector.lastCheckMs}ms ${if (woke) "WAKE" else "no"}")
                     }
                     if (woke) {
                         paused = true
