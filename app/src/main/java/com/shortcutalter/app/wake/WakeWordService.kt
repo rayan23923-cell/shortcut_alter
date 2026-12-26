@@ -48,6 +48,9 @@ class WakeWordService : Service() {
     @Volatile private var detector: WakeWordDetector? = null
     /** Set to drop the current recording and open the mic again (see [ensureRunning]). */
     @Volatile private var reopenMic = false
+
+    /** Times in a row the mic was reopened and still gave pure silence. */
+    @Volatile private var silentReopens = 0
     private var thread: Thread? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -165,9 +168,26 @@ class WakeWordService : Service() {
                     // Pure digital silence for a few seconds means the mic is muted for us, not a quiet room.
                     silentSamples = if ((0 until n).all { buf[it] == 0.toShort() }) silentSamples + n else 0
                     if (silentSamples > rate * 4) {
-                        WakeLog.add("mic gives pure silence (muted by the system?): reopening")
                         silentSamples = 0
-                        reopenMic = true
+                        // Android hands silence to a microphone service started while Wamid was
+                        // in the background (after an update or a restart). Reopening can't fix
+                        // that; one tap that brings Wamid to the front does (see ensureRunning).
+                        if (++silentReopens >= 2) {
+                            if (silentReopens == 2) {
+                                WakeLog.add("mic still silent: Android blocks it in the background, asking the user to tap")
+                                notifyBlocked()
+                            }
+                            Thread.sleep(250)
+                        } else {
+                            WakeLog.add("mic gives pure silence (muted by the system?): reopening")
+                            reopenMic = true
+                        }
+                    } else if (silentSamples == 0 && silentReopens > 0) {
+                        if (silentReopens >= 2) {
+                            WakeLog.add("mic hears again")
+                            getSystemService(NotificationManager::class.java).cancel(BLOCKED_ID)
+                        }
+                        silentReopens = 0
                     }
                     val before = detector.checks
                     val woke = detector.feed(buf, n)
@@ -257,6 +277,23 @@ class WakeWordService : Service() {
         )
     }
 
+    /** "Tap so ريان can hear you again": the tap brings Wamid to the front, which frees the mic. */
+    private fun notifyBlocked() {
+        val open = Intent(this, com.shortcutalter.app.MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val pi = PendingIntent.getActivity(this, 2, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        ensureChannel(HEARD_CHANNEL, getString(R.string.wake_heard_channel), NotificationManager.IMPORTANCE_HIGH)
+        getSystemService(NotificationManager::class.java).notify(
+            BLOCKED_ID,
+            NotificationCompat.Builder(this, HEARD_CHANNEL)
+                .setSmallIcon(R.drawable.ic_notification)
+                .setContentTitle(getString(R.string.wake_blocked_title, WakeWordStore(this).assistantName))
+                .setContentText(getString(R.string.wake_blocked_text))
+                .setAutoCancel(true)
+                .setContentIntent(pi)
+                .build(),
+        )
+    }
+
     private fun ensureChannel(id: String, name: String, importance: Int) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             getSystemService(NotificationManager::class.java).createNotificationChannel(NotificationChannel(id, name, importance))
@@ -290,6 +327,7 @@ class WakeWordService : Service() {
         private const val HEARD_CHANNEL = "wake_word_heard"
         private const val NOTIFICATION_ID = 4931
         const val HEARD_ID = 4932
+        private const val BLOCKED_ID = 4933
         /** Under this share of the threshold a wake is a clear match of the name. */
         private const val STRONG_MATCH = 0.7f
         private const val ACTION_STOP = "com.shortcutalter.app.wake.STOP"
@@ -319,7 +357,13 @@ class WakeWordService : Service() {
             if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) return
             val running = instance
             if (running != null && running.running) {
-                if (fromForeground) running.reopenMic = true
+                if (fromForeground) {
+                    // Starting it again from the front renews its right to the mic.
+                    runCatching { start(context) }
+                    running.silentReopens = 0
+                    running.reopenMic = true
+                    WakeLog.add("app in front: mic renewed")
+                }
                 return
             }
             runCatching { start(context) }

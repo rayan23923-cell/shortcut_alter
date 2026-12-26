@@ -17,8 +17,10 @@ class WakeWordStore(context: Context) {
 
     /** 0..1: higher wakes more easily (and more often by mistake). */
     var sensitivity: Float
-        get() = prefs.getFloat("sensitivity", 0.5f)
-        set(v) = prefs.edit().putFloat("sensitivity", v.coerceIn(0f, 1f)).apply()
+        // A new key: values set for the old ear (often turned right down against false wakes)
+        // made the neural one refuse the owner's own voice (diagnostics 2026-12-26).
+        get() = prefs.getFloat("sensitivity_neural", 0.5f)
+        set(v) = prefs.edit().putFloat("sensitivity_neural", v.coerceIn(0f, 1f)).apply()
 
     /** The assistant's name, shown and used as the wake word's label. */
     var assistantName: String

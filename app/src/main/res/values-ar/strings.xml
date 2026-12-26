@@ -1305,4 +1305,6 @@
         <item>كأنك تنادي واحد</item>
         <item>عادي مرة ثانية</item>
     </string-array>
+    <string name="wake_blocked_title">%1$s ما يسمعك</string>
+    <string name="wake_blocked_text">أندرويد وكّف المايك بعد التحديث أو إعادة التشغيل. اضغط مرة وحدة حتى يرجع يسمع.</string>
 </resources>

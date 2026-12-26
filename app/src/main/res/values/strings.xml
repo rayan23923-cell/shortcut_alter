@@ -1343,4 +1343,6 @@
         <item>Like you are calling someone</item>
         <item>Normally once more</item>
     </string-array>
+    <string name="wake_blocked_title">%1$s can\'t hear you</string>
+    <string name="wake_blocked_text">Android paused the microphone after an update or restart. Tap once to turn it back on.</string>
 </resources>

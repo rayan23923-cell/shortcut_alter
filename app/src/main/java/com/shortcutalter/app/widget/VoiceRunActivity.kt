@@ -162,6 +162,12 @@ class VoiceRunActivity : ComponentActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        // In front now: the wake-word service gets its mic back if Android had muted it.
+        com.shortcutalter.app.wake.WakeWordService.ensureRunning(this, fromForeground = true)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // One listening screen at a time: a second launch (a late start plus the tapped
