@@ -1347,4 +1347,36 @@
     <string name="wake_blocked_text">Android paused the microphone after an update or restart. Tap once to turn it back on.</string>
     <string name="controls_assistant_sub">Your assistant</string>
     <string name="controls_assistant_tap">Tap to talk</string>
+    <string name="mycmd_title">My commands in my voice</string>
+    <string name="mycmd_intro">Type a command and say it twice. From then on ريان knows it by your voice and runs it at once, offline. Anything you did not record goes to Google as before. Recordings stay on your phone.</string>
+    <string name="mycmd_on_title">Use my commands before Google</string>
+    <string name="mycmd_on_desc">ريان listens for your recorded commands first. If none matches, you say it again for Google</string>
+    <string name="mycmd_phrase_label">Command, e.g. turn on the flashlight</string>
+    <string name="mycmd_type_first">Type a command or pick one above</string>
+    <string name="mycmd_tap_to_record">Tap the mic and say the command</string>
+    <string name="mycmd_say">Say “%1$s” (%2$d of %3$d)</string>
+    <string name="mycmd_again">The two takes did not sound alike. Say it again the same way</string>
+    <string name="mycmd_saved">Saved “%1$s”</string>
+    <string name="mycmd_too_close">This sounds like “%1$s”. Use slightly different words so they are not mixed up</string>
+    <string name="mycmd_list_group">My recorded commands</string>
+    <string name="mycmd_test">Try it: say a command</string>
+    <string name="mycmd_test_say">Say any command</string>
+    <string name="mycmd_test_heard">Heard: “%1$s”</string>
+    <string name="mycmd_test_none">No recorded command matched, so it goes to Google</string>
+    <string name="mycmd_delete">Delete</string>
+    <string name="mycmd_settings_title">My commands in my voice</string>
+    <string name="mycmd_settings_desc">Commands you record in your voice, working offline</string>
+    <string name="mycmd_say_again">Say it again</string>
+    <string-array name="mycmd_suggestions">
+        <item>flashlight on</item>
+        <item>flashlight off</item>
+        <item>volume up</item>
+        <item>volume down</item>
+        <item>weather</item>
+        <item>battery</item>
+        <item>open YouTube</item>
+        <item>call mom</item>
+        <item>wifi on</item>
+        <item>stop the music</item>
+    </string-array>
 </resources>

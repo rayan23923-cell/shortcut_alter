@@ -1309,4 +1309,36 @@
     <string name="wake_blocked_text">أندرويد وكّف المايك بعد التحديث أو إعادة التشغيل. اضغط مرة وحدة حتى يرجع يسمع.</string>
     <string name="controls_assistant_sub">مساعدك</string>
     <string name="controls_assistant_tap">اضغط وتكلّم</string>
+    <string name="mycmd_title">أوامري بصوتي</string>
+    <string name="mycmd_intro">اكتب الأمر وقوله مرتين بصوتك. بعدها ريان يعرفه من صوتك وينفذه فوراً بدون إنترنت. أي شي ما سجلته يروح لكوكل مثل قبل. التسجيلات تبقى على هاتفك.</string>
+    <string name="mycmd_on_title">استخدم أوامري قبل كوكل</string>
+    <string name="mycmd_on_desc">ريان يسمع أوامرك المسجلة أول. إذا ما طابقت، تعيد الجملة لكوكل</string>
+    <string name="mycmd_phrase_label">الأمر، مثل: شغل الفلاش</string>
+    <string name="mycmd_type_first">اكتب الأمر أو اختاره من فوك</string>
+    <string name="mycmd_tap_to_record">اضغط المايك وقول الأمر</string>
+    <string name="mycmd_say">قول «%1$s» (%2$d من %3$d)</string>
+    <string name="mycmd_again">المرتين ما تشابهن. قوله مرة ثانية بنفس الطريقة</string>
+    <string name="mycmd_saved">انحفظ «%1$s»</string>
+    <string name="mycmd_too_close">هذا يشبه «%1$s». قوله بكلمات مختلفة شوية حتى ما يتلخبط</string>
+    <string name="mycmd_list_group">أوامري المسجلة</string>
+    <string name="mycmd_test">جرّب: قول أمر</string>
+    <string name="mycmd_test_say">قول أي أمر</string>
+    <string name="mycmd_test_heard">سمعت: «%1$s»</string>
+    <string name="mycmd_test_none">ما طابق أي أمر مسجل، فيروح لكوكل</string>
+    <string name="mycmd_delete">حذف</string>
+    <string name="mycmd_settings_title">أوامري بصوتي</string>
+    <string name="mycmd_settings_desc">أوامر تسجلها بصوتك وتشتغل بدون إنترنت</string>
+    <string name="mycmd_say_again">عيدها</string>
+    <string-array name="mycmd_suggestions">
+        <item>شغل الفلاش</item>
+        <item>طفي الفلاش</item>
+        <item>ارفع الصوت</item>
+        <item>نزل الصوت</item>
+        <item>شنو الطقس</item>
+        <item>شكد الشحن</item>
+        <item>افتح يوتيوب</item>
+        <item>اتصل بأمي</item>
+        <item>شغل الواي فاي</item>
+        <item>وكف الاغنية</item>
+    </string-array>
 </resources>

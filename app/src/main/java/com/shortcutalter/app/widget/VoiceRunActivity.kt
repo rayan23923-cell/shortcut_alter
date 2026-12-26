@@ -257,6 +257,11 @@ class VoiceRunActivity : ComponentActivity() {
     private fun startListening() = lifecycleScope.launch {
         // The "ريان" listener must have let go of the mic before Google's recogniser starts.
         com.shortcutalter.app.wake.WakeWordService.pauseAndWait()
+        // "أوامري بصوتي": the user's recorded commands are tried first, by sound, offline.
+        if (!triedMine && com.shortcutalter.app.wake.PersonalCommands.active(this@VoiceRunActivity)) {
+            triedMine = true
+            if (tryMyCommands()) return@launch
+        }
         val newSession = newSpeechSession()
         session = newSession
         // isListening flips only once start() returns, i.e. once the mic is genuinely live.
@@ -313,6 +318,41 @@ class VoiceRunActivity : ComponentActivity() {
     }
 
     private var haptics = true
+    private var triedMine = false
+
+    /**
+     * Listens once for a recorded command. True when one matched (and is now running) or
+     * nothing was said (the screen closes); false hands over to Google, after asking the
+     * user to say it again (the recording can't be passed on to Google's recogniser).
+     */
+    private suspend fun tryMyCommands(): Boolean {
+        isListening = true
+        signature(HapticFeedbackConstants.CONFIRM)
+        val pcm = com.shortcutalter.app.wake.PersonalCommands.record(onLevel = { level = it })
+        isListening = false
+        if (pcm == null) {
+            com.shortcutalter.app.wake.WakeLog.add("my commands: nothing heard")
+            finishWithFeedback(errorMessage(SpeechErrorKind.NO_MATCH, Locale.getDefault()))
+            return true
+        }
+        userSpoke = true
+        val frames = com.shortcutalter.app.wake.PersonalCommands.embed(this, pcm)
+        val closest = frames?.let { f -> withContext(Dispatchers.Default) { com.shortcutalter.app.wake.PersonalCommands.load(this@VoiceRunActivity).closest(f) } }
+        val us = Locale.US
+        com.shortcutalter.app.wake.WakeLog.add(
+            "my commands: ${closest?.phrase ?: "-"} d=${closest?.distance?.let { "%.3f".format(us, it) }} next=${closest?.nextDistance?.let { "%.3f".format(us, it) }}",
+        )
+        if (closest != null && com.shortcutalter.core.wake.CommandTemplates.accepts(closest)) {
+            resultHandled = true
+            heardText = closest.phrase
+            resolveAndFinish(listOf(closest.phrase), emptyList())
+            return true
+        }
+        heardText = getString(R.string.mycmd_say_again)
+        feedback.speakAndAwait(getString(R.string.mycmd_say_again), Locale.getDefault(), timeoutMs = 2500)
+        heardText = ""
+        return false
+    }
 
     /** Wamid's haptic signature: a crisp tick when the mic opens and when it answers. */
     private fun signature(constant: Int) {

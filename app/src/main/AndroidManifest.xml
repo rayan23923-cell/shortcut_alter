@@ -831,6 +831,10 @@
             android:name=".wake.WakeWordSetupActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".wake.PersonalCommandsActivity"
+            android:exported="false" />
+
         <service
             android:name=".widget.VoiceNoteRecordingService"
             android:exported="false"

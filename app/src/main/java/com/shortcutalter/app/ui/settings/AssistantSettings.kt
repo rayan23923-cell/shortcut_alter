@@ -6,6 +6,7 @@ import android.content.Intent
 import android.os.Build
 import android.provider.Settings
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.Download
@@ -138,6 +139,11 @@ private fun WakeWordGroup() {
             stringResource(R.string.wake_settings_title, name),
             stringResource(if (on) R.string.wake_settings_on else R.string.wake_settings_off, name),
             onClick = { context.startActivity(android.content.Intent(context, com.shortcutalter.app.wake.WakeWordSetupActivity::class.java)) },
+        )
+        SettingsRow(
+            Icons.Default.Mic, Color(0xFF8B7CF6),
+            stringResource(R.string.mycmd_settings_title), stringResource(R.string.mycmd_settings_desc),
+            onClick = { context.startActivity(android.content.Intent(context, com.shortcutalter.app.wake.PersonalCommandsActivity::class.java)) },
         )
     }
 }

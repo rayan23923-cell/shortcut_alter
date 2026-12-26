@@ -234,3 +234,26 @@ by the owner's decision.
   verb ("شغل") pays more for each unexplained noun, so "شغل الواتساب" opens the app.
 - The ten everyday commands (call, message, alarm, timer, reminder, open app, flashlight,
   volume/brightness, music, weather/prayer) have their own corpus block. Keep it green.
+
+## My commands in my voice ("أوامري بصوتي")
+
+Open speech-to-text for Iraqi Arabic is weak everywhere (measured 2026-12-26 on the owner's
+voice: Moonshine tiny-ar, an Iraqi-tuned Whisper small and a dialect Whisper large all got
+about one command in three wrong once the sentences were not in the candidate list). What
+held up is the Nokia idea: compare sound with sound.
+
+- `core/wake/CommandTemplates`: each command is a phrase plus two takes as speech
+  embeddings (the wake word's network). DTW, cost 1 − cosine after removing the speech mean,
+  normalised by path length. Accept below `ACCEPT` (0.20) and `MARGIN` ahead of the next
+  command. Measured: right command 0.13–0.20 (7 repeats); 29 sentences not recorded all
+  ≥ 0.21 (closest "طفي الفلاش" vs "طفي البلوتوث"). Takes are cut with 0.25 s of room
+  sound either side (`PersonalCommands.trimPadded`): a tight cut made one command lose.
+- `app/wake/PersonalCommands` (store in private files, recorder, embedding) and
+  `PersonalCommandsActivity` (Settings > Voice). Adding a command refuses two takes that
+  disagree, and a command that sounds too much like one already recorded.
+- `VoiceRunActivity.tryMyCommands`: when commands exist, the assistant first records one
+  sentence itself. A match runs its phrase through the normal brain (as if Google had heard
+  it). No match: "عيدها" and Google listens as before. The recording can't be handed to
+  Google on Android 12 (EXTRA_AUDIO_SOURCE is Android 13+), hence the repeat.
+- Every match is logged with its distances in the wake diagnostics log: retune `ACCEPT` from
+  those, never from one sentence.
