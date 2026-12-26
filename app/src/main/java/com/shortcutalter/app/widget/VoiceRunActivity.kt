@@ -194,7 +194,8 @@ class VoiceRunActivity : ComponentActivity() {
         fromWake = source == com.shortcutalter.app.wake.WakeWordService.SOURCE
         com.shortcutalter.app.wake.WakeLog.init(this)
         if (fromWake) {
-            val waited = android.os.SystemClock.elapsedRealtime() - com.shortcutalter.app.wake.WakeWordService.heardAt
+            com.shortcutalter.app.wake.WakeWordService.screenShownAt = android.os.SystemClock.elapsedRealtime()
+            val waited = com.shortcutalter.app.wake.WakeWordService.screenShownAt - com.shortcutalter.app.wake.WakeWordService.heardAt
             com.shortcutalter.app.wake.WakeLog.add("assistant screen up ${waited}ms after the wake")
         }
         val overLock = intent?.action == Intent.ACTION_ASSIST || intent?.action == Intent.ACTION_VOICE_COMMAND ||

@@ -41,6 +41,17 @@ class WakeWordStore(context: Context) {
 
     /** The name as speech embeddings (the neural matcher). Null until the user has recorded with it. */
     fun names(): NameEmbeddings? = runCatching { if (namesFile.exists()) NameEmbeddings.fromBytes(namesFile.readBytes()) else null }.getOrNull()
+        ?.let { n ->
+            // Builds before 2026-12-26 learned the owner's own silent calls as mistakes: drop them once.
+            if (n.negatives.isNotEmpty() && !prefs.getBoolean("negatives_cleared", false)) {
+                NameEmbeddings(n.templates, n.mean, n.learned, emptyList()).also {
+                    saveNames(it)
+                    prefs.edit().putBoolean("negatives_cleared", true).apply()
+                }
+            } else {
+                n
+            }
+        }
 
     val hasNames: Boolean get() = namesFile.exists()
 

@@ -245,7 +245,7 @@ class WakeWordService : Service() {
             // Android can drop a background launch without an error: if no listening screen
             // came up, show a heads-up the user can tap.
             main.postDelayed({
-                if (VoiceRunActivity.openCount == 0) {
+                if (VoiceRunActivity.openCount == 0 && screenShownAt < heardAt) {
                     WakeLog.add("screen did not open after the wake: showing the notification")
                     notifyHeard(open, fullScreen = false)
                 }
@@ -337,6 +337,9 @@ class WakeWordService : Service() {
         /** When the name was last heard (elapsedRealtime), to log how long the screen took. */
         @Volatile var heardAt = 0L
 
+        /** When the assistant screen last came up for a wake (elapsedRealtime). */
+        @Volatile var screenShownAt = 0L
+
         val isRunning: Boolean get() = instance?.running == true
 
         /** Call from a screen that is in front (Android only lets a foreground app open the mic). */
@@ -383,8 +386,11 @@ class WakeWordService : Service() {
             val names = d.names
             if (names != null) {
                 val heard = d.lastHeardEmbedding ?: return
-                if (!userSpoke && d.lastScore >= NameEmbeddings.strong(d.sensitivity)) return
-                val next = if (userSpoke) names.withConfirmed(heard) else names.withRejected(heard)
+                // Silence after a wake is not proof of a false wake: the owner often calls the
+                // name just to check it answers. Learning those as "not the name" taught it to
+                // refuse the owner's own voice (diagnostics 2026-12-26), so only real calls teach.
+                if (!userSpoke) return
+                val next = names.withConfirmed(heard)
                 d.names = next
                 val app = context.applicationContext
                 Thread { runCatching { WakeWordStore(app).saveNames(next) } }.start()
