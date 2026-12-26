@@ -109,6 +109,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.async
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.Locale
@@ -264,6 +265,13 @@ class VoiceRunActivity : ComponentActivity() {
         }
         val newSession = newSpeechSession()
         session = newSession
+        // The user's idea: while Google listens, Wamid keeps the sound too (when this phone
+        // allows two listeners), so a command Google understood can later run by voice alone.
+        if (heardPcm == null && com.shortcutalter.app.wake.PersonalCommands.mayRecordAlongside(this@VoiceRunActivity)) {
+            sideStop = false
+            sideRecording = lifecycleScope.async { com.shortcutalter.app.wake.PersonalCommands.recordUntil { sideStop } }
+            delay(SIDE_HEAD_START_MS)
+        }
         // isListening flips only once start() returns, i.e. once the mic is genuinely live.
         newSession.start(object : SpeechSessionListener {
             override fun onPartialText(text: String) {
@@ -291,7 +299,10 @@ class VoiceRunActivity : ComponentActivity() {
                 if (alternatives.any { it.isNotBlank() }) userSpoke = true
                 com.shortcutalter.app.wake.WakeLog.add("recognised ${alternatives.size} guesses")
                 unstableText = ""
-                resolveAndFinish(alternatives, confidences)
+                lifecycleScope.launch {
+                    endSideRecording(googleHeard = alternatives.any { it.isNotBlank() })
+                    resolveAndFinish(alternatives, confidences)
+                }
             }
 
             override fun onLevelChanged(level: Float) {
@@ -310,6 +321,7 @@ class VoiceRunActivity : ComponentActivity() {
                 // The recogniser's error number, so a screenshot says exactly what failed.
                 val code = detail?.takeIf { kind == SpeechErrorKind.OTHER || kind == SpeechErrorKind.AUDIO }?.let { " ($it)" }.orEmpty()
                 com.shortcutalter.app.wake.WakeLog.add("recognition error: $kind ${detail.orEmpty()}")
+                lifecycleScope.launch { endSideRecording(googleHeard = kind != SpeechErrorKind.NO_MATCH) }
                 finishWithFeedback(errorMessage(kind, locale) + code, locale)
             }
         })
@@ -319,6 +331,38 @@ class VoiceRunActivity : ComponentActivity() {
 
     private var haptics = true
     private var triedMine = false
+    /** This request's own sound, for learning it as a recorded command once it ran well. */
+    private var heardPcm: ShortArray? = null
+    private var sideRecording: kotlinx.coroutines.Deferred<ShortArray?>? = null
+    @Volatile private var sideStop = false
+    /** The first request ran and wasn't undone or corrected: its text and sound can be learned. */
+    private var learnPhrase: String? = null
+
+    /** Ends the side recording and keeps its sound (or records why there was none). */
+    private suspend fun endSideRecording(googleHeard: Boolean) {
+        val side = sideRecording ?: return
+        sideRecording = null
+        sideStop = true
+        val pcm = side.await() ?: return
+        val mine = com.shortcutalter.app.wake.PersonalCommands
+        when {
+            mine.isSilent(pcm) -> mine.setAlongside(this, "silent")
+            !googleHeard && mine.trimPadded(pcm) != null -> mine.setAlongside(this, "breaks")
+            else -> {
+                if (mine.alongside(this) == "unknown") mine.setAlongside(this, "works")
+                if (heardPcm == null) heardPcm = pcm
+            }
+        }
+    }
+
+    /** After the conversation: learn the request's sound under the text that ran. */
+    private suspend fun learnIfGood() {
+        val phrase = learnPhrase ?: return
+        val pcm = heardPcm?.let { com.shortcutalter.app.wake.PersonalCommands.trimPadded(it) } ?: return
+        if (!com.shortcutalter.app.wake.PersonalCommands.learn(this)) return
+        val frames = com.shortcutalter.app.wake.PersonalCommands.embed(this, pcm) ?: return
+        withContext(Dispatchers.Default) { com.shortcutalter.app.wake.PersonalCommands.offerTake(this@VoiceRunActivity, phrase, frames) }
+    }
 
     /**
      * Listens once for a recorded command. True when one matched (and is now running) or
@@ -348,6 +392,7 @@ class VoiceRunActivity : ComponentActivity() {
             resolveAndFinish(listOf(closest.phrase), emptyList())
             return true
         }
+        heardPcm = pcm
         heardText = getString(R.string.mycmd_say_again)
         feedback.speakAndAwait(getString(R.string.mycmd_say_again), Locale.getDefault(), timeoutMs = 2500)
         heardText = ""
@@ -386,6 +431,7 @@ class VoiceRunActivity : ComponentActivity() {
         val locale = VoiceMessages.detectLanguage(text)
         delay(RAW_TEXT_HOLD_MS)
         converse(text, alternatives, locale)
+        runCatching { learnIfGood() }
         finish()
     }
 
@@ -473,6 +519,7 @@ class VoiceRunActivity : ComponentActivity() {
 
             val outcome = Actuator.runProposal(this, text, proposal)
             log(text, alternatives, LOG.label(proposal), outcome.javaClass.simpleName)
+            if (text == firstText && outcome != QuickRunOutcome.NoMatch && outcome !is QuickRunOutcome.Blocked) learnPhrase = text
             say(if (outcome == QuickRunOutcome.NoMatch) getString(R.string.voice_understood_failed, understood!!.title) else messageFor(outcome, locale, text), locale)
             if (outcome == QuickRunOutcome.NoMatch || outcome is QuickRunOutcome.Blocked || !ConversationSettings.followUp(this)) return
             // Never listen unseen: if the command opened another app, the conversation ends.
@@ -483,12 +530,14 @@ class VoiceRunActivity : ComponentActivity() {
             canUndo = undo != null
             when (val r = listenForReply(ReplyMode.FOLLOW_UP)) {
                 Conversation.Reply.Cancel -> {
+                    learnPhrase = null
                     log(text, alternatives, LOG.label(proposal), "user cancelled it right after")
                     if (undo == null) return say(getString(R.string.convo_cant_undo), locale)
                     Actuator.runProposal(this, text, undo)
                     return say(getString(R.string.convo_undone), locale)
                 }
                 is Conversation.Reply.Replace -> {
+                    learnPhrase = null
                     if (undo != null) Actuator.runProposal(this, text, undo)
                     correctedFrom = text
                     text = r.text; alternatives = emptyList(); heardText = r.text
@@ -651,6 +700,8 @@ class VoiceRunActivity : ComponentActivity() {
 
     companion object {
         private const val RAW_TEXT_HOLD_MS = 650L
+        /** The side recording opens just before Google's, so Google is the newest listener. */
+        private const val SIDE_HEAD_START_MS = 150L
         private const val PREVIEW_DEBOUNCE_MS = 90L
         private const val CONFIDENT_SCORE = 0.7
         private const val CHOICE_TIMEOUT_MS = 9000L

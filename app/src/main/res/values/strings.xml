@@ -1379,4 +1379,6 @@
         <item>wifi on</item>
         <item>stop the music</item>
     </string-array>
+    <string name="mycmd_learn_title">Learn my commands by itself</string>
+    <string name="mycmd_learn_desc">When Google understands a command and it runs without you undoing it, ريان keeps your voice. After two takes that sound alike it becomes one of your commands; delete it from the list any time</string>
 </resources>

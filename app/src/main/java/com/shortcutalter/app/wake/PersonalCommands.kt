@@ -26,6 +26,9 @@ object PersonalCommands {
     private const val FILE = "personal_commands.bin"
     private const val PREFS = "personal_commands"
     private const val KEY_ON = "on"
+    private const val KEY_LEARN = "learn"
+    private const val KEY_ALONGSIDE = "alongside"
+    private const val PENDING = "personal_pending.bin"
 
     fun load(context: Context): CommandTemplates =
         File(context.filesDir, FILE).takeIf { it.exists() }?.readBytes()?.let(CommandTemplates::fromBytes) ?: CommandTemplates(emptyList())
@@ -42,6 +45,89 @@ object PersonalCommands {
 
     /** Whether the assistant should listen for recorded commands before Google. */
     fun active(context: Context): Boolean = enabled(context) && File(context.filesDir, FILE).exists() && load(context).commands.isNotEmpty()
+
+    /** Learn commands by themselves from what Google recognised (the user's idea, 2026-12-26). */
+    fun learn(context: Context): Boolean = prefs(context).getBoolean(KEY_LEARN, true)
+    fun setLearn(context: Context, on: Boolean) = prefs(context).edit().putBoolean(KEY_LEARN, on).apply()
+
+    /**
+     * Whether this phone lets Wamid record while Google's recogniser listens. Unknown until
+     * tried; "silent" (Wamid got only zeros) or "breaks" (Google heard nothing while Wamid
+     * heard speech) turn the side recording off for good. Read from the diagnostics log.
+     */
+    fun alongside(context: Context): String = prefs(context).getString(KEY_ALONGSIDE, "unknown") ?: "unknown"
+    fun setAlongside(context: Context, state: String) {
+        prefs(context).edit().putString(KEY_ALONGSIDE, state).apply()
+        WakeLog.add("my commands: side recording $state")
+    }
+    fun mayRecordAlongside(context: Context): Boolean = learn(context) && alongside(context).let { it == "unknown" || it == "works" }
+
+    /**
+     * Offers one heard take of [phrase] (a command that ran, and wasn't undone or corrected).
+     * Takes wait in a pending list; once two of the same phrase agree, and the command
+     * doesn't sound like another recorded one, it becomes a recorded command. Returns true
+     * when a command was added.
+     */
+    fun offerTake(context: Context, phrase: String, frames: Array<FloatArray>): Boolean {
+        val key = phrase.trim()
+        if (key.isEmpty() || frames.isEmpty()) return false
+        val saved = load(context)
+        if (saved.commands.any { it.phrase == key }) return false
+        val pendingFile = File(context.filesDir, PENDING)
+        val pending = pendingFile.takeIf { it.exists() }?.readBytes()?.let(CommandTemplates::fromBytes) ?: CommandTemplates(emptyList())
+        val takes = (pending.commands.firstOrNull { it.phrase == key }?.takes.orEmpty() + listOf(frames)).takeLast(3)
+        val agreeing = takes.indices.flatMap { i -> (i + 1 until takes.size).map { j -> i to j } }
+            .firstOrNull { (i, j) -> CommandTemplates.takesAgree(listOf(takes[i], takes[j]), saved.mean) }
+        if (agreeing == null) {
+            // Keep the newest few phrases only: this is a waiting room, not a store.
+            val kept = (pending.commands.filter { it.phrase != key } + CommandTemplates.Command(key, takes)).takeLast(MAX_PENDING)
+            pendingFile.writeBytes(CommandTemplates(kept, pending.mean).toBytes())
+            WakeLog.add("my commands: heard \"$key\" ${takes.size}x, waiting for a matching take")
+            return false
+        }
+        val pair = listOf(takes[agreeing.first], takes[agreeing.second])
+        val clash = pair.mapNotNull { saved.closest(it) }.minByOrNull { it.distance }
+        pendingFile.writeBytes(CommandTemplates(pending.commands.filter { it.phrase != key }, pending.mean).toBytes())
+        if (clash != null && clash.distance < CommandTemplates.ACCEPT + 0.02f) {
+            WakeLog.add("my commands: \"$key\" sounds like \"${clash.phrase}\", not learned")
+            return false
+        }
+        save(context, saved.with(CommandTemplates.Command(key, pair)))
+        WakeLog.add("my commands: learned \"$key\"")
+        return true
+    }
+
+    private const val MAX_PENDING = 20
+
+    /** Records until [stop] says so (or 10 s): the side recording while Google listens. Null if the mic can't open. */
+    @SuppressLint("MissingPermission")
+    suspend fun recordUntil(stop: () -> Boolean): ShortArray? = withContext(Dispatchers.IO) {
+        val rate = Mfcc.SAMPLE_RATE
+        val min = AudioRecord.getMinBufferSize(rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
+        val rec = runCatching {
+            AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, maxOf(min, MIC_BUFFER_BYTES))
+        }.getOrNull() ?: return@withContext null
+        if (rec.state != AudioRecord.STATE_INITIALIZED) return@withContext null.also { rec.release() }
+        val all = ShortArray(rate * 10)
+        var total = 0
+        val buf = ShortArray(Mfcc.hopSamples())
+        runCatching { rec.startRecording() }.onFailure { rec.release(); return@withContext null }
+        try {
+            while (currentCoroutineContext().isActive && !stop() && total + buf.size <= all.size) {
+                val n = rec.read(buf, 0, buf.size)
+                if (n <= 0) continue
+                System.arraycopy(buf, 0, all, total, n)
+                total += n
+            }
+        } finally {
+            runCatching { rec.stop() }
+            rec.release()
+        }
+        all.copyOf(total)
+    }
+
+    /** All zeros (or nearly): the phone gave Wamid silence while another app listened. */
+    fun isSilent(pcm: ShortArray): Boolean = pcm.isEmpty() || pcm.maxOf { kotlin.math.abs(it.toInt()) } < 40
 
     private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 

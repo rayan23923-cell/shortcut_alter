@@ -104,6 +104,7 @@ class PersonalCommandsActivity : ComponentActivity() {
         val scope = rememberCoroutineScope()
         var templates by remember { mutableStateOf(PersonalCommands.load(this)) }
         var on by remember { mutableStateOf(PersonalCommands.enabled(this)) }
+        var learn by remember { mutableStateOf(PersonalCommands.learn(this)) }
         var phrase by remember { mutableStateOf("") }
         val takes = remember { mutableStateListOf<Array<FloatArray>>() }
         var busy by remember { mutableStateOf(false) }
@@ -191,6 +192,11 @@ class PersonalCommandsActivity : ComponentActivity() {
                     Icons.Default.RecordVoiceOver, Color(0xFF4F8FEF),
                     stringResource(R.string.mycmd_on_title), stringResource(R.string.mycmd_on_desc),
                     trailing = { Switch(checked = on, onCheckedChange = { PersonalCommands.setEnabled(this@PersonalCommandsActivity, it); on = it }) },
+                )
+                SettingsRow(
+                    Icons.Default.Hearing, Color(0xFF6F9F8F),
+                    stringResource(R.string.mycmd_learn_title), stringResource(R.string.mycmd_learn_desc),
+                    trailing = { Switch(checked = learn, onCheckedChange = { PersonalCommands.setLearn(this@PersonalCommandsActivity, it); learn = it }) },
                 )
             }
 

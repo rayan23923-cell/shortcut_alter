@@ -1341,4 +1341,6 @@
         <item>شغل الواي فاي</item>
         <item>وكف الاغنية</item>
     </string-array>
+    <string name="mycmd_learn_title">يتعلم أوامري لحاله</string>
+    <string name="mycmd_learn_desc">لما كوكل يفهم أمر وينفذ صح وما تلغيه، ريان يحفظ صوتك. بعد مرتين متشابهات يصير الأمر من أوامرك، وتكدر تحذفه من القائمة</string>
 </resources>

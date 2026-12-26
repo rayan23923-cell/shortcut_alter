@@ -257,3 +257,11 @@ held up is the Nokia idea: compare sound with sound.
   Google on Android 12 (EXTRA_AUDIO_SOURCE is Android 13+), hence the repeat.
 - Every match is logged with its distances in the wake diagnostics log: retune `ACCEPT` from
   those, never from one sentence.
+- Learning by itself (owner's idea): while Google listens, Wamid records the same sentence
+  on the side (`PersonalCommands.recordUntil`), started 150 ms before Google so Google is the
+  newest listener. Android 12 may give one of them silence: Wamid getting zeros sets the side
+  recording to "silent", Google hearing nothing while Wamid heard speech sets "breaks"; both
+  turn it off for good (logged). A take is offered only when the first request ran and was not
+  undone or corrected; two agreeing takes of the same text become a command
+  (`offerTake`), unless it sounds like one already recorded. When a recorded-command attempt
+  misses, that recording is the take instead (the user then says it again for Google).
