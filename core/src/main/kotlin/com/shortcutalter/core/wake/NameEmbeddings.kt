@@ -133,9 +133,10 @@ class NameEmbeddings(
          * Accepting score for a 0..1 sensitivity (0.5 default). Measured on recorded speech:
          * the user's own name ≈ 0.94, the name in other voices 0.6–0.9, other words ≈ 0.1
          * (the closest look-alikes ≈ 0.65). On the owner's phone (Tecno, 2026-12-26) the
-         * name itself scored 0.78-0.83 and side talk at most 0.65, so the range sits between.
+         * name itself scored 0.70-0.85 (no learning) and other sound mostly under 0.62; far-off
+         * voices are refused by loudness instead, so the default sits at 0.71.
          */
-        fun threshold(sensitivity: Float): Float = 0.80f - 0.10f * sensitivity.coerceIn(0f, 1f)
+        fun threshold(sensitivity: Float): Float = 0.77f - 0.12f * sensitivity.coerceIn(0f, 1f)
 
         /** Above this the wake was a clear match of the name. */
         fun strong(sensitivity: Float): Float = threshold(sensitivity) + 0.12f

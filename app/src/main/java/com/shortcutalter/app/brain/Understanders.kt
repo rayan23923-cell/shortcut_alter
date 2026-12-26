@@ -74,9 +74,25 @@ val ShortcutNameUnderstander = Understander { u, ctx ->
     when {
         found.exact -> listOf(Proposal(target, 1.05, Source.SHORTCUT_EXACT))
         ctx.matcher != null && ShortcutMeaningGuard.conflicts(ctx.matcher, u.text, found.shortcut) -> emptyList()
+        oppositeVerbs(u.text, found.shortcut.name) -> emptyList()
         else -> listOf(Proposal(target, 0.8, Source.SHORTCUT_LOOSE))
     }
 }
+
+/**
+ * "طفي الكاميرا" against a shortcut called "افتح الكاميرا": the same thing, the opposite act.
+ * A loose match must never turn "off" into "on" (owner's command log 2026-12-26).
+ */
+internal fun oppositeVerbs(sentence: String, name: String): Boolean {
+    fun acts(t: String) = com.shortcutalter.core.voice.ArabicFold.tokens(t)
+        .mapNotNull { com.shortcutalter.core.voice.ArabicFold.concept(com.shortcutalter.core.voice.ArabicFold.stem(it)) }
+        .filter { it in OPPOSITES }.toSet()
+    val a = acts(sentence)
+    val b = acts(name)
+    return a.any { OPPOSITES[it] in b }
+}
+
+private val OPPOSITES = mapOf("ON" to "OFF", "OFF" to "ON", "UP" to "DOWN", "DOWN" to "UP")
 
 /** Call someone, set an alarm at a time, compute a sum. */
 val SmartUnderstander = Understander { u, _ ->

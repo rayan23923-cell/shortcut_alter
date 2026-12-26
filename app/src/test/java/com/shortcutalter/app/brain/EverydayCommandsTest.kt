@@ -10,6 +10,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 /** Follow-ups, several commands in one sentence and reminders (see docs/VOICE_BRAIN.md). */
 class EverydayCommandsTest {
@@ -56,5 +57,18 @@ class EverydayCommandsTest {
         assertEquals("اتصل بامي", at.single().params["label"])
         assertEquals(7200, IraqiEntityParsers.parseDurationSeconds("2 ساعه"))
         assertEquals(5400, IraqiEntityParsers.parseDurationSeconds("ساعه ونص"))
+    }
+
+    @Test
+    fun `prayer and charge questions work without any saved shortcut`() {
+        val ctx = BrainContext(shortcuts = emptyList(), matcher = matcher)
+        for ((sentence, ids) in listOf(
+            "صلاه الفجر" to setOf("WAMID_PRAYER_TIMES", "WAMID_NEXT_PRAYER"),
+            "موعد صلاه الفجر" to setOf("WAMID_PRAYER_TIMES", "WAMID_NEXT_PRAYER"),
+            "الشحن" to setOf("GET_BATTERY_LEVEL"),
+        )) {
+            val d = Brain.decideLocally(Utterance(sentence), ctx).decision
+            assertTrue(d is Decision.Run && idOf(d.proposal) in ids, "$sentence -> $d")
+        }
     }
 }

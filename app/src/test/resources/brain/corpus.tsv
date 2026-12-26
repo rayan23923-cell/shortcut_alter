@@ -188,3 +188,12 @@
 شوكت الاذان	intent:WAMID_NEXT_PRAYER|intent:WAMID_PRAYER_TIMES
 مواقيت الصلاة	intent:WAMID_PRAYER_TIMES
 شوكت صلاة المغرب	intent:WAMID_NEXT_PRAYER|intent:WAMID_PRAYER_TIMES
+
+# Owner's command log 2026-12-26
+طفي الكاميرا	ask|nothing|intent:SET_FLASHLIGHT_OFF	not "pause the music"
+صلاه الفجر	intent:WAMID_PRAYER_TIMES|intent:WAMID_NEXT_PRAYER|shortcut:وقت صلاة الفجر
+موعد صلاه الفجر	intent:WAMID_PRAYER_TIMES|intent:WAMID_NEXT_PRAYER|shortcut:وقت صلاة الفجر
+وقت صلاة المغرب	intent:WAMID_PRAYER_TIMES|intent:WAMID_NEXT_PRAYER
+الشحن	intent:GET_BATTERY_LEVEL
+شكد الشحن	intent:GET_BATTERY_LEVEL
+اذان الفجر شوكت	intent:WAMID_PRAYER_TIMES|intent:WAMID_NEXT_PRAYER|shortcut:وقت صلاة الفجر
