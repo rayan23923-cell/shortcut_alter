@@ -48,7 +48,7 @@ class OnboardingScreenshotTest {
 
     @Before fun onlyWhenAsked() = Assume.assumeTrue(System.getenv("WAMID_SHOTS") != null)
 
-    private fun shot(name: String, content: @Composable () -> Unit) {
+    private fun shot(name: String, heightDp: Int = 891, content: @Composable () -> Unit) {
         runCatching {
             val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
             activity.setContent {
@@ -71,7 +71,7 @@ class OnboardingScreenshotTest {
             val d = context.resources.displayMetrics.density
             val root: View = activity.window.decorView
             val w = (411 * d).toInt()
-            val h = (891 * d).toInt()
+            val h = (heightDp * d).toInt()
             root.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
             root.layout(0, 0, w, h)
             val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
@@ -87,6 +87,11 @@ class OnboardingScreenshotTest {
         shot("ob-2-interests.png") { Column { TopRow(1, {}, {}); InterestsPage(listOf("PRAYER", "MUSIC"), {}, {}) } }
         shot("ob-3-setup.png") { Column { TopRow(2, {}, {}); SetupPage(items, listOf("widget:HIJRI"), {}, {}) } }
         shot("ob-4-ready.png") { Column { TopRow(3, {}, {}); ReadyPage(items.filterNot { it.id == "widget:HIJRI" }) {} } }
+    }
+
+    @Test fun island() {
+        com.shortcutalter.app.island.IslandStore.get(context).update { it.copy(enabled = true) }
+        shot("island-page.png", heightDp = 2900) { com.shortcutalter.app.ui.settings.IslandSettingsScreen({}, {}, { true }, {}) }
     }
 
     @Test fun automations() {

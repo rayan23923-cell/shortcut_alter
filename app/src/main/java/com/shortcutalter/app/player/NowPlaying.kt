@@ -79,7 +79,12 @@ object NowPlaying {
     private val main = Handler(Looper.getMainLooper())
     private var watched: List<MediaController> = emptyList()
     private var appContext: Context? = null
-    private val refresh = Runnable { appContext?.let { GlassWidgets.refreshKind(it, GlassWidgetKind.MEDIA) } }
+    /** Also told when another app's playback changes (the island). */
+    var onChange: (() -> Unit)? = null
+    private val refresh = Runnable {
+        appContext?.let { GlassWidgets.refreshKind(it, GlassWidgetKind.MEDIA) }
+        onChange?.invoke()
+    }
 
     private val callback = object : MediaController.Callback() {
         override fun onPlaybackStateChanged(state: PlaybackState?) = schedule()

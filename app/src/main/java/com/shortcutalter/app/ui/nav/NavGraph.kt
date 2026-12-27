@@ -72,6 +72,7 @@ private object Routes {
     const val SETTINGS = "settings"
     const val VOICE_COMMANDS_CATALOG = "voice_commands_catalog"
     const val AUTOMATIONS = "automations"
+    const val ISLAND = "island"
 
     /** One nav destination that hosts all bottom tabs (see [TabsHost]). */
     const val TABS = "tabs"
@@ -299,6 +300,16 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
                     viewModel = settingsViewModel,
                     onBack = { navController.popBackStack() },
                     onOpenVoiceCommandsCatalog = { navController.navigate(Routes.VOICE_COMMANDS_CATALOG) },
+                    onOpenIsland = { navController.navigate(Routes.ISLAND) },
+                )
+            }
+
+            composable(Routes.ISLAND) {
+                com.shortcutalter.app.ui.settings.IslandSettingsScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenWallpapers = { selectTab(Routes.WALLPAPERS) },
+                    ensureOverlay = container.ensureOverlayPermission,
+                    openNotificationAccess = container.openNotificationAccessSettings,
                 )
             }
 

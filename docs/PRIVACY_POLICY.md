@@ -1,6 +1,6 @@
 # Privacy Policy — Wamid (وميض) / سياسة الخصوصية
 
-_Last updated: 19 December 2026 · آخر تحديث: 19 ديسمبر 2026_
+_Last updated: 27 December 2026 · آخر تحديث: 27 ديسمبر 2026_
 
 > **Contact / التواصل:** _support email to be added before publishing_ — يُضاف بريد الدعم قبل النشر.
 
@@ -24,8 +24,8 @@ The app asks for a permission only when a shortcut you built needs it, after an 
 | Calendar | Reading or adding calendar events from your shortcuts |
 | Camera | Scanning QR codes / text and the flashlight action |
 | Phone | Placing a call from a shortcut |
-| Display over other apps | Showing a shortcut's result, and the preview of a screenshot the app took, on top of the current app |
-| Notification access | Message triggers, the saved-messages screen, and the title of the song another app is playing (for the music widget), read on device only |
+| Display over other apps | Showing the floating button, Wamid Island (if you turn it on), a shortcut's result, and the preview of a screenshot the app took, on top of the current app |
+| Notification access | Message triggers, the saved-messages screen, Wamid Island (shows your notifications, calls, timers and music around the camera and runs their buttons when you tap; kept in memory only and never stored), and the title of the song another app is playing (for the music widget), read on device only |
 | Screen capture | The "Take screenshot" action, after the system's own consent prompt each time. Screenshots are saved to your gallery and never uploaded |
 | Do Not Disturb access | Automations you set up to switch the ringer to silent or vibrate (for example at prayer times) |
 | Wallpaper | Setting a wallpaper you picked |
@@ -78,8 +78,8 @@ Updates to this policy will be published at this same address.
 | التقويم | قراءة أحداث التقويم أو إضافتها من اختصاراتك |
 | الكاميرا | مسح رموز QR والنصوص، وإجراء الكشّاف |
 | الهاتف | إجراء مكالمة من اختصار |
-| الظهور فوق التطبيقات | عرض نتيجة الاختصار، ومعاينة لقطة الشاشة التي التقطها التطبيق، فوق التطبيق الحالي |
-| الوصول للإشعارات | مشغّلات الرسائل وشاشة الرسائل المحفوظة، واسم الأغنية التي يشغّلها تطبيق آخر (لودجت الموسيقى)، وتُقرأ على الجهاز فقط |
+| الظهور فوق التطبيقات | عرض الزر العائم وجزيرة وميض (إذا فعّلتها) ونتيجة الاختصار، ومعاينة لقطة الشاشة التي التقطها التطبيق، فوق التطبيق الحالي |
+| الوصول للإشعارات | مشغّلات الرسائل وشاشة الرسائل المحفوظة، وجزيرة وميض (تعرض إشعاراتك ومكالماتك والمؤقّتات والموسيقى حول الكاميرا وتنفّذ أزرارها عند ضغطك؛ تبقى في الذاكرة المؤقتة ولا تُخزَّن)، واسم الأغنية التي يشغّلها تطبيق آخر (لودجت الموسيقى)، وتُقرأ على الجهاز فقط |
 | تصوير الشاشة | إجراء «لقطة شاشة»، بعد موافقة النظام في كل مرة. تُحفظ اللقطات في معرضك ولا تُرفع أبدًا |
 | الوصول إلى «عدم الإزعاج» | الأتمتة التي تضبطها لتحويل الرنين إلى صامت أو اهتزاز (مثلًا وقت الصلاة) |
 | الخلفية | تعيين خلفية اخترتها |
