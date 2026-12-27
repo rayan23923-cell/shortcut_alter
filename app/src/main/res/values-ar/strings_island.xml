@@ -121,4 +121,10 @@
     <string name="island_lock">الإظهار على شاشة القفل</string>
     <string name="island_lock_desc">يظهر اسم التطبيق فقط ويبقى نص الإشعار مخفياً</string>
     <string name="island_locked_text">افتح القفل لقراءة الإشعار</string>
+    <string name="island_status">حالة الجزيرة الآن</string>
+    <string name="island_status_disconnected">أندرويد فصل وميض عن الإشعارات. اضغط هنا، أطفئ وصول وميض ثم شغّله من جديد</string>
+    <string name="island_status_no_window">الهاتف رفض عرض الجزيرة. أطفئ «الظهور فوق التطبيقات» ثم شغّله من جديد</string>
+    <string name="island_status_empty">جاهزة، وتظهر مع أول إشعار أو مكالمة أو موسيقى. لتبقى ظاهرة فعّل «إظهار دائم»</string>
+    <string name="island_status_hidden">مخفية الآن بسبب ملء الشاشة أو وضع العرض أو القفل</string>
+    <string name="island_status_shown">ظاهرة على الشاشة</string>
 </resources>

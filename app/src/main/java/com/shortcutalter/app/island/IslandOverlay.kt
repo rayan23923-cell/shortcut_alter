@@ -24,7 +24,7 @@ import android.view.WindowManager
  *
  * [context] must be that service for the top layer: its windows carry the service's token.
  */
-class IslandOverlay(private val context: Context, private var config: IslandConfig, private val actions: Actions, private val topLayer: Boolean = false) {
+class IslandOverlay(private val context: Context, private var config: IslandConfig, private val actions: Actions, val topLayer: Boolean = false) {
     /** What the buttons do; window handling stays here. */
     interface Actions {
         fun open(item: IslandItem)
@@ -39,13 +39,18 @@ class IslandOverlay(private val context: Context, private var config: IslandConf
     }
 
     private val windowManager = context.getSystemService(WindowManager::class.java)
+    private val ordinaryWindows by lazy { context.applicationContext.getSystemService(WindowManager::class.java) }
     private var items: List<IslandItem> = emptyList()
     private var fullScreen = false
     private var sawStatusBar = false
     private var locked = false
     private var spanning = false
     private var contentHeight = 0
-    private var attached = false
+    var attached = false
+        private set
+
+    /** Top layer only: a speck in the ordinary layer that says when the status bar hides. */
+    private var probe: View? = null
 
     private val host = object : IslandView.Host {
         override fun screenWidth() = displaySize().x
@@ -94,7 +99,13 @@ class IslandOverlay(private val context: Context, private var config: IslandConf
     private val view = IslandView(context, config, host)
 
     init {
-        // A video or game going full screen hides the status bar: every window is told.
+        // The top layer sits above the status bar, and Android tells such windows the bar is
+        // hidden even when it isn't, so there a probe in the ordinary layer listens instead.
+        if (!topLayer) watchStatusBar(view)
+    }
+
+    /** A video or game going full screen hides the status bar: windows below it are told. */
+    private fun watchStatusBar(view: View) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             view.setOnApplyWindowInsetsListener { _, insets ->
                 val bar = insets.isVisible(WindowInsets.Type.statusBars())
@@ -110,6 +121,7 @@ class IslandOverlay(private val context: Context, private var config: IslandConf
         }
     }
 
+    val empty: Boolean get() = items.isEmpty() && !config.showAlways
     val open: Boolean get() = view.mode != IslandView.Mode.COMPACT
 
     /** The user is typing a reply, or touched the island within [ms]. */
@@ -120,12 +132,32 @@ class IslandOverlay(private val context: Context, private var config: IslandConf
         view.setItems(items, animate = false)
         layout()
         attached = runCatching { windowManager.addView(view, params) }.isSuccess
+        if (attached && topLayer && Settings.canDrawOverlays(context)) addProbe()
+    }
+
+    private fun addProbe() {
+        val speck = View(context).also(::watchStatusBar)
+        val place = WindowManager.LayoutParams().apply {
+            copyFrom(params)
+            type = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+            token = null
+            flags = flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+            x = 0
+            y = 0
+            width = 1
+            height = 1
+            title = "Wamid Island probe"
+        }
+        // Not the accessibility service's window manager: that one adds its own token.
+        if (runCatching { ordinaryWindows.addView(speck, place) }.isSuccess) probe = speck
     }
 
     fun detach() {
         if (!attached) return
         attached = false
         runCatching { windowManager.removeViewImmediate(view) }
+        probe?.let { runCatching { ordinaryWindows.removeViewImmediate(it) } }
+        probe = null
     }
 
     fun setConfig(new: IslandConfig) {
@@ -165,7 +197,7 @@ class IslandOverlay(private val context: Context, private var config: IslandConf
         layout()
     }
 
-    private fun shown() = IslandLogic.visible(
+    fun shown() = IslandLogic.visible(
         config, items.isNotEmpty(),
         landscape = context.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE,
         fullScreen = fullScreen,

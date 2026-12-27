@@ -107,6 +107,20 @@ object IslandController {
         onConfig(config)
     }
 
+    /** What the island is doing right now, for the settings page. */
+    enum class Status { DISCONNECTED, NO_WINDOW, EMPTY, HIDDEN, SHOWN }
+
+    fun status(): Status {
+        val o = overlay
+        return when {
+            service == null -> Status.DISCONNECTED
+            o == null -> Status.NO_WINDOW
+            o.shown() -> Status.SHOWN
+            o.empty -> Status.EMPTY
+            else -> Status.HIDDEN
+        }
+    }
+
     /** Asks Android to reconnect the service, e.g. right after an app update. */
     fun ensureConnected(context: Context) {
         if (service == null && NotificationTriggerService.isEnabled(context)) {
@@ -126,7 +140,11 @@ object IslandController {
         if (existing == null) {
             val top = topLayer
             if (top == null && !Settings.canDrawOverlays(s)) return
-            overlay = IslandOverlay(top ?: s, new, actions, topLayer = top != null).also { it.attach() }
+            var made = IslandOverlay(top ?: s, new, actions, topLayer = top != null).also { it.attach() }
+            // A phone that refuses the top layer still gets the ordinary one.
+            if (!made.attached && top != null) made = IslandOverlay(s, new, actions).also { it.attach() }
+            if (!made.attached) return // tried again on the next change or visit to the settings
+            overlay = made
             checkLock()
             loadCurrent()
         } else {
@@ -372,15 +390,28 @@ object IslandController {
 
     private val lock = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            checkLock()
+            // Android announces the unlock before KeyguardManager knows about it: believe the
+            // announcement, or the island would stay hidden until the next lock.
+            if (intent.action == Intent.ACTION_USER_PRESENT) setLocked(false) else checkLock()
             // The keyguard can come up a moment after the screen goes off.
-            if (intent.action == Intent.ACTION_SCREEN_OFF) main.postDelayed(::checkLock, 1000)
+            if (intent.action == Intent.ACTION_SCREEN_OFF) main.postDelayed(recheckLock, 1000)
         }
     }
 
+    private val recheckLock = Runnable { checkLock() }
+
     private fun checkLock() {
         val s = service ?: return
-        locked = s.getSystemService(android.app.KeyguardManager::class.java).isKeyguardLocked
+        val on = s.getSystemService(android.app.KeyguardManager::class.java).isKeyguardLocked
+        setLocked(on)
+        // Some phones skip the unlock announcement: look again while the lock screen is lit.
+        if (locked && s.getSystemService(android.os.PowerManager::class.java).isInteractive) main.postDelayed(recheckLock, 1000)
+    }
+
+    private fun setLocked(on: Boolean) {
+        main.removeCallbacks(recheckLock)
+        // The lock screen covers the ordinary layer by itself; only the top layer needs this.
+        locked = on && overlay?.topLayer == true
         overlay?.setLocked(locked)
         publish()
     }
@@ -392,7 +423,7 @@ object IslandController {
     }
 
     private fun publish() {
-        val all = calls.values + timers.values + notes.values.reversed() + listOfNotNull(media, charging)
+        val all = (calls.values + timers.values + notes.values.reversed() + listOfNotNull(media, charging))
             .map { if (locked) lockScreenVersion(it) else it }
         overlay?.setItems(all.sortedBy { IslandLogic.rank(it.kind) }) // stable: newest note first
     }

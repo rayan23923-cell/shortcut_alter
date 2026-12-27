@@ -49,6 +49,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Contacts
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.FlashOn
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.VerticalAlignTop
 import androidx.compose.material.icons.filled.FormatColorText
@@ -138,6 +139,7 @@ import com.shortcutalter.app.trigger.NotificationTriggerService
 import com.shortcutalter.app.ui.automation.InstalledApps
 import com.shortcutalter.app.ui.theme.SmoothCornerShape
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
@@ -212,6 +214,10 @@ fun IslandSettingsScreen(
                         if (on && !overlayOk) askOverlay() else if (on && !notificationsOk) openNotificationAccess()
                     }
                     if (config.enabled) {
+                        if ((overlayOk || topOk) && notificationsOk) {
+                            RowDivider()
+                            StatusRow(openNotificationAccess)
+                        }
                         RowDivider()
                         AccessRow(Icons.Default.Layers, R.string.island_access_overlay, overlayOk, askOverlay)
                         RowDivider()
@@ -551,6 +557,29 @@ private fun AccessRow(icon: ImageVector, title: Int, granted: Boolean, onGrant: 
     stringResource(if (granted) R.string.settings_permission_granted else R.string.island_access_missing),
     onClick = if (granted) null else onGrant,
 )
+
+/** Says what the island is doing now, so a missing island explains itself. */
+@Composable
+private fun StatusRow(onFix: () -> Unit) {
+    val status by produceState(IslandController.status()) {
+        while (true) {
+            value = IslandController.status()
+            delay(1000)
+        }
+    }
+    val broken = status == IslandController.Status.DISCONNECTED || status == IslandController.Status.NO_WINDOW
+    val text = when (status) {
+        IslandController.Status.DISCONNECTED -> R.string.island_status_disconnected
+        IslandController.Status.NO_WINDOW -> R.string.island_status_no_window
+        IslandController.Status.EMPTY -> R.string.island_status_empty
+        IslandController.Status.HIDDEN -> R.string.island_status_hidden
+        IslandController.Status.SHOWN -> R.string.island_status_shown
+    }
+    SettingsRow(
+        Icons.Default.Info, if (broken) TileRed else TileSage, stringResource(R.string.island_status), stringResource(text),
+        onClick = if (status == IslandController.Status.DISCONNECTED) onFix else null,
+    )
+}
 
 @Composable
 private fun SliderRow(icon: ImageVector, color: Color, title: Int, value: Int, range: IntRange, onChange: (Int) -> Unit) = SettingsRow(

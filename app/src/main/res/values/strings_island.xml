@@ -121,4 +121,10 @@
     <string name="island_lock">Show on the lock screen</string>
     <string name="island_lock_desc">Shows only the app\'s name; the text stays hidden</string>
     <string name="island_locked_text">Unlock to read it</string>
+    <string name="island_status">Island status</string>
+    <string name="island_status_disconnected">Android disconnected Wamid from notifications. Tap here, turn Wamid\'s access off, then on again</string>
+    <string name="island_status_no_window">The phone refused to show the island. Turn \"Display over other apps\" off, then on again</string>
+    <string name="island_status_empty">Ready. It appears with the next notification, call or music. Turn on \"Always show\" to keep it visible</string>
+    <string name="island_status_hidden">Hidden now because of full screen, landscape or the lock screen</string>
+    <string name="island_status_shown">Showing on screen</string>
 </resources>
