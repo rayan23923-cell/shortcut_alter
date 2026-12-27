@@ -62,7 +62,7 @@ import androidx.compose.material.icons.filled.Vibration
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
+import com.shortcutalter.app.ui.theme.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -113,6 +113,7 @@ import com.shortcutalter.app.ui.theme.glassFor
 import com.shortcutalter.app.voice.VoiceLanguageRegistry
 import kotlin.math.round
 import kotlin.math.roundToInt
+import com.shortcutalter.app.ui.theme.ScaledIcons
 
 private enum class SettingsTab(val title: Int, val icon: ImageVector) {
     APPEARANCE(R.string.settings_section_appearance, Icons.Default.Palette),
@@ -297,7 +298,7 @@ fun SettingsGroup(title: String? = null, footer: String? = null, content: @Compo
 
 /** Telegram-style tinted icon tile. */
 @Composable
-fun IconTile(icon: ImageVector, color: Color) {
+fun IconTile(icon: ImageVector, color: Color) = ScaledIcons {
     Box(
         Modifier.size(30.dp).clip(SmoothCornerShape(8.dp)).background(color),
         contentAlignment = Alignment.Center,
@@ -384,6 +385,7 @@ private fun AppearanceTab(viewModel: SettingsViewModel) {
             }
         }
     }
+    SizeGroup()
     AppFontGroup()
 }
 

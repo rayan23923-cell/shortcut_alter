@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import com.shortcutalter.app.ui.icons.GlyphIcon
 import com.shortcutalter.app.ui.theme.LocalGlass
 import com.shortcutalter.core.model.Shortcut
+import com.shortcutalter.app.ui.theme.ScaledIcons
 
 /**
  * The badge shown wherever a shortcut is listed: a soft rounded square tinted with the
@@ -30,7 +31,7 @@ fun ShortcutGlyphBadge(shortcut: Shortcut, size: Dp = 40.dp, onClick: (() -> Uni
 }
 
 @Composable
-fun GlyphBadge(glyph: String, color: Color, size: Dp = 40.dp, onClick: (() -> Unit)? = null) {
+fun GlyphBadge(glyph: String, color: Color, size: Dp = 40.dp, onClick: (() -> Unit)? = null) = ScaledIcons {
     val dark = LocalGlass.current.isDark
     val shape = SmoothCornerShape(size * 0.3f)
     val iconTint = if (dark) lerp(color, Color.White, 0.35f) else lerp(color, Color.Black, 0.25f)

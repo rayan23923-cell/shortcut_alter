@@ -52,7 +52,7 @@ import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.TaskAlt
 import androidx.compose.material.icons.filled.Widgets
-import androidx.compose.material3.Icon
+import com.shortcutalter.app.ui.theme.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text

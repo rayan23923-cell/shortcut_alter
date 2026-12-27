@@ -20,6 +20,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shortcutalter.app.R
 import com.shortcutalter.core.model.NotificationRule
 import com.shortcutalter.core.model.Shortcut
+import com.shortcutalter.app.ui.theme.Icon
 
 /**
  * Every "when a notification arrives matching this, run that shortcut" rule in one flat,

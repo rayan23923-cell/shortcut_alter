@@ -3,7 +3,6 @@ package com.shortcutalter.app.wake
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.animateFloatAsState
@@ -31,7 +30,7 @@ import androidx.compose.material.icons.filled.Hearing
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.RecordVoiceOver
 import androidx.compose.material3.AssistChip
-import androidx.compose.material3.Icon
+import com.shortcutalter.app.ui.theme.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -62,13 +61,14 @@ import com.shortcutalter.core.wake.CommandTemplates
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.shortcutalter.app.ui.theme.ScaledActivity
 
 /**
  * "أوامري بصوتي": the user types a command ("شغل الفلاش") and says it twice; from then on the
  * assistant recognises it by the sound of their voice, offline, before asking Google. See
  * [PersonalCommands] and core/wake/CommandTemplates.
  */
-class PersonalCommandsActivity : ComponentActivity() {
+class PersonalCommandsActivity : ScaledActivity() {
     private var level by mutableFloatStateOf(0f)
     private var micGranted by mutableStateOf(false)
     private val askMic = registerForActivityResult(ActivityResultContracts.RequestPermission()) { micGranted = it }

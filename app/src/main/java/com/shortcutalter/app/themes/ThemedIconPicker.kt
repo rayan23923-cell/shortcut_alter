@@ -18,7 +18,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
+import com.shortcutalter.app.ui.theme.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import com.shortcutalter.app.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import com.shortcutalter.app.ui.theme.ScaledIcons
 
 private class PickApp(val label: String, val pkg: String, val icon: ImageBitmap?)
 
@@ -103,7 +104,7 @@ fun ThemedIconPicker(style: IconStyle, onAdd: (List<String>) -> Unit, onDismiss:
                             ListItem(
                                 headlineContent = { Text(app.label) },
                                 leadingContent = {
-                                    app.icon?.let { Image(bitmap = it, contentDescription = null, modifier = Modifier.size(36.dp)) }
+                                    app.icon?.let { ScaledIcons { Image(bitmap = it, contentDescription = null, modifier = Modifier.size(36.dp)) } }
                                 },
                                 trailingContent = { Checkbox(checked = checked, onCheckedChange = { toggle() }) },
                                 colors = ListItemDefaults.colors(containerColor = Color.Transparent),

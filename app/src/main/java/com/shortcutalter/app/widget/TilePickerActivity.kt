@@ -1,7 +1,6 @@
 package com.shortcutalter.app.widget
 
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -37,6 +36,7 @@ import com.shortcutalter.core.engine.RunResult
 import com.shortcutalter.core.engine.Value
 import com.shortcutalter.core.model.Shortcut
 import kotlinx.coroutines.launch
+import com.shortcutalter.app.ui.theme.ScaledActivity
 
 /**
  * What the Quick Settings tile opens on tap — Android's one-tile-per-declared-`TileService`
@@ -45,7 +45,7 @@ import kotlinx.coroutines.launch
  * match: a picker over the whole library, run visibly (`ComposeUserInteraction`, same as
  * [com.shortcutalter.app.share.ShareReceiverActivity]) since the user is actively present.
  */
-class TilePickerActivity : ComponentActivity() {
+class TilePickerActivity : ScaledActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val container = (application as ShortcutAlterApp).container

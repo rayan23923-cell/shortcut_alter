@@ -59,7 +59,8 @@ object GlassWidgetRenderer {
      * island): taps work, but a scrolling list can't be bound there, so it gets plain rows.
      */
     fun render(context: Context, kind: GlassWidgetKind, widgetId: Int, config: GlassWidgetConfig, preview: Boolean = false, embedded: Boolean = false): RemoteViews {
-        val r = Ctx(context, widgetId, if (kind == GlassWidgetKind.TODO) todoConfig(context, config) else config, preview, embedded)
+        // Never an activity's context: the app's own size setting (UiScale) must not reach widgets.
+        val r = Ctx(context.applicationContext, widgetId, if (kind == GlassWidgetKind.TODO) todoConfig(context, config) else config, preview, embedded)
         val views = when (kind) {
             GlassWidgetKind.CLOCK -> clock(r)
             GlassWidgetKind.DATE -> date(r)

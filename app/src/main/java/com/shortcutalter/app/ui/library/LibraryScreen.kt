@@ -73,6 +73,7 @@ import com.shortcutalter.core.model.TimeTrigger
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.Locale
+import com.shortcutalter.app.ui.theme.Icon
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

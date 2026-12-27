@@ -19,7 +19,7 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
+import com.shortcutalter.app.ui.theme.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -42,6 +42,7 @@ import androidx.core.graphics.drawable.toBitmap
 import com.shortcutalter.app.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import com.shortcutalter.app.ui.theme.ScaledIcons
 
 /**
  * Searches installed launchable apps and lets the user pick one by name, instead of typing
@@ -123,7 +124,7 @@ fun AppPickerDialog(onPick: (String) -> Unit, onDismiss: () -> Unit, returnPacka
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
                             if (icon != null) {
-                                Image(bitmap = icon, contentDescription = null, modifier = Modifier.size(48.dp))
+                                ScaledIcons { Image(bitmap = icon, contentDescription = null, modifier = Modifier.size(48.dp)) }
                             } else {
                                 Box(Modifier.size(48.dp))
                             }

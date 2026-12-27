@@ -61,6 +61,7 @@ import java.time.LocalDateTime
 import java.time.temporal.WeekFields
 import java.util.Date
 import java.util.Locale
+import com.shortcutalter.app.ui.theme.UiScale
 
 /**
  * Preview of a home-screen widget for the gallery and customizer: glass kinds use the
@@ -88,6 +89,7 @@ fun GlassWidgetPreview(
 @Composable
 fun RemoteWidgetPreview(kind: GlassWidgetKind, config: GlassWidgetConfig, modifier: Modifier = Modifier, revision: Int = 0) {
     val context = LocalContext.current
+    val viewContext = remember(context) { UiScale.widgetPreviewContext(context) }
     val minute = rememberNow(60_000)
     // Building the RemoteViews (fonts and dials drawn to bitmaps) is the slow part, so it
     // runs off the main thread and is cached: going back to the gallery tab re-uses the
@@ -109,7 +111,7 @@ fun RemoteWidgetPreview(kind: GlassWidgetKind, config: GlassWidgetConfig, modifi
             if (frame.tag === rv) return@AndroidView
             frame.tag = rv
             frame.removeAllViews()
-            runCatching { frame.addView(rv.apply(context, frame)) }
+            runCatching { frame.addView(rv.apply(viewContext, frame)) }
                 .onFailure { android.util.Log.w("GlassPreview", "preview apply failed for $kind", it) }
         },
         modifier = modifier,

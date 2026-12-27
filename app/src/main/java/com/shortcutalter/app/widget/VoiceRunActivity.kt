@@ -26,7 +26,6 @@ import android.content.pm.PackageManager
 import android.os.Bundle
 import android.speech.SpeechRecognizer
 import android.widget.Toast
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.Spring
@@ -44,7 +43,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
+import com.shortcutalter.app.ui.theme.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -118,6 +117,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.Locale
+import com.shortcutalter.app.ui.theme.ScaledActivity
 
 /**
  * No system UI of its own to hand the screen over to: instead of firing an implicit
@@ -129,7 +129,7 @@ import java.util.Locale
  * and only then dismiss itself. [QuickRunExecutor] (shared with [QuickRunReceiver]'s
  * notification path) does the actual matching and running/queuing.
  */
-class VoiceRunActivity : ComponentActivity() {
+class VoiceRunActivity : ScaledActivity() {
     private var session: SpeechSession? = null
     private var level by mutableFloatStateOf(0f)
     private var heardText by mutableStateOf("")

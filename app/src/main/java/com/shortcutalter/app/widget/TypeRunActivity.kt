@@ -1,7 +1,6 @@
 package com.shortcutalter.app.widget
 
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
@@ -18,6 +17,7 @@ import com.shortcutalter.app.trigger.QuickRunExecutor
 import com.shortcutalter.app.trigger.notificationText
 import com.shortcutalter.app.ui.theme.ShortcutAlterTheme
 import kotlinx.coroutines.launch
+import com.shortcutalter.app.ui.theme.ScaledActivity
 
 /**
  * The "Type" half of [FloatingButtonService]'s bubble (the "Say" half goes to
@@ -35,7 +35,7 @@ import kotlinx.coroutines.launch
  * the app "visible" — had already finished. Holding it open until the result is known keeps
  * the app visible for exactly as long as that matters.
  */
-class TypeRunActivity : ComponentActivity() {
+class TypeRunActivity : ScaledActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
