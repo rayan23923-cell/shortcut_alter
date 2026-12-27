@@ -14,25 +14,31 @@ import kotlin.math.sqrt
  * two or more takes, each the whole utterance as speech embeddings (see [SpeechEmbedder]).
  *
  * Matching is dynamic time warping over the embeddings, cost 1 − cosine after taking away
- * the everyday-speech [mean]. Measured on the owner's voice (2026-12-26, quiet room, 7 repeated
- * commands, 29 sentences not recorded): the right command 0.13–0.20, anything else ≥ 0.21
- * (closest pair "طفي الفلاش" / "طفي البلوتوث"), so [ACCEPT] is 0.20. Below that and clearly
- * ahead of the next command it runs; otherwise the sentence goes to Google as before.
+ * each utterance's own average (so a steady background noise, present in every frame, mostly
+ * cancels out). Measured on the owner's voice (2026-12-26, quiet room, 7 repeated commands,
+ * 24 other commands): the right command 0.11–0.25, anything else ≥ 0.28, so [ACCEPT] is 0.26.
+ * In noise every distance shrinks (first phone test, 2026-12-27: every new command was
+ * refused as "too close" to the others), so with three or more commands the best one must
+ * also be well under the others' median ([RATIO]); and a new command clashes only when an
+ * existing one is as close as its own second take, not by a fixed number.
  */
 class CommandTemplates(val commands: List<Command>, val mean: FloatArray = NameEmbeddings.DEFAULT_MEAN) {
     class Command(val phrase: String, val takes: List<Array<FloatArray>>)
 
-    private val prepared: List<Pair<Command, List<Array<FloatArray>>>> = commands.map { c -> c to c.takes.map { center(it, mean) } }
+    private val prepared: List<Pair<Command, List<Array<FloatArray>>>> = commands.map { c -> c to c.takes.map(::centerOwn) }
 
-    data class Match(val phrase: String, val distance: Float, val nextDistance: Float)
+    /** [othersMedian]: the median distance to the other commands (1 when there are fewer than three). */
+    data class Match(val phrase: String, val distance: Float, val nextDistance: Float, val othersMedian: Float = 1f)
 
     /** The closest recorded command to [frames] (raw embeddings of one utterance), if any. */
     fun closest(frames: Array<FloatArray>): Match? {
         if (frames.isEmpty() || prepared.isEmpty()) return null
-        val q = center(frames, mean)
+        val q = centerOwn(frames)
         val ranked = prepared.map { (c, takes) -> c.phrase to takes.minOf { distance(q, it) } }.sortedBy { it.second }
         val next = ranked.drop(1).firstOrNull { it.first != ranked[0].first }?.second ?: 1f
-        return Match(ranked[0].first, ranked[0].second, next)
+        val rest = ranked.drop(1).map { it.second }.sorted()
+        val median = if (rest.size >= 2) rest[rest.size / 2] else 1f
+        return Match(ranked[0].first, ranked[0].second, next, median)
     }
 
     /** The command to run for [frames], or null when nothing recorded is close enough. */
@@ -63,15 +69,45 @@ class CommandTemplates(val commands: List<Command>, val mean: FloatArray = NameE
     companion object {
         private const val VERSION = 1
         /** Accepting distance (see the class comment for the measurements). */
-        const val ACCEPT = 0.20f
+        const val ACCEPT = 0.26f
         /** The match must also beat the next command by this much. */
-        const val MARGIN = 0.02f
+        const val MARGIN = 0.03f
+        /** ... and, with three or more commands, be under this share of the others' median. */
+        const val RATIO = 0.6f
         /** Two takes of one command further apart than this: one of them was noise or another sentence. */
-        const val TAKES_AGREE = 0.27f
+        const val TAKES_AGREE = 0.30f
         /** Frames of a recording made with [SpeechEmbedder.CONTEXT_SAMPLES] of silence in front that still see only that silence. */
         const val LEAD_FRAMES = 3
 
-        fun accepts(m: Match): Boolean = m.distance < ACCEPT && m.nextDistance - m.distance >= MARGIN
+        fun accepts(m: Match): Boolean =
+            m.distance < ACCEPT && m.nextDistance - m.distance >= MARGIN && m.distance < RATIO * m.othersMedian
+
+        /** An utterance centred on its own average frame. */
+        fun centerOwn(frames: Array<FloatArray>): Array<FloatArray> {
+            if (frames.isEmpty()) return frames
+            val avg = FloatArray(NameEmbeddings.DIM)
+            for (f in frames) for (i in avg.indices) avg[i] += f[i] / frames.size
+            return center(frames, avg)
+        }
+
+        /** Distance between two takes of one command (how alike the user said it twice). */
+        fun selfDistance(takes: List<Array<FloatArray>>): Float {
+            val c = takes.map(::centerOwn)
+            var worst = 0f
+            for (i in c.indices) for (j in i + 1 until c.size) worst = maxOf(worst, distance(c[i], c[j]))
+            return worst
+        }
+
+        /**
+         * The recorded command a new one would be mixed up with: one whose distance to the new
+         * takes is no bigger than the takes' own distance to each other (plus a little).
+         */
+        fun clash(existing: CommandTemplates, takes: List<Array<FloatArray>>): Match? {
+            val self = selfDistance(takes)
+            return takes.mapNotNull { existing.closest(it) }.minByOrNull { it.distance }?.takeIf { it.distance <= self + CLASH_SLACK }
+        }
+
+        private const val CLASH_SLACK = 0.03f
 
         /** Normalised DTW distance (path cost / (n + m)) between two centred sequences. */
         fun distance(a: Array<FloatArray>, b: Array<FloatArray>): Float {
@@ -102,11 +138,8 @@ class CommandTemplates(val commands: List<Command>, val mean: FloatArray = NameE
         }
 
         /** Whether the takes of one new command agree with each other (else ask for them again). */
-        fun takesAgree(takes: List<Array<FloatArray>>, mean: FloatArray = NameEmbeddings.DEFAULT_MEAN): Boolean {
-            val c = takes.map { center(it, mean) }
-            for (i in c.indices) for (j in i + 1 until c.size) if (distance(c[i], c[j]) > TAKES_AGREE) return false
-            return true
-        }
+        @Suppress("UNUSED_PARAMETER")
+        fun takesAgree(takes: List<Array<FloatArray>>, mean: FloatArray = NameEmbeddings.DEFAULT_MEAN): Boolean = selfDistance(takes) <= TAKES_AGREE
 
         fun fromBytes(bytes: ByteArray): CommandTemplates? = runCatching {
             DataInputStream(ByteArrayInputStream(bytes)).use { input ->

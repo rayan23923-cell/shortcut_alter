@@ -138,15 +138,16 @@ class PersonalCommandsActivity : ComponentActivity() {
                 }
                 val agree = withContext(Dispatchers.Default) { CommandTemplates.takesAgree(takes.toList(), templates.mean) }
                 if (!agree) {
+                    WakeLog.add("my commands: new \"$text\" takes differ ${"%.3f".format(java.util.Locale.US, CommandTemplates.selfDistance(takes.toList()))}")
                     takes.clear()
                     message = again
                     return@launch
                 }
                 // Too much like another recorded command: it would run the wrong one.
-                val clash = withContext(Dispatchers.Default) {
-                    takes.mapNotNull { templates.without(text).closest(it) }.minByOrNull { it.distance }
-                }
-                if (clash != null && clash.distance < CommandTemplates.ACCEPT + 0.02f) {
+                val self = CommandTemplates.selfDistance(takes.toList())
+                val clash = withContext(Dispatchers.Default) { CommandTemplates.clash(templates.without(text), takes.toList()) }
+                WakeLog.add("my commands: new \"$text\" self=${"%.3f".format(java.util.Locale.US, self)} nearest=${clash?.let { "${it.phrase} ${"%.3f".format(java.util.Locale.US, it.distance)}" } ?: "-"}")
+                if (clash != null) {
                     takes.clear()
                     message = likeFmt.format(clash.phrase)
                     return@launch

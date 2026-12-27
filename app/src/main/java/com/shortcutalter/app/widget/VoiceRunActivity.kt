@@ -384,7 +384,7 @@ class VoiceRunActivity : ComponentActivity() {
         val closest = frames?.let { f -> withContext(Dispatchers.Default) { com.shortcutalter.app.wake.PersonalCommands.load(this@VoiceRunActivity).closest(f) } }
         val us = Locale.US
         com.shortcutalter.app.wake.WakeLog.add(
-            "my commands: ${closest?.phrase ?: "-"} d=${closest?.distance?.let { "%.3f".format(us, it) }} next=${closest?.nextDistance?.let { "%.3f".format(us, it) }}",
+            "my commands: ${closest?.phrase ?: "-"} d=${closest?.distance?.let { "%.3f".format(us, it) }} next=${closest?.nextDistance?.let { "%.3f".format(us, it) }} median=${closest?.othersMedian?.let { "%.3f".format(us, it) }}",
         )
         if (closest != null && com.shortcutalter.core.wake.CommandTemplates.accepts(closest)) {
             resultHandled = true

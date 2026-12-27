@@ -243,11 +243,14 @@ about one command in three wrong once the sentences were not in the candidate li
 held up is the Nokia idea: compare sound with sound.
 
 - `core/wake/CommandTemplates`: each command is a phrase plus two takes as speech
-  embeddings (the wake word's network). DTW, cost 1 − cosine after removing the speech mean,
-  normalised by path length. Accept below `ACCEPT` (0.20) and `MARGIN` ahead of the next
-  command. Measured: right command 0.13–0.20 (7 repeats); 29 sentences not recorded all
-  ≥ 0.21 (closest "طفي الفلاش" vs "طفي البلوتوث"). Takes are cut with 0.25 s of room
-  sound either side (`PersonalCommands.trimPadded`): a tight cut made one command lose.
+  embeddings (the wake word's network). DTW, cost 1 − cosine after removing each
+  utterance's own average frame (steady noise cancels), normalised by path length. Accept
+  below `ACCEPT` (0.26), `MARGIN` ahead of the next command and, with 3+ commands, under
+  `RATIO` × the others' median. Quiet room: right command 0.11–0.25, others ≥ 0.28. In
+  noise every distance shrinks (first phone test 2026-12-27: every new command was refused
+  as "too close"), hence the ratio, and a new command clashes only when an existing one is
+  as close as its own second take (`clash`). Takes are cut with 80 ms either side
+  (`PersonalCommands.trimPadded`): more padding means more noise in noisy rooms.
 - `app/wake/PersonalCommands` (store in private files, recorder, embedding) and
   `PersonalCommandsActivity` (Settings > Voice). Adding a command refuses two takes that
   disagree, and a command that sounds too much like one already recorded.

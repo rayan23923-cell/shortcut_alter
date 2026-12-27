@@ -86,9 +86,9 @@ object PersonalCommands {
             return false
         }
         val pair = listOf(takes[agreeing.first], takes[agreeing.second])
-        val clash = pair.mapNotNull { saved.closest(it) }.minByOrNull { it.distance }
+        val clash = CommandTemplates.clash(saved, pair)
         pendingFile.writeBytes(CommandTemplates(pending.commands.filter { it.phrase != key }, pending.mean).toBytes())
-        if (clash != null && clash.distance < CommandTemplates.ACCEPT + 0.02f) {
+        if (clash != null) {
             WakeLog.add("my commands: \"$key\" sounds like \"${clash.phrase}\", not learned")
             return false
         }
@@ -190,7 +190,7 @@ object PersonalCommands {
         if (!spoke) null else trimPadded(all.copyOf(total))
     }
 
-    /** The speech plus 0.25 s either side: measured, a tight cut makes commands harder to tell apart. */
+    /** The speech plus 80 ms either side: enough room for the first and last sound, little room for background noise (measured with added noise, 2026-12-27). */
     internal fun trimPadded(pcm: ShortArray): ShortArray? {
         val hop = Mfcc.hopSamples()
         val levels = (0 until pcm.size / hop).map { k -> WakeWordDetector.levelDb(pcm.copyOfRange(k * hop, (k + 1) * hop)) }
@@ -203,5 +203,5 @@ object PersonalCommands {
         return pcm.copyOfRange(from, to)
     }
 
-    private const val PAD_FRAMES = 25
+    private const val PAD_FRAMES = 8
 }

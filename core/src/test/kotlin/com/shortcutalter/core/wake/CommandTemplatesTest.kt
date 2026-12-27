@@ -59,4 +59,25 @@ class CommandTemplatesTest {
         assertEquals(t.commands[0].takes[0][3][7], back.commands[0].takes[0][3][7])
         assertEquals(0, back.without("ارفع الصوت").commands.size)
     }
+
+    @Test
+    fun `a steady background in every take does not make commands look alike`() {
+        val rnd = Random(11)
+        val hum = FloatArray(NameEmbeddings.DIM) { 3f * (rnd.nextFloat() - 0.5f) }
+        fun noisy(u: Array<FloatArray>) = Array(u.size) { k -> FloatArray(u[k].size) { u[k][it] + hum[it] } }
+        val a = List(6) { sound(rnd) }
+        val b = List(6) { sound(rnd) }
+        val c = List(6) { sound(rnd) }
+        val t = CommandTemplates(
+            listOf(
+                CommandTemplates.Command("a", listOf(noisy(utterance(a, 4, rnd)), noisy(utterance(a, 5, rnd)))),
+                CommandTemplates.Command("b", listOf(noisy(utterance(b, 4, rnd)), noisy(utterance(b, 5, rnd)))),
+            ),
+            zero,
+        )
+        val newTakes = listOf(noisy(utterance(c, 4, rnd)), noisy(utterance(c, 5, rnd)))
+        assertNull(CommandTemplates.clash(t, newTakes), "a different command must not be refused as too close")
+        val withC = t.with(CommandTemplates.Command("c", newTakes))
+        assertEquals("b", withC.match(noisy(utterance(b, 6, rnd)))?.phrase)
+    }
 }
