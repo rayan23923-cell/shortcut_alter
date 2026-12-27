@@ -55,9 +55,11 @@ object GlassWidgetRenderer {
     /**
      * @param preview true when drawing into the app (gallery, customizer): no click
      * intents and no refresh alarms, just the look.
+     * @param embedded true when a live widget is drawn in one of Wamid's own windows (the
+     * island): taps work, but a scrolling list can't be bound there, so it gets plain rows.
      */
-    fun render(context: Context, kind: GlassWidgetKind, widgetId: Int, config: GlassWidgetConfig, preview: Boolean = false): RemoteViews {
-        val r = Ctx(context, widgetId, if (kind == GlassWidgetKind.TODO) todoConfig(context, config) else config, preview)
+    fun render(context: Context, kind: GlassWidgetKind, widgetId: Int, config: GlassWidgetConfig, preview: Boolean = false, embedded: Boolean = false): RemoteViews {
+        val r = Ctx(context, widgetId, if (kind == GlassWidgetKind.TODO) todoConfig(context, config) else config, preview, embedded)
         val views = when (kind) {
             GlassWidgetKind.CLOCK -> clock(r)
             GlassWidgetKind.DATE -> date(r)
@@ -92,7 +94,7 @@ object GlassWidgetRenderer {
     }
 
     /** What every kind's draw function needs. */
-    private class Ctx(val context: Context, val widgetId: Int, val config: GlassWidgetConfig, val preview: Boolean) {
+    private class Ctx(val context: Context, val widgetId: Int, val config: GlassWidgetConfig, val preview: Boolean, val embedded: Boolean) {
         val style get() = config.style
         val locale: Locale = Locale.getDefault()
         private val drawnViews = mutableListOf<FontRemoteViews>()
@@ -1163,7 +1165,7 @@ object GlassWidgetRenderer {
         views.setViewVisibility(R.id.todo_empty, if (tasks.isEmpty()) View.VISIBLE else View.GONE)
         views.setTextViewText(R.id.todo_empty, r.string(R.string.todo_widget_empty))
 
-        if (r.preview) {
+        if (r.preview || r.embedded) {
             // Previews are drawn in the app, where a collection can't be bound: plain rows.
             views.setViewVisibility(R.id.todo_list, View.GONE)
             views.setViewVisibility(R.id.todo_static, View.VISIBLE)

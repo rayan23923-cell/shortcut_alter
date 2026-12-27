@@ -51,6 +51,8 @@ import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.FlashOn
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material.icons.filled.VerticalAlignTop
 import androidx.compose.material.icons.filled.FormatColorText
 import androidx.compose.material.icons.filled.Fullscreen
@@ -134,6 +136,15 @@ import com.shortcutalter.app.island.IslandPosition
 import com.shortcutalter.app.island.IslandStore
 import com.shortcutalter.app.island.IslandTopLayerService
 import com.shortcutalter.app.island.IslandView
+import com.shortcutalter.app.island.IslandWidget
+import com.shortcutalter.app.ShortcutAlterApp
+import com.shortcutalter.app.ui.glasswidgets.nameRes
+import com.shortcutalter.app.ui.icons.ShortcutIcons
+import com.shortcutalter.app.widget.glass.GlassWidgetConfigActivity
+import com.shortcutalter.app.widget.glass.GlassWidgetKind
+import com.shortcutalter.app.widget.glass.GlassWidgetStore
+import com.shortcutalter.app.widget.glass.WidgetDesigns
+import com.shortcutalter.core.model.Shortcut
 import com.shortcutalter.app.player.NowPlaying
 import com.shortcutalter.app.trigger.NotificationTriggerService
 import com.shortcutalter.app.ui.automation.InstalledApps
@@ -144,7 +155,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
-private enum class IslandSheet { CONTROLS, MENU_APPS, HIDDEN_APPS, SWAP_APPS }
+private enum class IslandSheet { CONTROLS, SHORTCUTS, WIDGETS, MENU_APPS, HIDDEN_APPS, SWAP_APPS }
 
 /**
  * Settings > Wamid Island: everything about the notification island, in the same grouped
@@ -249,6 +260,11 @@ fun IslandSettingsScreen(
                     }
                 }
 
+                SettingsGroup(stringResource(R.string.island_group_assistant)) {
+                    SwitchRow(Icons.Default.Mic, TileMauve, R.string.island_orb, R.string.island_orb_desc, config.orb) { on -> set { it.copy(orb = on) } }
+                    RowDivider()
+                    SwitchRow(Icons.Default.GraphicEq, TileBlue, R.string.island_voice, R.string.island_voice_desc, config.voiceInIsland) { on -> set { it.copy(voiceInIsland = on) } }
+                }
                 MenuGroup(config, set) { sheet = it }
                 PositionGroup(config, set)
                 LookGroup(config, set)
@@ -319,6 +335,11 @@ fun IslandSettingsScreen(
 
     when (sheet) {
         IslandSheet.CONTROLS -> ControlsSheet(config.menuControls, { list -> set { it.copy(menuControls = list) } }) { sheet = null }
+        IslandSheet.SHORTCUTS -> ShortcutsSheet(config.menuShortcuts, { list -> set { it.copy(menuShortcuts = list) } }) { sheet = null }
+        IslandSheet.WIDGETS -> WidgetsSheet(config.menuWidgets, { w ->
+            set { c -> c.copy(menuWidgets = c.menuWidgets - w) }
+            GlassWidgetStore(context).remove(w.id)
+        }) { sheet = null }
         IslandSheet.MENU_APPS -> AppsSheet(
             R.string.island_menu_apps, config.menuApps.toSet(), IslandConfig.MAX_MENU_ITEMS,
             // Keeps the order they were picked in.
@@ -346,6 +367,16 @@ private fun MenuGroup(config: IslandConfig, set: ((IslandConfig) -> IslandConfig
     SettingsGroup(stringResource(R.string.island_group_menu)) {
         SwitchRow(Icons.Default.GridView, TileBlue, R.string.island_menu, R.string.island_menu_desc, config.menuEnabled) { on -> set { it.copy(menuEnabled = on) } }
         if (!config.menuEnabled) return@SettingsGroup
+        RowDivider()
+        SettingsRow(
+            Icons.Default.FlashOn, TileMauve, stringResource(R.string.island_menu_shortcuts), countText(config.menuShortcuts.size, R.string.island_menu_none),
+            onClick = { open(IslandSheet.SHORTCUTS) },
+        )
+        RowDivider()
+        SettingsRow(
+            Icons.Default.Widgets, TileSage, stringResource(R.string.island_menu_widgets), countText(config.menuWidgets.size, R.string.island_menu_none),
+            onClick = { open(IslandSheet.WIDGETS) },
+        )
         RowDivider()
         SettingsRow(
             Icons.Default.Contacts, TileClay, stringResource(R.string.island_menu_contacts), countText(config.menuContacts.size, R.string.island_menu_none),
@@ -482,6 +513,7 @@ internal fun IslandPreview(config: IslandConfig) {
 /** Hosts the island view for the preview: full width, buttons that only close it. */
 private class PreviewFrame(context: Context, private val widthPx: Int, private var config: IslandConfig) : android.widget.FrameLayout(context) {
     private var shown: IslandItem? = null
+    private val drawing = kotlinx.coroutines.MainScope()
     private val island: IslandView = IslandView(context, config, object : IslandView.Host {
         override fun screenWidth() = widthPx
         override fun resize(spanning: Boolean, height: Int) = Unit
@@ -495,6 +527,17 @@ private class PreviewFrame(context: Context, private val widthPx: Int, private v
         override fun app(packageName: String) = Unit
         override fun contact(contact: IslandContact) = Unit
         override fun typing(on: Boolean) = Unit
+        override fun talk() = Unit
+        override fun type() = Unit
+        override fun stopTalking() = Unit
+        override fun shortcuts(): List<Shortcut> {
+            val repository = (context.applicationContext as? ShortcutAlterApp)?.container?.repository ?: return emptyList()
+            return config.menuShortcuts.mapNotNull(repository::get)
+        }
+        override fun run(shortcut: Shortcut) = Unit
+        override fun widget(widget: IslandWidget, show: (android.widget.RemoteViews) -> Unit) {
+            drawing.launch { IslandController.renderWidget(context, widget)?.let(show) }
+        }
     }).also { it.alwaysSpanning = true }
 
     init {
@@ -508,6 +551,8 @@ private class PreviewFrame(context: Context, private val widthPx: Int, private v
         // A 24 dp status bar, or as much as the capsule covers: the button always shows here.
         val top = IslandLogic.openButtonTop(config, maxOf(24, config.topMargin + config.height), IslandTopLayerService.isOn(context))
         island.openButtonOffset = top?.let { ((it - config.topMargin) * resources.displayMetrics.density).toInt() }
+        val orb = IslandLogic.orbTop(config, maxOf(24, config.topMargin + config.height), IslandTopLayerService.isOn(context))
+        island.orbOffset = orb?.let { ((it - config.topMargin) * resources.displayMetrics.density).toInt() }
         island.translationY = config.topMargin * resources.displayMetrics.density - island.pad
     }
 
@@ -683,6 +728,74 @@ private fun ControlsSheet(picked: List<String>, onChange: (List<String>) -> Unit
                     subtitle = if (c.opensSystem) stringResource(R.string.island_opens_system) else null,
                     checked = c.name in picked, enabled = true,
                 ) { onChange(if (c.name in picked) picked - c.name else picked + c.name) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ShortcutsSheet(picked: List<String>, onChange: (List<String>) -> Unit, onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    val repository = remember { (context.applicationContext as? ShortcutAlterApp)?.container?.repository }
+    val shortcuts = repository?.shortcuts?.collectAsStateWithLifecycle()?.value.orEmpty()
+    // Deleted shortcuts drop out here, so they don't use up a place.
+    val alive = picked.filter { id -> shortcuts.any { it.id == id } }
+    PickSheet(R.string.island_menu_shortcuts, stringResource(R.string.island_max, IslandConfig.MAX_MENU_ITEMS), onDismiss) {
+        if (shortcuts.isEmpty()) Text(stringResource(R.string.island_shortcuts_empty), Modifier.padding(vertical = 32.dp))
+        LazyColumn(Modifier.heightIn(max = 520.dp)) {
+            items(shortcuts, key = { it.id }) { s ->
+                val on = s.id in alive
+                CheckRow(
+                    leading = {
+                        Box(Modifier.size(36.dp).clip(SmoothCornerShape(10.dp)).background(Color(s.color)), contentAlignment = Alignment.Center) {
+                            val icon = ShortcutIcons.drawableFor(s.glyph)
+                            if (icon != null) Icon(androidx.compose.ui.res.painterResource(icon), null, tint = Color.White, modifier = Modifier.size(20.dp)) else Text(s.glyph)
+                        }
+                    },
+                    title = s.name, subtitle = null, checked = on, enabled = on || alive.size < IslandConfig.MAX_MENU_ITEMS,
+                ) { onChange(if (on) alive - s.id else alive + s.id) }
+            }
+        }
+    }
+}
+
+/** The widgets on the island's page (tap to change, X to remove), then every kind to add. */
+@Composable
+private fun WidgetsSheet(widgets: List<IslandWidget>, onRemove: (IslandWidget) -> Unit, onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    PickSheet(R.string.island_menu_widgets, stringResource(R.string.island_max, IslandConfig.MAX_WIDGETS), onDismiss) {
+        LazyColumn(Modifier.heightIn(max = 520.dp)) {
+            items(widgets, key = { "on${it.id}" }) { w ->
+                val kind = GlassWidgetKind.entries.firstOrNull { it.name == w.kind }
+                Row(
+                    Modifier.fillMaxWidth().clip(SmoothCornerShape(14.dp))
+                        .clickable { context.startActivity(GlassWidgetConfigActivity.islandIntent(context, w.id)) }.padding(horizontal = 4.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(Icons.Default.Check, null, tint = MaterialTheme.colorScheme.primary)
+                    Spacer(Modifier.width(14.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(kind?.let { stringResource(it.nameRes()) } ?: w.kind, style = MaterialTheme.typography.bodyLarge)
+                        Text(stringResource(R.string.island_widget_change), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    IconButton(onClick = { onRemove(w) }) { Icon(Icons.Default.Close, stringResource(R.string.common_remove)) }
+                }
+            }
+            if (widgets.size < IslandConfig.MAX_WIDGETS) {
+                items(GlassWidgetKind.entries, key = { "add${it.name}" }) { kind ->
+                    Row(
+                        Modifier.fillMaxWidth().clip(SmoothCornerShape(14.dp)).clickable {
+                            context.startActivity(
+                                GlassWidgetConfigActivity.draftIntent(context, WidgetDesigns.of(kind).first()).putExtra(GlassWidgetConfigActivity.EXTRA_FOR_ISLAND, true),
+                            )
+                        }.padding(horizontal = 4.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(Icons.Default.Add, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Spacer(Modifier.width(14.dp))
+                        Text(stringResource(kind.nameRes()), style = MaterialTheme.typography.bodyLarge)
+                    }
+                }
             }
         }
     }

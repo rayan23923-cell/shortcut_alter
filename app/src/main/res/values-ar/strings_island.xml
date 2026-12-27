@@ -22,7 +22,6 @@
     <string name="island_menu_apps">التطبيقات</string>
     <string name="island_menu_controls">أزرار التحكم</string>
     <string name="island_menu_none">لم تُضف شيئاً بعد</string>
-    <string name="island_menu_empty">القائمة فارغة. أضف أزراراً وتطبيقات من إعدادات جزيرة وميض.</string>
     <string name="island_controls_note">تظهر بالترتيب الذي تختاره</string>
     <string name="island_opens_system">يفتح لوحة النظام</string>
     <string name="island_max">حتى %1$d</string>
@@ -127,4 +126,15 @@
     <string name="island_status_empty">جاهزة، وتظهر مع أول إشعار أو مكالمة أو موسيقى. لتبقى ظاهرة فعّل «إظهار دائم»</string>
     <string name="island_status_hidden">مخفية الآن بسبب ملء الشاشة أو وضع العرض أو القفل</string>
     <string name="island_status_shown">ظاهرة على الشاشة</string>
+    <string name="island_group_assistant">المساعد</string>
+    <string name="island_orb">كرة المساعد</string>
+    <string name="island_orb_desc">تبقى ظاهرة ويا الجزيرة: ضغطة تحچي، وضغطة مطوّلة تكتب</string>
+    <string name="island_voice">المحادثة داخل الجزيرة</string>
+    <string name="island_voice_desc">يظهر كلامك والجواب في الجزيرة بدل شاشة كاملة</string>
+    <string name="island_type_hint">اكتب أمراً…</string>
+    <string name="island_menu_shortcuts">الاختصارات</string>
+    <string name="island_shortcuts_empty">ما عندك اختصارات بعد. أضف اختصاراً من المكتبة أولاً.</string>
+    <string name="island_menu_widgets">الويدجت</string>
+    <string name="island_widget_add">إضافة إلى الجزيرة</string>
+    <string name="island_widget_change">اضغط للتخصيص</string>
 </resources>

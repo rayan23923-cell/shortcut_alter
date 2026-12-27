@@ -22,7 +22,6 @@
     <string name="island_menu_apps">Apps</string>
     <string name="island_menu_controls">Controls</string>
     <string name="island_menu_none">Nothing added yet</string>
-    <string name="island_menu_empty">The menu is empty. Add controls and apps in Wamid Island settings.</string>
     <string name="island_controls_note">They appear in the order you pick them</string>
     <string name="island_opens_system">Opens the system panel</string>
     <string name="island_max">Up to %1$d</string>
@@ -127,4 +126,15 @@
     <string name="island_status_empty">Ready. It appears with the next notification, call or music. Turn on \"Always show\" to keep it visible</string>
     <string name="island_status_hidden">Hidden now because of full screen, landscape or the lock screen</string>
     <string name="island_status_shown">Showing on screen</string>
+    <string name="island_group_assistant">Assistant</string>
+    <string name="island_orb">Assistant orb</string>
+    <string name="island_orb_desc">Stays on screen with the island: tap to talk, hold to type</string>
+    <string name="island_voice">Talk inside the island</string>
+    <string name="island_voice_desc">Your words and the answer show in the island instead of a full screen</string>
+    <string name="island_type_hint">Type a command…</string>
+    <string name="island_menu_shortcuts">Shortcuts</string>
+    <string name="island_shortcuts_empty">No shortcuts yet. Add one from the library first.</string>
+    <string name="island_menu_widgets">Widgets</string>
+    <string name="island_widget_add">Add to the island</string>
+    <string name="island_widget_change">Tap to customize</string>
 </resources>

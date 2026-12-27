@@ -33,12 +33,19 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
+import android.widget.RemoteViews
+import android.widget.ScrollView
 import android.widget.TextView
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.drawable.toBitmap
 import com.shortcutalter.app.R
 import com.shortcutalter.app.player.MediaKeyReceiver
+import com.shortcutalter.app.ui.glasswidgets.previewHeight
+import com.shortcutalter.app.ui.icons.ShortcutIcons
 import com.shortcutalter.app.ui.theme.AppFonts
+import com.shortcutalter.app.widget.glass.GlassWidgetKind
+import com.shortcutalter.app.widget.glass.GlassWidgetStore
+import com.shortcutalter.core.model.Shortcut
 import kotlin.math.abs
 import kotlin.math.sin
 
@@ -52,7 +59,7 @@ import kotlin.math.sin
  */
 @SuppressLint("ViewConstructor")
 class IslandView(context: Context, private var config: IslandConfig, private val host: Host) : FrameLayout(context) {
-    enum class Mode { COMPACT, EXPANDED, MENU }
+    enum class Mode { COMPACT, EXPANDED, MENU, WIDGETS, VOICE }
 
     /** What the island needs from whoever shows it. */
     interface Host {
@@ -71,6 +78,16 @@ class IslandView(context: Context, private var config: IslandConfig, private val
         fun app(packageName: String)
         fun contact(contact: IslandContact)
         fun typing(on: Boolean)
+        /** The assistant: talk to it, or type to it. */
+        fun talk()
+        fun type()
+        /** The user closed the assistant's card. */
+        fun stopTalking()
+        /** The chosen shortcuts that still exist. */
+        fun shortcuts(): List<Shortcut>
+        fun run(shortcut: Shortcut)
+        /** Draws [widget] off the main thread and hands it to [show] on it; never calls back if it can't. */
+        fun widget(widget: IslandWidget, show: (RemoteViews) -> Unit)
     }
 
     var mode = Mode.COMPACT
@@ -93,8 +110,19 @@ class IslandView(context: Context, private var config: IslandConfig, private val
             placeButton()
         }
 
+    /** Where the orb starts below the capsule's top edge, in px; null puts it beside the capsule. */
+    var orbOffset: Int? = null
+        set(value) {
+            field = value
+            placeOrb()
+        }
+
     /** On the lock screen: no quick menu, which would open things without unlocking. */
     var locked = false
+        set(value) {
+            field = value
+            placeOrb()
+        }
     private val menuAllowed get() = config.menuEnabled && !locked
     private var left = 0
     private var pillWidth = 0
@@ -113,6 +141,11 @@ class IslandView(context: Context, private var config: IslandConfig, private val
         AppFonts.all.firstOrNull { it.key == AppFonts.currentKey }?.res?.let { ResourcesCompat.getFont(context, it) }
     }.getOrNull()
 
+    private var menuScroll: ScrollView? = null
+    /** The finger moved the menu since it came down, so lifting it isn't a swipe to close. */
+    private var scrolled = false
+    private val widgetHolders = mutableListOf<Pair<IslandWidget, FrameLayout>>()
+
     private val openButton = ImageView(context).apply {
         setImageResource(R.drawable.sym_expand_more)
         setColorFilter(Color.WHITE)
@@ -120,6 +153,32 @@ class IslandView(context: Context, private var config: IslandConfig, private val
         contentDescription = context.getString(R.string.island_open)
         visibility = View.GONE
     }
+
+    private val orb = IslandOrb(context, icon = true).apply {
+        contentDescription = context.getString(R.string.island_ctl_assistant)
+        visibility = View.GONE
+        setOnClickListener {
+            it.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+            host.talk()
+        }
+        setOnLongClickListener {
+            host.type()
+            true
+        }
+    }
+
+    /** The assistant's card keeps one orb, so redrawing the card doesn't restart it. */
+    private val voiceOrb = IslandOrb(context, icon = false)
+    private var voice: IslandVoice? = null
+
+    private val orbBeside get() = config.orb && !locked && orbOffset == null
+    private val orbSize get() = if (orbBeside) dp(config.height) else dp(IslandLogic.ORB_DP)
+    /** Room the closed island's window needs beside the capsule for the orb, in px. */
+    val roomLeft: Int get() = if (orbBeside && config.position == IslandPosition.RIGHT) orbSize + dp(IslandLogic.ORB_GAP_DP) else 0
+    val roomRight: Int get() = if (orbBeside && config.position != IslandPosition.RIGHT) orbSize + dp(IslandLogic.ORB_GAP_DP) else 0
+
+    /** Where the capsule starts inside this view. */
+    private val originX get() = if (spanning) left else pad + roomLeft
 
     val pad: Int get() = dp(config.glowWidth * 3 + 2)
 
@@ -134,7 +193,11 @@ class IslandView(context: Context, private var config: IslandConfig, private val
         override fun onDown(e: MotionEvent) = true
         override fun onFling(e1: MotionEvent?, e2: MotionEvent, vx: Float, vy: Float): Boolean {
             if (mode == Mode.COMPACT) return false
+            val scroll = menuScroll
             when {
+                abs(vy) > abs(vx) && vy < 0 && mode == Mode.VOICE -> host.stopTalking()
+                // A long menu scrolls; only a menu that is at its end is swiped away.
+                abs(vy) > abs(vx) && vy < 0 && scroll != null && (scroll.canScrollVertically(1) || scrolled) -> return false
                 abs(vy) > abs(vx) && vy < 0 -> collapse()
                 abs(vx) > abs(vy) && mode == Mode.EXPANDED && items.size > 1 -> {
                     val forward = (vx < 0) != (layoutDirection == LAYOUT_DIRECTION_RTL)
@@ -158,6 +221,7 @@ class IslandView(context: Context, private var config: IslandConfig, private val
         pill.clipToOutline = true
         addView(pill, LayoutParams(0, 0, Gravity.TOP or Gravity.LEFT))
         addView(openButton, LayoutParams(dp(BUTTON_WIDTH_DP), dp(IslandLogic.BUTTON_HEIGHT_DP), Gravity.TOP or Gravity.LEFT))
+        addView(orb, LayoutParams(0, 0, Gravity.TOP or Gravity.LEFT))
         openButton.setOnClickListener { performClick() }
         openButton.setOnLongClickListener { performLongClick() }
         setOnClickListener {
@@ -165,7 +229,7 @@ class IslandView(context: Context, private var config: IslandConfig, private val
             when (mode) {
                 Mode.COMPACT -> if (current != null) show(Mode.EXPANDED, true) else if (menuAllowed) show(Mode.MENU, true)
                 Mode.EXPANDED -> current?.let { host.open(it) }
-                Mode.MENU -> Unit
+                Mode.MENU, Mode.WIDGETS, Mode.VOICE -> Unit
             }
         }
         setOnLongClickListener {
@@ -184,6 +248,7 @@ class IslandView(context: Context, private var config: IslandConfig, private val
             return true
         }
         lastTouch = ev.eventTime
+        if (ev.action == MotionEvent.ACTION_DOWN) scrolled = false
         gestures.onTouchEvent(ev)
         return super.dispatchTouchEvent(ev)
     }
@@ -200,26 +265,57 @@ class IslandView(context: Context, private var config: IslandConfig, private val
         val reading = if (mode == Mode.EXPANDED) current?.id else null
         items = new
         index = new.indexOfFirst { it.id == reading }.coerceAtLeast(0)
-        if (mode == Mode.MENU) return
+        if (mode == Mode.MENU || mode == Mode.WIDGETS || mode == Mode.VOICE) return
         // Don't rebuild the card under the user's typing.
         if (replying != null && reading != null && new.any { it.id == reading }) return
         replying = null
         show(if (new.isEmpty()) Mode.COMPACT else mode, animate)
     }
 
-    fun expand() = show(Mode.EXPANDED, true)
+    // While the assistant is listening its card stays: only the assistant itself closes it.
 
-    fun collapse() {
-        if (mode != Mode.COMPACT) show(Mode.COMPACT, true)
+    fun expand() {
+        if (mode != Mode.VOICE) show(Mode.EXPANDED, true)
     }
 
-    fun openMenu() = show(Mode.MENU, true)
+    fun collapse() {
+        if (mode != Mode.COMPACT && mode != Mode.VOICE) show(Mode.COMPACT, true)
+    }
+
+    fun openMenu() {
+        if (mode != Mode.VOICE) show(Mode.MENU, true)
+    }
+
+    fun openWidgets() {
+        if (mode != Mode.VOICE) show(Mode.WIDGETS, true)
+    }
+
+    /** What the assistant is hearing or saying; null when it is done. */
+    fun setVoice(new: IslandVoice?) {
+        voice = new
+        when {
+            new != null -> show(Mode.VOICE, animate = mode != Mode.VOICE)
+            mode == Mode.VOICE -> show(Mode.COMPACT, true)
+        }
+    }
+
+    /** Something the widgets show changed (a new song): draw them again. */
+    fun refreshWidgets() {
+        if (mode == Mode.WIDGETS) widgetHolders.forEach { (widget, holder) -> fill(widget, holder) }
+    }
 
     private fun show(target: Mode, animate: Boolean) {
         val wasTyping = replying != null
         if (target != Mode.EXPANDED) replying = null
         if (wasTyping && replying == null) host.typing(false)
-        mode = if (target == Mode.EXPANDED && current == null) Mode.COMPACT else target
+        mode = when {
+            target == Mode.EXPANDED && current == null -> Mode.COMPACT
+            target == Mode.VOICE && voice == null -> Mode.COMPACT
+            target == Mode.WIDGETS && config.menuWidgets.isEmpty() -> Mode.MENU
+            else -> target
+        }
+        menuScroll = null
+        widgetHolders.clear()
         tickers.clear()
         removeCallbacks(tick)
 
@@ -227,6 +323,8 @@ class IslandView(context: Context, private var config: IslandConfig, private val
             Mode.COMPACT -> compact()
             Mode.EXPANDED -> expanded(current!!)
             Mode.MENU -> menu()
+            Mode.WIDGETS -> widgets()
+            Mode.VOICE -> voiceCard(voice!!)
         }
         val open = mode != Mode.COMPACT
         val screen = host.screenWidth()
@@ -289,13 +387,14 @@ class IslandView(context: Context, private var config: IslandConfig, private val
         (pill.layoutParams as LayoutParams).apply {
             width = w
             height = h
-            leftMargin = if (spanning) l else pad
+            leftMargin = originX
             topMargin = pad
         }
         (pill.background as GradientDrawable).cornerRadius = radius(h)
         pill.invalidateOutline()
         pill.requestLayout()
         placeButton()
+        placeOrb()
         invalidate()
     }
 
@@ -304,10 +403,28 @@ class IslandView(context: Context, private var config: IslandConfig, private val
         openButton.visibility = if (offset != null && mode == Mode.COMPACT) View.VISIBLE else View.GONE
         if (offset == null) return
         (openButton.layoutParams as LayoutParams).apply {
-            leftMargin = (if (spanning) left else pad) + (pillWidth - width) / 2
+            leftMargin = originX + (pillWidth - width) / 2
             topMargin = pad + offset
         }
         openButton.requestLayout()
+    }
+
+    /** Beside the closed island, or below the status bar next to the open button. */
+    private fun placeOrb() {
+        orb.visibility = if (config.orb && !locked && mode == Mode.COMPACT) View.VISIBLE else View.GONE
+        val offset = orbOffset
+        (orb.layoutParams as? LayoutParams ?: return).apply {
+            width = orbSize
+            height = orbSize
+            leftMargin = originX + when {
+                offset != null && openButtonOffset != null -> (pillWidth + dp(BUTTON_WIDTH_DP)) / 2 + dp(IslandLogic.ORB_GAP_DP)
+                offset != null -> (pillWidth - width) / 2
+                config.position == IslandPosition.RIGHT -> -roomLeft
+                else -> pillWidth + dp(IslandLogic.ORB_GAP_DP)
+            }
+            topMargin = pad + (offset ?: 0)
+        }
+        orb.requestLayout()
     }
 
     private fun radius(height: Int): Float = minOf(height / 2f, dp(30).toFloat())
@@ -315,6 +432,8 @@ class IslandView(context: Context, private var config: IslandConfig, private val
     private fun describe(): String {
         val c = current
         return when {
+            mode == Mode.VOICE -> voice?.name.orEmpty()
+            mode == Mode.WIDGETS -> context.getString(R.string.island_menu_widgets)
             mode == Mode.MENU -> context.getString(R.string.island_menu_title)
             c == null -> context.getString(R.string.island_title)
             c is IslandItem.Note -> "${c.app}: ${c.title}"
@@ -363,7 +482,7 @@ class IslandView(context: Context, private var config: IslandConfig, private val
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         if (glowAlpha <= 0f || pillWidth == 0) return
-        val x = if (spanning) left.toFloat() else pad.toFloat()
+        val x = originX.toFloat()
         val stroke = dp(config.glowWidth).toFloat()
         glowPaint.shader = LinearGradient(
             x, 0f, x + pillWidth, 0f,
@@ -452,7 +571,7 @@ class IslandView(context: Context, private var config: IslandConfig, private val
     }
 
     /** The row level with the camera: app on one side, menu and close on the other. */
-    private fun topStrip(title: String, icon: Bitmap?, showMenu: Boolean): View = LinearLayout(context).apply {
+    private fun topStrip(title: String, icon: Bitmap?, showMenu: Boolean, showWidgets: Boolean = false, onClose: (() -> Unit)? = null): View = LinearLayout(context).apply {
         gravity = Gravity.CENTER_VERTICAL
         minimumHeight = dp(maxOf(config.height, 40))
         // A corner camera sits inside this row; keep text clear of it.
@@ -466,10 +585,11 @@ class IslandView(context: Context, private var config: IslandConfig, private val
         addView(label(title, 12f, MUTED).apply { maxWidth = host.screenWidth() / 3 - dp(10) })
         addView(View(context), LinearLayout.LayoutParams(0, 1, 1f))
         if (showMenu) addView(round(R.drawable.sym_grid_view, R.string.island_menu_title) { show(Mode.MENU, true) })
+        if (showWidgets) addView(round(R.drawable.sym_widgets, R.string.island_menu_widgets) { show(Mode.WIDGETS, true) })
         val item = current
         addView(
             round(R.drawable.sym_close, R.string.island_close) {
-                if (mode == Mode.EXPANDED && item is IslandItem.Note) host.dismiss(item) else collapse()
+                if (onClose != null) onClose() else if (mode == Mode.EXPANDED && item is IslandItem.Note) host.dismiss(item) else collapse()
             },
         )
     }
@@ -580,8 +700,9 @@ class IslandView(context: Context, private var config: IslandConfig, private val
 
     private fun menu(): View {
         val column = column()
-        column.addView(topStrip(context.getString(R.string.island_menu_title), null, showMenu = false))
+        column.addView(topStrip(context.getString(R.string.island_menu_title), null, showMenu = false, showWidgets = config.menuWidgets.isNotEmpty()))
         val body = column().apply { setPadding(dp(12), dp(6), dp(12), dp(14)) }
+        body.addView(assistantBar(), LinearLayout.LayoutParams(MATCH, dp(48)))
         val controls = config.menuControls.mapNotNull(IslandControl::byName)
         grid(body, controls) { c ->
             val on = c.isOn(context)
@@ -589,13 +710,130 @@ class IslandView(context: Context, private var config: IslandConfig, private val
                 if (host.control(c)) collapse() else postDelayed({ if (mode == Mode.MENU) show(Mode.MENU, false) }, 250)
             }
         }
+        grid(body, host.shortcuts()) { s ->
+            val icon = ShortcutIcons.drawableFor(s.glyph)?.let { glyph(it, Color.WHITE, dp(22)) } ?: label(s.glyph, 20f, Color.WHITE).centered()
+            cell(s.name, icon, s.color.toInt() or 0xFF000000.toInt()) { host.run(s); collapse() }
+        }
         grid(body, config.menuApps) { pkg ->
             cell(appLabel(context, pkg), picture(appIcon(context, pkg), R.drawable.sym_grid_view, dp(40)), Color.TRANSPARENT) { host.app(pkg); collapse() }
         }
         grid(body, config.menuContacts) { contact ->
             cell(contact.name, avatar(contact.name, dp(48)), Color.TRANSPARENT) { host.contact(contact); collapse() }
         }
-        if (body.childCount == 0) body.addView(label(context.getString(R.string.island_menu_empty), 14f, MUTED, lines = 3))
+        column.addView(scrolling(body))
+        return column
+    }
+
+    /** The orb talks, the field types: both reach the same assistant. */
+    private fun assistantBar(): View = LinearLayout(context).apply {
+        gravity = Gravity.CENTER_VERTICAL
+        val talk = IslandOrb(context, icon = true).apply {
+            contentDescription = context.getString(R.string.island_ctl_assistant)
+            setOnClickListener {
+                it.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                collapse()
+                host.talk()
+            }
+        }
+        addView(talk, LinearLayout.LayoutParams(dp(44), dp(44)).apply { marginEnd = dp(10) })
+        val field = label(context.getString(R.string.island_type_hint), 14f, MUTED).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(16), 0, dp(16), 0)
+            background = capsule(0x24FFFFFF, dp(44))
+            tap(this) { collapse(); host.type() }
+        }
+        addView(field, LinearLayout.LayoutParams(0, dp(44), 1f))
+    }
+
+    // ---- Widgets -------------------------------------------------------------------------
+
+    private fun widgets(): View {
+        val column = column()
+        column.addView(topStrip(context.getString(R.string.island_menu_widgets), null, showMenu = true))
+        val body = column().apply { setPadding(dp(12), dp(6), dp(12), dp(14)) }
+        val store = GlassWidgetStore(context)
+        config.menuWidgets.forEach { widget ->
+            val kind = GlassWidgetKind.entries.firstOrNull { it.name == widget.kind } ?: return@forEach
+            val holder = WidgetHolder(context) {
+                // Widgets that open a screen leave the island; the ones with switches stay.
+                if (kind !in STAYS_OPEN) postDelayed({ if (mode == Mode.WIDGETS) collapse() }, 350)
+            }
+            val height = previewHeight(kind, store.get(widget.id).layout).value.toInt()
+            body.addView(holder, LinearLayout.LayoutParams(MATCH, dp(height)).apply { topMargin = dp(8) })
+            widgetHolders += widget to holder
+            fill(widget, holder)
+        }
+        // Clocks run by themselves; the rest (battery, next prayer) is redrawn every minute.
+        var seconds = 0
+        tickers += { if (++seconds % 60 == 0) refreshWidgets() }
+        column.addView(scrolling(body))
+        return column
+    }
+
+    private fun fill(widget: IslandWidget, holder: FrameLayout) = host.widget(widget) { views ->
+        runCatching { views.apply(context, holder) }.onSuccess {
+            holder.removeAllViews()
+            holder.addView(it)
+        }
+    }
+
+    /** Tells when its widget was tapped, without taking the tap from it. */
+    private class WidgetHolder(context: Context, private val onTap: () -> Unit) : FrameLayout(context) {
+        private val slop = android.view.ViewConfiguration.get(context).scaledTouchSlop
+        private var x = 0f
+        private var y = 0f
+
+        override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+            when (ev.action) {
+                MotionEvent.ACTION_DOWN -> { x = ev.x; y = ev.y }
+                MotionEvent.ACTION_UP -> if (abs(ev.x - x) < slop && abs(ev.y - y) < slop) onTap()
+            }
+            return super.dispatchTouchEvent(ev)
+        }
+    }
+
+    /** [body] as tall as it is, up to a good part of the screen; the rest scrolls. */
+    private fun scrolling(body: View): View {
+        val screen = if (alwaysSpanning && height > 0) height - 2 * pad - dp(56) else resources.displayMetrics.heightPixels * 6 / 10
+        return object : ScrollView(context) {
+            override fun onMeasure(w: Int, h: Int) = super.onMeasure(w, MeasureSpec.makeMeasureSpec(screen, MeasureSpec.AT_MOST))
+        }.apply {
+            overScrollMode = View.OVER_SCROLL_NEVER
+            isVerticalScrollBarEnabled = false
+            setOnScrollChangeListener { _, _, _, _, _ -> scrolled = true }
+            addView(body)
+            menuScroll = this
+        }
+    }
+
+    // ---- Assistant -----------------------------------------------------------------------
+
+    private fun voiceCard(v: IslandVoice): View {
+        val column = column()
+        column.addView(topStrip(v.name, null, showMenu = false) { host.stopTalking() })
+        val body = column().apply { setPadding(dp(16), dp(4), dp(16), dp(16)) }
+        val row = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL }
+        voiceOrb.live = v.listening
+        (voiceOrb.parent as? ViewGroup)?.removeView(voiceOrb)
+        row.addView(voiceOrb, LinearLayout.LayoutParams(dp(56), dp(56)).apply { marginEnd = dp(14) })
+        val words = column()
+        words.addView(label(v.text, 16f, if (v.heard) config.titleColor else MUTED, bold = v.heard, lines = 5))
+        if (v.meaning.isNotBlank()) {
+            words.addView(label((if (v.sure) "✓ " else "") + v.meaning, 13f, config.glowEnd, lines = 2), LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(4) })
+        }
+        if (v.hint.isNotBlank()) words.addView(label(v.hint, 12f, MUTED, lines = 2), LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(4) })
+        row.addView(words, LinearLayout.LayoutParams(0, WRAP, 1f))
+        body.addView(row)
+        v.choices.forEach { c ->
+            body.addView(button(c.label, 0x24FFFFFF, c.onTap), LinearLayout.LayoutParams(MATCH, dp(42)).apply { topMargin = dp(8) })
+        }
+        if (v.replies.isNotEmpty()) {
+            val replies = LinearLayout(context)
+            v.replies.forEachIndexed { i, r ->
+                replies.addView(button(r.label, if (i == 0) config.glowStart else 0x24FFFFFF, r.onTap), LinearLayout.LayoutParams(0, dp(42), 1f).apply { marginEnd = dp(8) })
+            }
+            body.addView(replies, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(12) })
+        }
         column.addView(body)
         return column
     }
@@ -762,6 +1000,7 @@ class IslandView(context: Context, private var config: IslandConfig, private val
 
     companion object {
         private const val BUTTON_WIDTH_DP = 52
+        private val STAYS_OPEN = setOf(GlassWidgetKind.MEDIA, GlassWidgetKind.SOUNDFX, GlassWidgetKind.SCANNER)
         private const val MORPH_MS = 300L
         private const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
         private const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT

@@ -25,7 +25,7 @@ object IslandLogic {
         locked && !config.showOnLockScreen -> false
         landscape && config.hideInLandscape -> false
         fullScreen && !config.showInFullScreen -> false
-        else -> hasContent || config.showAlways
+        else -> hasContent || config.showAlways || config.orb && !locked
     }
 
     const val BUTTON_HEIGHT_DP = 20
@@ -38,10 +38,24 @@ object IslandLogic {
      * top layer, or an island that already hangs well below the bar, doesn't need one.
      */
     fun openButtonTop(config: IslandConfig, statusBarDp: Int, topLayer: Boolean): Int? {
+        return if (config.openButton) belowBar(config, statusBarDp, topLayer) else null
+    }
+
+    /**
+     * Top of the assistant's orb when it has to sit below the status bar to be touchable,
+     * or null when it can sit beside the closed island. Same rule as [openButtonTop].
+     */
+    fun orbTop(config: IslandConfig, statusBarDp: Int, topLayer: Boolean): Int? = belowBar(config, statusBarDp, topLayer)
+
+    private fun belowBar(config: IslandConfig, statusBarDp: Int, topLayer: Boolean): Int? {
         val bottom = config.topMargin + config.height
-        if (!config.openButton || topLayer || bottom - statusBarDp >= REACHABLE_DP) return null
+        if (topLayer || bottom - statusBarDp >= REACHABLE_DP) return null
         return maxOf(bottom, statusBarDp) + BUTTON_GAP_DP
     }
+
+    /** The orb's size when it sits below the bar, and its distance from what it sits next to. */
+    const val ORB_DP = 30
+    const val ORB_GAP_DP = 6
 
     /**
      * Fits the island around the phone's real camera cutout (bounds in dp, as Android

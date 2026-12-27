@@ -127,7 +127,15 @@ class GlassWidgetConfigActivity : ComponentActivity() {
         } else {
             intent?.extras?.getInt(AppWidgetManager.EXTRA_APPWIDGET_ID, INVALID_APPWIDGET_ID) ?: INVALID_APPWIDGET_ID
         }
-        val kind = draftKind ?: if (widgetId == INVALID_APPWIDGET_ID) null else GlassWidgets.kindOf(this, widgetId)
+        // A widget on Wamid Island's page: same customizer, but it is saved there, not pinned.
+        val islandStore = com.shortcutalter.app.island.IslandStore.get(this)
+        val forIsland = draft && intent.getBooleanExtra(EXTRA_FOR_ISLAND, false)
+        val islandKind = islandStore.config.value.menuWidgets.firstOrNull { it.id == widgetId }
+            ?.let { w -> GlassWidgetKind.entries.firstOrNull { it.name == w.kind } }
+        if (forIsland && savedInstanceState == null) {
+            widgetId = com.shortcutalter.app.island.IslandConfig.newWidgetId(islandStore.config.value.menuWidgets)
+        }
+        val kind = draftKind ?: islandKind ?: if (widgetId == INVALID_APPWIDGET_ID) null else GlassWidgets.kindOf(this, widgetId)
         if (kind == null) {
             finish()
             return
@@ -155,9 +163,18 @@ class GlassWidgetConfigActivity : ComponentActivity() {
                     kind = kind,
                     initial = initial,
                     shortcuts = shortcuts,
-                    saveLabel = if (draft) R.string.glass_config_add_home else R.string.glass_config_save,
+                    saveLabel = if (forIsland) R.string.island_widget_add else if (draft) R.string.glass_config_add_home else R.string.glass_config_save,
                     onSave = { config ->
                         store.save(widgetId, config)
+                        if (forIsland || islandKind != null) {
+                            islandStore.update { c ->
+                                if (c.menuWidgets.any { it.id == widgetId }) c
+                                else c.copy(menuWidgets = c.menuWidgets + com.shortcutalter.app.island.IslandWidget(widgetId, kind.name))
+                            }
+                            com.shortcutalter.app.island.IslandController.refreshWidgets()
+                            finish()
+                            return@GlassWidgetCustomizer
+                        }
                         if (draft) {
                             if (GlassWidgets.requestPinDraft(this, kind, widgetId)) {
                                 android.widget.Toast.makeText(this, R.string.glass_config_add_hint, android.widget.Toast.LENGTH_LONG).show()
@@ -187,7 +204,12 @@ class GlassWidgetConfigActivity : ComponentActivity() {
         const val EXTRA_DRAFT_KIND = "glass_draft_kind"
         const val EXTRA_DRAFT_LAYOUT = "glass_draft_layout"
         const val EXTRA_DRAFT_FINISH = "glass_draft_finish"
+        const val EXTRA_FOR_ISLAND = "for_island"
         private const val STATE_DRAFT_ID = "draft_id"
+
+        /** Changes a widget already on the island's page. */
+        fun islandIntent(context: android.content.Context, widgetId: Int): Intent =
+            Intent(context, GlassWidgetConfigActivity::class.java).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
 
         /** Opens the customizer for a gallery design that isn't on the home screen yet. */
         fun draftIntent(context: android.content.Context, design: WidgetDesign): Intent =

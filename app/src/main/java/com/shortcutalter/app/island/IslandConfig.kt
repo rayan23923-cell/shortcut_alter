@@ -15,15 +15,29 @@ enum class IslandPosition { LEFT, CENTER, RIGHT }
 @Serializable
 data class IslandContact(val name: String, val number: String)
 
+/** One of Wamid's own widgets on the island's widget page. [id] is negative (never a real
+ * home-screen widget's) and keys its look in GlassWidgetStore; [kind] is a GlassWidgetKind name. */
+@Serializable
+data class IslandWidget(val id: Int, val kind: String)
+
 /** Everything the "Wamid Island" settings page controls. */
 @Serializable
 data class IslandConfig(
     val enabled: Boolean = false,
 
+    // Assistant
+    /** The assistant's orb next to the island; it keeps the island on screen. */
+    val orb: Boolean = true,
+    /** Listening and answers show in the island instead of the full-screen assistant. */
+    val voiceInIsland: Boolean = true,
+
     // Quick menu
     val menuEnabled: Boolean = true,
     val menuContacts: List<IslandContact> = emptyList(),
     val menuApps: List<String> = emptyList(),
+    /** Shortcut ids, in the order picked. */
+    val menuShortcuts: List<String> = emptyList(),
+    val menuWidgets: List<IslandWidget> = emptyList(),
     val menuControls: List<String> = IslandControl.DEFAULT.map { it.name },
 
     // Position and size (dp)
@@ -63,6 +77,10 @@ data class IslandConfig(
         val HEIGHT = 24..60
         val GLOW_WIDTH = 1..8
         const val MAX_MENU_ITEMS = 8
+        const val MAX_WIDGETS = 4
+
+        /** An id no other widget uses: Android's are positive, gallery drafts far below. */
+        fun newWidgetId(widgets: List<IslandWidget>): Int = (widgets.minOfOrNull { it.id } ?: -1000) - 1
     }
 }
 
