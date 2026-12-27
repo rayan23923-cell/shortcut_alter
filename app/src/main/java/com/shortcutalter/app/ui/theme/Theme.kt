@@ -8,7 +8,9 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.shortcutalter.app.trigger.AppThemeMode
 
@@ -90,7 +92,9 @@ fun ShortcutAlterTheme(
 ) {
     val (glass, scheme) = paletteFor(mode, isSystemInDarkTheme())
     val colors = scheme ?: if (glass.isDark) DarkColors else LightColors
-    CompositionLocalProvider(LocalGlass provides glass) {
+    val context = LocalContext.current
+    val iconScale = remember(context) { UiScale.appliedTo(context).iconFactor }
+    CompositionLocalProvider(LocalGlass provides glass, LocalIconScale provides iconScale) {
         MaterialTheme(
             colorScheme = colors,
             shapes = GlassShapes,

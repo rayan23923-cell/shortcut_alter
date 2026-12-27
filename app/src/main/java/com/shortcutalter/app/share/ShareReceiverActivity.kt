@@ -2,7 +2,6 @@ package com.shortcutalter.app.share
 
 import android.content.Intent
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -39,6 +38,7 @@ import com.shortcutalter.core.engine.RunResult
 import com.shortcutalter.core.engine.Value
 import com.shortcutalter.core.model.Shortcut
 import kotlinx.coroutines.launch
+import com.shortcutalter.app.ui.theme.ScaledActivity
 
 /**
  * Receives `ACTION_SEND` (shared text from another app) and lets the user pick which
@@ -46,7 +46,7 @@ import kotlinx.coroutines.launch
  * run (`ComposeUserInteraction`, not headless like every other Phase 3 trigger),
  * since the user is actively present for a share action.
  */
-class ShareReceiverActivity : ComponentActivity() {
+class ShareReceiverActivity : ScaledActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val sharedText = intent?.getStringExtra(Intent.EXTRA_TEXT).orEmpty()

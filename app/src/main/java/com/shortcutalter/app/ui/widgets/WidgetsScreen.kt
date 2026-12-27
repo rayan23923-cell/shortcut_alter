@@ -24,6 +24,7 @@ import com.shortcutalter.app.widget.host.HostedWidget
 import com.shortcutalter.app.widget.host.HostedWidgetStore
 import com.shortcutalter.app.widget.host.WidgetHostController
 import kotlinx.coroutines.launch
+import com.shortcutalter.app.ui.theme.Icon
 
 /**
  * The iOS-Shortcuts-style "browse by app" picker, but for hosting other apps' home-screen

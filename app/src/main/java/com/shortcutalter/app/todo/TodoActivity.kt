@@ -1,7 +1,6 @@
 package com.shortcutalter.app.todo
 
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
@@ -53,7 +52,7 @@ import androidx.compose.material.icons.filled.TextFields
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
+import com.shortcutalter.app.ui.theme.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
@@ -107,6 +106,7 @@ import com.shortcutalter.core.model.Task
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.UUID
+import com.shortcutalter.app.ui.theme.ScaledActivity
 
 /**
  * The checklist behind the to-do widget, laid out like a checklist note: drag the handle to
@@ -115,7 +115,7 @@ import java.util.UUID
  * The list's font (also used by the widgets) is picked from the top bar. Opened with
  * [EXTRA_ADD] to start a new item straight away.
  */
-class TodoActivity : ComponentActivity() {
+class TodoActivity : ScaledActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()

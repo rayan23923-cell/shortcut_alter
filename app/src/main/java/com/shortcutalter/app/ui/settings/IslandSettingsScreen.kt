@@ -75,7 +75,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
+import com.shortcutalter.app.ui.theme.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -143,6 +143,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
+import com.shortcutalter.app.ui.theme.RealSize
 
 private enum class IslandSheet { CONTROLS, MENU_APPS, HIDDEN_APPS, SWAP_APPS }
 
@@ -205,7 +206,7 @@ fun IslandSettingsScreen(
     ) { padding ->
         Column(Modifier.padding(padding).padding(horizontal = 16.dp)) {
             // Stays put while the settings scroll under it, so every change is seen at once.
-            IslandPreview(config)
+            RealSize { IslandPreview(config) }
             Spacer(Modifier.height(12.dp))
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 SettingsGroup(footer = stringResource(if (topOk) R.string.island_footer_top else R.string.island_footer)) {
@@ -736,7 +737,8 @@ private fun readContact(context: Context, uri: Uri): IslandContact? = runCatchin
 private fun fitToCamera(view: View, config: IslandConfig): IslandConfig? {
     if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.P) return null
     val rect = view.rootWindowInsets?.displayCutout?.boundingRects?.minByOrNull { it.top } ?: return null
-    val density = view.resources.displayMetrics.density
+    // The phone's own density: this page may be drawn at another one (UiScale), the island never is.
+    val density = view.context.applicationContext.resources.displayMetrics.density
     fun dp(px: Int) = (px / density).roundToInt()
     return IslandLogic.fitToCutout(config, dp(rect.left), dp(rect.top), dp(rect.right), dp(rect.bottom), dp(view.rootView.width))
 }

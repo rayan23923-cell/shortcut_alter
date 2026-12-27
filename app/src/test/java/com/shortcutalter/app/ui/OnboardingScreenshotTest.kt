@@ -5,9 +5,9 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.os.Looper
 import android.view.View
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -26,6 +26,8 @@ import com.shortcutalter.app.ui.onboarding.itemsFor
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
 import com.shortcutalter.app.ui.theme.ShortcutAlterTheme
+import com.shortcutalter.app.ui.theme.UiSizes
+import androidx.compose.ui.unit.dp
 import org.junit.Assume
 import org.junit.Before
 import org.junit.Test
@@ -44,15 +46,17 @@ import java.io.File
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], application = Application::class, qualifiers = "ar-w411dp-h891dp-night-xhdpi")
 class OnboardingScreenshotTest {
+    class Screen : com.shortcutalter.app.ui.theme.ScaledActivity()
+
     private val context get() = ApplicationProvider.getApplicationContext<Application>()
 
     @Before fun onlyWhenAsked() = Assume.assumeTrue(System.getenv("WAMID_SHOTS") != null)
 
     private fun shot(name: String, heightDp: Int = 891, content: @Composable () -> Unit) {
         runCatching {
-            val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
+            val activity = Robolectric.buildActivity(Screen::class.java).setup().get()
             activity.setContent {
-                ShortcutAlterTheme {
+                ShortcutAlterTheme(backdrop = false) {
                     // A still stand-in for the drifting aurora (an endless animation never lets the looper idle).
                     androidx.compose.foundation.layout.Box(
                         Modifier.fillMaxSize().background(
@@ -87,6 +91,17 @@ class OnboardingScreenshotTest {
         shot("ob-2-interests.png") { Column { TopRow(1, {}, {}); InterestsPage(listOf("PRAYER", "MUSIC"), {}, {}) } }
         shot("ob-3-setup.png") { Column { TopRow(2, {}, {}); SetupPage(items, listOf("widget:HIJRI"), {}, {}) } }
         shot("ob-4-ready.png") { Column { TopRow(3, {}, {}); ReadyPage(items.filterNot { it.id == "widget:HIJRI" }) {} } }
+    }
+
+    @Test fun sizes() {
+        val registry = com.shortcutalter.core.engine.ActionRegistry(com.shortcutalter.core.actions.CoreActions.all)
+        listOf("normal" to UiSizes.Normal, "smallest" to UiSizes.Smallest, "large" to UiSizes.Large).forEach { (name, sizes) ->
+            com.shortcutalter.app.ui.theme.UiScale.set(context, sizes)
+            shot("size-settings-$name.png") { Column(Modifier.padding(16.dp)) { com.shortcutalter.app.ui.settings.SizeGroup() } }
+            shot("size-list-$name.png") {
+                com.shortcutalter.app.ui.picker.ActionPickerScreen(registry, registry.catalog.take(2).map { it.type }, {}, {})
+            }
+        }
     }
 
     @Test fun island() {

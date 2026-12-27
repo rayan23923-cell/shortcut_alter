@@ -6,7 +6,6 @@ import android.os.Build
 import android.os.Bundle
 import android.service.quicksettings.TileService
 import android.widget.Toast
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -16,7 +15,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.Icon
+import com.shortcutalter.app.ui.theme.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -34,6 +33,7 @@ import com.shortcutalter.app.ui.icons.ShortcutIcons
 import com.shortcutalter.app.ui.theme.ShortcutAlterTheme
 import com.shortcutalter.core.model.Shortcut
 import androidx.compose.ui.graphics.Color
+import com.shortcutalter.app.ui.theme.ScaledActivity
 
 /**
  * Links Quick Settings slot tiles ([QuickTiles]) to shortcuts, from either side:
@@ -42,7 +42,7 @@ import androidx.compose.ui.graphics.Color
  * - [EXTRA_SHORTCUT_ID] (the "Add to Quick Settings" button on a shortcut's page): choose
  *   which of the slots to put it in, then ask the system to add that tile (Android 13+).
  */
-class TileSlotActivity : ComponentActivity() {
+class TileSlotActivity : ScaledActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val container = (application as ShortcutAlterApp).container

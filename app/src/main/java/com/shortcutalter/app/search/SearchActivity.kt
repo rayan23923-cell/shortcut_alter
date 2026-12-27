@@ -3,7 +3,6 @@ package com.shortcutalter.app.search
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.Image
@@ -34,7 +33,7 @@ import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.Icon
+import com.shortcutalter.app.ui.theme.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -73,13 +72,15 @@ import com.shortcutalter.app.widget.RunShortcutActivity
 import com.shortcutalter.app.widget.VoiceRunActivity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import com.shortcutalter.app.ui.theme.ScaledActivity
+import com.shortcutalter.app.ui.theme.ScaledIcons
 
 /**
  * One box for everything, opened from the search-bar widget: installed apps, your Wamid
  * shortcuts, contextual commands ("يوتيوب الصيصان"), any Wamid voice command, and the web.
  * Empty query shows the apps you open most from here.
  */
-class SearchActivity : ComponentActivity() {
+class SearchActivity : ScaledActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -180,7 +181,7 @@ private fun SearchScreen(onDone: () -> Unit) {
                         Modifier.clickable { launchApp(app.pkg) }.padding(6.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        if (app.icon != null) Image(app.icon, null, Modifier.size(48.dp))
+                        if (app.icon != null) ScaledIcons { Image(app.icon, null, Modifier.size(48.dp)) }
                         Spacer(Modifier.height(4.dp))
                         Text(app.label, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
                     }

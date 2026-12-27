@@ -13,7 +13,6 @@ import android.provider.CalendarContract
 import android.provider.ContactsContract
 import android.provider.Settings
 import android.widget.Toast
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -63,7 +62,7 @@ import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.Icon
+import com.shortcutalter.app.ui.theme.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -98,6 +97,8 @@ import com.shortcutalter.core.qr.QrPayload
 import com.shortcutalter.core.qr.QrPayloadParser
 import java.text.DateFormat
 import java.util.Date
+import com.shortcutalter.app.ui.theme.ScaledActivity
+import com.shortcutalter.app.ui.theme.ScaledIcons
 
 /**
  * QR and barcode scanner that works like a phone camera's: it recognises what the code holds
@@ -105,7 +106,7 @@ import java.util.Date
  * matching action. Live scanning uses the open-source ZXing scanner (no Play services needed,
  * works on every device); codes in a photo are read on-device with ML Kit.
  */
-class QrScannerActivity : ComponentActivity() {
+class QrScannerActivity : ScaledActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -281,7 +282,7 @@ private fun ResultCard(payload: QrPayload) {
 }
 
 @Composable
-private fun TypeBadge(payload: QrPayload, small: Boolean) {
+private fun TypeBadge(payload: QrPayload, small: Boolean) = ScaledIcons {
     val (icon, tint) = typeIcon(payload)
     Box(
         Modifier.size(if (small) 36.dp else 46.dp).clip(RoundedCornerShape(if (small) 10.dp else 13.dp)).background(tint.copy(alpha = 0.2f)),

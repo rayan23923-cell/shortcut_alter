@@ -1,7 +1,6 @@
 package com.shortcutalter.app.todo
 
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -29,7 +28,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckBox
 import androidx.compose.material.icons.filled.CheckBoxOutlineBlank
 import androidx.compose.material3.FilledIconButton
-import androidx.compose.material3.Icon
+import com.shortcutalter.app.ui.theme.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -61,13 +60,14 @@ import com.shortcutalter.app.ui.theme.ShortcutAlterTheme
 import com.shortcutalter.core.model.Task
 import kotlinx.coroutines.launch
 import java.util.UUID
+import com.shortcutalter.app.ui.theme.ScaledActivity
 
 /**
  * The to-do widget's "+": a small checklist sheet over the home screen with the keyboard
  * up. Enter adds the item and leaves the field ready for the next one; the tick (or a tap
  * outside) closes it. Items added here can be ticked off right away.
  */
-class TodoQuickAddActivity : ComponentActivity() {
+class TodoQuickAddActivity : ScaledActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val container = (application as ShortcutAlterApp).container

@@ -6,7 +6,6 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.core.graphics.drawable.toBitmap
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
@@ -39,7 +38,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
+import com.shortcutalter.app.ui.theme.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -101,6 +100,8 @@ import com.shortcutalter.core.model.Shortcut
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
+import com.shortcutalter.app.ui.theme.ScaledActivity
+import com.shortcutalter.app.ui.theme.ScaledIcons
 
 /**
  * Customization for every glass widget kind: launched by the launcher when a widget is
@@ -109,7 +110,7 @@ import java.time.ZoneOffset
  * every change, then the shared style controls (tint, opacity, text, accent) and the
  * kind-specific ones (countdown title/date, dock slots).
  */
-class GlassWidgetConfigActivity : ComponentActivity() {
+class GlassWidgetConfigActivity : ScaledActivity() {
     private var widgetId = INVALID_APPWIDGET_ID
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -584,7 +585,7 @@ private fun AppsSection(config: GlassWidgetConfig, onChange: (GlassWidgetConfig)
             SlotRow(
                 index, label,
                 leading = {
-                    if (icon != null) androidx.compose.foundation.Image(icon, null, Modifier.size(36.dp))
+                    if (icon != null) ScaledIcons { androidx.compose.foundation.Image(icon, null, Modifier.size(36.dp)) }
                     else Text("+", style = MaterialTheme.typography.titleLarge, modifier = Modifier.width(36.dp))
                 },
                 onClick = { pickingSlot = index },

@@ -8,7 +8,6 @@ import android.nfc.Tag
 import android.os.Bundle
 import android.provider.Settings
 import android.widget.Toast
-import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.compose.setContent
@@ -37,13 +36,14 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlin.coroutines.resume
 import com.shortcutalter.app.platform.permissions.PermissionDisclosure
+import com.shortcutalter.app.ui.theme.ScaledActivity
 
 /**
  * Owns the (at most one of each) ActivityResultLaunchers a process may have and turns
  * them into the suspending callbacks [com.shortcutalter.app.di.AppContainer] needs —
  * the engine and its actions never import an Activity type.
  */
-class MainActivity : ComponentActivity() {
+class MainActivity : ScaledActivity() {
     /** A top-level tab to jump to (voice commands like "open the widgets"); see [EXTRA_OPEN_TAB]. */
     private val openTab = androidx.compose.runtime.mutableStateOf<String?>(null)
 

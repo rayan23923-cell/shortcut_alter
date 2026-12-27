@@ -7,7 +7,6 @@ import android.os.Bundle
 import android.provider.OpenableColumns
 import android.widget.MediaController
 import android.widget.VideoView
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -42,7 +41,7 @@ import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.VideoLibrary
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledIconButton
-import androidx.compose.material3.Icon
+import com.shortcutalter.app.ui.theme.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -78,13 +77,14 @@ import com.shortcutalter.app.ui.more.HairlineDivider
 import com.shortcutalter.app.ui.theme.GlassCard
 import com.shortcutalter.app.ui.theme.ShortcutAlterTheme
 import com.shortcutalter.app.ui.theme.SmoothCornerShape
+import com.shortcutalter.app.ui.theme.ScaledActivity
 
 /**
  * A light audio and video player. Audio plays through [PlayerService] (keeps going in the
  * background, lock-screen controls, the media widget); video plays in place with the
  * platform VideoView. Files come from the system picker, so no storage permission.
  */
-class PlayerActivity : ComponentActivity() {
+class PlayerActivity : ScaledActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()

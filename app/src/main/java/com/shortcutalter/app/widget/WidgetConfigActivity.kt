@@ -4,7 +4,6 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetManager.INVALID_APPWIDGET_ID
 import android.content.Intent
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -28,6 +27,7 @@ import com.shortcutalter.app.ShortcutAlterApp
 import com.shortcutalter.app.ui.ShortcutGlyphBadge
 import com.shortcutalter.app.ui.theme.ShortcutAlterTheme
 import com.shortcutalter.core.model.Shortcut
+import com.shortcutalter.app.ui.theme.ScaledActivity
 
 /**
  * Launched by the system (not by this app) when the user drags this app's widget onto
@@ -37,7 +37,7 @@ import com.shortcutalter.core.model.Shortcut
  * RESULT_OK so the system finishes placing it (RESULT_CANCELED — the default we set
  * up front — aborts placement if the user backs out).
  */
-class WidgetConfigActivity : ComponentActivity() {
+class WidgetConfigActivity : ScaledActivity() {
     private var widgetId = INVALID_APPWIDGET_ID
 
     override fun onCreate(savedInstanceState: Bundle?) {

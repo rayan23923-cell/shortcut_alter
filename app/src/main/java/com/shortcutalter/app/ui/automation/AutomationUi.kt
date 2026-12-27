@@ -30,7 +30,7 @@ import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
+import com.shortcutalter.app.ui.theme.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
@@ -63,10 +63,11 @@ import com.shortcutalter.app.automation.AutomationNeed
 import com.shortcutalter.app.automation.AutomationPermissions
 import com.shortcutalter.app.ui.theme.LocalGlass
 import com.shortcutalter.app.ui.theme.SmoothCornerShape
+import com.shortcutalter.app.ui.theme.ScaledIcons
 
 /** A small rounded-square icon chip with a quiet tint — the settings-list idiom. */
 @Composable
-fun IconTile(icon: ImageVector, tint: Color, size: Dp = 32.dp) {
+fun IconTile(icon: ImageVector, tint: Color, size: Dp = 32.dp) = ScaledIcons {
     Box(
         Modifier.size(size).clip(SmoothCornerShape(size * 0.3f)).background(tint.copy(alpha = 0.2f)),
         contentAlignment = Alignment.Center,

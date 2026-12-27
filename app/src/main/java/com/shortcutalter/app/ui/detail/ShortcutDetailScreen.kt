@@ -33,6 +33,7 @@ import com.shortcutalter.app.ui.ShortcutGlyphBadge
 import com.shortcutalter.app.widget.TileSlotActivity
 import com.shortcutalter.core.engine.RunResult
 import com.shortcutalter.core.engine.Value
+import com.shortcutalter.app.ui.theme.Icon
 
 /**
  * UI Redesign Phase و (docs/UI_REDESIGN_PLAN.md) — the "view/run" screen a shortcut card

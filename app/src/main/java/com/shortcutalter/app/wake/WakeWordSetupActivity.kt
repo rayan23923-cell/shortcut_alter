@@ -11,7 +11,6 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.animateFloatAsState
@@ -40,7 +39,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Hearing
 import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material3.Icon
+import com.shortcutalter.app.ui.theme.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -78,13 +77,14 @@ import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.shortcutalter.app.ui.theme.ScaledActivity
 
 /**
  * Teaches Wamid the assistant's name the way Siri learns "Hey Siri": the user says it three
  * times, then can try it live, set how easily it wakes, and turn always-listening on.
  * Recordings stay on the phone (only their MFCC features are kept).
  */
-class WakeWordSetupActivity : ComponentActivity() {
+class WakeWordSetupActivity : ScaledActivity() {
     private val store by lazy { WakeWordStore(this) }
     private var level by mutableFloatStateOf(0f)
     private var micGranted by mutableStateOf(false)

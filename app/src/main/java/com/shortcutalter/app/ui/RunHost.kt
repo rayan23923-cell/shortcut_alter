@@ -16,6 +16,7 @@ import com.shortcutalter.app.R
 import com.shortcutalter.core.engine.UserInteraction
 import com.shortcutalter.core.engine.Value
 import kotlinx.coroutines.channels.Channel
+import com.shortcutalter.app.ui.theme.Icon
 
 /** What [ComposeUserInteraction] is currently waiting on; null means no dialog is shown. */
 sealed interface PendingPrompt {

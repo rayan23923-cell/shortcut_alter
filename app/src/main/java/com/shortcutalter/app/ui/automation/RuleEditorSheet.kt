@@ -31,7 +31,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
+import com.shortcutalter.app.ui.theme.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
@@ -71,6 +71,7 @@ import com.shortcutalter.core.automation.AutomationRule
 import com.shortcutalter.core.automation.RingerMode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import com.shortcutalter.app.ui.theme.ScaledIcons
 
 /** The rule as a sentence: two tiles joined by a thin chevron, each half on its own line. */
 @Composable
@@ -105,7 +106,7 @@ fun RuleSentence(trigger: AutoTrigger?, action: AutoAction?, modifier: Modifier 
 }
 
 @Composable
-private fun EmptyTile(size: androidx.compose.ui.unit.Dp) {
+private fun EmptyTile(size: androidx.compose.ui.unit.Dp) = ScaledIcons {
     Box(
         Modifier.size(size).clip(SmoothCornerShape(size * 0.3f))
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, SmoothCornerShape(size * 0.3f)),

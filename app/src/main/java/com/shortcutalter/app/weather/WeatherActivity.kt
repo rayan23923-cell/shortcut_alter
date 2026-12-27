@@ -3,7 +3,6 @@ package com.shortcutalter.app.weather
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.Canvas
@@ -30,7 +29,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.Icon
+import com.shortcutalter.app.ui.theme.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -68,10 +67,12 @@ import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.Locale
 import kotlin.math.roundToInt
+import com.shortcutalter.app.ui.theme.ScaledActivity
+import com.shortcutalter.app.ui.theme.ScaledIcons
 
 /** The full forecast, opened from a weather widget: now, the next hours, the week and
  * the details, over a sky that follows the weather. Always light text on the sky. */
-class WeatherActivity : ComponentActivity() {
+class WeatherActivity : ScaledActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -169,7 +170,7 @@ private fun Panel(title: String, content: @Composable () -> Unit) {
 @Composable
 private fun WeatherIcon(c: WeatherCondition, day: Boolean, size: Int) {
     val bmp = remember(c, day) { WeatherArt.icon(c, day, 144).asImageBitmap() }
-    Image(bmp, null, Modifier.size(size.dp))
+    ScaledIcons { Image(bmp, null, Modifier.size(size.dp)) }
 }
 
 @Composable
