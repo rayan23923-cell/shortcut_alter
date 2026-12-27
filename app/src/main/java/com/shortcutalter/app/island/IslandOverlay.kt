@@ -12,6 +12,8 @@ import android.view.Gravity
 import android.view.View
 import android.view.WindowInsets
 import android.view.WindowManager
+import android.widget.RemoteViews
+import com.shortcutalter.core.model.Shortcut
 
 /**
  * Puts an [IslandView] over every app, in one of two window layers:
@@ -36,6 +38,12 @@ class IslandOverlay(private val context: Context, private var config: IslandConf
         fun control(control: IslandControl): Boolean
         fun app(packageName: String)
         fun contact(contact: IslandContact)
+        fun talk()
+        fun type()
+        fun stopTalking()
+        fun shortcuts(): List<Shortcut>
+        fun run(shortcut: Shortcut)
+        fun widget(widget: IslandWidget, show: (RemoteViews) -> Unit)
     }
 
     private val windowManager = context.getSystemService(WindowManager::class.java)
@@ -68,6 +76,12 @@ class IslandOverlay(private val context: Context, private var config: IslandConf
         override fun control(control: IslandControl) = actions.control(control)
         override fun app(packageName: String) = actions.app(packageName)
         override fun contact(contact: IslandContact) = actions.contact(contact)
+        override fun talk() = actions.talk()
+        override fun type() = actions.type()
+        override fun stopTalking() = actions.stopTalking()
+        override fun shortcuts() = actions.shortcuts()
+        override fun run(shortcut: Shortcut) = actions.run(shortcut)
+        override fun widget(widget: IslandWidget, show: (RemoteViews) -> Unit) = actions.widget(widget, show)
         override fun typing(on: Boolean) {
             params.flags = if (on) params.flags and WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE.inv() else params.flags or WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
             update()
@@ -121,7 +135,7 @@ class IslandOverlay(private val context: Context, private var config: IslandConf
         }
     }
 
-    val empty: Boolean get() = items.isEmpty() && !config.showAlways
+    val empty: Boolean get() = items.isEmpty() && !config.showAlways && !config.orb
     val open: Boolean get() = view.mode != IslandView.Mode.COMPACT
 
     /** The user is typing a reply, or touched the island within [ms]. */
@@ -174,6 +188,15 @@ class IslandOverlay(private val context: Context, private var config: IslandConf
 
     fun expand() = view.expand()
     fun collapse() = view.collapse()
+    fun refreshWidgets() = view.refreshWidgets()
+
+    /** The assistant's card may take over: nothing (full screen, landscape, the lock) hides the island. */
+    fun canTalk(): Boolean = attached && !locked && visible(hasContent = true)
+
+    fun setVoice(voice: IslandVoice?) {
+        view.setVoice(voice)
+        layout()
+    }
     fun glow(hold: Boolean) = view.glow(hold)
     fun stopGlow() = view.stopGlow()
 
@@ -197,8 +220,11 @@ class IslandOverlay(private val context: Context, private var config: IslandConf
         layout()
     }
 
-    fun shown() = IslandLogic.visible(
-        config, items.isNotEmpty(),
+    /** Once the assistant talks here its own screen is empty, so its card always stays visible. */
+    fun shown() = view.mode == IslandView.Mode.VOICE || visible(items.isNotEmpty())
+
+    private fun visible(hasContent: Boolean) = IslandLogic.visible(
+        config, hasContent,
         landscape = context.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE,
         fullScreen = fullScreen,
         locked = locked,
@@ -215,6 +241,8 @@ class IslandOverlay(private val context: Context, private var config: IslandConf
         params.y = (config.topMargin * density).toInt() - pad
         val button = IslandLogic.openButtonTop(config, (statusBarHeight() / density).toInt(), topLayer)
         view.openButtonOffset = button?.let { ((it - config.topMargin) * density).toInt() }
+        val orb = IslandLogic.orbTop(config, (statusBarHeight() / density).toInt(), topLayer)
+        view.orbOffset = orb?.let { ((it - config.topMargin) * density).toInt() }
         if (!shown) {
             params.width = 1
             params.height = 1
@@ -226,9 +254,10 @@ class IslandOverlay(private val context: Context, private var config: IslandConf
                 params.width = screen
                 params.height = contentHeight
             } else {
-                params.x = (IslandLogic.compactLeftDp(config, (screen / density).toInt()) * density).toInt() - pad
-                params.width = (IslandLogic.compactWidthDp(config) * density).toInt() + 2 * pad
-                val bottom = button?.let { ((it + IslandLogic.BUTTON_HEIGHT_DP) * density).toInt() + 1 - params.y } ?: 0
+                params.x = (IslandLogic.compactLeftDp(config, (screen / density).toInt()) * density).toInt() - pad - view.roomLeft
+                params.width = (IslandLogic.compactWidthDp(config) * density).toInt() + 2 * pad + view.roomLeft + view.roomRight
+                fun under(top: Int?, size: Int) = top?.let { ((it + size) * density).toInt() + 1 - params.y } ?: 0
+                val bottom = maxOf(under(button, IslandLogic.BUTTON_HEIGHT_DP), if (config.orb && !locked) under(orb, IslandLogic.ORB_DP) else 0)
                 params.height = maxOf(contentHeight, bottom)
             }
         }

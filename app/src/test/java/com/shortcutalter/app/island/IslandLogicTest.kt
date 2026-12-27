@@ -9,7 +9,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class IslandLogicTest {
-    private val on = IslandConfig(enabled = true)
+    private val on = IslandConfig(enabled = true, orb = false)
 
     @Test fun `settings survive saving, and a broken file means defaults`() {
         val c = on.copy(position = IslandPosition.RIGHT, menuContacts = listOf(IslandContact("علي", "0770")), hiddenApps = setOf("a.b"))
@@ -29,6 +29,8 @@ class IslandLogicTest {
         assertTrue(IslandLogic.visible(on, hasContent = true, landscape = false, fullScreen = false))
         assertFalse(IslandLogic.visible(on, hasContent = false, landscape = false, fullScreen = false))
         assertTrue(IslandLogic.visible(on.copy(showAlways = true), hasContent = false, landscape = false, fullScreen = false))
+        assertTrue(IslandLogic.visible(on.copy(orb = true), hasContent = false, landscape = false, fullScreen = false))
+        assertFalse(IslandLogic.visible(on.copy(orb = true, showOnLockScreen = true), hasContent = false, landscape = false, fullScreen = false, locked = true))
         assertFalse(IslandLogic.visible(on, hasContent = true, landscape = true, fullScreen = false))
         assertTrue(IslandLogic.visible(on.copy(hideInLandscape = false), hasContent = true, landscape = true, fullScreen = false))
         assertFalse(IslandLogic.visible(on, hasContent = true, landscape = false, fullScreen = true))

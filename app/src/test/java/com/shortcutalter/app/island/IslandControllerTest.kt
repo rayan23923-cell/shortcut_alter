@@ -129,4 +129,18 @@ class IslandControllerTest {
         idle(1)
         assertEquals(false, says(island))
     }
+
+    @Test fun `the assistant moves into the island only when the island can show it`() {
+        val voice = IslandVoice("ريان", "...", heard = false, listening = true)
+        assertEquals(true, IslandController.showVoice(voice) {})
+        IslandController.endVoice()
+        IslandStore.get(context).update { it.copy(voiceInIsland = false) }
+        idle()
+        assertEquals(false, IslandController.showVoice(voice) {})
+        IslandStore.get(context).update { it.copy(voiceInIsland = true) }
+        topLayer()
+        keyguard.setKeyguardLocked(true)
+        send(Intent.ACTION_SCREEN_ON)
+        assertEquals(false, IslandController.showVoice(voice) {})
+    }
 }

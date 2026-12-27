@@ -65,7 +65,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
 import androidx.core.content.ContextCompat
+import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import com.shortcutalter.app.island.IslandController
+import com.shortcutalter.app.island.IslandVoice
+import kotlinx.coroutines.flow.takeWhile
 import com.shortcutalter.app.R
 import com.shortcutalter.app.speech.SpeechErrorKind
 import com.shortcutalter.app.speech.SpeechSession
@@ -152,6 +157,8 @@ class VoiceRunActivity : ScaledActivity() {
     // flight, so a trailing onError (e.g. from the mic closing) could otherwise land after
     // onFinalText's success message and overwrite it with an error the user never hit.
     @Volatile private var resultHandled = false
+    /** The island shows the conversation ([IslandVoice]); this screen stays empty and only listens. */
+    private var inIsland by mutableStateOf(false)
     private val feedback by lazy { VoiceFeedback(this) }
 
     private val requestMic = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -210,9 +217,13 @@ class VoiceRunActivity : ScaledActivity() {
         haptics = borderStore.haptics
         val themeMode = (application as ShortcutAlterApp).container.themeStore.mode.value
         val wamidTheme = WamidThemes.byKey(ThemeApplier.activeKey(this))
+        showInIsland(assistantName)
         setContent {
             ShortcutAlterTheme(mode = themeMode, backdrop = false) {
-                ListeningOverlay(
+                if (inIsland) {
+                    // A tap anywhere outside the island closes the assistant.
+                    Box(Modifier.fillMaxSize().clickable(interactionSource = null, indication = null) { finish() })
+                } else ListeningOverlay(
                     level = level,
                     heardText = heardText,
                     unstableText = unstableText,
@@ -226,15 +237,8 @@ class VoiceRunActivity : ScaledActivity() {
                         ReplyMode.FOLLOW_UP -> stringResource(R.string.convo_hint_follow)
                         null -> null
                     },
-                    replyButtons = when (replyMode) {
-                        ReplyMode.CONFIRM -> listOf(stringResource(R.string.convo_do_it) to "اي", stringResource(R.string.common_cancel) to "لا")
-                        ReplyMode.FOLLOW_UP -> listOfNotNull(
-                            (stringResource(R.string.convo_undo) to "الغي").takeIf { canUndo },
-                            stringResource(R.string.convo_done) to null,
-                        )
-                        null -> emptyList()
-                    },
-                    onReply = { answer -> replyAnswer?.complete(answer); session?.stop() },
+                    replyButtons = replyButtons().map { (label, answer) -> stringResource(label) to answer },
+                    onReply = ::reply,
                     isListening = isListening,
                     style = borderStore.style,
                     maxThicknessCm = borderStore.maxThicknessCm,
@@ -252,6 +256,57 @@ class VoiceRunActivity : ScaledActivity() {
         } else {
             requestMic.launch(Manifest.permission.RECORD_AUDIO)
         }
+    }
+
+    /** Hands the picture to Wamid Island for as long as this screen is in front, when the
+     * island can show it. Decided before the first frame, so the full screen never flashes. */
+    private fun showInIsland(assistantName: String) {
+        if (getSystemService(android.app.KeyguardManager::class.java)?.isKeyguardLocked == true) return
+        fun send(): Boolean = IslandController.showVoice(islandVoice(assistantName)) { finish() }
+        inIsland = send()
+        lifecycleScope.launch {
+            repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
+                try {
+                    // Refused once (island off or hidden) means our own screen until the end.
+                    snapshotFlow { islandVoice(assistantName) }.takeWhile { inIsland }.collect { inIsland = send() }
+                } finally {
+                    IslandController.endVoice()
+                }
+            }
+        }
+    }
+
+    private fun islandVoice(assistantName: String): IslandVoice {
+        val heard = listOf(heardText, unstableText).filter { it.isNotBlank() }.joinToString(" ")
+        val meaning = understood?.takeIf { choices.isEmpty() }
+        return IslandVoice(
+            name = assistantName,
+            text = heard.ifBlank { if (isListening) getString(R.string.voice_listening_named, assistantName) else getString(R.string.voice_preparing) },
+            heard = heard.isNotBlank(),
+            listening = isListening,
+            meaning = meaning?.let { m -> listOf(m.title, m.detail).filter { it.isNotBlank() }.joinToString(" · ") }.orEmpty(),
+            sure = understoodFinal,
+            hint = when {
+                choices.isNotEmpty() -> getString(R.string.voice_did_you_mean)
+                replyMode == ReplyMode.CONFIRM -> getString(R.string.convo_hint_confirm)
+                replyMode == ReplyMode.FOLLOW_UP -> getString(R.string.convo_hint_follow)
+                else -> ""
+            },
+            choices = choices.map { c -> IslandVoice.Button(listOf(c.title, c.detail).filter { it.isNotBlank() }.joinToString(" · ")) { choicePicked?.complete(c) } },
+            replies = replyButtons().map { (label, answer) -> IslandVoice.Button(getString(label)) { reply(answer) } },
+        )
+    }
+
+    /** The buttons for the current question: label and the answer it stands for. */
+    private fun replyButtons(): List<Pair<Int, String?>> = when (replyMode) {
+        ReplyMode.CONFIRM -> listOf(R.string.convo_do_it to "اي", R.string.common_cancel to "لا")
+        ReplyMode.FOLLOW_UP -> listOfNotNull((R.string.convo_undo to "الغي").takeIf { canUndo }, R.string.convo_done to null)
+        null -> emptyList()
+    }
+
+    private fun reply(answer: String?) {
+        replyAnswer?.complete(answer)
+        session?.stop()
     }
 
     /** Starts a listening session on the system (Google) speech recognizer. */
@@ -307,6 +362,7 @@ class VoiceRunActivity : ScaledActivity() {
 
             override fun onLevelChanged(level: Float) {
                 this@VoiceRunActivity.level = level
+                IslandVoice.level = level
             }
 
             override fun onError(kind: SpeechErrorKind, detail: String?) {
@@ -372,7 +428,7 @@ class VoiceRunActivity : ScaledActivity() {
     private suspend fun tryMyCommands(): Boolean {
         isListening = true
         signature(HapticFeedbackConstants.CONFIRM)
-        val pcm = com.shortcutalter.app.wake.PersonalCommands.record(onLevel = { level = it })
+        val pcm = com.shortcutalter.app.wake.PersonalCommands.record(onLevel = { level = it; IslandVoice.level = it })
         isListening = false
         if (pcm == null) {
             com.shortcutalter.app.wake.WakeLog.add("my commands: nothing heard")
@@ -595,6 +651,7 @@ class VoiceRunActivity : ScaledActivity() {
 
                 override fun onLevelChanged(level: Float) {
                     this@VoiceRunActivity.level = level
+                    IslandVoice.level = level
                 }
 
                 override fun onError(kind: SpeechErrorKind, detail: String?) {
@@ -690,6 +747,7 @@ class VoiceRunActivity : ScaledActivity() {
     }
 
     override fun onDestroy() {
+        if (!duplicate) IslandController.endVoice()
         if (fromWake && !duplicate) com.shortcutalter.app.wake.WakeWordService.learnFromWake(this, userSpoke)
         openCount = (openCount - 1).coerceAtLeast(0)
         if (openCount == 0) com.shortcutalter.app.wake.WakeWordService.resume()

@@ -1,5 +1,15 @@
 package com.shortcutalter.app.island
 
+import kotlinx.coroutines.withContext
+import com.shortcutalter.core.model.Shortcut
+import com.shortcutalter.app.widget.glass.GlassWidgetStore
+import com.shortcutalter.app.widget.glass.GlassWidgetRenderer
+import com.shortcutalter.app.widget.glass.GlassWidgetKind
+import com.shortcutalter.app.widget.VoiceRunActivity
+import com.shortcutalter.app.widget.TypeRunActivity
+import com.shortcutalter.app.widget.RunShortcutActivity
+import com.shortcutalter.app.ShortcutAlterApp
+import android.widget.RemoteViews
 import android.app.ActivityOptions
 import android.app.Notification
 import android.app.PendingIntent
@@ -145,6 +155,7 @@ object IslandController {
             if (!made.attached && top != null) made = IslandOverlay(s, new, actions).also { it.attach() }
             if (!made.attached) return // tried again on the next change or visit to the settings
             overlay = made
+            voice?.let(made::setVoice)
             checkLock()
             loadCurrent()
         } else {
@@ -153,12 +164,41 @@ object IslandController {
         }
     }
 
+    // ---- The assistant in the island -------------------------------------------------------
+
+    private var voice: IslandVoice? = null
+    private var stopVoice: (() -> Unit)? = null
+
+    /**
+     * Shows the assistant's state in the island. False when the island can't (off, hidden,
+     * locked): the assistant then shows its own screen. [onStop] closes the assistant.
+     */
+    fun showVoice(new: IslandVoice, onStop: () -> Unit): Boolean {
+        val o = overlay ?: return false
+        if (voice == null && !(config.voiceInIsland && o.canTalk())) return false
+        voice = new
+        stopVoice = onStop
+        o.setVoice(new)
+        return true
+    }
+
+    fun endVoice() {
+        if (voice == null) return
+        voice = null
+        stopVoice = null
+        overlay?.setVoice(null)
+    }
+
+    /** A widget on the island's page was changed in its customizer. */
+    fun refreshWidgets() { overlay?.refreshWidgets() }
+
     /** The overlay permission was just granted: the config didn't change, so look again. */
     fun recheck() = main.post { onConfig(config) }
 
     private fun hide() {
         overlay?.detach()
         overlay = null
+        endVoice()
         notes.clear()
         timers.clear()
         calls.clear()
@@ -365,6 +405,7 @@ object IslandController {
         main.removeCallbacks(dropPaused)
         if (media?.info?.playing == false) main.postDelayed(dropPaused, PAUSED_MS)
         publish()
+        overlay?.refreshWidgets()
     }
 
     /** Paused music leaves after a while instead of sitting there all day. */
@@ -502,7 +543,36 @@ object IslandController {
         override fun contact(contact: IslandContact) {
             service?.let { IslandControl.open(it, Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", contact.number, null))) }
         }
+
+        override fun talk() { service?.let { IslandControl.open(it, Intent(it, VoiceRunActivity::class.java)) } }
+        override fun type() { service?.let { IslandControl.open(it, Intent(it, TypeRunActivity::class.java)) } }
+        override fun stopTalking() { stopVoice?.invoke() }
+
+        override fun shortcuts(): List<Shortcut> {
+            val repository = (service?.applicationContext as? ShortcutAlterApp)?.container?.repository ?: return emptyList()
+            return config.menuShortcuts.mapNotNull(repository::get)
+        }
+
+        override fun run(shortcut: Shortcut) {
+            service?.let { IslandControl.open(it, Intent(it, RunShortcutActivity::class.java).putExtra(RunShortcutActivity.EXTRA_SHORTCUT_ID, shortcut.id)) }
+        }
+
+        override fun widget(widget: IslandWidget, show: (RemoteViews) -> Unit) {
+            val s = service ?: return
+            scope?.launch { renderWidget(s, widget)?.let(show) }
+        }
     }
+
+    /** One of Wamid's widgets, drawn as the home screen gets it. */
+    suspend fun renderWidget(context: Context, widget: IslandWidget): RemoteViews? = withContext(widgetDrawing) {
+        val kind = GlassWidgetKind.entries.firstOrNull { it.name == widget.kind } ?: return@withContext null
+        runCatching { GlassWidgetRenderer.render(context.applicationContext, kind, widget.id, GlassWidgetStore(context).get(widget.id), embedded = true) }
+            .onFailure { android.util.Log.w("WamidIsland", "widget $kind failed", it) }.getOrNull()
+    }
+
+    // One at a time: the renderer's bitmap and font caches aren't built for parallel use.
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    private val widgetDrawing = Dispatchers.Default.limitedParallelism(1)
 
     private fun send(intent: PendingIntent?) {
         if (intent == null) return
