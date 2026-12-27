@@ -47,7 +47,10 @@ import androidx.compose.material.icons.filled.CameraFront
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Contacts
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.FlashOn
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.VerticalAlignTop
 import androidx.compose.material.icons.filled.FormatColorText
 import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.GraphicEq
@@ -67,6 +70,7 @@ import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material.icons.filled.ToggleOn
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.Wallpaper
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -118,6 +122,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shortcutalter.app.R
+import com.shortcutalter.app.ReleaseFeatures
 import com.shortcutalter.app.island.IslandConfig
 import com.shortcutalter.app.island.IslandContact
 import com.shortcutalter.app.island.IslandControl
@@ -126,6 +131,7 @@ import com.shortcutalter.app.island.IslandItem
 import com.shortcutalter.app.island.IslandLogic
 import com.shortcutalter.app.island.IslandPosition
 import com.shortcutalter.app.island.IslandStore
+import com.shortcutalter.app.island.IslandTopLayerService
 import com.shortcutalter.app.island.IslandView
 import com.shortcutalter.app.player.NowPlaying
 import com.shortcutalter.app.trigger.NotificationTriggerService
@@ -155,11 +161,13 @@ fun IslandSettingsScreen(
     val config by store.config.collectAsStateWithLifecycle()
     val set: ((IslandConfig) -> IslandConfig) -> Unit = store::update
     val scope = rememberCoroutineScope()
+    var explainTop by rememberSaveable { mutableStateOf(false) }
     var sheet by rememberSaveable { mutableStateOf<IslandSheet?>(null) }
 
     // The three accesses are granted on system screens: look again every time we come back.
     var overlayOk by remember { mutableStateOf(Settings.canDrawOverlays(context)) }
     var notificationsOk by remember { mutableStateOf(NotificationTriggerService.isEnabled(context)) }
+    var topOk by remember { mutableStateOf(IslandTopLayerService.isOn(context)) }
     var batteryOk by remember { mutableStateOf(unrestricted(context)) }
     val owner = LocalLifecycleOwner.current
     DisposableEffect(owner) {
@@ -168,6 +176,7 @@ fun IslandSettingsScreen(
                 overlayOk = Settings.canDrawOverlays(context)
                 notificationsOk = NotificationTriggerService.isEnabled(context)
                 batteryOk = unrestricted(context)
+                topOk = IslandTopLayerService.isOn(context)
                 IslandController.ensureConnected(context)
                 IslandController.recheck()
             }
@@ -197,7 +206,7 @@ fun IslandSettingsScreen(
             IslandPreview(config)
             Spacer(Modifier.height(12.dp))
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                SettingsGroup(footer = stringResource(R.string.island_footer)) {
+                SettingsGroup(footer = stringResource(if (topOk) R.string.island_footer_top else R.string.island_footer)) {
                     SwitchRow(Icons.Default.Notifications, TileMauve, R.string.island_enable, R.string.island_enable_desc, config.enabled) { on ->
                         set { it.copy(enabled = on) }
                         if (on && !overlayOk) askOverlay() else if (on && !notificationsOk) openNotificationAccess()
@@ -208,6 +217,14 @@ fun IslandSettingsScreen(
                         RowDivider()
                         AccessRow(Icons.Default.NotificationsOff, R.string.island_access_notifications, notificationsOk, openNotificationAccess)
                         RowDivider()
+                        if (ReleaseFeatures.ISLAND_TOP) {
+                            SettingsRow(
+                                Icons.Default.VerticalAlignTop, if (topOk) TileSage else TileBlue, stringResource(R.string.island_top),
+                                stringResource(if (topOk) R.string.settings_permission_granted else R.string.island_top_desc),
+                                onClick = { if (topOk) IslandControl.open(context, Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) else explainTop = true },
+                            )
+                            RowDivider()
+                        }
                         AccessRow(Icons.Default.BatteryChargingFull, R.string.island_access_battery, batteryOk) {
                             IslandControl.open(context, Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS), appInfo(context))
                         }
@@ -233,6 +250,13 @@ fun IslandSettingsScreen(
                 SettingsGroup(stringResource(R.string.island_group_visibility)) {
                     SwitchRow(Icons.Default.Visibility, TileBlue, R.string.island_always, R.string.island_always_desc, config.showAlways) { on -> set { it.copy(showAlways = on) } }
                     RowDivider()
+                    if (!topOk) {
+                        SwitchRow(Icons.Default.ExpandMore, TileClay, R.string.island_open_button, R.string.island_open_button_desc, config.openButton) { on -> set { it.copy(openButton = on) } }
+                        RowDivider()
+                    } else {
+                        SwitchRow(Icons.Default.Lock, TileClay, R.string.island_lock, R.string.island_lock_desc, config.showOnLockScreen) { on -> set { it.copy(showOnLockScreen = on) } }
+                        RowDivider()
+                    }
                     SwitchRow(Icons.Default.OpenInFull, TileTeal, R.string.island_auto_expand, R.string.island_auto_expand_desc, config.autoExpand) { on -> set { it.copy(autoExpand = on) } }
                     RowDivider()
                     SwitchRow(Icons.Default.GraphicEq, TileRose, R.string.island_music_anim, null, config.musicAnimation) { on -> set { it.copy(musicAnimation = on) } }
@@ -270,6 +294,21 @@ fun IslandSettingsScreen(
                 Spacer(Modifier.height(24.dp))
             }
         }
+    }
+
+    if (explainTop) {
+        AlertDialog(
+            onDismissRequest = { explainTop = false },
+            title = { Text(stringResource(R.string.island_top)) },
+            text = { Text(stringResource(R.string.island_top_explain)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    explainTop = false
+                    IslandControl.open(context, Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                }) { Text(stringResource(R.string.disclosure_continue)) }
+            },
+            dismissButton = { TextButton(onClick = { explainTop = false }) { Text(stringResource(R.string.disclosure_not_now)) } },
+        )
     }
 
     when (sheet) {
@@ -460,6 +499,9 @@ private class PreviewFrame(context: Context, private val widthPx: Int, private v
     private fun close(): Unit = island.collapse()
 
     private fun margin() {
+        // A 24 dp status bar, or as much as the capsule covers: the button always shows here.
+        val top = IslandLogic.openButtonTop(config, maxOf(24, config.topMargin + config.height), IslandTopLayerService.isOn(context))
+        island.openButtonOffset = top?.let { ((it - config.topMargin) * resources.displayMetrics.density).toInt() }
         island.translationY = config.topMargin * resources.displayMetrics.density - island.pad
     }
 

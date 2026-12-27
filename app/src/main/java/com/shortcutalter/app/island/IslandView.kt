@@ -85,6 +85,17 @@ class IslandView(context: Context, private var config: IslandConfig, private val
     var alwaysSpanning = false
 
     private val pill = FrameLayout(context)
+
+    /** Where the open button starts below the capsule's top edge, in px; null hides it. */
+    var openButtonOffset: Int? = null
+        set(value) {
+            field = value
+            placeButton()
+        }
+
+    /** On the lock screen: no quick menu, which would open things without unlocking. */
+    var locked = false
+    private val menuAllowed get() = config.menuEnabled && !locked
     private var left = 0
     private var pillWidth = 0
     private var pillHeight = 0
@@ -101,6 +112,14 @@ class IslandView(context: Context, private var config: IslandConfig, private val
     private val typeface: Typeface? = runCatching {
         AppFonts.all.firstOrNull { it.key == AppFonts.currentKey }?.res?.let { ResourcesCompat.getFont(context, it) }
     }.getOrNull()
+
+    private val openButton = ImageView(context).apply {
+        setImageResource(R.drawable.sym_expand_more)
+        setColorFilter(Color.WHITE)
+        background = capsule(0xE6000000.toInt(), dp(IslandLogic.BUTTON_HEIGHT_DP))
+        contentDescription = context.getString(R.string.island_open)
+        visibility = View.GONE
+    }
 
     val pad: Int get() = dp(config.glowWidth * 3 + 2)
 
@@ -138,16 +157,19 @@ class IslandView(context: Context, private var config: IslandConfig, private val
         }
         pill.clipToOutline = true
         addView(pill, LayoutParams(0, 0, Gravity.TOP or Gravity.LEFT))
+        addView(openButton, LayoutParams(dp(BUTTON_WIDTH_DP), dp(IslandLogic.BUTTON_HEIGHT_DP), Gravity.TOP or Gravity.LEFT))
+        openButton.setOnClickListener { performClick() }
+        openButton.setOnLongClickListener { performLongClick() }
         setOnClickListener {
             performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
             when (mode) {
-                Mode.COMPACT -> if (current != null) show(Mode.EXPANDED, true) else if (config.menuEnabled) show(Mode.MENU, true)
+                Mode.COMPACT -> if (current != null) show(Mode.EXPANDED, true) else if (menuAllowed) show(Mode.MENU, true)
                 Mode.EXPANDED -> current?.let { host.open(it) }
                 Mode.MENU -> Unit
             }
         }
         setOnLongClickListener {
-            if (mode == Mode.COMPACT && config.menuEnabled) {
+            if (mode == Mode.COMPACT && menuAllowed) {
                 show(Mode.MENU, true)
                 true
             } else {
@@ -273,7 +295,19 @@ class IslandView(context: Context, private var config: IslandConfig, private val
         (pill.background as GradientDrawable).cornerRadius = radius(h)
         pill.invalidateOutline()
         pill.requestLayout()
+        placeButton()
         invalidate()
+    }
+
+    private fun placeButton() {
+        val offset = openButtonOffset
+        openButton.visibility = if (offset != null && mode == Mode.COMPACT) View.VISIBLE else View.GONE
+        if (offset == null) return
+        (openButton.layoutParams as LayoutParams).apply {
+            leftMargin = (if (spanning) left else pad) + (pillWidth - width) / 2
+            topMargin = pad + offset
+        }
+        openButton.requestLayout()
     }
 
     private fun radius(height: Int): Float = minOf(height / 2f, dp(30).toFloat())
@@ -396,7 +430,7 @@ class IslandView(context: Context, private var config: IslandConfig, private val
             is IslandItem.Media -> item.info.appLabel.orEmpty() to null
             is IslandItem.Charging -> context.getString(R.string.island_charging) to null
         }
-        column.addView(topStrip(app, icon, showMenu = config.menuEnabled))
+        column.addView(topStrip(app, icon, showMenu = menuAllowed))
         val body = column().apply { setPadding(dp(16), dp(6), dp(16), dp(14)) }
         when (item) {
             is IslandItem.Note -> note(body, item)
@@ -727,6 +761,7 @@ class IslandView(context: Context, private var config: IslandConfig, private val
     }
 
     companion object {
+        private const val BUTTON_WIDTH_DP = 52
         private const val MORPH_MS = 300L
         private const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
         private const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT

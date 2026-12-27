@@ -20,11 +20,27 @@ object IslandLogic {
         return left.coerceIn(0, (screenWidthDp - width).coerceAtLeast(0))
     }
 
-    fun visible(config: IslandConfig, hasContent: Boolean, landscape: Boolean, fullScreen: Boolean): Boolean = when {
+    fun visible(config: IslandConfig, hasContent: Boolean, landscape: Boolean, fullScreen: Boolean, locked: Boolean = false): Boolean = when {
         !config.enabled -> false
+        locked && !config.showOnLockScreen -> false
         landscape && config.hideInLandscape -> false
         fullScreen && !config.showInFullScreen -> false
         else -> hasContent || config.showAlways
+    }
+
+    const val BUTTON_HEIGHT_DP = 20
+    private const val BUTTON_GAP_DP = 2
+    private const val REACHABLE_DP = 16
+
+    /**
+     * Top of the open button under the closed island, in dp from the screen's top, or null
+     * for none. Android keeps touches on the status bar, so the button starts below it; the
+     * top layer, or an island that already hangs well below the bar, doesn't need one.
+     */
+    fun openButtonTop(config: IslandConfig, statusBarDp: Int, topLayer: Boolean): Int? {
+        val bottom = config.topMargin + config.height
+        if (!config.openButton || topLayer || bottom - statusBarDp >= REACHABLE_DP) return null
+        return maxOf(bottom, statusBarDp) + BUTTON_GAP_DP
     }
 
     /**

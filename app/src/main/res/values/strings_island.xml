@@ -4,7 +4,7 @@
     <string name="island_title">Wamid Island</string>
     <string name="island_entry_on">On · notifications, calls and music around the camera</string>
     <string name="island_entry_off">Your notifications, calls and music around the camera</string>
-    <string name="island_footer">To open the closed island, tap just below the status bar: Android keeps touches on the bar itself. It doesn\'t show over the lock screen.</string>
+    <string name="island_footer">Tap the small arrow under the island to open it, or hold it for the quick menu.</string>
     <string name="island_enable">Turn on the island</string>
     <string name="island_enable_desc">A black capsule around the camera that opens into a card</string>
     <string name="island_access_overlay">Display over other apps</string>
@@ -109,4 +109,16 @@
     <string name="island_ctl_battery_saver">Battery saver</string>
     <string name="island_ctl_data_saver">Data saver</string>
     <string name="island_ctl_sim">SIM cards</string>
+    <string name="island_open">Open the island</string>
+    <string name="island_open_button">Open button under the island</string>
+    <string name="island_open_button_desc">A small arrow below the status bar opens the card</string>
+    <string name="island_top">Top layer</string>
+    <string name="island_top_desc">Puts the island above the status bar and pop-ups, so tapping it opens it</string>
+    <string name="island_top_explain">This uses Android\'s accessibility service for one thing: drawing Wamid Island above the status bar, pop-ups and the lock screen. The service can\'t read your screen or what you type, and collects or sends no data.\n\nOn the next screen choose \"Wamid Island top layer\" and turn it on. If your phone says the setting is restricted: open Wamid\'s app info, then the three-dot menu, then \"Allow restricted settings\".</string>
+    <string name="island_top_service">Wamid Island top layer</string>
+    <string name="island_top_service_desc">Draws Wamid Island above the status bar. It can\'t read the screen and collects no data.</string>
+    <string name="island_footer_top">Tap the island to open it, hold it for the quick menu.</string>
+    <string name="island_lock">Show on the lock screen</string>
+    <string name="island_lock_desc">Shows only the app\'s name; the text stays hidden</string>
+    <string name="island_locked_text">Unlock to read it</string>
 </resources>

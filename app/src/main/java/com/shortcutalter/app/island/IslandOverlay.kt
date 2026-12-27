@@ -14,15 +14,17 @@ import android.view.WindowInsets
 import android.view.WindowManager
 
 /**
- * Puts an [IslandView] over every app, in the "display over other apps" window layer.
+ * Puts an [IslandView] over every app, in one of two window layers:
  *
- * That layer sits below the system status bar, which keeps the touches that land on it. So
- * the island is drawn around the camera, and its window reaches a little below the status
- * bar: a tap just under the closed island opens it, and the open card is fully touchable.
- * The layer is also hidden by the lock screen. Going above either would take an
- * accessibility service, which Google Play doesn't allow for this.
+ * - "Display over other apps" (always available): below the status bar, which keeps the
+ *   touches that land on it, and hidden by the lock screen. So a small button under the
+ *   closed island opens it, and the open card is fully touchable.
+ * - [topLayer] ([IslandTopLayerService], test builds only): above the status bar, system
+ *   pop-ups and the lock screen, so the island itself takes the tap.
+ *
+ * [context] must be that service for the top layer: its windows carry the service's token.
  */
-class IslandOverlay(private val context: Context, private var config: IslandConfig, private val actions: Actions) {
+class IslandOverlay(private val context: Context, private var config: IslandConfig, private val actions: Actions, private val topLayer: Boolean = false) {
     /** What the buttons do; window handling stays here. */
     interface Actions {
         fun open(item: IslandItem)
@@ -40,6 +42,7 @@ class IslandOverlay(private val context: Context, private var config: IslandConf
     private var items: List<IslandItem> = emptyList()
     private var fullScreen = false
     private var sawStatusBar = false
+    private var locked = false
     private var spanning = false
     private var contentHeight = 0
     private var attached = false
@@ -68,7 +71,7 @@ class IslandOverlay(private val context: Context, private var config: IslandConf
 
     // Before `view`: building it already asks the host for room.
     private val params = WindowManager.LayoutParams(
-        1, 1, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+        1, 1, if (topLayer) WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY else WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
         WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
             WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
             WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
@@ -113,7 +116,7 @@ class IslandOverlay(private val context: Context, private var config: IslandConf
     fun busy(ms: Long): Boolean = view.typing || SystemClock.uptimeMillis() - view.lastTouch < ms
 
     fun attach() {
-        if (attached || !Settings.canDrawOverlays(context)) return
+        if (attached || !topLayer && !Settings.canDrawOverlays(context)) return
         view.setItems(items, animate = false)
         layout()
         attached = runCatching { windowManager.addView(view, params) }.isSuccess
@@ -148,6 +151,14 @@ class IslandOverlay(private val context: Context, private var config: IslandConf
         layout()
     }
 
+    fun setLocked(on: Boolean) {
+        if (on == locked) return
+        locked = on
+        view.locked = on
+        view.collapse()
+        layout()
+    }
+
     private fun setFullScreen(on: Boolean) {
         if (on == fullScreen) return
         fullScreen = on
@@ -158,6 +169,7 @@ class IslandOverlay(private val context: Context, private var config: IslandConf
         config, items.isNotEmpty(),
         landscape = context.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE,
         fullScreen = fullScreen,
+        locked = locked,
     )
 
     /** Fits the window to what is drawn. Hidden means an untouchable 1x1 window, not a
@@ -169,6 +181,8 @@ class IslandOverlay(private val context: Context, private var config: IslandConf
         val screen = displaySize().x
         val pad = view.pad
         params.y = (config.topMargin * density).toInt() - pad
+        val button = IslandLogic.openButtonTop(config, (statusBarHeight() / density).toInt(), topLayer)
+        view.openButtonOffset = button?.let { ((it - config.topMargin) * density).toInt() }
         if (!shown) {
             params.width = 1
             params.height = 1
@@ -182,7 +196,8 @@ class IslandOverlay(private val context: Context, private var config: IslandConf
             } else {
                 params.x = (IslandLogic.compactLeftDp(config, (screen / density).toInt()) * density).toInt() - pad
                 params.width = (IslandLogic.compactWidthDp(config) * density).toInt() + 2 * pad
-                params.height = maxOf(contentHeight, statusBarHeight() + (TAP_ROOM_DP * density).toInt() - params.y)
+                val bottom = button?.let { ((it + IslandLogic.BUTTON_HEIGHT_DP) * density).toInt() + 1 - params.y } ?: 0
+                params.height = maxOf(contentHeight, bottom)
             }
         }
         update()
@@ -210,10 +225,5 @@ class IslandOverlay(private val context: Context, private var config: IslandConf
     private fun statusBarHeight(): Int {
         val id = context.resources.getIdentifier("status_bar_height", "dimen", "android")
         return if (id > 0) context.resources.getDimensionPixelSize(id) else (24 * context.resources.displayMetrics.density).toInt()
-    }
-
-    private companion object {
-        /** How far below the status bar a tap still opens the closed island. */
-        const val TAP_ROOM_DP = 14
     }
 }

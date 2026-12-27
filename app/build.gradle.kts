@@ -224,6 +224,10 @@ val widgetFontVariants = tasks.register<WidgetFontVariantsTask>("widgetFontVaria
 
 androidComponents {
     onVariants { variant ->
+        // Wamid Island's accessibility layer: every build except the Play release.
+        val islandTop = variant.buildType != "release"
+        variant.buildConfigFields?.put("ISLAND_TOP", com.android.build.api.variant.BuildConfigField("boolean", islandTop.toString(), "island top layer"))
+        if (islandTop) variant.sources.manifests.addStaticManifestFile("src/islandTop/AndroidManifest.xml")
         variant.sources.res?.addGeneratedSourceDirectory(widgetFontVariants, WidgetFontVariantsTask::outputDir)
     }
 }

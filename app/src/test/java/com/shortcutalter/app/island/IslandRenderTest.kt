@@ -92,6 +92,7 @@ class IslandRenderTest {
             if (item == null) view.openMenu() else if (open) view.expand()
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(900))
             view.steadyGlow()
+            if (!open) view.openButtonOffset = 80
             view.lay(w, rowH)
             assertEquals(if (item == null) IslandView.Mode.MENU else if (open) IslandView.Mode.EXPANDED else IslandView.Mode.COMPACT, view.mode)
             canvas.save()
@@ -136,7 +137,10 @@ class IslandRenderTest {
         assertTrue(closed in 100 until screen, "closed width $closed")
         assertTrue(params().flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE == 0)
 
-        overlay.expand()
+        val arrow = byDescription(view, "افتح الجزيرة")!!
+        assertEquals(View.VISIBLE, arrow.visibility)
+        assertTrue(params().y + params().height > 24 * 2, "the button must reach below the status bar")
+        arrow.performClick()
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
         assertEquals(screen, params().width)
         overlay.collapse()
@@ -152,6 +156,11 @@ class IslandRenderTest {
         statusBar(false)
         assertEquals(1, params().width)
         statusBar(true)
+        assertEquals(closed, params().width)
+        // Android hands the lock screen over: hidden unless the user asked for it there.
+        overlay.setLocked(true)
+        assertEquals(1, params().width)
+        overlay.setConfig(config.copy(showOnLockScreen = true))
         assertEquals(closed, params().width)
         overlay.detach()
         assertTrue(windows().none { it is IslandView })

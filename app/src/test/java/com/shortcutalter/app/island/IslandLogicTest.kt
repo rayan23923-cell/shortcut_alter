@@ -35,6 +35,19 @@ class IslandLogicTest {
         assertTrue(IslandLogic.visible(on.copy(showInFullScreen = true), hasContent = true, landscape = false, fullScreen = true))
     }
 
+    @Test fun `the lock screen is opt-in`() {
+        assertFalse(IslandLogic.visible(on, hasContent = true, landscape = false, fullScreen = false, locked = true))
+        assertTrue(IslandLogic.visible(on.copy(showOnLockScreen = true), hasContent = true, landscape = false, fullScreen = false, locked = true))
+    }
+
+    @Test fun `the open button sits below the status bar, and only when needed`() {
+        assertEquals(40, IslandLogic.openButtonTop(on, statusBarDp = 24, topLayer = false)) // capsule ends at 38
+        assertEquals(50, IslandLogic.openButtonTop(on, statusBarDp = 48, topLayer = false))
+        assertNull(IslandLogic.openButtonTop(on, statusBarDp = 24, topLayer = true))
+        assertNull(IslandLogic.openButtonTop(on.copy(topMargin = 20), statusBarDp = 24, topLayer = false))
+        assertNull(IslandLogic.openButtonTop(on.copy(openButton = false), statusBarDp = 24, topLayer = false))
+    }
+
     @Test fun `stays on the screen on every side`() {
         val w = IslandLogic.compactWidthDp(on)
         assertEquals((400 - w) / 2, IslandLogic.compactLeftDp(on, 400))

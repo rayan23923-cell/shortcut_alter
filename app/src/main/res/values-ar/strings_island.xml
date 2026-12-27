@@ -4,7 +4,7 @@
     <string name="island_title">جزيرة وميض</string>
     <string name="island_entry_on">شغّالة · الإشعارات والمكالمات والموسيقى حول الكاميرا</string>
     <string name="island_entry_off">إشعاراتك ومكالماتك وموسيقاك حول الكاميرا</string>
-    <string name="island_footer">والجزيرة مغلقة، اضغط تحت شريط الحالة مباشرة لفتحها؛ أندرويد يحجز اللمس على الشريط نفسه. ولا تظهر فوق شاشة القفل.</string>
+    <string name="island_footer">اضغط السهم الصغير تحت الجزيرة لفتحها، أو اضغط عليه مطوّلاً للقائمة السريعة.</string>
     <string name="island_enable">تشغيل الجزيرة</string>
     <string name="island_enable_desc">كبسولة سوداء حول الكاميرا تنفتح ببطاقة كاملة</string>
     <string name="island_access_overlay">الظهور فوق التطبيقات</string>
@@ -109,4 +109,16 @@
     <string name="island_ctl_battery_saver">توفير البطارية</string>
     <string name="island_ctl_data_saver">توفير البيانات</string>
     <string name="island_ctl_sim">شريحة الاتصال</string>
+    <string name="island_open">افتح الجزيرة</string>
+    <string name="island_open_button">زر الفتح تحت الجزيرة</string>
+    <string name="island_open_button_desc">سهم صغير تحت شريط الحالة يفتح البطاقة</string>
+    <string name="island_top">الطبقة العليا</string>
+    <string name="island_top_desc">الجزيرة فوق شريط الحالة والإشعارات المنبثقة، فتفتح بضغطة عليها</string>
+    <string name="island_top_explain">هذه الميزة تستخدم خدمة إمكانية الوصول في أندرويد لشيء واحد: رسم جزيرة وميض فوق شريط الحالة والإشعارات المنبثقة وشاشة القفل. الخدمة لا تقرأ شاشتك ولا ما تكتبه، ولا تجمع أو ترسل أي بيانات.\n\nفي الشاشة التالية اختر «الطبقة العليا لجزيرة وميض» وشغّلها. إذا قال هاتفك إن الإعداد مقيّد: افتح معلومات تطبيق وميض، ثم قائمة النقاط الثلاث، ثم «السماح بالإعدادات المقيّدة».</string>
+    <string name="island_top_service">الطبقة العليا لجزيرة وميض</string>
+    <string name="island_top_service_desc">ترسم جزيرة وميض فوق شريط الحالة. لا تقرأ الشاشة ولا تجمع أي بيانات.</string>
+    <string name="island_footer_top">اضغط على الجزيرة لفتحها، واضغط مطوّلاً للقائمة السريعة.</string>
+    <string name="island_lock">الإظهار على شاشة القفل</string>
+    <string name="island_lock_desc">يظهر اسم التطبيق فقط ويبقى نص الإشعار مخفياً</string>
+    <string name="island_locked_text">افتح القفل لقراءة الإشعار</string>
 </resources>

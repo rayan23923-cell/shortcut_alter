@@ -60,6 +60,9 @@ object IslandController {
     /** Calls whose own pop-up was put aside, and whether the phone was seen in a call since. */
     private val snoozed = HashMap<String, Boolean>()
 
+    /** Test builds: the service that lets the island sit above the status bar, while it's on. */
+    private var topLayer: IslandTopLayerService? = null
+
     /** True while Android has the notification service connected. */
     val connected: Boolean get() = service != null
 
@@ -74,6 +77,11 @@ object IslandController {
         }
         NowPlaying.onChange = ::refreshMedia
         ContextCompat.registerReceiver(listener, power, IntentFilter(Intent.ACTION_POWER_CONNECTED), ContextCompat.RECEIVER_EXPORTED)
+        ContextCompat.registerReceiver(
+            listener, lock,
+            IntentFilter(Intent.ACTION_SCREEN_OFF).apply { addAction(Intent.ACTION_SCREEN_ON); addAction(Intent.ACTION_USER_PRESENT) },
+            ContextCompat.RECEIVER_EXPORTED,
+        )
         listener.registerComponentCallbacks(turns)
     }
 
@@ -83,10 +91,20 @@ object IslandController {
         scope?.cancel()
         scope = null
         runCatching { s.unregisterReceiver(power) }
+        runCatching { s.unregisterReceiver(lock) }
         s.unregisterComponentCallbacks(turns)
         main.removeCallbacksAndMessages(null)
         hide()
         service = null
+    }
+
+    /** The top layer was switched on or off: rebuild the window where it now belongs. */
+    fun setTopLayer(service: IslandTopLayerService?) {
+        if (service === topLayer) return
+        topLayer = service
+        overlay?.detach()
+        overlay = null
+        onConfig(config)
     }
 
     /** Asks Android to reconnect the service, e.g. right after an app update. */
@@ -106,8 +124,10 @@ object IslandController {
         }
         val existing = overlay
         if (existing == null) {
-            if (!Settings.canDrawOverlays(s)) return
-            overlay = IslandOverlay(s, new, actions).also { it.attach() }
+            val top = topLayer
+            if (top == null && !Settings.canDrawOverlays(s)) return
+            overlay = IslandOverlay(top ?: s, new, actions, topLayer = top != null).also { it.attach() }
+            checkLock()
             loadCurrent()
         } else {
             existing.setConfig(new)
@@ -348,6 +368,23 @@ object IslandController {
         }
     }
 
+    private var locked = false
+
+    private val lock = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            checkLock()
+            // The keyguard can come up a moment after the screen goes off.
+            if (intent.action == Intent.ACTION_SCREEN_OFF) main.postDelayed(::checkLock, 1000)
+        }
+    }
+
+    private fun checkLock() {
+        val s = service ?: return
+        locked = s.getSystemService(android.app.KeyguardManager::class.java).isKeyguardLocked
+        overlay?.setLocked(locked)
+        publish()
+    }
+
     private val turns = object : ComponentCallbacks {
         override fun onConfigurationChanged(newConfig: Configuration) { overlay?.onConfigurationChanged() }
         @Deprecated("Deprecated in Java")
@@ -356,7 +393,18 @@ object IslandController {
 
     private fun publish() {
         val all = calls.values + timers.values + notes.values.reversed() + listOfNotNull(media, charging)
+            .map { if (locked) lockScreenVersion(it) else it }
         overlay?.setItems(all.sortedBy { IslandLogic.rank(it.kind) }) // stable: newest note first
+    }
+
+    /** Anyone can see the lock screen: say which app, not what it says, and offer no replies. */
+    private fun lockScreenVersion(item: IslandItem): IslandItem {
+        val s = service ?: return item
+        return when (item) {
+            is IslandItem.Note -> item.copy(title = item.app, text = s.getString(R.string.island_locked_text), actions = emptyList())
+            is IslandItem.Timer -> item.copy(actions = emptyList())
+            else -> item
+        }
     }
 
     /** A sample notification from the settings page, so the island can be tried at once. */

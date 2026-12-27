@@ -44,6 +44,9 @@ data class IslandConfig(
     val showAlways: Boolean = false,
     val autoExpand: Boolean = false,
     val musicAnimation: Boolean = true,
+    val openButton: Boolean = true,
+    /** Needs the top layer; notification text stays hidden there. */
+    val showOnLockScreen: Boolean = false,
     val showInFullScreen: Boolean = false,
     val hideInLandscape: Boolean = true,
     val hiddenApps: Set<String> = emptySet(),
