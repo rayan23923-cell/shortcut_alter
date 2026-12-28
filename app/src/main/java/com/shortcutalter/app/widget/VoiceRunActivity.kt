@@ -337,6 +337,8 @@ class VoiceRunActivity : ComponentActivity() {
     @Volatile private var sideStop = false
     /** The first request ran and wasn't undone or corrected: its text and sound can be learned. */
     private var learnPhrase: String? = null
+    /** What [learnPhrase] did (intent and its details): Google may write the same request differently each time. */
+    private var learnMeaning: String = ""
 
     /** Ends the side recording and keeps its sound (or records why there was none). */
     private suspend fun endSideRecording(googleHeard: Boolean) {
@@ -358,10 +360,14 @@ class VoiceRunActivity : ComponentActivity() {
     /** After the conversation: learn the request's sound under the text that ran. */
     private suspend fun learnIfGood() {
         val phrase = learnPhrase ?: return
-        val pcm = heardPcm?.let { com.shortcutalter.app.wake.PersonalCommands.trimPadded(it) } ?: return
+        val pcm = heardPcm?.let { com.shortcutalter.app.wake.PersonalCommands.trimPadded(it) }
+        if (pcm == null) {
+            com.shortcutalter.app.wake.WakeLog.add("my commands: \"$phrase\" ran, but no recording of it (side recording ${com.shortcutalter.app.wake.PersonalCommands.alongside(this)})")
+            return
+        }
         if (!com.shortcutalter.app.wake.PersonalCommands.learn(this)) return
         val frames = com.shortcutalter.app.wake.PersonalCommands.embed(this, pcm) ?: return
-        withContext(Dispatchers.Default) { com.shortcutalter.app.wake.PersonalCommands.offerTake(this@VoiceRunActivity, phrase, frames) }
+        withContext(Dispatchers.Default) { com.shortcutalter.app.wake.PersonalCommands.offerTake(this@VoiceRunActivity, phrase, frames, learnMeaning) }
     }
 
     /**
@@ -519,7 +525,7 @@ class VoiceRunActivity : ComponentActivity() {
 
             val outcome = Actuator.runProposal(this, text, proposal)
             log(text, alternatives, LOG.label(proposal), outcome.javaClass.simpleName)
-            if (text == firstText && outcome != QuickRunOutcome.NoMatch && outcome !is QuickRunOutcome.Blocked) learnPhrase = text
+            if (text == firstText && outcome != QuickRunOutcome.NoMatch && outcome !is QuickRunOutcome.Blocked) learnPhrase = text.also { learnMeaning = LOG.label(proposal) }
             say(if (outcome == QuickRunOutcome.NoMatch) getString(R.string.voice_understood_failed, understood!!.title) else messageFor(outcome, locale, text), locale)
             if (outcome == QuickRunOutcome.NoMatch || outcome is QuickRunOutcome.Blocked || !ConversationSettings.followUp(this)) return
             // Never listen unseen: if the command opened another app, the conversation ends.
