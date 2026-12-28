@@ -25,6 +25,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
+@org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], application = GeminiTest.App::class)
 class GeminiTest {
     class App : ShortcutAlterApp() {
@@ -105,7 +106,6 @@ class GeminiTest {
 
     /** Drawn off screen; WAMID_SHOTS=1 saves build/widget-shots/gemini-*.png. */
     @Test @Config(qualifiers = "ar-w411dp-h1500dp-night-xhdpi")
-    @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
     fun `the page and the review of a shared answer draw`() {
         val reply = """{"wamid":1,"shortcuts":[{"name":"وقت النوم","steps":[{"type":"device.torch"},{"type":"device.set_volume"}]}],"widgets":[{"kind":"NOTE","title":"تذكير","text":"اشرب مي"}]}"""
         listOf("page" to Intent(), "review" to GeminiActivity.reviewIntent(app, reply)).forEach { (name, intent) ->
@@ -119,6 +119,44 @@ class GeminiTest {
                 .outputStream().use { picture!!.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
         }
     }
+
+    @Test fun `simple requests are designed without Gemini, others are refused whole`() {
+        val matcher = com.shortcutalter.app.nlu.IraqiIntentMatcher.load(app)
+        fun make(s: String) = LocalDesign.build(s, matcher, { registry.definition(it) != null })
+        fun types(s: String) = make(s)?.shortcuts?.singleOrNull()?.actions?.map { it.type }
+        assertEquals(listOf("device.torch"), types("سويلي اختصار يطفي الفلاش"))
+        assertEquals("device.torch", types("سويلي اختصار يشغل الفلاش ويرفع الصوت")?.first())
+        assertEquals(2, types("سويلي اختصار يشغل الفلاش ويرفع الصوت")?.size)
+        assertNull(types("سويلي اختصار يشغل الفلاش ويترجم الرسالة للصيني"))
+        assertNull(types("سويلي اختصار"))
+        assertEquals(GlassWidgetKind.WEATHER, make("سويلي ويدجت للطقس")?.widgets?.single()?.kind)
+        assertEquals(GlassWidgetKind.PRAYER, make("ضيف ويدجت مواقيت الصلاة")?.widgets?.single()?.kind)
+        assertNull(make("سويلي ويدجت للطقس بلون احمر"))
+    }
+
+    @Test fun `a request said to the assistant is designed straight away`() {
+        val c = Robolectric.buildActivity(GeminiActivity::class.java, GeminiActivity.designIntent(app, "سويلي اختصار يطفي الفلاش")).setup()
+        val root = c.get().window.decorView
+        fun texts(v: android.view.View): String = when (v) {
+            is androidx.compose.ui.node.RootForTest -> v.semanticsOwner.unmergedRootSemanticsNode.let(::all)
+            is android.view.ViewGroup -> (0 until v.childCount).joinToString(" ") { texts(v.getChildAt(it)) }
+            else -> ""
+        }
+        var shown = ""
+        val until = System.currentTimeMillis() + 15_000
+        while ("Save to my shortcuts" !in shown && System.currentTimeMillis() < until) {
+            Thread.sleep(50)
+            shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(60))
+            root.draw(android.graphics.Canvas(android.graphics.Bitmap.createBitmap(root.width, root.height, android.graphics.Bitmap.Config.ARGB_8888)))
+            shown = texts(root)
+        }
+        assertTrue(shown, "Save to my shortcuts" in shown)
+        assertTrue("nothing is saved before the review", app.container.repository.shortcuts.value.none { "فلاش" in it.name })
+    }
+
+    private fun all(n: androidx.compose.ui.semantics.SemanticsNode): String =
+        n.config.getOrElseNullable(androidx.compose.ui.semantics.SemanticsProperties.Text) { null }.orEmpty().joinToString(" ") { it.text } +
+            " " + n.children.joinToString(" ", transform = ::all)
 
     @Test fun `every name has its launcher entry`() = GeminiName.entries.forEach {
         app.packageManager.getActivityInfo(GeminiNames.component(app, it), android.content.pm.PackageManager.MATCH_DISABLED_COMPONENTS)

@@ -7,6 +7,7 @@
 #   shortcut:NAME    a saved shortcut from the @library line
 #   search:APP       an app search (SearchApp enum name), e.g. search:YOUTUBE
 #   smart:KIND       call | alarm | math
+#   design:WHAT      shortcut | widget (build a new one)
 #   ask              must ask "did you mean" rather than guess
 #   nothing          must not run anything
 # Add a sentence whenever a real user sentence goes wrong, before fixing the brain.
@@ -197,3 +198,20 @@
 الشحن	intent:GET_BATTERY_LEVEL
 شكد الشحن	intent:GET_BATTERY_LEVEL
 اذان الفجر شوكت	intent:WAMID_PRAYER_TIMES|intent:WAMID_NEXT_PRAYER|shortcut:وقت صلاة الفجر
+
+# Building something new (core/voice/DesignRequest)
+سويلي اختصار يطفي الصوت ويشغل الفلاش	design:shortcut
+سوي اختصار جديد يفتح الكاميرا	design:shortcut
+ريان صمملي اختصار اللي يرفع الصوت	design:shortcut
+اعمل اختصار لوضع النوم	design:shortcut
+أنشئ اختصار يدز رسالة لامي	design:shortcut
+اريد اختصار يطفي الواي فاي	design:shortcut
+سويلي اختصار	design:shortcut
+سويلي ويدجت للطقس	design:widget
+ضيف ويدجت مواقيت الصلاة	design:widget
+اريد ويدجت ساعة	design:widget
+make a shortcut that turns on the flashlight	design:shortcut
+سوي ويدجت	intent:WAMID_OPEN_WIDGETS	nothing to build yet: the gallery
+افتح الويدجت	intent:WAMID_OPEN_WIDGETS
+شغل اختصار وضع النوم	shortcut:وضع النوم	run it, not build it
+سوي تايمر عشر دقايق	intent:SET_TIMER

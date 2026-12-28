@@ -45,7 +45,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -53,10 +52,12 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.lifecycleScope
 import com.shortcutalter.app.R
 import com.shortcutalter.app.ShortcutAlterApp
 import com.shortcutalter.app.ai.AiRouter
 import com.shortcutalter.app.i18n.localizedTitle
+import com.shortcutalter.app.nlu.IraqiIntentMatcher
 import com.shortcutalter.app.trigger.AiProvider
 import com.shortcutalter.app.ui.ShortcutGlyphBadge
 import com.shortcutalter.app.ui.ai.AiReviewBanner
@@ -85,15 +86,51 @@ import kotlinx.coroutines.withContext
  */
 class GeminiActivity : ScaledActivity() {
     private var design by mutableStateOf<DesignResult?>(null)
+    private var request by mutableStateOf("")
+    private var busy by mutableStateOf(false)
+    private val hasKey get() = container.aiSettingsStore.geminiApiKey.isNotBlank()
     private val container get() = (application as ShortcutAlterApp).container
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         GeminiNames.sync(this)
-        if (savedInstanceState == null) intent.getStringExtra(EXTRA_REPLY)?.let(::read)
+        if (savedInstanceState == null) {
+            intent.getStringExtra(EXTRA_REPLY)?.let(::read)
+            // Asked for by voice or in the command box: start on it straight away.
+            intent.getStringExtra(EXTRA_REQUEST)?.let { request = it.take(500); if (request.isNotBlank()) make() }
+        } else {
+            request = savedInstanceState.getString(EXTRA_REQUEST).orEmpty()
+        }
         val themeMode = container.themeStore.mode.value
         setContent { ShortcutAlterTheme(mode = themeMode) { Screen() } }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(EXTRA_REQUEST, request)
+    }
+
+    /** Designs [request] here: with Gemini when there is a key, else alone when it is simple. */
+    private fun make() {
+        if (busy) return
+        busy = true
+        lifecycleScope.launch {
+            val asked = request.trim()
+            val reply = if (hasKey) withContext(Dispatchers.IO) {
+                runCatching { AiRouter.sendMessageVia(AiProvider.GEMINI, container.aiSettingsStore, lesson(), asked, maxTokens = 8192) }
+            } else null
+            val fromGemini = reply?.getOrNull()?.let { GeminiDesign.parse(it, container.actionRegistry::definition) }
+            val result = fromGemini?.takeIf { !it.isEmpty } ?: withContext(Dispatchers.Default) {
+                val matcher = runCatching { IraqiIntentMatcher.load(this@GeminiActivity) }.getOrNull()
+                LocalDesign.build(asked, matcher, { container.actionRegistry.definition(it) != null })
+            }
+            busy = false
+            if (result != null) design = result else {
+                val why = reply?.exceptionOrNull()?.message ?: getString(if (hasKey) R.string.gemini_unusable else R.string.gemini_needs_gemini)
+                Toast.makeText(this@GeminiActivity, why, Toast.LENGTH_LONG).show()
+            }
+        }
     }
 
     private fun read(reply: String) {
@@ -153,10 +190,6 @@ class GeminiActivity : ScaledActivity() {
 
     @Composable
     private fun Designer() {
-        val scope = rememberCoroutineScope()
-        var request by rememberSaveable { mutableStateOf("") }
-        var busy by remember { mutableStateOf(false) }
-        val hasKey = remember { container.aiSettingsStore.geminiApiKey.isNotBlank() }
         SettingsGroup(
             stringResource(R.string.gemini_design_group),
             footer = stringResource(if (hasKey) R.string.gemini_design_key_footer else R.string.gemini_design_footer),
@@ -169,23 +202,8 @@ class GeminiActivity : ScaledActivity() {
                     placeholder = { Text(stringResource(R.string.gemini_request_hint)) },
                     modifier = Modifier.fillMaxWidth(),
                 )
-                if (hasKey) {
-                    Button(
-                        enabled = request.isNotBlank() && !busy,
-                        modifier = Modifier.fillMaxWidth(),
-                        onClick = {
-                            busy = true
-                            scope.launch {
-                                val reply = withContext(Dispatchers.IO) {
-                                    runCatching { AiRouter.sendMessageVia(AiProvider.GEMINI, container.aiSettingsStore, lesson(), request.trim(), maxTokens = 8192) }
-                                }
-                                busy = false
-                                reply.onSuccess(::read).onFailure {
-                                    Toast.makeText(this@GeminiActivity, it.message ?: getString(R.string.gemini_nothing_found), Toast.LENGTH_LONG).show()
-                                }
-                            }
-                        },
-                    ) { Text(stringResource(if (busy) R.string.gemini_working else R.string.gemini_design_now)) }
+                Button(onClick = { make() }, enabled = request.isNotBlank() && !busy, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(if (busy) R.string.gemini_working else R.string.gemini_design_now))
                 }
                 OutlinedButton(onClick = { copyAndOpen(request) }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.gemini_copy_open))
@@ -300,7 +318,12 @@ class GeminiActivity : ScaledActivity() {
 
     companion object {
         private const val EXTRA_REPLY = "gemini_reply"
+        private const val EXTRA_REQUEST = "gemini_request"
         private const val GEMINI_PACKAGE = "com.google.android.apps.bard"
+
+        /** Opens the page already working on [request] ("سويلي اختصار ..." said to the assistant). */
+        fun designIntent(context: Context, request: String): Intent =
+            Intent(context, GeminiActivity::class.java).putExtra(EXTRA_REQUEST, request).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
         /** Opens the review of a Gemini answer that reached Wamid through the share sheet. */
         fun reviewIntent(context: Context, reply: String): Intent =

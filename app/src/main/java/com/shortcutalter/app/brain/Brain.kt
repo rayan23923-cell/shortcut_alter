@@ -26,6 +26,7 @@ object Brain {
     /** The on-device understanders, in tie-break order (earlier wins a tie). */
     val understanders: List<Understander> = listOf(
         FollowUpUnderstander,
+        DesignUnderstander,
         AppSearchUnderstander,
         LearnedPhraseUnderstander,
         ShortcutNameUnderstander,
@@ -81,6 +82,8 @@ object Brain {
     fun split(u: Utterance, ctx: BrainContext): List<Pair<String, Proposal>>? {
         val words = u.text.trim().split(Regex("\\s+")).filter { it.isNotBlank() }
         if (words.size < 3) return null
+        // "سويلي اختصار يطفي الصوت ويشغل الفلاش" is one thing to build, not two to run.
+        if (com.shortcutalter.core.voice.DesignRequest.parse(u.text) != null) return null
         return splitFrom(words, ctx, depth = 0)?.takeIf { it.size >= 2 }
     }
 
@@ -115,7 +118,7 @@ object Brain {
     private const val MAX_PARTS = 4
 
     private fun userWordsDecided(d: Decision): Boolean =
-        d is Decision.Run && d.proposal.source in setOf(Source.LEARNED, Source.SHORTCUT_EXACT, Source.REMEMBERED, Source.APP_SEARCH)
+        d is Decision.Run && d.proposal.source in setOf(Source.DESIGN, Source.LEARNED, Source.SHORTCUT_EXACT, Source.REMEMBERED, Source.APP_SEARCH)
 
     /** Builds a [BrainContext] from the app's stores. */
     suspend fun contextFor(context: Context): BrainContext {

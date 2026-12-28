@@ -68,6 +68,11 @@ object Actuator {
                 val app = runCatching { SearchApp.valueOf(t.app) }.getOrNull() ?: return QuickRunOutcome.NoMatch
                 if (ContextualSearchCommand.launch(context, AppSearchCommand(app, t.query, t.navigate))) QuickRunOutcome.SmartHandled else QuickRunOutcome.NoMatch
             }
+            is Target.Design -> {
+                context.startActivity(com.shortcutalter.app.gemini.GeminiActivity.designIntent(context, t.request))
+                val hasKey = (context.applicationContext as ShortcutAlterApp).container.aiSettingsStore.geminiApiKey.isNotBlank()
+                QuickRunOutcome.Answered(context.getString(if (hasKey) R.string.gemini_voice_designing else R.string.gemini_voice_opened))
+            }
             is Target.Smart -> if (SmartCommand.tryHandle(context, utterance)) QuickRunOutcome.SmartHandled else QuickRunOutcome.NoMatch
         }
     }

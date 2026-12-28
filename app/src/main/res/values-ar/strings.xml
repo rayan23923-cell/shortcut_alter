@@ -1390,4 +1390,9 @@
     <string name="gemini_name_travel">وميض السفر</string>
     <string name="gemini_name_games">وميض الألعاب</string>
     <string name="gemini_name_assistant">ريان</string>
+    <string name="gemini_voice_designing">ديتصمم هسه. راجعه على الشاشة قبل الحفظ.</string>
+    <string name="gemini_voice_opened">فتحت لك صفحة التصميم.</string>
+    <string name="gemini_understood_shortcut">اختصار جديد</string>
+    <string name="gemini_understood_widget">ويدجت جديدة</string>
+    <string name="gemini_needs_gemini">هذا الطلب يحتاج جيمني. ضيف مفتاحك المجاني من الإعدادات ← الذكاء الاصطناعي، أو انسخ الدرس لتطبيق جيمني.</string>
 </resources>

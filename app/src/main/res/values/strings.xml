@@ -1428,4 +1428,9 @@
     <string name="gemini_name_travel">Wamid Travel</string>
     <string name="gemini_name_games">Wamid Games</string>
     <string name="gemini_name_assistant">Rayan</string>
+    <string name="gemini_voice_designing">On it. Review it on the screen before saving.</string>
+    <string name="gemini_voice_opened">I opened the design page for you.</string>
+    <string name="gemini_understood_shortcut">New shortcut</string>
+    <string name="gemini_understood_widget">New widget</string>
+    <string name="gemini_needs_gemini">This one needs Gemini. Add your free key in Settings &gt; AI, or copy the lesson to the Gemini app.</string>
 </resources>

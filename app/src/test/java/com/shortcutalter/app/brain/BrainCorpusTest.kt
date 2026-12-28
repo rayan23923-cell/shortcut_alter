@@ -52,6 +52,7 @@ class BrainCorpusTest {
             is Target.Shortcut -> "shortcut:${t.name}"
             is Target.AppSearch -> "search:${t.app}"
             is Target.Smart -> "smart:${t.kind}"
+            is Target.Design -> if (t.widget) "design:widget" else "design:shortcut"
         }
         is Decision.Ask -> "ask"
         Decision.Nothing -> "nothing"
@@ -85,7 +86,7 @@ class BrainCorpusTest {
                 when {
                     e.startsWith("intent:") -> e.removePrefix("intent:") !in ids
                     e.startsWith("shortcut:") -> e.removePrefix("shortcut:") !in names
-                    e.startsWith("search:") || e.startsWith("smart:") -> false
+                    e.startsWith("search:") || e.startsWith("smart:") || e.startsWith("design:") -> false
                     else -> e !in setOf("ask", "nothing")
                 }
             }.map { "corpus.tsv:${case.line} $it" }

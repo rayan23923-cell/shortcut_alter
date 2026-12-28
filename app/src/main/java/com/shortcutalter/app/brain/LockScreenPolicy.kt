@@ -50,7 +50,7 @@ object LockScreenPolicy {
             IraqiIntentActionMapper.buildSteps(t.id, t.entity)?.let(::stepsAllowed) == true
         is Target.Shortcut -> shortcutSteps(t.id)?.let(::stepsAllowed) == true
         is Target.Smart -> t.kind in SAFE_SMART
-        is Target.AppSearch -> false
+        is Target.AppSearch, is Target.Design -> false
     }
 
     /**

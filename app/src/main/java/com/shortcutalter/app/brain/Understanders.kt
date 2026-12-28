@@ -52,6 +52,12 @@ val AppSearchUnderstander = Understander { u, _ ->
     listOf(Proposal(Target.AppSearch(c.app.name, c.query, c.navigate), 0.97, Source.APP_SEARCH))
 }
 
+/** "سويلي اختصار يطفي الصوت": build it, don't run the commands it mentions. */
+val DesignUnderstander = Understander { u, _ ->
+    val r = com.shortcutalter.core.voice.DesignRequest.parse(u.text) ?: return@Understander emptyList()
+    listOf(Proposal(Target.Design(u.text, r.widget), 1.02, Source.DESIGN))
+}
+
 /** A phrase that ran a shortcut before, unless the sentence clearly means another command. */
 val LearnedPhraseUnderstander = Understander { u, ctx ->
     val id = ctx.learnedShortcut(QuickRunStore.phraseKey(u.text)) ?: return@Understander emptyList()

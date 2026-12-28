@@ -36,3 +36,8 @@ blocks are refused. It gets back in three ways: straight from the API (user's ow
 or shared to Wamid (`ShareReceiverActivity`). The user always reviews before saving; widgets
 open in the normal customizer as a draft. This is instruction in a chat, not model training,
 so a new Gemini chat needs the lesson again.
+
+By voice or in the command box: "سويلي اختصار يطفي الصوت" (`core/voice/DesignRequest`,
+`Target.Design`) opens this page already working. Without a key, or when Gemini can't be
+reached, `LocalDesign` builds the request alone if every part is a command the brain is sure of
+or a plainly named widget; otherwise the page says it needs Gemini. It never builds half.
