@@ -43,7 +43,11 @@ class BrainCorpusTest {
         }
     }
 
-    private fun ctx() = BrainContext(shortcuts = library, matcher = matcher)
+    private val apps: List<String> by lazy {
+        corpus.firstOrNull { it.startsWith("@apps\t") }?.substringAfter('\t')?.split('|')?.map { it.trim() }.orEmpty()
+    }
+
+    private fun ctx() = BrainContext(shortcuts = library, matcher = matcher, apps = apps)
 
     /** The decision in the corpus's own words. */
     private fun label(d: Decision): String = when (d) {
