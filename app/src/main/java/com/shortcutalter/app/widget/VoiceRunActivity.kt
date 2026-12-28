@@ -61,6 +61,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
@@ -1030,12 +1031,11 @@ internal fun androidx.compose.ui.graphics.drawscope.DrawScope.drawWamidOrb(
         }
     }
 
-    // Soft contact shadow under the bead.
-    drawOval(
-        brush = Brush.radialGradient(listOf(Color.Black.copy(alpha = 0.45f), Color.Transparent), Offset(center.x, center.y + r * 1.02f), r * 0.9f),
-        topLeft = Offset(center.x - r * 0.9f, center.y + r * 0.82f),
-        size = androidx.compose.ui.geometry.Size(r * 1.8f, r * 0.42f),
-    )
+    // Soft contact shadow under the bead: a round glow pressed flat, so it has no hard edge.
+    val floor = Offset(center.x, center.y + r * 1.02f)
+    scale(1f, 0.23f, floor) {
+        drawCircle(Brush.radialGradient(listOf(Color.Black.copy(alpha = 0.4f), Color.Transparent), floor, r * 0.95f), r * 0.95f, floor)
+    }
 
     // The aurora: a turning conic sweep, softened towards the rim.
     rotate(spin, center) {

@@ -10,7 +10,7 @@ import java.util.Locale
  * What the user said and what Wamid made of it, one line per request: the text Google
  * returned (and its other guesses), the decision, and what happened next (ran, nothing,
  * a correction, an undo). Kept only on the phone (last 500 requests) and shared only when
- * the user taps "Share my commands" in Settings > Voice > Assistant, or turned off there.
+ * the user taps "Share my commands" in Settings > Voice & assistant, or turned off there.
  *
  * Its purpose is the corpus: each shared line is ready to become a line of
  * app/src/test/resources/brain/corpus.tsv, so the brain is improved from the user's real

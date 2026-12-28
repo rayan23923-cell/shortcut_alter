@@ -82,20 +82,29 @@ import com.shortcutalter.app.ui.theme.ScaledActivity
 /** Wamid themes: pick a look, choose which parts to apply, undo; plus system text size and
  * themed home-screen icons. */
 class ThemesActivity : ScaledActivity() {
+    @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val container = (application as ShortcutAlterApp).container
         setContent {
             val themeMode by container.themeStore.mode.collectAsStateWithLifecycle()
-            ShortcutAlterTheme(mode = themeMode) { ThemesScreen(onBack = { finish() }) }
+            ShortcutAlterTheme(mode = themeMode) {
+                ThemesScreen {
+                    TopAppBar(
+                        title = { Text(stringResource(R.string.themes_title), fontWeight = FontWeight.Bold) },
+                        navigationIcon = { IconButton(onClick = { finish() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.common_back)) } },
+                        colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
+                    )
+                }
+            }
         }
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+/** Also the Themes page of the Design tab, which passes its own [header]. */
 @Composable
-private fun ThemesScreen(onBack: () -> Unit) {
+fun ThemesScreen(header: @Composable () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val arabic = Locale.getDefault().language == "ar"
@@ -144,13 +153,7 @@ private fun ThemesScreen(onBack: () -> Unit) {
 
     Scaffold(
         containerColor = Color.Transparent,
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.themes_title), fontWeight = FontWeight.Bold) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.common_back)) } },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
-            )
-        },
+        topBar = header,
     ) { padding ->
         Column(
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),

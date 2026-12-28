@@ -1,5 +1,15 @@
 package com.shortcutalter.app.ui
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.Settings
+import com.shortcutalter.app.trigger.AppThemeMode
+import com.shortcutalter.app.ui.nav.GlassNavBar
+import com.shortcutalter.app.ui.nav.GlassNavItem
+import com.shortcutalter.app.ui.theme.TabHeader
+import com.shortcutalter.app.ui.theme.TabPage
 import android.app.Application
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -23,8 +33,6 @@ import com.shortcutalter.app.ui.onboarding.SetupPage
 import com.shortcutalter.app.ui.onboarding.TopRow
 import com.shortcutalter.app.ui.onboarding.WelcomePage
 import com.shortcutalter.app.ui.onboarding.itemsFor
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.fillMaxSize
 import com.shortcutalter.app.ui.theme.ShortcutAlterTheme
 import com.shortcutalter.app.ui.theme.UiSizes
 import androidx.compose.ui.unit.dp
@@ -52,23 +60,14 @@ class OnboardingScreenshotTest {
 
     @Before fun onlyWhenAsked() = Assume.assumeTrue(System.getenv("WAMID_SHOTS") != null)
 
-    private fun shot(name: String, heightDp: Int = 891, content: @Composable () -> Unit) {
+    private fun shot(name: String, heightDp: Int = 891, mode: AppThemeMode = AppThemeMode.MIDNIGHT, content: @Composable () -> Unit) {
         runCatching {
             val activity = Robolectric.buildActivity(Screen::class.java).setup().get()
             activity.setContent {
-                ShortcutAlterTheme(backdrop = false) {
-                    // A still stand-in for the drifting aurora (an endless animation never lets the looper idle).
-                    androidx.compose.foundation.layout.Box(
-                        Modifier.fillMaxSize().background(
-                            androidx.compose.ui.graphics.Brush.linearGradient(
-                                listOf(androidx.compose.ui.graphics.Color(0xFF0B0B1E), androidx.compose.ui.graphics.Color(0xFF241A4A), androidx.compose.ui.graphics.Color(0xFF0E2340)),
-                            ),
-                        ),
-                    ) {
-                        androidx.compose.runtime.CompositionLocalProvider(
-                            androidx.compose.material3.LocalContentColor provides androidx.compose.material3.MaterialTheme.colorScheme.onSurface,
-                        ) { content() }
-                    }
+                ShortcutAlterTheme(mode) {
+                    androidx.compose.runtime.CompositionLocalProvider(
+                        androidx.compose.material3.LocalContentColor provides androidx.compose.material3.MaterialTheme.colorScheme.onSurface,
+                    ) { content() }
                 }
             }
             shadowOf(Looper.getMainLooper()).idle()
@@ -106,7 +105,7 @@ class OnboardingScreenshotTest {
 
     @Test fun island() {
         com.shortcutalter.app.island.IslandStore.get(context).update { it.copy(enabled = true) }
-        shot("island-page.png", heightDp = 2900) { com.shortcutalter.app.ui.settings.IslandSettingsScreen({}, {}, { true }, {}) }
+        shot("island-page.png", heightDp = 2900) { com.shortcutalter.app.ui.settings.IslandSettingsScreen({}, { true }, {}) }
     }
 
     @Test fun automations() {
@@ -115,7 +114,7 @@ class OnboardingScreenshotTest {
             store.add(AutomationTemplates.byId(id)!!.toRule(context))
         }
         store.rules.value.last().let { store.setEnabled(it.id, false) }
-        shot("auto-screen.png") { AutomationsScreen(onBack = {}) }
+        shot("auto-screen.png") { AutomationsScreen({}) { Header("الاختصارات", listOf("اختصاراتي", "جاهزة", "تلقائية"), 2) } }
     }
 
     @Test fun shortcuts() {
@@ -143,5 +142,52 @@ class OnboardingScreenshotTest {
             repository, registry, com.shortcutalter.core.engine.ShortcutRunner(registry), target.id, target, {},
         ).create(com.shortcutalter.app.ui.editor.EditorViewModel::class.java)
         shot("sc-editor.png") { com.shortcutalter.app.ui.editor.EditorScreen(editor, {}, {}) }
+    }
+
+    @Composable private fun Header(title: String, pages: List<String>, selected: Int) =
+        TabHeader(title, pages.map { TabPage(it, it) }, pages.getOrNull(selected))
+
+    /** A tab with the bottom bar under it, as the app shows it. */
+    @Composable private fun InTab(tab: Int, content: @Composable () -> Unit) = Column {
+        androidx.compose.foundation.layout.Box(Modifier.weight(1f)) { content() }
+        GlassNavBar(
+            listOf(
+                GlassNavItem("0", Icons.Default.Home, "الرئيسية"),
+                GlassNavItem("1", Icons.Default.Bolt, "الاختصارات"),
+                GlassNavItem("2", Icons.Default.Palette, "التصميم"),
+                GlassNavItem("3", Icons.Default.Settings, "الإعدادات"),
+            ),
+            "$tab", {},
+        )
+    }
+
+    /** The four tabs of the calm redesign, dark and light. */
+    @Test fun tabs() {
+        val registry = com.shortcutalter.core.engine.ActionRegistry(com.shortcutalter.core.actions.CoreActions.all)
+        val repository = com.shortcutalter.app.data.FileShortcutRepository(File(context.filesDir, "tabs.json"), kotlinx.coroutines.MainScope())
+        val catalog = kotlinx.coroutines.runBlocking { com.shortcutalter.app.ui.store.StoreCatalogLoader.load(context) }
+        val samples = catalog.items.distinctBy { it.category }.take(8).map { it.toShortcut(true, null, 0L) { java.util.UUID.randomUUID().toString() } }
+        listOf("dark" to AppThemeMode.MIDNIGHT, "light" to AppThemeMode.PAPER).forEach { (name, mode) ->
+            shot("tab-home-$name.png", mode = mode) { InTab(0) { com.shortcutalter.app.ui.home.HomeContent(samples, {}, {}, {}, {}) } }
+            shot("tab-library-$name.png", mode = mode) {
+                InTab(1) {
+                    Column {
+                        Header("الاختصارات", listOf("اختصاراتي", "جاهزة", "تلقائية"), 0)
+                        com.shortcutalter.app.ui.library.GroupedShortcutList(samples, false, samples, {}, { _, _ -> }, {}, {}) { androidx.compose.material3.Text(" ⋮  ") }
+                    }
+                }
+            }
+            shot("tab-store-$name.png", mode = mode) {
+                InTab(1) { com.shortcutalter.app.ui.store.StoreScreen(repository, registry, {}) { Header("الاختصارات", listOf("اختصاراتي", "جاهزة", "تلقائية"), 1) } }
+            }
+            shot("tab-themes-$name.png", mode = mode) {
+                InTab(2) { com.shortcutalter.app.themes.ThemesScreen { Header("التصميم", listOf("الودجت", "الخلفيات", "القفل", "الثيمات"), 3) } }
+            }
+            shot("tab-settings-$name.png", mode = mode) { InTab(3) { com.shortcutalter.app.ui.settings.SettingsHome("داكن هادئ", {}, {}, {}) } }
+        }
+        com.shortcutalter.app.ui.theme.UiScale.set(context, UiSizes.Smallest)
+        shot("tab-settings-smallest.png") { InTab(3) { com.shortcutalter.app.ui.settings.SettingsHome("داكن هادئ", {}, {}, {}) } }
+        com.shortcutalter.app.ui.theme.UiScale.set(context, UiSizes.Large)
+        shot("tab-settings-large.png") { InTab(3) { com.shortcutalter.app.ui.settings.SettingsHome("داكن هادئ", {}, {}, {}) } }
     }
 }

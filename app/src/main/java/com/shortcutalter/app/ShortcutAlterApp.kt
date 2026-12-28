@@ -12,7 +12,7 @@ import com.shortcutalter.app.trigger.UnlockPendingRunReceiver
 import com.shortcutalter.app.trigger.WifiTriggerReceiver
 import com.shortcutalter.app.widget.QuickRunNotification
 
-class ShortcutAlterApp : Application() {
+open class ShortcutAlterApp : Application() {
     lateinit var container: AppContainer
         private set
 

@@ -1,5 +1,13 @@
 package com.shortcutalter.app.ui.settings
 
+import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.ui.text.font.FontWeight
+import com.shortcutalter.app.ui.theme.GlassCard
+import com.shortcutalter.app.ui.theme.HairlineDivider
+import com.shortcutalter.app.ui.theme.Icon
+import com.shortcutalter.app.ui.theme.Segments
+import com.shortcutalter.app.ui.theme.TabPage
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -55,6 +63,47 @@ private enum class SizePreset(@StringRes val label: Int, val sizes: UiSizes) {
     LARGE(R.string.settings_size_large, UiSizes.Large),
 }
 
+/** The four ready sizes, one tap each, at the top of Settings; [onMore] opens the sliders. */
+@Composable
+internal fun QuickSizeCard(onMore: () -> Unit) {
+    val context = LocalContext.current
+    val saved = remember(context) { UiScale.get(context) }
+    GlassCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(top = 14.dp)) {
+            Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.settings_size_short), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                if (SizePreset.entries.none { it.sizes == saved }) {
+                    Text(
+                        stringResource(R.string.settings_size_custom),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            Segments(
+                SizePreset.entries.map { TabPage(it.name, stringResource(it.label)) },
+                SizePreset.entries.find { it.sizes == saved }?.name,
+                { key ->
+                    val sizes = SizePreset.valueOf(key).sizes
+                    if (sizes != saved) {
+                        UiScale.set(context, sizes)
+                        context.activity()?.recreate()
+                    }
+                },
+                Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            )
+            HairlineDivider(inset = 16.dp)
+            Row(
+                Modifier.fillMaxWidth().clickable(onClick = onMore).padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(stringResource(R.string.settings_size_fine), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}
+
 /**
  * Text, icon and element size of the app's screens. Changes show in the sample first and
  * reach the app on Apply: resizing the page under the finger would move the slider away.
@@ -73,7 +122,7 @@ internal fun SizeGroup() {
         elements = sizes.elements
     }
 
-    SettingsGroup(stringResource(R.string.settings_size_title), footer = stringResource(R.string.settings_size_desc)) {
+    SettingsGroup(footer = stringResource(R.string.settings_size_desc)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             ChoiceChips(SizePreset.entries, { it.sizes == draft }, { stringResource(it.label) }) { edit(it.sizes) }
             SizeSample(draft)

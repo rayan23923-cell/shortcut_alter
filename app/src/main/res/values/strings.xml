@@ -12,14 +12,10 @@
     <string name="common_delete">Delete</string>
     <string name="common_set">Set</string>
     <string name="common_remove">Remove</string>
-    <string name="common_settings">Settings</string>
 
     <!-- i18n: LibraryScreen chrome. -->
-    <string name="lib_title">Shortcuts</string>
     <string name="lib_quick_run_toggle_desc">Run a shortcut by typing or saying its name from the notification shade</string>
     <string name="lib_create_with_ai">Create with AI</string>
-    <string name="lib_widgets">Widgets</string>
-    <string name="lib_messages">Messages</string>
     <string name="lib_import">Import shortcut</string>
     <string name="lib_backup">Back up library</string>
     <string name="lib_restore">Restore library</string>
@@ -38,27 +34,17 @@
     <string name="lib_action_count">%1$d actions</string>
     <string name="lib_menu_duplicate">Duplicate</string>
     <string name="lib_menu_move_to_folder">Move to Folder</string>
-    <string name="lib_menu_voice_phrase_on">Voice Phrase ✓</string>
     <string name="lib_menu_voice_phrase_off">Voice Phrase</string>
     <string name="lib_menu_schedule">Schedule</string>
-    <string name="lib_menu_charge_start_on">On Charge Start ✓</string>
     <string name="lib_menu_charge_start_off">Run on Charge Start</string>
-    <string name="lib_menu_charge_stop_on">On Charge Stop ✓</string>
     <string name="lib_menu_charge_stop_off">Run on Charge Stop</string>
-    <string name="lib_menu_boot_on">On Boot ✓</string>
     <string name="lib_menu_boot_off">Run on Boot</string>
-    <string name="lib_menu_wifi_on">On Wi-Fi Connect ✓</string>
     <string name="lib_menu_wifi_off">Run on Wi-Fi Connect</string>
     <string name="lib_menu_nfc_register">Register NFC Tag</string>
-    <string name="lib_menu_bt_connect_on">On Bluetooth Connect ✓</string>
     <string name="lib_menu_bt_connect_off">Run on Bluetooth Connect</string>
-    <string name="lib_menu_bt_disconnect_on">On Bluetooth Disconnect ✓</string>
     <string name="lib_menu_bt_disconnect_off">Run on Bluetooth Disconnect</string>
-    <string name="lib_menu_airplane_on_on">On Airplane Mode On ✓</string>
     <string name="lib_menu_airplane_on_off">Run on Airplane Mode On</string>
-    <string name="lib_menu_airplane_off_on">On Airplane Mode Off ✓</string>
     <string name="lib_menu_airplane_off_off">Run on Airplane Mode Off</string>
-    <string name="lib_menu_shake_on">On Shake ✓</string>
     <string name="lib_menu_shake_off">Run on Shake</string>
     <string name="lib_move_dialog_title">Move \"%1$s\" to folder</string>
     <string name="lib_folder_name_label">Folder name (blank = no folder)</string>
@@ -243,7 +229,6 @@
     <!-- i18n: bottom navigation bar labels (NavGraph.kt). -->
     <string name="nav_home">Home</string>
     <string name="nav_shortcuts">Shortcuts</string>
-    <string name="nav_more">More</string>
 
     <!-- i18n: HeadsetButtonService's persistent notification. -->
     <string name="headset_button_channel">Headset Button</string>
@@ -283,10 +268,7 @@
     <!-- i18n: SettingsScreen chrome. -->
     <string name="settings_title">Settings</string>
     <string name="settings_section_voice_language">Voice &amp; Language</string>
-    <string name="settings_section_appearance">Appearance</string>
-    <string name="settings_section_general">General</string>
     <string name="voice_catalog_title">Supported voice commands</string>
-    <string name="settings_voice_catalog_desc">Browse every recognized command and its Iraqi-dialect phrasings.</string>
     <string name="voice_catalog_search_label">Search commands or phrasings</string>
     <string name="voice_catalog_count">Showing %1$d of %2$d commands</string>
     <string name="voice_catalog_pattern_count">%1$s · %2$d phrasings</string>
@@ -304,7 +286,6 @@
     <string name="settings_fuzzy_loose">Loose</string>
     <string name="settings_fuzzy_very_loose">Very loose</string>
     <string name="settings_tts_voice_title">Spoken feedback voice</string>
-    <string name="settings_tts_voice_desc">The voice used to speak a voice command\'s result out loud.</string>
     <string name="settings_tts_rate_title">Speech rate</string>
     <string name="settings_tts_rate_desc">How fast the spoken feedback talks — %1$sx.</string>
     <string name="settings_tts_pitch_title">Speech pitch</string>
@@ -315,13 +296,10 @@
     <string name="settings_voice_packs_desc">Which languages/dialects a typed or spoken shortcut name is matched against.</string>
 
     <string name="settings_theme_title">Theme</string>
-    <string name="settings_theme_desc">Follow the system setting, or force light/dark mode.</string>
     <string name="settings_floating_button_title">Floating assistant</string>
-    <string name="settings_floating_button_desc">A small orb on the screen edge over any app: tap to talk to Wamid, hold to type or record a voice note. It tucks into the edge when idle.</string>
     <string name="settings_not_enabled_yet">Not turned on yet.</string>
     <string name="settings_open_settings">Open Settings</string>
     <string name="settings_ringer_title">Ringer access</string>
-    <string name="settings_ringer_desc">Lets the \"Set Ringer Mode\" action switch between silent/vibrate/normal.</string>
     <string name="settings_ai_provider_title">AI provider</string>
     <string name="settings_ai_provider_anthropic">Anthropic</string>
     <string name="settings_ai_provider_gemini">Google Gemini (free)</string>
@@ -360,7 +338,6 @@
     <string name="enum_theme_dark">Aurora dark</string>
 
     <!-- i18n: MoreScreen chrome. -->
-    <string name="more_title">More</string>
     <string name="more_messages_desc">Run a shortcut when a matching notification arrives</string>
 
     <!-- i18n: HomeScreen chrome. -->
@@ -368,15 +345,9 @@
     <string name="home_quick_shortcuts">Quick Shortcuts</string>
     <string name="home_see_all">See All</string>
     <string name="home_no_shortcuts">No shortcuts yet — create one from the Shortcuts tab</string>
-    <string name="home_recent_commands">Recent Commands</string>
-    <string name="home_recent_empty">Commands you run show up here</string>
     <string name="home_shortcut_failed">Shortcut failed</string>
     <string name="home_press_and_talk">Press and Talk</string>
     <string name="home_press_and_talk_hint">Say a command like: open the camera</string>
-    <string name="home_time_now">now</string>
-    <string name="home_time_min_ago">%1$d min ago</string>
-    <string name="home_time_hr_ago">%1$d hr ago</string>
-    <string name="home_time_d_ago">%1$d d ago</string>
 
     <!-- i18n: ActionPickerScreen chrome. -->
     <string name="picker_title">Add Action</string>
@@ -597,7 +568,6 @@
     <string name="screen_capture_notif_text">Taking a screenshot…</string>
 
     <!-- Glass redesign (docs/GLASS_DESIGN.md): glass widgets, gallery, customizer, home glance. -->
-    <string name="nav_widgets">Widgets</string>
     <string name="glass_clock_date_format">EEEE, d MMMM</string>
     <string name="glass_percent">%1$d%%</string>
     <string name="glass_progress_title">Time progress</string>
@@ -627,7 +597,6 @@
     <string name="glass_widget_dock_desc">Four of your shortcuts in a glass dock, each one a single tap away.</string>
     <string name="glass_widget_shortcut_name">Single Shortcut</string>
     <string name="glass_widget_shortcut_desc">One shortcut as a compact glass button.</string>
-    <string name="glass_gallery_title">Glass Widgets</string>
     <string name="glass_gallery_subtitle">Add them to your home screen, then tap or long-press a widget to customize its tint, opacity, text and accent.</string>
     <string name="glass_gallery_add">Add to home screen</string>
     <string name="glass_gallery_placed">%1$d on home screen</string>
@@ -649,9 +618,6 @@
     <string name="home_greeting_morning">Good morning</string>
     <string name="home_greeting_afternoon">Good afternoon</string>
     <string name="home_greeting_evening">Good evening</string>
-    <string name="home_glance_time">Now</string>
-    <string name="more_glass_widgets_desc">Clock, progress, battery, countdown and shortcut dock for your home screen</string>
-    <string name="more_hosted_widgets_desc">Host other apps\' widgets inside Wamid</string>
 
     <!-- Play policy: prominent disclosures, AI review/report, privacy policy. -->
     <!-- Where in-app reports (AI results) are emailed. Fill in before publishing. -->
@@ -689,10 +655,6 @@
     <string name="ai_report_thanks">Thanks — send the email to finish your report.</string>
     <string name="ai_report_no_email">No email app found to send the report.</string>
     <string name="more_privacy_policy">Privacy policy</string>
-    <string name="more_privacy_policy_desc">What the app accesses and why</string>
-    <string name="nav_store">Store</string>
-    <string name="store_title">Shortcut Store</string>
-    <string name="store_subtitle">%1$d ready shortcuts in %2$d categories</string>
     <string name="store_search_hint">Search shortcuts…</string>
     <string name="store_all">All</string>
     <string name="store_add">Add</string>
@@ -734,7 +696,6 @@
     <string name="glass_finish_paper">Paper</string>
     <string name="glass_finish_sage">Sage</string>
     <string name="glass_finish_smoke">Smoke</string>
-    <string name="glass_gallery_count">%1$d designs. Add one, then tap it any time to customize.</string>
     <string name="glass_gallery_design_label">Layout %1$d · %2$s</string>
     <string name="glass_hijri_year">%1$s AH</string>
     <string name="glass_media_idle_subtitle">Controls the app that is playing</string>
@@ -761,8 +722,6 @@
     <string name="glass_widget_qibla_desc">Qibla direction from north for your city. Tap for the live compass.</string>
     <string name="glass_widget_quote_name">Dhikr &amp; Quotes</string>
     <string name="glass_widget_quote_desc">A daily dhikr or verse, or your own words.</string>
-    <string name="more_player_desc">Play audio and video files from your phone</string>
-    <string name="more_qibla_desc">Live compass pointing to the Qibla</string>
     <string name="player_add_audio">Add audio files</string>
     <string name="player_channel">Player</string>
     <string name="player_empty_subtitle">Add audio files to start a playlist</string>
@@ -814,14 +773,12 @@
         <item>NW</item>
         <item>NNW</item>
     </string-array>
-    <string name="settings_header_subtitle">Shortcuts &amp; widgets · version %1$s</string>
     <string name="settings_group_speech">Spoken replies</string>
     <string name="settings_group_listening">Listening &amp; triggers</string>
     <string name="voice_prayer_times">Prayer times in %1$s: %2$s</string>
     <string name="voice_next_prayer">Next is %1$s at %2$s, in %3$d h %4$d min</string>
     <string name="voice_hijri_date">Today is %1$d %2$s %3$d AH</string>
     <string name="voice_hijri_unavailable">The Hijri date isn\'t available on this device</string>
-    <string name="more_qr_desc">Scan a code and act on it: link, Wi-Fi, contact, event</string>
     <string name="qr_title">QR scanner</string>
     <string name="qr_scan_camera">Scan</string>
     <string name="qr_scan_photo">From photos</string>
@@ -942,7 +899,6 @@
     <string name="fx_preset_quran">Recitation</string>
     <string name="fx_preset_electronic">Electronic</string>
     <string name="fx_preset_treble">Treble</string>
-    <string name="more_fx_desc">Equalizer, bass, 3D and volume booster</string>
     <string name="glass_widget_soundfx_name">Glass Sound Effects</string>
     <string name="glass_widget_soundfx_desc">Equalizer presets, bass, 3D and a volume booster on your home screen.</string>
     <string name="glass_media_section">Song info and seeking</string>
@@ -1103,7 +1059,6 @@
     <string name="common_clear">Clear</string>
     <string name="lib_view_grid">Show as cards</string>
     <string name="lib_view_list">Show as list</string>
-    <string name="lib_count">%1$d shortcuts</string>
     <string name="themes_title">Wamid themes</string>
     <string name="themes_intro">One tap changes your wallpaper (Android 12+ system colours follow it), the app look, widgets, icons and text size.</string>
     <string name="themes_undo">Undo last theme</string>
@@ -1133,7 +1088,6 @@
     <string name="themes_applying">Applying…</string>
     <string name="themes_font_scale_title">System text size</string>
     <string name="themes_font_scale_sample">Sample text, نص تجريبي</string>
-    <string name="more_themes_desc">Wallpaper, colours, fonts and icons in one tap</string>
     <string name="themes_icon_widget_pick">Pick app</string>
     <string name="themes_icon_widget_desc">An app icon in your Wamid theme style, without a badge</string>
     <string name="themes_icon_widget_label">Themed icon</string>
@@ -1144,10 +1098,6 @@
     <string name="themes_icons_progress">Icon %1$d of %2$d: tap Add</string>
 
     <!-- Wallpapers, lock screen, assistant -->
-    <string name="nav_wallpapers">Wallpapers</string>
-    <string name="wall_title">Wallpapers &amp; lock screen</string>
-    <string name="wall_tab_wallpapers">Wallpapers</string>
-    <string name="wall_tab_lock">Lock screen</string>
     <string name="wall_from_photos">From your photos</string>
     <string name="wall_generated">In your theme colours</string>
     <string name="wall_generated_desc">Drawn on your phone, no download needed.</string>
@@ -1210,7 +1160,6 @@
     <string name="assistant_haptics_desc">A short tick when it starts listening and when it answers.</string>
     <string name="assistant_orb_title">Glowing orb</string>
     <string name="assistant_orb_desc">A living orb in your theme colours that moves with your voice.</string>
-    <string name="predict_group">Smart matching</string>
     <string name="predict_learn_title">Remember my phrases</string>
     <string name="predict_learn_desc">A phrase that ran a shortcut once runs it straight away next time. Repeated words and close spellings are understood.</string>
     <string name="predict_clear_title">Remembered phrases</string>
@@ -1400,4 +1349,41 @@
     </string-array>
     <string name="mycmd_learn_title">Learn my commands by itself</string>
     <string name="mycmd_learn_desc">When Google understands a command and it runs without you undoing it, ريان keeps your voice. After two takes that sound alike it becomes one of your commands; delete it from the list any time</string>
+    <string name="advanced_options">Advanced options</string>
+    <string name="nav_design">Design</string>
+    <string name="page_mine">Mine</string>
+    <string name="page_ready">Ready-made</string>
+    <string name="page_automatic">Automatic</string>
+    <string name="page_widgets">Widgets</string>
+    <string name="page_wallpapers">Wallpapers</string>
+    <string name="page_lock">Lock</string>
+    <string name="page_themes">Themes</string>
+    <string name="auto_on_notification">When a notification arrives</string>
+    <string name="triggers_title">Ways to run</string>
+    <string name="triggers_for">When should “%1$s” run?</string>
+    <string name="triggers_voice_none">Runs by its name; you can add another phrase</string>
+    <string name="triggers_not_set">No set time</string>
+    <string name="triggers_events">On a phone event</string>
+    <string name="widget_group_time">Time</string>
+    <string name="widget_group_faith">Prayer</string>
+    <string name="widget_group_daily">Daily</string>
+    <string name="widget_group_quick">Quick access</string>
+    <string name="widget_group_media">Sound &amp; photos</string>
+    <string name="home_tools">Tools</string>
+    <string name="home_tool_scan">Scan code</string>
+    <string name="home_tool_qibla">Qibla</string>
+    <string name="home_tool_player">Player</string>
+    <string name="home_tool_sound">Sound</string>
+    <string name="settings_page_look">Look &amp; font</string>
+    <string name="settings_page_voice">Voice &amp; assistant</string>
+    <string name="settings_page_voice_desc">Calling it by name, your own commands, its voice</string>
+    <string name="settings_page_ai">AI</string>
+    <string name="more_hosted_widgets_title">Other apps’ widgets</string>
+    <string name="settings_version">%1$s · version %2$s</string>
+    <string name="settings_more_colors">More colours</string>
+    <string name="settings_more_fonts">More fonts</string>
+    <string name="settings_floating_button_short">A ball on the screen edge, over any app</string>
+    <string name="settings_size_short">Text and element size</string>
+    <string name="settings_size_custom">Custom</string>
+    <string name="settings_size_fine">Fine control: text, icons, buttons</string>
 </resources>

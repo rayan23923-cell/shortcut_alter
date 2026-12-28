@@ -60,7 +60,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shortcutalter.app.R
 import com.shortcutalter.app.ShortcutAlterApp
-import com.shortcutalter.app.ui.more.HairlineDivider
+import com.shortcutalter.app.ui.theme.HairlineDivider
 import com.shortcutalter.app.ui.theme.GlassCard
 import com.shortcutalter.app.ui.theme.ShortcutAlterTheme
 import com.shortcutalter.app.widget.glass.WidgetCities
