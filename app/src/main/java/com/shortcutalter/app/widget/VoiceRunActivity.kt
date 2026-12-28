@@ -582,6 +582,8 @@ class VoiceRunActivity : ScaledActivity() {
 
             val outcome = Actuator.runProposal(this, text, proposal)
             log(text, alternatives, LOG.label(proposal), outcome.javaClass.simpleName)
+            // The talk screen is answering now; two voices at once would be a mess.
+            if ((proposal.target as? com.shortcutalter.app.brain.Target.Design)?.let { it.kind != com.shortcutalter.app.brain.DesignKind.WIDGET } == true) return
             if (text == firstText && proposal.target !is com.shortcutalter.app.brain.Target.Design && outcome != QuickRunOutcome.NoMatch && outcome !is QuickRunOutcome.Blocked) learnPhrase = text.also { learnMeaning = LOG.label(proposal) }
             say(if (outcome == QuickRunOutcome.NoMatch) getString(R.string.voice_understood_failed, understood!!.title) else messageFor(outcome, locale, text), locale)
             if (outcome == QuickRunOutcome.NoMatch || outcome is QuickRunOutcome.Blocked || !ConversationSettings.followUp(this)) return
@@ -968,7 +970,7 @@ private fun MeaningText(meaning: VoiceInterpreter.Interpretation, color: Color) 
  * slowly while waiting and swell and speed up with the voice [level], like a living light.
  */
 @Composable
-private fun SignatureOrb(level: Float, active: Boolean, colors: List<Color>, modifier: Modifier = Modifier) {
+internal fun SignatureOrb(level: Float, active: Boolean, colors: List<Color>, modifier: Modifier = Modifier) {
     // Wamid's orb, macOS-inspired: an Aqua-style glass bead (soft shadow, glossy crescent,
     // hairline rim) holding a slowly turning aurora in Big Sur colours. The voice makes the
     // aurora glow brighter and sends soft ripples out of the bead, like a voice in water.

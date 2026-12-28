@@ -84,7 +84,7 @@ object Brain {
         val words = u.text.trim().split(Regex("\\s+")).filter { it.isNotBlank() }
         if (words.size < 3) return null
         // "سويلي اختصار يطفي الصوت ويشغل الفلاش" is one thing to build, not two to run.
-        if (com.shortcutalter.core.voice.DesignRequest.parse(u.text) != null) return null
+        if (designKind(u.text, ctx.shortcuts.map { it.name }) != null) return null
         return splitFrom(words, ctx, depth = 0)?.takeIf { it.size >= 2 }
     }
 

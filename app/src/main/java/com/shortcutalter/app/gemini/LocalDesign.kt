@@ -12,6 +12,7 @@ import com.shortcutalter.app.nlu.IraqiIntentActionMapper
 import com.shortcutalter.app.nlu.IraqiIntentMatcher
 import com.shortcutalter.app.widget.glass.GlassWidgetConfig
 import com.shortcutalter.app.widget.glass.GlassWidgetKind
+import com.shortcutalter.core.model.ActionStep
 import com.shortcutalter.core.model.Shortcut
 import com.shortcutalter.core.voice.ArabicFold
 import com.shortcutalter.core.voice.DesignRequest
@@ -43,16 +44,18 @@ object LocalDesign {
     fun build(request: String, matcher: IraqiIntentMatcher?, known: (String) -> Boolean, now: Long = System.currentTimeMillis()): DesignResult? {
         val r = DesignRequest.parse(request) ?: return null
         if (r.widget) return widget(r.body)?.let { DesignResult(emptyList(), listOf(it)) }
+        val steps = steps(r.body, matcher, known) ?: return null
+        val shortcut = Shortcut(id = UUID.randomUUID().toString(), name = r.body.take(40), actions = steps, createdAt = now, updatedAt = now)
+        return DesignResult(listOf(shortcut), emptyList())
+    }
+
+    /** The steps that do [body] ("يطفي الصوت ويشغل الفلاش"), or null unless every part of it is understood. */
+    fun steps(body: String, matcher: IraqiIntentMatcher?, known: (String) -> Boolean): List<ActionStep>? {
         val ctx = BrainContext(shortcuts = emptyList(), matcher = matcher)
-        // Every part must be understood.
-        val proposals = parts(r.body).flatMap { part -> understand(part, ctx) ?: return null }
+        val proposals = parts(ArabicFold.fold(body)).flatMap { part -> understand(part, ctx) ?: return null }
         val steps = proposals.flatMap { steps(it) ?: return null }
         if (steps.isEmpty() || steps.any { !known(it.type) }) return null
-        val shortcut = Shortcut(
-            id = UUID.randomUUID().toString(), name = r.body.take(40),
-            actions = steps.map { it.copy(id = UUID.randomUUID().toString()) }, createdAt = now, updatedAt = now,
-        )
-        return DesignResult(listOf(shortcut), emptyList())
+        return steps.map { it.copy(id = UUID.randomUUID().toString()) }
     }
 
     private fun steps(p: Proposal) = (p.target as? Target.Intent)
@@ -72,6 +75,7 @@ object LocalDesign {
         val first = part.first().let { if (it.startsWith("وي")) it.drop(1) else it }
         val stem = first.removePrefix("ي")
         val verbs = if (stem == first) listOf(first) else listOf(stem, "ا$stem", "${stem}ي", first)
+        radio(verbs, part.drop(1))?.let { return listOf(it) }
         return verbs.sortedBy { if (isVerb(it)) 0 else 1 }.firstNotNullOfOrNull { verb ->
             val said = Utterance((listOf(verb) + part.drop(1)).joinToString(" "))
             val found = Brain.split(said, ctx)?.map { it.second }
@@ -79,6 +83,21 @@ object LocalDesign {
             // An unknown verb must not become the name of an app to open.
             found.takeIf { it.isNotEmpty() && (isVerb(verb) || it.none { p -> (p.target as? Target.Intent)?.id == "OPEN_APP" }) }
         }
+    }
+
+    /**
+     * "طفي الواي فاي", "شغل البلوتوث": Android lets no app switch these, so the step opens their
+     * panel, and the review says so ([com.shortcutalter.app.speak.StepWords]).
+     */
+    private fun radio(verbs: List<String>, rest: List<String>): Proposal? {
+        if (verbs.none { ArabicFold.concept(ArabicFold.stem(it)) in setOf("ON", "OFF") }) return null
+        val what = rest.joinToString(" ").replace("الواي فاي", "وايفاي").split(' ').filterNot { ArabicFold.isSoft(it) }.singleOrNull() ?: return null
+        val id = when (ArabicFold.concept(ArabicFold.stem(what))) {
+            "WIFI" -> "OPEN_WIFI_SETTINGS"
+            "BT" -> "OPEN_BLUETOOTH_SETTINGS"
+            else -> return null
+        }
+        return Proposal(Target.Intent(id, id, ""), 1.0, Source.INTENT_ENGINE)
     }
 
     private fun isVerb(word: String) = ArabicFold.concept(ArabicFold.stem(word)) != null

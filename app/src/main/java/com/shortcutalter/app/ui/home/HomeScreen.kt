@@ -74,6 +74,12 @@ fun HomeScreen(
         onOpenDetail = onOpenDetail,
     )
 
+    RunOutcomes(viewModel)
+}
+
+/** The prompts and the result of a shortcut started with [LibraryViewModel.run]. */
+@Composable
+fun RunOutcomes(viewModel: LibraryViewModel) {
     viewModel.runningInteraction?.let { RunPromptHost(it) }
     viewModel.lastRunOutcome?.let { outcome ->
         when {

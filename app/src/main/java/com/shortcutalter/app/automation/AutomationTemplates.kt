@@ -49,7 +49,11 @@ object AutomationTemplates {
 enum class AutomationNeed { NOTIFICATIONS, DND_ACCESS, OVERLAY, LOCATION }
 
 object AutomationNeeds {
-    fun of(context: Context, trigger: AutoTrigger, action: AutoAction): List<AutomationNeed> = buildList {
+    fun of(context: Context, trigger: AutoTrigger, action: AutoAction, steps: List<com.shortcutalter.core.model.ActionStep> = emptyList()): List<AutomationNeed> = buildList {
+        // A whole shortcut: from the background Android refuses to open anything on screen
+        // without "draw over apps", and to silence the phone without Do Not Disturb access.
+        if (steps.any { it.type == "device.set_ringer_mode" } && !AutomationPermissions.hasDnd(context)) add(AutomationNeed.DND_ACCESS)
+        if (steps.isNotEmpty() && !com.shortcutalter.app.brain.LockScreenPolicy.stepsAllowed(steps) && !AutomationPermissions.hasOverlay(context)) add(AutomationNeed.OVERLAY)
         when (action) {
             is AutoAction.Ringer -> if (action.mode != RingerMode.NORMAL && !AutomationPermissions.hasDnd(context)) add(AutomationNeed.DND_ACCESS)
             is AutoAction.Remind -> if (!AutomationActions.canNotify(context)) add(AutomationNeed.NOTIFICATIONS)

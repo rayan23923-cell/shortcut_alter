@@ -7,7 +7,7 @@
 #   shortcut:NAME    a saved shortcut from the @library line
 #   search:APP       an app search (SearchApp enum name), e.g. search:YOUTUBE
 #   smart:KIND       call | alarm | math
-#   design:WHAT      shortcut | widget (build a new one)
+#   design:WHAT      shortcut | widget (build a new one), automation, edit | delete (a saved shortcut)
 #   ask              must ask "did you mean" rather than guess
 #   nothing          must not run anything
 # Add a sentence whenever a real user sentence goes wrong, before fixing the brain.
@@ -236,3 +236,17 @@ make a shortcut that turns on the flashlight	design:shortcut
 نصي الصوت	intent:VOLUME_DOWN	lower it; it used to offer raising it
 نصي السطوع	intent:BRIGHTNESS_DOWN
 خلي الصوت نص	intent:SET_VOLUME|ask|nothing	half, not lower
+
+# Automations and changes to saved shortcuts, handed to the talk screen (core/automation/RuleRequest, core/voice/ShortcutTalk)
+لمن اشبك الشاحن شغل الفلاش	design:automation
+اذا شلت السماعة وقف الاغاني	design:automation
+كل يوم الساعة 11 بالليل خلي الموبايل صامت	design:automation
+كل يوم الساعة 7 ونص الصبح ذكرني بالدوا	design:automation
+سويلي اختصار كل يوم الساعة 7 الصبح يشغل الفلاش	design:automation	the time must not be dropped
+لمن اوصل البيت شغل الواي فاي	design:automation	not a condition Wamid knows: it must say so, not switch Wi-Fi now
+عدل اختصار روتين الصباح	design:edit	must not run it
+ضيف على اختصار وضع النوم يطفي الفلاش	design:edit
+امسح اختصار وضع النوم	design:delete
+احذف اختصار روتين الصباح	design:delete
+احذف كل الصور من المعرض	nothing|ask|intent:OPEN_GALLERY	"كل" alone is no automation
+طفي الصوت كل يوم الساعة 11 بالليل	design:automation	must not mute now
