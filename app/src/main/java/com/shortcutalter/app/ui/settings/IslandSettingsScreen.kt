@@ -72,11 +72,11 @@ import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material.icons.filled.ToggleOn
 import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.Wallpaper
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import com.shortcutalter.app.ui.theme.Advanced
 import com.shortcutalter.app.ui.theme.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -166,7 +166,6 @@ private enum class IslandSheet { CONTROLS, SHORTCUTS, WIDGETS, MENU_APPS, HIDDEN
 @Composable
 fun IslandSettingsScreen(
     onBack: () -> Unit,
-    onOpenWallpapers: () -> Unit,
     ensureOverlay: suspend () -> Boolean,
     openNotificationAccess: () -> Unit,
 ) {
@@ -230,21 +229,28 @@ fun IslandSettingsScreen(
                             RowDivider()
                             StatusRow(openNotificationAccess)
                         }
-                        RowDivider()
-                        AccessRow(Icons.Default.Layers, R.string.island_access_overlay, overlayOk, askOverlay)
-                        RowDivider()
-                        AccessRow(Icons.Default.NotificationsOff, R.string.island_access_notifications, notificationsOk, openNotificationAccess)
-                        RowDivider()
+                        // Only what is still missing: an access already given needs no row.
+                        if (!overlayOk) {
+                            RowDivider()
+                            AccessRow(Icons.Default.Layers, R.string.island_access_overlay, overlayOk, askOverlay)
+                        }
+                        if (!notificationsOk) {
+                            RowDivider()
+                            AccessRow(Icons.Default.NotificationsOff, R.string.island_access_notifications, notificationsOk, openNotificationAccess)
+                        }
                         if (ReleaseFeatures.ISLAND_TOP) {
+                            RowDivider()
                             SettingsRow(
                                 Icons.Default.VerticalAlignTop, if (topOk) TileSage else TileBlue, stringResource(R.string.island_top),
                                 stringResource(if (topOk) R.string.settings_permission_granted else R.string.island_top_desc),
                                 onClick = { if (topOk) IslandControl.open(context, Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) else explainTop = true },
                             )
-                            RowDivider()
                         }
-                        AccessRow(Icons.Default.BatteryChargingFull, R.string.island_access_battery, batteryOk) {
-                            IslandControl.open(context, Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS), appInfo(context))
+                        if (!batteryOk) {
+                            RowDivider()
+                            AccessRow(Icons.Default.BatteryChargingFull, R.string.island_access_battery, batteryOk) {
+                                IslandControl.open(context, Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS), appInfo(context))
+                            }
                         }
                         if (overlayOk && notificationsOk) {
                             RowDivider()
@@ -267,52 +273,47 @@ fun IslandSettingsScreen(
                     SwitchRow(Icons.Default.GraphicEq, TileBlue, R.string.island_voice, R.string.island_voice_desc, config.voiceInIsland) { on -> set { it.copy(voiceInIsland = on) } }
                 }
                 MenuGroup(config, set) { sheet = it }
-                PositionGroup(config, set)
-                LookGroup(config, set)
+                Advanced {
+                    PositionGroup(config, set)
+                    LookGroup(config, set)
 
-                SettingsGroup(stringResource(R.string.island_group_visibility)) {
-                    SwitchRow(Icons.Default.Visibility, TileBlue, R.string.island_always, R.string.island_always_desc, config.showAlways) { on -> set { it.copy(showAlways = on) } }
-                    RowDivider()
-                    if (!topOk) {
-                        SwitchRow(Icons.Default.ExpandMore, TileClay, R.string.island_open_button, R.string.island_open_button_desc, config.openButton) { on -> set { it.copy(openButton = on) } }
+                    SettingsGroup(stringResource(R.string.island_group_visibility)) {
+                        SwitchRow(Icons.Default.Visibility, TileBlue, R.string.island_always, R.string.island_always_desc, config.showAlways) { on -> set { it.copy(showAlways = on) } }
                         RowDivider()
-                    } else {
-                        SwitchRow(Icons.Default.Lock, TileClay, R.string.island_lock, R.string.island_lock_desc, config.showOnLockScreen) { on -> set { it.copy(showOnLockScreen = on) } }
+                        if (!topOk) {
+                            SwitchRow(Icons.Default.ExpandMore, TileClay, R.string.island_open_button, R.string.island_open_button_desc, config.openButton) { on -> set { it.copy(openButton = on) } }
+                            RowDivider()
+                        } else {
+                            SwitchRow(Icons.Default.Lock, TileClay, R.string.island_lock, R.string.island_lock_desc, config.showOnLockScreen) { on -> set { it.copy(showOnLockScreen = on) } }
+                            RowDivider()
+                        }
+                        SwitchRow(Icons.Default.OpenInFull, TileTeal, R.string.island_auto_expand, R.string.island_auto_expand_desc, config.autoExpand) { on -> set { it.copy(autoExpand = on) } }
                         RowDivider()
-                    }
-                    SwitchRow(Icons.Default.OpenInFull, TileTeal, R.string.island_auto_expand, R.string.island_auto_expand_desc, config.autoExpand) { on -> set { it.copy(autoExpand = on) } }
-                    RowDivider()
-                    SwitchRow(Icons.Default.GraphicEq, TileRose, R.string.island_music_anim, null, config.musicAnimation) { on -> set { it.copy(musicAnimation = on) } }
-                    RowDivider()
-                    SwitchRow(Icons.Default.Fullscreen, TileOchre, R.string.island_fullscreen, R.string.island_fullscreen_desc, config.showInFullScreen) { on -> set { it.copy(showInFullScreen = on) } }
-                    RowDivider()
-                    SwitchRow(Icons.Default.ScreenRotation, TileSage, R.string.island_landscape, null, config.hideInLandscape) { on -> set { it.copy(hideInLandscape = on) } }
-                    RowDivider()
-                    SettingsRow(
-                        Icons.Default.Block, TileGray, stringResource(R.string.island_hidden_apps), countText(config.hiddenApps.size, R.string.island_hidden_none),
-                        onClick = { sheet = IslandSheet.HIDDEN_APPS },
-                    )
-                }
-
-                SettingsGroup(stringResource(R.string.island_group_calls)) {
-                    SwitchRow(Icons.Default.Call, TileSage, R.string.island_calls, R.string.island_calls_desc, config.callCard) { on -> set { it.copy(callCard = on) } }
-                    if (config.callCard) {
+                        SwitchRow(Icons.Default.GraphicEq, TileRose, R.string.island_music_anim, null, config.musicAnimation) { on -> set { it.copy(musicAnimation = on) } }
                         RowDivider()
-                        SwitchRow(Icons.Default.NotificationsOff, TileClay, R.string.island_hide_call, R.string.island_hide_call_desc, config.hideSystemCall) { on -> set { it.copy(hideSystemCall = on) } }
+                        SwitchRow(Icons.Default.Fullscreen, TileOchre, R.string.island_fullscreen, R.string.island_fullscreen_desc, config.showInFullScreen) { on -> set { it.copy(showInFullScreen = on) } }
+                        RowDivider()
+                        SwitchRow(Icons.Default.ScreenRotation, TileSage, R.string.island_landscape, null, config.hideInLandscape) { on -> set { it.copy(hideInLandscape = on) } }
                         RowDivider()
                         SettingsRow(
-                            Icons.Default.SwapHoriz, TileMauve, stringResource(R.string.island_swap_call),
-                            if (config.swapCallApps.isEmpty()) stringResource(R.string.island_swap_call_desc) else countText(config.swapCallApps.size, R.string.island_swap_call_desc),
-                            onClick = { sheet = IslandSheet.SWAP_APPS },
+                            Icons.Default.Block, TileGray, stringResource(R.string.island_hidden_apps), countText(config.hiddenApps.size, R.string.island_hidden_none),
+                            onClick = { sheet = IslandSheet.HIDDEN_APPS },
                         )
                     }
-                }
 
-                SettingsGroup {
-                    SettingsRow(
-                        Icons.Default.Wallpaper, TileTeal, stringResource(R.string.island_wallpapers), stringResource(R.string.island_wallpapers_desc),
-                        onClick = onOpenWallpapers,
-                    )
+                    SettingsGroup(stringResource(R.string.island_group_calls)) {
+                        SwitchRow(Icons.Default.Call, TileSage, R.string.island_calls, R.string.island_calls_desc, config.callCard) { on -> set { it.copy(callCard = on) } }
+                        if (config.callCard) {
+                            RowDivider()
+                            SwitchRow(Icons.Default.NotificationsOff, TileClay, R.string.island_hide_call, R.string.island_hide_call_desc, config.hideSystemCall) { on -> set { it.copy(hideSystemCall = on) } }
+                            RowDivider()
+                            SettingsRow(
+                                Icons.Default.SwapHoriz, TileMauve, stringResource(R.string.island_swap_call),
+                                if (config.swapCallApps.isEmpty()) stringResource(R.string.island_swap_call_desc) else countText(config.swapCallApps.size, R.string.island_swap_call_desc),
+                                onClick = { sheet = IslandSheet.SWAP_APPS },
+                            )
+                        }
+                    }
                 }
                 Spacer(Modifier.height(24.dp))
             }

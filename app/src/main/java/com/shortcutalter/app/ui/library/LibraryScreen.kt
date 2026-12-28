@@ -25,24 +25,14 @@ import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.MicOff
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.RecordVoiceOver
-import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.AirplanemodeActive
-import androidx.compose.material.icons.filled.Bluetooth
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material.icons.filled.Nfc
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.Vibration
-import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.ViewAgenda
-import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -83,9 +73,7 @@ fun LibraryScreen(
     onCreateWithAi: (Shortcut) -> Unit,
     onEdit: (String) -> Unit,
     onOpenDetail: (String) -> Unit,
-    onOpenWidgets: () -> Unit,
-    onOpenMessages: () -> Unit,
-    onOpenSettings: () -> Unit,
+    header: @Composable (actions: @Composable RowScope.() -> Unit) -> Unit,
 ) {
     val shortcuts by viewModel.shortcuts.collectAsStateWithLifecycle()
     val triggers by viewModel.triggers.collectAsStateWithLifecycle()
@@ -93,6 +81,7 @@ fun LibraryScreen(
     var wifiTriggerShortcut by remember { mutableStateOf<Shortcut?>(null) }
     var confirmingRestore by remember { mutableStateOf(false) }
     var movingShortcut by remember { mutableStateOf<Shortcut?>(null) }
+    var triggersFor by remember { mutableStateOf<Shortcut?>(null) }
     var voicePhraseShortcut by remember { mutableStateOf<Shortcut?>(null) }
     var showAiPrompt by remember { mutableStateOf(false) }
     var searchQuery by remember { mutableStateOf("") }
@@ -116,49 +105,24 @@ fun LibraryScreen(
 
     Scaffold(
         topBar = {
-            // A calm header: title and count, then only the two things used daily (layout
-            // and AI); everything else lives in one menu instead of eight bare icons.
-            Row(
-                Modifier.fillMaxWidth().statusBarsPadding().padding(start = 20.dp, end = 8.dp, top = 12.dp, bottom = 4.dp),
-                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-            ) {
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        stringResource(R.string.lib_title),
-                        style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+            header {
+                IconButton(onClick = { headerMenu = true }) { Icon(Icons.Default.MoreVert, stringResource(R.string.common_more)) }
+                DropdownMenu(expanded = headerMenu, onDismissRequest = { headerMenu = false }) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(if (listView) R.string.lib_view_grid else R.string.lib_view_list)) },
+                        leadingIcon = { Icon(if (listView) Icons.Default.GridView else Icons.Default.ViewAgenda, null) },
+                        onClick = { headerMenu = false; listView = !listView; viewPrefs.edit().putBoolean("list", listView).apply() },
                     )
-                    Text(
-                        stringResource(R.string.lib_count, shortcuts.size),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.lib_quick_run_toggle_desc)) },
+                        leadingIcon = { Icon(if (viewModel.quickRunEnabled) Icons.Default.Mic else Icons.Default.MicOff, null) },
+                        trailingIcon = { Switch(checked = viewModel.quickRunEnabled, onCheckedChange = null) },
+                        onClick = { headerMenu = false; viewModel.setQuickRunEnabled(!viewModel.quickRunEnabled) },
                     )
-                }
-                IconButton(onClick = { listView = !listView; viewPrefs.edit().putBoolean("list", listView).apply() }) {
-                    Icon(
-                        if (listView) Icons.Default.GridView else Icons.Default.ViewAgenda,
-                        stringResource(if (listView) R.string.lib_view_grid else R.string.lib_view_list),
-                    )
-                }
-                Box {
-                    IconButton(onClick = { headerMenu = true }) { Icon(Icons.Default.MoreVert, stringResource(R.string.common_more)) }
-                    DropdownMenu(expanded = headerMenu, onDismissRequest = { headerMenu = false }) {
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.lib_quick_run_toggle_desc)) },
-                            leadingIcon = { Icon(if (viewModel.quickRunEnabled) Icons.Default.Mic else Icons.Default.MicOff, null) },
-                            trailingIcon = { Switch(checked = viewModel.quickRunEnabled, onCheckedChange = null) },
-                            onClick = { headerMenu = false; viewModel.setQuickRunEnabled(!viewModel.quickRunEnabled) },
-                        )
-                        HorizontalDivider()
-                        DropdownMenuItem(text = { Text(stringResource(R.string.lib_widgets)) }, leadingIcon = { Icon(Icons.Default.Widgets, null) }, onClick = { headerMenu = false; onOpenWidgets() })
-                        DropdownMenuItem(text = { Text(stringResource(R.string.lib_messages)) }, leadingIcon = { Icon(Icons.Default.Notifications, null) }, onClick = { headerMenu = false; onOpenMessages() })
-                        HorizontalDivider()
-                        DropdownMenuItem(text = { Text(stringResource(R.string.lib_import)) }, leadingIcon = { Icon(Icons.Default.FileUpload, null) }, onClick = { headerMenu = false; viewModel.import() })
-                        DropdownMenuItem(text = { Text(stringResource(R.string.lib_backup)) }, leadingIcon = { Icon(Icons.Default.CloudUpload, null) }, onClick = { headerMenu = false; viewModel.backup() })
-                        DropdownMenuItem(text = { Text(stringResource(R.string.lib_restore)) }, leadingIcon = { Icon(Icons.Default.CloudDownload, null) }, onClick = { headerMenu = false; confirmingRestore = true })
-                        HorizontalDivider()
-                        DropdownMenuItem(text = { Text(stringResource(R.string.common_settings)) }, leadingIcon = { Icon(Icons.Default.Settings, null) }, onClick = { headerMenu = false; onOpenSettings() })
-                    }
+                    HorizontalDivider()
+                    DropdownMenuItem(text = { Text(stringResource(R.string.lib_import)) }, leadingIcon = { Icon(Icons.Default.FileUpload, null) }, onClick = { headerMenu = false; viewModel.import() })
+                    DropdownMenuItem(text = { Text(stringResource(R.string.lib_backup)) }, leadingIcon = { Icon(Icons.Default.CloudUpload, null) }, onClick = { headerMenu = false; viewModel.backup() })
+                    DropdownMenuItem(text = { Text(stringResource(R.string.lib_restore)) }, leadingIcon = { Icon(Icons.Default.CloudDownload, null) }, onClick = { headerMenu = false; confirmingRestore = true })
                 }
             }
         },
@@ -207,11 +171,7 @@ fun LibraryScreen(
                         onAdd = { viewModel.add(it) },
                         onOpenDetail = onOpenDetail,
                         menu = { shortcut ->
-                            ShortcutMenu(
-                                shortcut, viewModel, onEdit,
-                                { schedulingShortcut = it }, { wifiTriggerShortcut = it }, { movingShortcut = it }, { voicePhraseShortcut = it },
-                                withEdit = true,
-                            )
+                            ShortcutMenu(shortcut, viewModel, onEdit, { movingShortcut = it }, { triggersFor = it })
                         },
                     )
                 } else {
@@ -228,10 +188,8 @@ fun LibraryScreen(
                             viewModel = viewModel,
                             onEdit = onEdit,
                             onOpenDetail = onOpenDetail,
-                            onSchedule = { schedulingShortcut = it },
-                            onWifiTrigger = { wifiTriggerShortcut = it },
                             onMoveToFolder = { movingShortcut = it },
-                            onVoicePhrase = { voicePhraseShortcut = it },
+                            onTriggers = { triggersFor = it },
                         )
                     }
                 }
@@ -345,6 +303,18 @@ fun LibraryScreen(
         )
     }
 
+    triggersFor?.let { shortcut ->
+        TriggersSheet(
+            shortcut = shortcut,
+            viewModel = viewModel,
+            schedule = triggers.find { it.shortcutId == shortcut.id }?.let { "%d:%02d".format(it.hour, it.minute) },
+            onVoicePhrase = { triggersFor = null; voicePhraseShortcut = shortcut },
+            onSchedule = { triggersFor = null; schedulingShortcut = shortcut },
+            onWifi = { triggersFor = null; wifiTriggerShortcut = shortcut },
+            onDismiss = { triggersFor = null },
+        )
+    }
+
     voicePhraseShortcut?.let { shortcut ->
         VoicePhraseDialog(
             shortcut = shortcut,
@@ -400,10 +370,8 @@ private fun ShortcutCard(
     viewModel: LibraryViewModel,
     onEdit: (String) -> Unit,
     onOpenDetail: (String) -> Unit,
-    onSchedule: (Shortcut) -> Unit,
-    onWifiTrigger: (Shortcut) -> Unit,
     onMoveToFolder: (Shortcut) -> Unit,
-    onVoicePhrase: (Shortcut) -> Unit,
+    onTriggers: (Shortcut) -> Unit,
     list: Boolean = false,
 ) {
     val titles: @Composable (Modifier) -> Unit = { modifier ->
@@ -428,7 +396,7 @@ private fun ShortcutCard(
                 Spacer(Modifier.width(12.dp))
                 titles(Modifier.weight(1f))
                 FilledTonalIconButton(onClick = { viewModel.run(shortcut) }) { Icon(Icons.Default.PlayArrow, stringResource(R.string.common_run)) }
-                ShortcutMenu(shortcut, viewModel, onEdit, onSchedule, onWifiTrigger, onMoveToFolder, onVoicePhrase, withEdit = true)
+                ShortcutMenu(shortcut, viewModel, onEdit, onMoveToFolder, onTriggers)
             }
             return@Card
         }
@@ -451,7 +419,7 @@ private fun ShortcutCard(
                 )
                 Spacer(Modifier.weight(1f))
                 IconButton(onClick = { viewModel.run(shortcut) }) { Icon(Icons.Default.PlayArrow, stringResource(R.string.common_run)) }
-                ShortcutMenu(shortcut, viewModel, onEdit, onSchedule, onWifiTrigger, onMoveToFolder, onVoicePhrase, withEdit = true)
+                ShortcutMenu(shortcut, viewModel, onEdit, onMoveToFolder, onTriggers)
             }
         }
     }
@@ -463,201 +431,29 @@ private fun ShortcutMenu(
     shortcut: Shortcut,
     viewModel: LibraryViewModel,
     onEdit: (String) -> Unit,
-    onSchedule: (Shortcut) -> Unit,
-    onWifiTrigger: (Shortcut) -> Unit,
     onMoveToFolder: (Shortcut) -> Unit,
-    onVoicePhrase: (Shortcut) -> Unit,
-    withEdit: Boolean,
+    onTriggers: (Shortcut) -> Unit,
 ) {
-    var menuExpanded by remember { mutableStateOf(false) }
-                Box {
-                    IconButton(onClick = { menuExpanded = true }) { Icon(Icons.Default.MoreVert, stringResource(R.string.common_more)) }
-                    DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
-                        if (withEdit) {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.common_edit)) },
-                                leadingIcon = { Icon(Icons.Default.Edit, null) },
-                                onClick = { menuExpanded = false; onEdit(shortcut.id) },
-                            )
-                        }
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.lib_menu_duplicate)) },
-                            leadingIcon = { Icon(Icons.Default.ContentCopy, null) },
-                            onClick = { menuExpanded = false; viewModel.duplicate(shortcut) },
-                        )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.common_share)) },
-                            leadingIcon = { Icon(Icons.Default.Share, null) },
-                            onClick = { menuExpanded = false; viewModel.export(shortcut) },
-                        )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.lib_menu_move_to_folder)) },
-                            leadingIcon = { Icon(Icons.Default.Folder, null) },
-                            onClick = { menuExpanded = false; onMoveToFolder(shortcut) },
-                        )
-                        DropdownMenuItem(
-                            text = {
-                                Text(stringResource(if (shortcut.voicePhrase != null) R.string.lib_menu_voice_phrase_on else R.string.lib_menu_voice_phrase_off))
-                            },
-                            leadingIcon = { Icon(Icons.Default.RecordVoiceOver, null) },
-                            onClick = { menuExpanded = false; onVoicePhrase(shortcut) },
-                        )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.lib_menu_schedule)) },
-                            leadingIcon = { Icon(Icons.Default.Schedule, null) },
-                            onClick = { menuExpanded = false; onSchedule(shortcut) },
-                        )
-                        DropdownMenuItem(
-                            text = {
-                                Text(
-                                    stringResource(
-                                        if (viewModel.chargerConnectedShortcutId == shortcut.id) R.string.lib_menu_charge_start_on else R.string.lib_menu_charge_start_off,
-                                    ),
-                                )
-                            },
-                            leadingIcon = { Icon(Icons.Default.Bolt, null) },
-                            onClick = {
-                                menuExpanded = false
-                                if (viewModel.chargerConnectedShortcutId == shortcut.id) {
-                                    viewModel.clearChargerConnectedShortcut()
-                                } else {
-                                    viewModel.setChargerConnectedShortcut(shortcut.id)
-                                }
-                            },
-                        )
-                        DropdownMenuItem(
-                            text = {
-                                Text(
-                                    stringResource(
-                                        if (viewModel.chargerDisconnectedShortcutId == shortcut.id) R.string.lib_menu_charge_stop_on else R.string.lib_menu_charge_stop_off,
-                                    ),
-                                )
-                            },
-                            leadingIcon = { Icon(Icons.Default.Bolt, null) },
-                            onClick = {
-                                menuExpanded = false
-                                if (viewModel.chargerDisconnectedShortcutId == shortcut.id) {
-                                    viewModel.clearChargerDisconnectedShortcut()
-                                } else {
-                                    viewModel.setChargerDisconnectedShortcut(shortcut.id)
-                                }
-                            },
-                        )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(if (viewModel.bootShortcutId == shortcut.id) R.string.lib_menu_boot_on else R.string.lib_menu_boot_off)) },
-                            leadingIcon = { Icon(Icons.Default.Bolt, null) },
-                            onClick = {
-                                menuExpanded = false
-                                if (viewModel.bootShortcutId == shortcut.id) {
-                                    viewModel.clearBootShortcut()
-                                } else {
-                                    viewModel.setBootShortcut(shortcut.id)
-                                }
-                            },
-                        )
-                        DropdownMenuItem(
-                            text = {
-                                Text(stringResource(if (viewModel.wifiTriggerShortcutId == shortcut.id) R.string.lib_menu_wifi_on else R.string.lib_menu_wifi_off))
-                            },
-                            leadingIcon = { Icon(Icons.Default.Wifi, null) },
-                            onClick = { menuExpanded = false; onWifiTrigger(shortcut) },
-                        )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.lib_menu_nfc_register)) },
-                            leadingIcon = { Icon(Icons.Default.Nfc, null) },
-                            onClick = { menuExpanded = false; viewModel.startNfcRegistration(shortcut.id) },
-                        )
-                        DropdownMenuItem(
-                            text = {
-                                Text(
-                                    stringResource(
-                                        if (viewModel.bluetoothConnectedShortcutId == shortcut.id) R.string.lib_menu_bt_connect_on else R.string.lib_menu_bt_connect_off,
-                                    ),
-                                )
-                            },
-                            leadingIcon = { Icon(Icons.Default.Bluetooth, null) },
-                            onClick = {
-                                menuExpanded = false
-                                if (viewModel.bluetoothConnectedShortcutId == shortcut.id) {
-                                    viewModel.clearBluetoothConnectedShortcut()
-                                } else {
-                                    viewModel.setBluetoothConnectedShortcut(shortcut.id)
-                                }
-                            },
-                        )
-                        DropdownMenuItem(
-                            text = {
-                                Text(
-                                    stringResource(
-                                        if (viewModel.bluetoothDisconnectedShortcutId == shortcut.id) R.string.lib_menu_bt_disconnect_on else R.string.lib_menu_bt_disconnect_off,
-                                    ),
-                                )
-                            },
-                            leadingIcon = { Icon(Icons.Default.Bluetooth, null) },
-                            onClick = {
-                                menuExpanded = false
-                                if (viewModel.bluetoothDisconnectedShortcutId == shortcut.id) {
-                                    viewModel.clearBluetoothDisconnectedShortcut()
-                                } else {
-                                    viewModel.setBluetoothDisconnectedShortcut(shortcut.id)
-                                }
-                            },
-                        )
-                        DropdownMenuItem(
-                            text = {
-                                Text(
-                                    stringResource(
-                                        if (viewModel.airplaneModeOnShortcutId == shortcut.id) R.string.lib_menu_airplane_on_on else R.string.lib_menu_airplane_on_off,
-                                    ),
-                                )
-                            },
-                            leadingIcon = { Icon(Icons.Default.AirplanemodeActive, null) },
-                            onClick = {
-                                menuExpanded = false
-                                if (viewModel.airplaneModeOnShortcutId == shortcut.id) {
-                                    viewModel.clearAirplaneModeOnShortcut()
-                                } else {
-                                    viewModel.setAirplaneModeOnShortcut(shortcut.id)
-                                }
-                            },
-                        )
-                        DropdownMenuItem(
-                            text = {
-                                Text(
-                                    stringResource(
-                                        if (viewModel.airplaneModeOffShortcutId == shortcut.id) R.string.lib_menu_airplane_off_on else R.string.lib_menu_airplane_off_off,
-                                    ),
-                                )
-                            },
-                            leadingIcon = { Icon(Icons.Default.AirplanemodeActive, null) },
-                            onClick = {
-                                menuExpanded = false
-                                if (viewModel.airplaneModeOffShortcutId == shortcut.id) {
-                                    viewModel.clearAirplaneModeOffShortcut()
-                                } else {
-                                    viewModel.setAirplaneModeOffShortcut(shortcut.id)
-                                }
-                            },
-                        )
-                        if (com.shortcutalter.app.ReleaseFeatures.SPECIAL_FGS) DropdownMenuItem(
-                            text = { Text(stringResource(if (viewModel.shakeTriggerShortcutId == shortcut.id) R.string.lib_menu_shake_on else R.string.lib_menu_shake_off)) },
-                            leadingIcon = { Icon(Icons.Default.Vibration, null) },
-                            onClick = {
-                                menuExpanded = false
-                                if (viewModel.shakeTriggerShortcutId == shortcut.id) {
-                                    viewModel.clearShakeTriggerShortcut()
-                                } else {
-                                    viewModel.setShakeTriggerShortcut(shortcut.id)
-                                }
-                            },
-                        )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.common_delete)) },
-                            leadingIcon = { Icon(Icons.Default.Delete, null) },
-                            onClick = { menuExpanded = false; viewModel.delete(shortcut.id) },
-                        )
-                    }
-                }
+    var open by remember { mutableStateOf(false) }
+
+    @Composable
+    fun Entry(label: Int, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) = DropdownMenuItem(
+        text = { Text(stringResource(label)) },
+        leadingIcon = { Icon(icon, null) },
+        onClick = { open = false; onClick() },
+    )
+
+    Box {
+        IconButton(onClick = { open = true }) { Icon(Icons.Default.MoreVert, stringResource(R.string.common_more)) }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            Entry(R.string.common_edit, Icons.Default.Edit) { onEdit(shortcut.id) }
+            Entry(R.string.triggers_title, Icons.Default.Bolt) { onTriggers(shortcut) }
+            Entry(R.string.lib_menu_move_to_folder, Icons.Default.Folder) { onMoveToFolder(shortcut) }
+            Entry(R.string.lib_menu_duplicate, Icons.Default.ContentCopy) { viewModel.duplicate(shortcut) }
+            Entry(R.string.common_share, Icons.Default.Share) { viewModel.export(shortcut) }
+            Entry(R.string.common_delete, Icons.Default.Delete) { viewModel.delete(shortcut.id) }
+        }
+    }
 }
 
 @Composable

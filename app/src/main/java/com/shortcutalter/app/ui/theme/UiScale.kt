@@ -45,7 +45,7 @@ data class UiSizes(val text: Int = 100, val icons: Int = 100, val elements: Int 
 }
 
 /**
- * The saved [UiSizes] (Settings > Appearance). Text and elements are applied to the
+ * The saved [UiSizes] (Settings: size at the top, fine control on its page). Text and elements are applied to the
  * activity's configuration rather than through [LocalDensity], because Compose dialogs,
  * menus and bottom sheets live in windows of their own that read the density from the
  * activity again. Home-screen widgets and overlays never see it.

@@ -108,6 +108,7 @@ fun StoreScreen(
     repository: ShortcutRepository,
     registry: ActionRegistry,
     onOpenEditor: (String) -> Unit,
+    header: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
     val arabic = LocalConfiguration.current.locales[0].language == "ar"
@@ -133,36 +134,19 @@ fun StoreScreen(
     Scaffold(
         containerColor = Color.Transparent,
         snackbarHost = { SnackbarHost(snackbar) },
-        topBar = {
-            TopAppBar(
-                title = {
-                    Column {
-                        Text(stringResource(R.string.store_title), fontWeight = FontWeight.Bold)
-                        catalog?.let {
-                            Text(
-                                stringResource(R.string.store_subtitle, it.items.size, it.categories.size),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
-            )
-        },
+        topBar = header,
     ) { padding ->
         val data = catalog
         Column(Modifier.fillMaxSize().padding(padding)) {
             // Search and categories stay pinned above the grid instead of scrolling away.
             Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 SearchField(query) { query = it }
-                val counts = remember(data) { data?.categories?.associate { it.id to data.itemsIn(it.id).size }.orEmpty() }
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     item {
-                        CategoryChip(stringResource(R.string.store_all), data?.items?.size ?: 0, "ic:grid_view", category == null) { category = null }
+                        CategoryChip(stringResource(R.string.store_all), category == null) { category = null }
                     }
                     items(data?.categories.orEmpty(), key = { it.id }) { c ->
-                        CategoryChip(c.name.get(arabic), counts[c.id] ?: 0, c.icon, category == c.id) {
+                        CategoryChip(c.name.get(arabic), category == c.id) {
                             category = if (category == c.id) null else c.id
                         }
                     }
@@ -253,25 +237,8 @@ private fun SearchField(value: String, onChange: (String) -> Unit) {
 }
 
 @Composable
-private fun CategoryChip(label: String, count: Int, icon: String, selected: Boolean, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(50)
-    Row(
-        Modifier
-            .clip(shape)
-            .then(if (selected) Modifier.background(MaterialTheme.colorScheme.primary.copy(alpha = 0.16f), shape).border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f), shape) else Modifier.glass(shape))
-            .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (icon.isNotEmpty()) {
-            GlyphIcon(icon, if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant, 18.dp)
-            Spacer(Modifier.width(8.dp))
-        }
-        Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium)
-        Spacer(Modifier.width(6.dp))
-        Text("$count", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-}
+private fun CategoryChip(label: String, selected: Boolean, onClick: () -> Unit) =
+    com.shortcutalter.app.ui.picker.CategoryChip(label, null, Color.Unspecified, selected, onClick)
 
 @Composable
 private fun GlyphTile(glyph: String, color: Long, size: Int) {

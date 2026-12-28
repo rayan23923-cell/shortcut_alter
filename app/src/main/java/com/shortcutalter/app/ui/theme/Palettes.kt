@@ -27,10 +27,9 @@ private fun calm(
     baseTop = Color(top),
     baseBottom = Color(bottom),
     orbs = glow.map { Color(it) },
-    fillTop = if (dark) Color.White.copy(alpha = 0.07f) else Color.White.copy(alpha = 0.70f),
-    fillBottom = if (dark) Color.White.copy(alpha = 0.035f) else Color.White.copy(alpha = 0.50f),
-    edgeBright = if (dark) Color.White.copy(alpha = 0.16f) else Color.White.copy(alpha = 0.95f),
-    edgeDim = if (dark) Color.White.copy(alpha = 0.05f) else Color.Black.copy(alpha = 0.06f),
+    fillTop = if (dark) Color.White.copy(alpha = 0.075f) else Color.White.copy(alpha = 0.82f),
+    fillBottom = if (dark) Color.White.copy(alpha = 0.07f) else Color.White.copy(alpha = 0.78f),
+    edge = if (dark) Color.White.copy(alpha = 0.05f) else Color.Black.copy(alpha = 0.05f),
     accent = Color(accent),
     accentSecondary = Color(accent2),
 )
@@ -47,6 +46,7 @@ private fun schemeFor(g: GlassColors, ink: Color, muted: Color, dialog: Color, o
         darkColorScheme(
             primary = g.accent, onPrimary = onAccent,
             primaryContainer = g.accent.copy(alpha = 0.22f).compositeOn(dialog), onPrimaryContainer = ink,
+            secondaryContainer = g.accent.copy(alpha = if (g.isDark) 0.28f else 0.16f).compositeOn(dialog), onSecondaryContainer = ink,
             secondary = muted, onSecondary = dialog, tertiary = g.accentSecondary,
             background = Color.Transparent, onBackground = ink,
             surface = Color.Transparent, onSurface = ink, onSurfaceVariant = muted,
@@ -60,6 +60,7 @@ private fun schemeFor(g: GlassColors, ink: Color, muted: Color, dialog: Color, o
         lightColorScheme(
             primary = g.accent, onPrimary = onAccent,
             primaryContainer = g.accent.copy(alpha = 0.14f).compositeOn(dialog), onPrimaryContainer = ink,
+            secondaryContainer = g.accent.copy(alpha = if (g.isDark) 0.28f else 0.16f).compositeOn(dialog), onSecondaryContainer = ink,
             secondary = muted, onSecondary = Color.White, tertiary = g.accentSecondary,
             background = Color.Transparent, onBackground = ink,
             surface = Color.Transparent, onSurface = ink, onSurfaceVariant = muted,

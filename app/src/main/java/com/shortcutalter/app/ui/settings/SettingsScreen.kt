@@ -1,31 +1,28 @@
 package com.shortcutalter.app.ui.settings
 
+import android.content.Intent
+import android.net.Uri
+import androidx.annotation.StringRes
+import androidx.compose.material.icons.filled.PrivacyTip
+import androidx.compose.material.icons.filled.Widgets
+import androidx.compose.ui.text.style.TextAlign
+import com.shortcutalter.app.ui.automation.IconTile
+import com.shortcutalter.app.ui.theme.Advanced
+import com.shortcutalter.app.ui.theme.TabHeader
 import com.shortcutalter.app.ReleaseFeatures
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -42,7 +39,6 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Headphones
 import androidx.compose.material.icons.filled.Key
-import androidx.compose.material.icons.filled.LineWeight
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.Notifications
@@ -57,7 +53,6 @@ import androidx.compose.material.icons.filled.Spellcheck
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material.icons.filled.Translate
-import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Vibration
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -78,18 +73,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
@@ -104,64 +96,120 @@ import com.shortcutalter.app.trigger.QuickRunStore
 import com.shortcutalter.app.trigger.ShakeTriggerStore
 import com.shortcutalter.app.trigger.TtsStore
 import com.shortcutalter.app.trigger.TtsVoiceGender
-import com.shortcutalter.app.trigger.VoiceBorderStore
 import com.shortcutalter.app.trigger.VoiceBorderStyle
-import com.shortcutalter.app.ui.more.HairlineDivider
+import com.shortcutalter.app.ui.theme.HairlineDivider
 import com.shortcutalter.app.ui.theme.GlassCard
 import com.shortcutalter.app.ui.theme.SmoothCornerShape
 import com.shortcutalter.app.ui.theme.glassFor
 import com.shortcutalter.app.voice.VoiceLanguageRegistry
 import kotlin.math.round
 import kotlin.math.roundToInt
-import com.shortcutalter.app.ui.theme.ScaledIcons
 
-private enum class SettingsTab(val title: Int, val icon: ImageVector) {
-    APPEARANCE(R.string.settings_section_appearance, Icons.Default.Palette),
-    VOICE(R.string.settings_section_voice_language, Icons.Default.RecordVoiceOver),
-    GENERAL(R.string.settings_section_general, Icons.Default.Tune),
-    EMERGENCY(R.string.settings_section_emergency, Icons.Default.Sos),
+/** The pages Settings opens; each keeps to one subject. */
+enum class SettingsPage(@StringRes val title: Int) {
+    SIZE(R.string.settings_size_title),
+    LOOK(R.string.settings_page_look),
+    VOICE(R.string.settings_page_voice),
+    EMERGENCY(R.string.settings_section_emergency),
+    PERMISSIONS(R.string.settings_permissions_title),
+    AI(R.string.settings_page_ai),
 }
 
 /**
- * Settings, redesigned: a Telegram-style header card for the app, macOS-style segmented
- * tabs (one capsule sliding between sections), and every setting in grouped glass lists
- * with tinted icon tiles and hairline separators, the way macOS System Settings and
- * Telegram both lay them out.
+ * The Settings tab: text size right at the top, then one short list of pages. Nothing here
+ * is a setting of its own besides the size, so the whole tab fits on one screen.
  */
+@Composable
+fun SettingsHome(
+    themeLabel: String,
+    onOpenPage: (SettingsPage) -> Unit,
+    onOpenIsland: () -> Unit,
+    onOpenHostedWidgets: () -> Unit,
+) {
+    val context = LocalContext.current
+    val island by com.shortcutalter.app.island.IslandStore.get(context).config.collectAsStateWithLifecycle()
+    val privacyUrl = stringResource(R.string.privacy_policy_url)
+    val version = remember {
+        runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull().orEmpty()
+    }
+    Scaffold(
+        containerColor = Color.Transparent,
+        topBar = { TabHeader(stringResource(R.string.settings_title)) },
+    ) { padding ->
+        Column(
+            Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            QuickSizeCard(onMore = { onOpenPage(SettingsPage.SIZE) })
+            SettingsGroup {
+                SettingsRow(Icons.Default.Palette, TileClay, stringResource(SettingsPage.LOOK.title), themeLabel, onClick = { onOpenPage(SettingsPage.LOOK) })
+                RowDivider()
+                SettingsRow(
+                    Icons.Default.RecordVoiceOver, TileBlue, stringResource(SettingsPage.VOICE.title), stringResource(R.string.settings_page_voice_desc),
+                    onClick = { onOpenPage(SettingsPage.VOICE) },
+                )
+                RowDivider()
+                SettingsRow(
+                    Icons.Default.Notifications, TileMauve, stringResource(R.string.island_title),
+                    stringResource(if (island.enabled) R.string.island_entry_on else R.string.island_entry_off),
+                    onClick = onOpenIsland,
+                )
+            }
+            SettingsGroup {
+                SettingsRow(Icons.Default.Sos, TileRed, stringResource(SettingsPage.EMERGENCY.title), onClick = { onOpenPage(SettingsPage.EMERGENCY) })
+                RowDivider()
+                SettingsRow(Icons.Default.AutoAwesome, TileTeal, stringResource(SettingsPage.AI.title), onClick = { onOpenPage(SettingsPage.AI) })
+                RowDivider()
+                SettingsRow(Icons.Default.Shield, TileGray, stringResource(SettingsPage.PERMISSIONS.title), onClick = { onOpenPage(SettingsPage.PERMISSIONS) })
+            }
+            SettingsGroup {
+                SettingsRow(Icons.Default.Widgets, TileSage, stringResource(R.string.more_hosted_widgets_title), onClick = onOpenHostedWidgets)
+                RowDivider()
+                SettingsRow(
+                    Icons.Default.PrivacyTip, TileOchre, stringResource(R.string.more_privacy_policy),
+                    onClick = {
+                        runCatching {
+                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(privacyUrl)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                        }
+                    },
+                )
+            }
+            Text(
+                stringResource(R.string.settings_version, stringResource(R.string.app_name), version),
+                Modifier.fillMaxWidth().padding(bottom = 24.dp),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+        }
+    }
+}
+
+/** One settings page, reached from [SettingsHome]. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit, onOpenVoiceCommandsCatalog: () -> Unit, onOpenIsland: () -> Unit) {
-    var tab by rememberSaveable { mutableStateOf(SettingsTab.APPEARANCE) }
+fun SettingsPageScreen(page: SettingsPage, viewModel: SettingsViewModel, onBack: () -> Unit, onOpenVoiceCommandsCatalog: () -> Unit) {
     Scaffold(
         containerColor = Color.Transparent,
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.settings_title), fontWeight = FontWeight.Bold) },
+                title = { Text(stringResource(page.title), fontWeight = FontWeight.Bold) },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.action_back)) } },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
             )
         },
     ) { padding ->
         Column(
-            modifier = Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
+            Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            AppHeaderCard()
-            IslandEntry(onOpenIsland)
-            SegmentedTabs(SettingsTab.entries, tab) { tab = it }
-            AnimatedContent(
-                targetState = tab,
-                transitionSpec = { fadeIn(tween(180)) togetherWith fadeOut(tween(120)) },
-                label = "settingsTab",
-            ) { current ->
-                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    when (current) {
-                        SettingsTab.APPEARANCE -> AppearanceTab(viewModel)
-                        SettingsTab.VOICE -> VoiceTab(viewModel, onOpenVoiceCommandsCatalog)
-                        SettingsTab.GENERAL -> GeneralTab(viewModel)
-                        SettingsTab.EMERGENCY -> EmergencySection(viewModel)
-                    }
-                }
+            when (page) {
+                SettingsPage.SIZE -> SizeGroup()
+                SettingsPage.LOOK -> LookPage(viewModel)
+                SettingsPage.VOICE -> VoicePage(viewModel, onOpenVoiceCommandsCatalog)
+                SettingsPage.EMERGENCY -> EmergencySection(viewModel)
+                SettingsPage.PERMISSIONS -> PermissionsPage(viewModel)
+                SettingsPage.AI -> AiPage(viewModel)
             }
             Spacer(Modifier.height(24.dp))
         }
@@ -174,97 +222,6 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit, onOpenVoice
             text = { Text(message) },
             confirmButton = { TextButton(onClick = viewModel::dismissOverlayPermissionError) { Text(stringResource(R.string.common_ok)) } },
         )
-    }
-}
-
-@Composable
-private fun AppHeaderCard() {
-    val context = LocalContext.current
-    val version = remember {
-        runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull().orEmpty()
-    }
-    GlassCard(Modifier.fillMaxWidth()) {
-        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                Modifier.size(56.dp).clip(SmoothCornerShape(16.dp))
-                    .background(Brush.linearGradient(listOf(Color(0xFF2B2F36), Color(0xFF15171B)))),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(Icons.Default.AutoAwesome, null, tint = Color.White, modifier = Modifier.size(28.dp))
-            }
-            Spacer(Modifier.width(14.dp))
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                Text(
-                    stringResource(R.string.settings_header_subtitle, version),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-    }
-}
-
-/** The way into the Wamid Island page, above the tabs so it's always in sight. */
-@Composable
-private fun IslandEntry(onOpen: () -> Unit) {
-    val config by com.shortcutalter.app.island.IslandStore.get(LocalContext.current).config.collectAsStateWithLifecycle()
-    SettingsGroup {
-        SettingsRow(
-            Icons.Default.Notifications, TileMauve, stringResource(R.string.island_title),
-            stringResource(if (config.enabled) R.string.island_entry_on else R.string.island_entry_off),
-            onClick = onOpen,
-        )
-    }
-}
-
-/** macOS segmented control: one capsule that slides under the selected segment. */
-@Composable
-private fun SegmentedTabs(tabs: List<SettingsTab>, selected: SettingsTab, onSelect: (SettingsTab) -> Unit) {
-    val shape = SmoothCornerShape(16.dp)
-    BoxWithConstraints(
-        Modifier.fillMaxWidth().clip(shape)
-            .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f), shape)
-            .padding(4.dp),
-    ) {
-        val segment = maxWidth / tabs.size
-        val offset by animateDpAsState(segment * tabs.indexOf(selected), animationSpec = spring(stiffness = Spring.StiffnessMediumLow), label = "seg")
-        Box(
-            Modifier.offset(x = offset).width(segment).height(52.dp)
-                .shadow(2.dp, SmoothCornerShape(12.dp))
-                .clip(SmoothCornerShape(12.dp))
-                .background(MaterialTheme.colorScheme.surface),
-        )
-        Row(Modifier.fillMaxWidth()) {
-            tabs.forEach { t ->
-                val active = t == selected
-                val tint by animateColorAsState(
-                    if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                    label = "segTint",
-                )
-                Column(
-                    Modifier.weight(1f).height(52.dp).clip(SmoothCornerShape(12.dp))
-                        .clickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = null,
-                            role = Role.Tab,
-                        ) { onSelect(t) },
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
-                ) {
-                    Icon(t.icon, null, tint = tint, modifier = Modifier.size(20.dp))
-                    Spacer(Modifier.height(2.dp))
-                    Text(
-                        stringResource(t.title),
-                        color = tint,
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
-        }
     }
 }
 
@@ -296,15 +253,6 @@ fun SettingsGroup(title: String? = null, footer: String? = null, content: @Compo
     }
 }
 
-/** Telegram-style tinted icon tile. */
-@Composable
-fun IconTile(icon: ImageVector, color: Color) = ScaledIcons {
-    Box(
-        Modifier.size(30.dp).clip(SmoothCornerShape(8.dp)).background(color),
-        contentAlignment = Alignment.Center,
-    ) { Icon(icon, null, tint = Color.White, modifier = Modifier.size(18.dp)) }
-}
-
 @Composable
 fun SettingsRow(
     icon: ImageVector,
@@ -321,7 +269,7 @@ fun SettingsRow(
             .padding(horizontal = 16.dp, vertical = 11.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconTile(icon, color)
+            IconTile(icon, color, 34.dp)
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Text(title, style = MaterialTheme.typography.bodyLarge)
@@ -337,13 +285,13 @@ fun SettingsRow(
             }
         }
         if (below != null) {
-            Column(Modifier.padding(start = 44.dp, top = 8.dp), content = below)
+            Column(Modifier.padding(start = 48.dp, top = 8.dp), content = below)
         }
     }
 }
 
 @Composable
-internal fun RowDivider() = HairlineDivider(inset = 60.dp)
+internal fun RowDivider() = HairlineDivider(inset = 64.dp)
 
 @Composable
 internal fun <T> ChoiceChips(options: List<T>, isSelected: (T) -> Boolean, label: @Composable (T) -> String, onPick: (T) -> Unit) {
@@ -368,36 +316,53 @@ internal val TileRed = Color(0xFFC0615A)
 // ---- Tabs ---------------------------------------------------------------------------------
 
 @Composable
-private fun AppearanceTab(viewModel: SettingsViewModel) {
+private fun LookPage(viewModel: SettingsViewModel) {
+    val current = viewModel.themeMode
+    val (main, more) = AppThemeMode.entries.partition { it in MAIN_THEMES || it == current }
+    SettingsGroup(stringResource(R.string.settings_theme_title)) {
+        Column {
+            ThemeCards(main, viewModel)
+            Advanced(stringResource(R.string.settings_more_colors)) { ThemeCards(more, viewModel) }
+        }
+    }
+    val fonts = com.shortcutalter.app.ui.theme.AppFonts
+    val (mainFonts, moreFonts) = fonts.all.partition { it.key in MAIN_FONTS || it.key == fonts.currentKey }
+    SettingsGroup(stringResource(R.string.settings_font_title), footer = stringResource(R.string.settings_font_desc)) {
+        Column {
+            FontCards(mainFonts)
+            Advanced(stringResource(R.string.settings_more_fonts)) { FontCards(moreFonts) }
+        }
+    }
+}
+
+private val MAIN_THEMES = setOf(AppThemeMode.AUTO, AppThemeMode.PAPER, AppThemeMode.MIDNIGHT)
+private val MAIN_FONTS = setOf(com.shortcutalter.app.ui.theme.AppFonts.DEFAULT, com.shortcutalter.app.ui.theme.AppFonts.SYSTEM, "cairo", "tajawal")
+
+@Composable
+private fun ThemeCards(modes: List<AppThemeMode>, viewModel: SettingsViewModel) {
     val context = LocalContext.current
-    SettingsGroup(stringResource(R.string.settings_theme_title), footer = stringResource(R.string.settings_theme_desc)) {
-        val modes = AppThemeMode.entries
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            modes.chunked(3).forEach { rowModes ->
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    rowModes.forEach { mode ->
-                        ThemeCard(mode, mode.localizedLabel(context), viewModel.themeMode == mode, Modifier.weight(1f)) {
-                            viewModel.chooseThemeMode(mode)
-                        }
+    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        modes.chunked(3).forEach { rowModes ->
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                rowModes.forEach { mode ->
+                    ThemeCard(mode, mode.localizedLabel(context), viewModel.themeMode == mode, Modifier.weight(1f)) {
+                        viewModel.chooseThemeMode(mode)
                     }
-                    repeat(3 - rowModes.size) { Spacer(Modifier.weight(1f)) }
                 }
+                repeat(3 - rowModes.size) { Spacer(Modifier.weight(1f)) }
             }
         }
     }
-    SizeGroup()
-    AppFontGroup()
 }
 
-/** App-wide UI font: each option is a card set in its own face. */
+/** App-wide UI fonts: each option is a card set in its own face. */
 @Composable
-private fun AppFontGroup() {
+private fun FontCards(fonts: List<com.shortcutalter.app.ui.theme.AppFont>) {
     val context = LocalContext.current
     val arabic = java.util.Locale.getDefault().language == "ar"
     val current = com.shortcutalter.app.ui.theme.AppFonts.currentKey
-    SettingsGroup(stringResource(R.string.settings_font_title), footer = stringResource(R.string.settings_font_desc)) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            com.shortcutalter.app.ui.theme.AppFonts.all.chunked(2).forEach { pair ->
+            fonts.chunked(2).forEach { pair ->
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     pair.forEach { font ->
                         val selected = font.key == current
@@ -424,9 +389,7 @@ private fun AppFontGroup() {
                 }
             }
         }
-    }
 }
-
 
 /** A tiny window preview (macOS traffic lights over the theme's backdrop and accent). */
 @Composable
@@ -447,7 +410,7 @@ private fun ThemeCard(mode: AppThemeMode, label: String, selected: Boolean, modi
             }
             Column(Modifier.align(Alignment.BottomStart), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Box(Modifier.width(38.dp).height(6.dp).clip(CircleShape).background(g.accent))
-                Box(Modifier.width(24.dp).height(5.dp).clip(CircleShape).background(g.edgeBright.copy(alpha = 0.6f)))
+                Box(Modifier.width(24.dp).height(5.dp).clip(CircleShape).background((if (g.isDark) Color.White else Color.Black).copy(alpha = 0.25f)))
             }
             if (selected) {
                 Box(
@@ -468,48 +431,64 @@ private fun ThemeCard(mode: AppThemeMode, label: String, selected: Boolean, modi
 }
 
 @Composable
-private fun VoiceTab(viewModel: SettingsViewModel, onOpenVoiceCommandsCatalog: () -> Unit) {
+private fun VoicePage(viewModel: SettingsViewModel, onOpenVoiceCommandsCatalog: () -> Unit) {
     val context = LocalContext.current
-    SettingsGroup(stringResource(R.string.settings_section_voice_language)) {
-        SettingsRow(
-            Icons.Default.MenuBook, TileBlue,
-            stringResource(R.string.voice_catalog_title), stringResource(R.string.settings_voice_catalog_desc),
-            onClick = onOpenVoiceCommandsCatalog,
-        )
-        RowDivider()
-        SettingsRow(Icons.Default.Translate, TileTeal, stringResource(R.string.settings_voice_packs_title), stringResource(R.string.settings_voice_packs_desc)) {
-            ChoiceChips(VoiceLanguageRegistry.packs, { it.code in viewModel.enabledVoicePacks }, { it.displayName }) { pack ->
-                viewModel.toggleVoicePack(pack.code, pack.code !in viewModel.enabledVoicePacks)
-            }
-        }
-        RowDivider()
-        SettingsRow(
-            Icons.Default.Spellcheck, TileMauve, stringResource(R.string.settings_fuzzy_title),
-            stringResource(R.string.settings_fuzzy_desc, fuzzySensitivityLabel(viewModel.fuzzySensitivity)),
-        ) {
-            Slider(
-                value = viewModel.fuzzySensitivity.toFloat(),
-                onValueChange = { viewModel.changeFuzzySensitivity(it.roundToInt()) },
-                valueRange = QuickRunStore.MIN_FUZZY_SENSITIVITY.toFloat()..QuickRunStore.MAX_FUZZY_SENSITIVITY.toFloat(),
-                steps = QuickRunStore.MAX_FUZZY_SENSITIVITY - QuickRunStore.MIN_FUZZY_SENSITIVITY - 1,
-            )
-        }
+    SettingsGroup {
+        AssistantBasics()
         if (ReleaseFeatures.SPECIAL_FGS) {
             RowDivider()
             SettingsRow(
-                Icons.Default.Headphones, TileSage, stringResource(R.string.settings_headset_title), stringResource(R.string.settings_headset_desc),
-                trailing = { Switch(checked = viewModel.headsetButtonEnabled, onCheckedChange = viewModel::toggleHeadsetButtonEnabled) },
+                Icons.Default.TouchApp, TileClay, stringResource(R.string.settings_floating_button_title), stringResource(R.string.settings_floating_button_short),
+                trailing = { Switch(checked = viewModel.floatingButtonEnabled, onCheckedChange = viewModel::setFloatingButtonEnabled) },
             )
         }
     }
-
-    AssistantSettingsGroups()
-
-    SettingsGroup(stringResource(R.string.settings_group_speech)) {
-        SettingsRow(Icons.Default.RecordVoiceOver, TileClay, stringResource(R.string.settings_tts_voice_title), stringResource(R.string.settings_tts_voice_desc)) {
+    SettingsGroup {
+        SettingsRow(Icons.Default.RecordVoiceOver, TileOchre, stringResource(R.string.settings_tts_voice_title)) {
             ChoiceChips(TtsVoiceGender.entries, { viewModel.ttsVoiceGender == it }, { it.localizedLabel(context) }) { viewModel.chooseTtsVoiceGender(it) }
         }
         RowDivider()
+        SettingsRow(
+            Icons.Default.MenuBook, TileTeal, stringResource(R.string.voice_catalog_title),
+            onClick = onOpenVoiceCommandsCatalog,
+        )
+        RowDivider()
+        CommandLogRow()
+    }
+    Advanced {
+        AssistantAdvanced()
+        MatchingGroup(viewModel)
+        ListeningGroup(viewModel)
+    }
+}
+
+/** How loosely names are matched, and in which dialects. */
+@Composable
+private fun MatchingGroup(viewModel: SettingsViewModel) = SettingsGroup(stringResource(R.string.settings_section_voice_language)) {
+    SettingsRow(Icons.Default.Translate, TileTeal, stringResource(R.string.settings_voice_packs_title), stringResource(R.string.settings_voice_packs_desc)) {
+        ChoiceChips(VoiceLanguageRegistry.packs, { it.code in viewModel.enabledVoicePacks }, { it.displayName }) { pack ->
+            viewModel.toggleVoicePack(pack.code, pack.code !in viewModel.enabledVoicePacks)
+        }
+    }
+    RowDivider()
+    SettingsRow(
+        Icons.Default.Spellcheck, TileMauve, stringResource(R.string.settings_fuzzy_title),
+        stringResource(R.string.settings_fuzzy_desc, fuzzySensitivityLabel(viewModel.fuzzySensitivity)),
+    ) {
+        Slider(
+            value = viewModel.fuzzySensitivity.toFloat(),
+            onValueChange = { viewModel.changeFuzzySensitivity(it.roundToInt()) },
+            valueRange = QuickRunStore.MIN_FUZZY_SENSITIVITY.toFloat()..QuickRunStore.MAX_FUZZY_SENSITIVITY.toFloat(),
+            steps = QuickRunStore.MAX_FUZZY_SENSITIVITY - QuickRunStore.MIN_FUZZY_SENSITIVITY - 1,
+        )
+    }
+}
+
+/** The spoken voice's speed and pitch, the listening ring, and the headset and shake triggers. */
+@Composable
+private fun ListeningGroup(viewModel: SettingsViewModel) {
+    val context = LocalContext.current
+    SettingsGroup(stringResource(R.string.settings_group_speech)) {
         SettingsRow(
             Icons.Default.Speed, TileOchre, stringResource(R.string.settings_tts_rate_title),
             stringResource(R.string.settings_tts_rate_desc, formatOneDecimal(viewModel.ttsSpeechRate)),
@@ -524,12 +503,16 @@ private fun VoiceTab(viewModel: SettingsViewModel, onOpenVoiceCommandsCatalog: (
             Slider(value = viewModel.ttsPitch, onValueChange = viewModel::changeTtsPitch, valueRange = TtsStore.MIN_PITCH..TtsStore.MAX_PITCH)
         }
     }
-
     SettingsGroup(stringResource(R.string.settings_group_listening)) {
         SettingsRow(Icons.Default.BorderStyle, TileBlue, stringResource(R.string.settings_border_style_title), stringResource(R.string.settings_border_style_desc)) {
             ChoiceChips(VoiceBorderStyle.entries, { viewModel.voiceBorderStyle == it }, { it.localizedLabel(context) }) { viewModel.chooseVoiceBorderStyle(it) }
         }
         if (ReleaseFeatures.SPECIAL_FGS) {
+            RowDivider()
+            SettingsRow(
+                Icons.Default.Headphones, TileSage, stringResource(R.string.settings_headset_title), stringResource(R.string.settings_headset_desc),
+                trailing = { Switch(checked = viewModel.headsetButtonEnabled, onCheckedChange = viewModel::toggleHeadsetButtonEnabled) },
+            )
             RowDivider()
             SettingsRow(
                 Icons.Default.Vibration, TileSage, stringResource(R.string.settings_shake_title),
@@ -545,43 +528,31 @@ private fun VoiceTab(viewModel: SettingsViewModel, onOpenVoiceCommandsCatalog: (
 }
 
 @Composable
-private fun GeneralTab(viewModel: SettingsViewModel) {
+private fun PermissionsPage(viewModel: SettingsViewModel) {
     LaunchedEffect(Unit) { viewModel.refreshPermissions() }
-    SettingsGroup(stringResource(R.string.settings_permissions_title), footer = stringResource(R.string.settings_permissions_desc)) {
-        // Status only, no "grant all": Play wants each permission asked for when the
-        // shortcut that needs it runs, with its explanation first (PermissionGate does that).
-        val missing = viewModel.permissionStatus.count { !it.second }
-        SettingsRow(
-            Icons.Default.Shield, TileGray, stringResource(R.string.settings_permissions_title),
-            if (missing == 0) stringResource(R.string.settings_permission_granted) else null,
-        )
+    // Status only, no "grant all": Play wants each permission asked for when the shortcut
+    // that needs it runs, with its explanation first (PermissionGate does that).
+    SettingsGroup(footer = stringResource(R.string.settings_permissions_desc)) {
         viewModel.permissionStatus.forEach { (label, granted) ->
-            RowDivider()
             SettingsRow(
                 if (granted) Icons.Default.Check else Icons.Default.Key,
                 if (granted) TileSage else TileGray,
                 stringResource(label).replaceFirstChar { it.titlecase() },
                 stringResource(if (granted) R.string.settings_permission_granted else R.string.settings_permission_missing),
             )
-        }
-    }
-    SettingsGroup(stringResource(R.string.settings_section_general)) {
-        if (ReleaseFeatures.SPECIAL_FGS) {
-            SettingsRow(
-                Icons.Default.TouchApp, TileBlue, stringResource(R.string.settings_floating_button_title), stringResource(R.string.settings_floating_button_desc),
-                trailing = { Switch(checked = viewModel.floatingButtonEnabled, onCheckedChange = viewModel::setFloatingButtonEnabled) },
-            )
             RowDivider()
         }
-        val ringerOn = viewModel.ringerAccessEnabled()
         SettingsRow(
             Icons.Default.NotificationsOff, TileMauve, stringResource(R.string.settings_ringer_title),
-            if (ringerOn) stringResource(R.string.settings_ringer_desc) else stringResource(R.string.settings_not_enabled_yet),
+            stringResource(if (viewModel.ringerAccessEnabled()) R.string.settings_permission_granted else R.string.settings_permission_missing),
             onClick = viewModel::openRingerAccessSettings,
         )
     }
+}
 
-    SettingsGroup(stringResource(R.string.settings_ai_provider_title), footer = stringResource(R.string.settings_ai_key_desc)) {
+@Composable
+private fun AiPage(viewModel: SettingsViewModel) {
+    SettingsGroup(footer = stringResource(R.string.settings_ai_key_desc)) {
         SettingsRow(
             Icons.Default.AutoAwesome, TileTeal, stringResource(R.string.settings_ai_provider_title),
             stringResource(
@@ -625,7 +596,7 @@ private fun GeneralTab(viewModel: SettingsViewModel) {
  * capabilities are on, and granting their permissions up front rather than mid-emergency. */
 @Composable
 private fun EmergencySection(viewModel: SettingsViewModel) {
-    SettingsGroup(stringResource(R.string.settings_section_emergency), footer = stringResource(R.string.settings_emergency_message_caveat)) {
+    SettingsGroup(footer = stringResource(R.string.settings_emergency_message_caveat)) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
             Text(stringResource(R.string.settings_emergency_desc), style = MaterialTheme.typography.bodyMedium)
             var numberInput by remember(viewModel.emergencyNumber) { mutableStateOf(viewModel.emergencyNumber) }

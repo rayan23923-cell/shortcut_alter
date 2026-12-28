@@ -1,0 +1,123 @@
+package com.shortcutalter.app.ui
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.os.Looper
+import android.view.View
+import android.view.ViewGroup
+import androidx.compose.ui.node.RootForTest
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import com.google.mlkit.common.MlKit
+import com.shortcutalter.app.FakeAndroidKeyStore
+import com.shortcutalter.app.MainActivity
+import com.shortcutalter.app.ShortcutAlterApp
+import org.junit.Assert.assertTrue
+import org.junit.BeforeClass
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+import java.time.Duration
+
+/**
+ * Opens the real app and walks through every tab, every page of a tab and every settings
+ * page by tapping what a person would tap, so a page that crashes on opening, or an option
+ * that can no longer be reached, fails here. With WAMID_SHOTS=1 each stop is also saved as
+ * a picture (build/widget-shots/nav-*.png).
+ */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [34], application = NavigationSmokeTest.App::class, qualifiers = "en-w411dp-h891dp-night-xhdpi")
+class NavigationSmokeTest {
+    /** The real app; ML Kit's own start-up provider doesn't run under Robolectric. */
+    class App : ShortcutAlterApp() {
+        override fun attachBaseContext(base: Context) {
+            super.attachBaseContext(base)
+            MlKit.initialize(base)
+        }
+    }
+
+    companion object {
+        @JvmStatic @BeforeClass fun keyStore() = FakeAndroidKeyStore.install()
+    }
+
+    private lateinit var activity: MainActivity
+
+    /** Lets a tap's animations finish. Compose only places its content when the window is drawn, so it is. */
+    private fun settle() = repeat(12) {
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(60))
+        picture()
+    }
+
+    private fun picture(): Bitmap {
+        val root = activity.window.decorView
+        return Bitmap.createBitmap(root.width, root.height, Bitmap.Config.ARGB_8888).also { root.draw(Canvas(it)) }
+    }
+
+    private fun roots(view: View): List<RootForTest> =
+        (if (view is RootForTest) listOf(view) else emptyList()) +
+            ((view as? ViewGroup)?.let { g -> (0 until g.childCount).flatMap { roots(g.getChildAt(it)) } } ?: emptyList())
+
+    /** Everything on screen; a tab that is only kept alive in the background isn't placed. */
+    private fun nodes(): List<SemanticsNode> = roots(activity.window.decorView).flatMap { below(it.semanticsOwner.unmergedRootSemanticsNode) }
+
+    private fun below(n: SemanticsNode): List<SemanticsNode> =
+        if (n.layoutInfo.isPlaced) listOf(n) + n.children.flatMap(::below) else emptyList()
+
+    private fun texts(n: SemanticsNode): List<String> = n.config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text } +
+        n.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty()
+
+    private fun shows(text: String) = nodes().any { text in texts(it) }
+
+    private fun tap(text: String) {
+        val hits = nodes().filter { n -> n.config.getOrNull(SemanticsActions.OnClick) != null && below(n).any { text in texts(it) } }
+        assertTrue("nothing to tap called \"$text\"; on screen: ${nodes().flatMap(::texts).take(60)}", hits.isNotEmpty())
+        hits.last().config[SemanticsActions.OnClick].action!!.invoke()
+        settle()
+    }
+
+    private fun stop(name: String, vararg expected: String) {
+        expected.forEach { assertTrue("$name doesn't show \"$it\"; it shows ${nodes().flatMap(::texts).take(60)}", shows(it)) }
+        if (System.getenv("WAMID_SHOTS") == null) return
+        File("build/widget-shots").apply { mkdirs() }.resolve("nav-$name.png").outputStream().use { picture().compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    @Test fun `every tab and settings page opens`() {
+        (RuntimeEnvironment.getApplication() as ShortcutAlterApp).container.onboardingStore.completed = true
+        activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
+        settle()
+        stop("home", "Tools", "Qibla")
+
+        tap("Shortcuts")
+        stop("mine", "New shortcut")
+        tap("Ready-made"); stop("ready", "All")
+        tap("Automatic"); stop("automatic", "When a notification arrives")
+
+        tap("Design"); stop("widgets", "Quick access")
+        tap("Wallpapers"); stop("wallpapers")
+        tap("Lock"); stop("lock")
+        tap("Themes"); stop("themes")
+
+        tap("Settings")
+        stop("settings", "Text and element size", "Smallest", "Small", "Normal", "Large")
+        tap("Fine control: text, icons, buttons"); stop("size", "Apply"); tap("Back")
+        tap("Look & font"); stop("look", "More colours", "More fonts")
+        tap("More colours"); stop("look-more"); tap("Back")
+        tap("Voice & assistant"); stop("voice", "Advanced options")
+        tap("Advanced options"); stop("voice-more"); tap("Back")
+        tap("Emergency"); stop("emergency"); tap("Back")
+        tap("AI"); stop("ai"); tap("Back")
+        tap("Permissions"); stop("permissions"); tap("Back")
+        tap("Wamid Island"); stop("island", "Advanced options"); tap("Back")
+        stop("settings-again", "Text and element size")
+    }
+}

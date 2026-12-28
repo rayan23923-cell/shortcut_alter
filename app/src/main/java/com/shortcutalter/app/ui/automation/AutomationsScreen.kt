@@ -1,5 +1,8 @@
 package com.shortcutalter.app.ui.automation
 
+import androidx.compose.material.icons.filled.Notifications
+import com.shortcutalter.app.ui.settings.SettingsRow
+import com.shortcutalter.app.ui.settings.TileMauve
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -12,26 +15,21 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import com.shortcutalter.app.ui.theme.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -44,7 +42,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shortcutalter.app.R
@@ -75,7 +72,7 @@ private sealed interface Sheet {
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AutomationsScreen(onBack: () -> Unit) {
+fun AutomationsScreen(onOpenMessages: () -> Unit, header: @Composable () -> Unit) {
     val context = LocalContext.current
     val store = remember { AutomationStore.get(context) }
     val rules by store.rules.collectAsStateWithLifecycle()
@@ -89,16 +86,10 @@ fun AutomationsScreen(onBack: () -> Unit) {
 
     Scaffold(
         containerColor = Color.Transparent,
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.auto_title), fontWeight = FontWeight.SemiBold) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, null) } },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
-            )
-        },
+        topBar = header,
         bottomBar = {
             Row(
-                Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp, vertical = 12.dp),
+                Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 PrimaryCapsule(stringResource(R.string.auto_new_rule), Modifier.weight(1f), leading = Icons.Default.Add) { sheet = Sheet.Edit(null) }
@@ -115,14 +106,6 @@ fun AutomationsScreen(onBack: () -> Unit) {
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            item {
-                Text(
-                    stringResource(R.string.auto_intro),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 4.dp, end = 4.dp, bottom = 14.dp),
-                )
-            }
             item { SectionCaption(stringResource(R.string.auto_yours)) }
             item {
                 GlassCard(Modifier.fillMaxWidth().animateContentSize()) {
@@ -141,6 +124,16 @@ fun AutomationsScreen(onBack: () -> Unit) {
                             }
                         }
                     }
+                }
+            }
+            item {
+                Spacer(Modifier.height(14.dp))
+                GlassCard(Modifier.fillMaxWidth()) {
+                    SettingsRow(
+                        Icons.Default.Notifications, TileMauve,
+                        stringResource(R.string.auto_on_notification), stringResource(R.string.more_messages_desc),
+                        onClick = onOpenMessages,
+                    )
                 }
             }
             AutomationTemplate.Category.entries.forEach { category ->

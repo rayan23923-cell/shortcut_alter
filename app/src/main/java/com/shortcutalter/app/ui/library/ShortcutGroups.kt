@@ -95,7 +95,6 @@ fun GroupedShortcutList(
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         if (showEmpty) {
-            item { SectionCaption(noFolder) }
             item {
                 GlassCard(Modifier.fillMaxWidth()) {
                     Text(
@@ -109,7 +108,8 @@ fun GroupedShortcutList(
             item { Spacer(Modifier.height(14.dp)) }
         }
         groups.forEach { (title, items) ->
-            item(key = "h:$title") { SectionCaption(title) }
+            // One unfiled group needs no caption: the page is already called that.
+            if (groups.size > 1 || title != noFolder) item(key = "h:$title") { SectionCaption(title) }
             item(key = "g:$title") {
                 GlassCard(Modifier.fillMaxWidth().animateContentSize()) {
                     Column(Modifier.padding(vertical = 4.dp)) {
@@ -122,7 +122,8 @@ fun GroupedShortcutList(
             }
             item(key = "s:$title") { Spacer(Modifier.height(14.dp)) }
         }
-        if (suggestions.isNotEmpty()) {
+        // The Ready-made page has them all; here they only help a library that is still small.
+        if (library.size < 4 && suggestions.isNotEmpty()) {
             item(key = "h:suggest") { SectionCaption(stringResource(R.string.lib_section_ready)) }
             item(key = "g:suggest") {
                 GlassCard(Modifier.fillMaxWidth()) {

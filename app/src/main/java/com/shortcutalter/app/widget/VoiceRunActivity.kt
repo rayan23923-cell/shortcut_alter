@@ -61,6 +61,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
@@ -393,6 +394,8 @@ class VoiceRunActivity : ScaledActivity() {
     @Volatile private var sideStop = false
     /** The first request ran and wasn't undone or corrected: its text and sound can be learned. */
     private var learnPhrase: String? = null
+    /** What [learnPhrase] did (intent and its details): Google may write the same request differently each time. */
+    private var learnMeaning: String = ""
 
     /** Ends the side recording and keeps its sound (or records why there was none). */
     private suspend fun endSideRecording(googleHeard: Boolean) {
@@ -414,10 +417,14 @@ class VoiceRunActivity : ScaledActivity() {
     /** After the conversation: learn the request's sound under the text that ran. */
     private suspend fun learnIfGood() {
         val phrase = learnPhrase ?: return
-        val pcm = heardPcm?.let { com.shortcutalter.app.wake.PersonalCommands.trimPadded(it) } ?: return
+        val pcm = heardPcm?.let { com.shortcutalter.app.wake.PersonalCommands.trimPadded(it) }
+        if (pcm == null) {
+            com.shortcutalter.app.wake.WakeLog.add("my commands: \"$phrase\" ran, but no recording of it (side recording ${com.shortcutalter.app.wake.PersonalCommands.alongside(this)})")
+            return
+        }
         if (!com.shortcutalter.app.wake.PersonalCommands.learn(this)) return
         val frames = com.shortcutalter.app.wake.PersonalCommands.embed(this, pcm) ?: return
-        withContext(Dispatchers.Default) { com.shortcutalter.app.wake.PersonalCommands.offerTake(this@VoiceRunActivity, phrase, frames) }
+        withContext(Dispatchers.Default) { com.shortcutalter.app.wake.PersonalCommands.offerTake(this@VoiceRunActivity, phrase, frames, learnMeaning) }
     }
 
     /**
@@ -575,7 +582,7 @@ class VoiceRunActivity : ScaledActivity() {
 
             val outcome = Actuator.runProposal(this, text, proposal)
             log(text, alternatives, LOG.label(proposal), outcome.javaClass.simpleName)
-            if (text == firstText && outcome != QuickRunOutcome.NoMatch && outcome !is QuickRunOutcome.Blocked) learnPhrase = text
+            if (text == firstText && outcome != QuickRunOutcome.NoMatch && outcome !is QuickRunOutcome.Blocked) learnPhrase = text.also { learnMeaning = LOG.label(proposal) }
             say(if (outcome == QuickRunOutcome.NoMatch) getString(R.string.voice_understood_failed, understood!!.title) else messageFor(outcome, locale, text), locale)
             if (outcome == QuickRunOutcome.NoMatch || outcome is QuickRunOutcome.Blocked || !ConversationSettings.followUp(this)) return
             // Never listen unseen: if the command opened another app, the conversation ends.
@@ -1024,12 +1031,11 @@ internal fun androidx.compose.ui.graphics.drawscope.DrawScope.drawWamidOrb(
         }
     }
 
-    // Soft contact shadow under the bead.
-    drawOval(
-        brush = Brush.radialGradient(listOf(Color.Black.copy(alpha = 0.45f), Color.Transparent), Offset(center.x, center.y + r * 1.02f), r * 0.9f),
-        topLeft = Offset(center.x - r * 0.9f, center.y + r * 0.82f),
-        size = androidx.compose.ui.geometry.Size(r * 1.8f, r * 0.42f),
-    )
+    // Soft contact shadow under the bead: a round glow pressed flat, so it has no hard edge.
+    val floor = Offset(center.x, center.y + r * 1.02f)
+    scale(1f, 0.23f, floor) {
+        drawCircle(Brush.radialGradient(listOf(Color.Black.copy(alpha = 0.4f), Color.Transparent), floor, r * 0.95f), r * 0.95f, floor)
+    }
 
     // The aurora: a turning conic sweep, softened towards the rim.
     rotate(spin, center) {

@@ -14,7 +14,7 @@ import com.shortcutalter.app.R
 data class AppFont(val key: String, @FontRes val res: Int?, val nameAr: String, val nameEn: String)
 
 /**
- * The app-wide UI font (Settings > Appearance). Held in Compose state at process level, so
+ * The app-wide UI font (Settings > Look & font). Held in Compose state at process level, so
  * every screen that uses [ShortcutAlterTheme] switches at once, no restart. Only fonts that
  * stay readable at body sizes are offered; the decorative ones remain widget-only.
  */

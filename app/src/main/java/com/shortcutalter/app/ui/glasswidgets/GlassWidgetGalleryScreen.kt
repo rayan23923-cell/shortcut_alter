@@ -1,5 +1,7 @@
 package com.shortcutalter.app.ui.glasswidgets
 
+import androidx.annotation.StringRes
+import com.shortcutalter.app.ui.picker.CategoryChip
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -83,6 +85,23 @@ fun GlassWidgetKind.nameRes(): Int = when (this) {
     GlassWidgetKind.ALARM -> R.string.glass_widget_alarm_name
 }
 
+/** The gallery's filters: what a widget is for, instead of one chip per kind. */
+private enum class WidgetGroup(@StringRes val label: Int, vararg val kinds: GlassWidgetKind) {
+    TIME(
+        R.string.widget_group_time,
+        GlassWidgetKind.CLOCK, GlassWidgetKind.DATE, GlassWidgetKind.WORLDCLOCK, GlassWidgetKind.ALARM,
+        GlassWidgetKind.COUNTDOWN, GlassWidgetKind.PROGRESS,
+    ),
+    FAITH(R.string.widget_group_faith, GlassWidgetKind.PRAYER, GlassWidgetKind.QIBLA, GlassWidgetKind.HIJRI),
+    DAILY(R.string.widget_group_daily, GlassWidgetKind.WEATHER, GlassWidgetKind.TODO, GlassWidgetKind.NOTE, GlassWidgetKind.QUOTE),
+    QUICK(
+        R.string.widget_group_quick,
+        GlassWidgetKind.DOCK, GlassWidgetKind.APPS, GlassWidgetKind.CONTACTS, GlassWidgetKind.SEARCH,
+        GlassWidgetKind.SCANNER, GlassWidgetKind.SYSTEM,
+    ),
+    MEDIA(R.string.widget_group_media, GlassWidgetKind.MEDIA, GlassWidgetKind.SOUNDFX, GlassWidgetKind.PHOTO),
+}
+
 /** Wide designs take the full row in the gallery; the rest sit two per row. */
 private fun WidgetDesign.wide(): Boolean = when (kind) {
     GlassWidgetKind.PROGRESS, GlassWidgetKind.DOCK, GlassWidgetKind.QUOTE, GlassWidgetKind.NOTE, GlassWidgetKind.APPS, GlassWidgetKind.CONTACTS -> true
@@ -131,7 +150,7 @@ fun previewHeight(kind: GlassWidgetKind, layout: Int): Dp = when (kind) {
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun GlassWidgetGalleryScreen() {
+fun GlassWidgetGalleryScreen(header: @Composable () -> Unit) {
     val context = LocalContext.current
     val container = remember { (context.applicationContext as ShortcutAlterApp).container }
     val shortcuts by container.repository.shortcuts.collectAsState()
@@ -141,26 +160,12 @@ fun GlassWidgetGalleryScreen() {
     val pinUnsupported = stringResource(R.string.glass_gallery_pin_unsupported)
     val dockIds = shortcuts.take(GlassWidgetConfig.DOCK_SLOTS).map { it.id }
     val designs = remember(filter) {
-        filter?.let { f -> WidgetDesigns.all.filter { it.kind.name == f } } ?: WidgetDesigns.all
+        WidgetGroup.entries.find { it.name == filter }?.let { g -> WidgetDesigns.all.filter { it.kind in g.kinds } } ?: WidgetDesigns.all
     }
 
     Scaffold(
         containerColor = Color.Transparent,
-        topBar = {
-            TopAppBar(
-                title = {
-                    Column {
-                        Text(stringResource(R.string.glass_gallery_title), fontWeight = FontWeight.Bold)
-                        Text(
-                            stringResource(R.string.glass_gallery_count, WidgetDesigns.all.size),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent, scrolledContainerColor = Color.Transparent),
-            )
-        },
+        topBar = header,
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
@@ -169,13 +174,9 @@ fun GlassWidgetGalleryScreen() {
                 Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                FilterChip(selected = filter == null, onClick = { filter = null }, label = { Text(stringResource(R.string.common_all)) })
-                GlassWidgetKind.entries.forEach { kind ->
-                    FilterChip(
-                        selected = filter == kind.name,
-                        onClick = { filter = kind.name },
-                        label = { Text(stringResource(kind.nameRes())) },
-                    )
+                CategoryChip(stringResource(R.string.common_all), null, Color.Unspecified, filter == null) { filter = null }
+                WidgetGroup.entries.forEach { group ->
+                    CategoryChip(stringResource(group.label), null, Color.Unspecified, filter == group.name) { filter = group.name }
                 }
             }
             val gridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()

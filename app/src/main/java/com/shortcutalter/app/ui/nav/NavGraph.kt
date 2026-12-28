@@ -1,15 +1,24 @@
 package com.shortcutalter.app.ui.nav
 
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import com.shortcutalter.app.i18n.localizedLabel
+import com.shortcutalter.app.themes.ThemesScreen
+import com.shortcutalter.app.ui.automation.AutomationsScreen
+import com.shortcutalter.app.ui.settings.SettingsHome
+import com.shortcutalter.app.ui.settings.SettingsPage
+import com.shortcutalter.app.ui.settings.SettingsPageScreen
+import com.shortcutalter.app.ui.theme.TabHeader
+import com.shortcutalter.app.ui.theme.TabPage
+import com.shortcutalter.app.ui.wallpapers.WallpapersScreen
 import android.content.Intent
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.MoreHoriz
-import androidx.compose.material.icons.filled.Storefront
-import androidx.compose.material.icons.filled.Wallpaper
-import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -44,10 +53,8 @@ import com.shortcutalter.app.ui.library.LibraryScreen
 import com.shortcutalter.app.ui.library.LibraryViewModel
 import com.shortcutalter.app.ui.messages.MessagesScreen
 import com.shortcutalter.app.ui.messages.MessagesViewModel
-import com.shortcutalter.app.ui.more.MoreScreen
 import com.shortcutalter.app.ui.onboarding.OnboardingScreen
 import com.shortcutalter.app.ui.picker.ActionPickerScreen
-import com.shortcutalter.app.ui.settings.SettingsScreen
 import com.shortcutalter.app.ui.settings.SettingsViewModel
 import com.shortcutalter.app.ui.voice.VoiceCommandsCatalogScreen
 import com.shortcutalter.app.ui.widgets.WidgetsScreen
@@ -58,20 +65,13 @@ import kotlinx.coroutines.launch
 
 private object Routes {
     const val ONBOARDING = "onboarding"
-    const val HOME = "home"
-    const val LIBRARY = "library"
-    const val MORE = "more"
     const val EDITOR = "editor/{id}"
     const val PICKER = "editor/{id}/picker"
     const val DETAIL = "detail/{id}"
     const val WIDGETS = "widgets"
-    const val GLASS_WIDGETS = "glass_widgets"
-    const val STORE = "store"
-    const val WALLPAPERS = "wallpapers"
     const val MESSAGES = "messages"
-    const val SETTINGS = "settings"
+    const val SETTINGS_PAGE = "settings/{page}"
     const val VOICE_COMMANDS_CATALOG = "voice_commands_catalog"
-    const val AUTOMATIONS = "automations"
     const val ISLAND = "island"
 
     /** One nav destination that hosts all bottom tabs (see [TabsHost]). */
@@ -79,11 +79,28 @@ private object Routes {
     fun editor(id: String) = "editor/$id"
     fun picker(id: String) = "editor/$id/picker"
     fun detail(id: String) = "detail/$id"
+    fun settings(page: SettingsPage) = "settings/${page.name}"
+}
 
-    /** The three permanent bottom-nav destinations (UI Redesign Phase ب,
-     * docs/UI_REDESIGN_PLAN.md) — every other route (editor, picker, settings...) is
-     * reached by drilling in from one of these, so the nav bar hides there instead. */
-    val topLevel = setOf(HOME, LIBRARY, STORE, GLASS_WIDGETS, WALLPAPERS, MORE)
+/** The four bottom tabs. Every other screen is reached by drilling in from one of them. */
+private object Tabs {
+    const val HOME = "home"
+    const val SHORTCUTS = "shortcuts"
+    const val DESIGN = "design"
+    const val SETTINGS = "settings"
+}
+
+/** The pages of the Shortcuts and Design tabs. The names double as [MainActivity]'s "open tab" values. */
+private object Pages {
+    const val MINE = "library"
+    const val READY = "store"
+    const val AUTOMATIC = "automations"
+    const val WIDGETS = "glass_widgets"
+    const val WALLPAPERS = "wallpapers"
+    const val LOCK = "lock_screen"
+    const val THEMES = "themes"
+    val shortcuts = setOf(MINE, READY, AUTOMATIC)
+    val design = setOf(WIDGETS, WALLPAPERS, LOCK, THEMES)
 }
 
 @Composable
@@ -129,12 +146,43 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
     // The bottom tabs are not separate nav destinations: switching tabs only changes this
     // value, and each visited tab stays composed (see TabsHost), so going back to a tab
     // doesn't rebuild its whole screen (widget previews, store grid, shortcut list).
-    var selectedTab by rememberSaveable { mutableStateOf(Routes.HOME) }
+    var selectedTab by rememberSaveable { mutableStateOf(Tabs.HOME) }
+    var shortcutsPage by rememberSaveable { mutableStateOf(Pages.MINE) }
+    var designPage by rememberSaveable { mutableStateOf(Pages.WIDGETS) }
     val selectTab: (String) -> Unit = { route ->
         selectedTab = route
         if (navController.currentBackStackEntry?.destination?.route != Routes.TABS) {
             navController.popBackStack(Routes.TABS, inclusive = false)
         }
+    }
+    val openPage: (String) -> Unit = { page ->
+        if (page in Pages.shortcuts) { shortcutsPage = page; selectTab(Tabs.SHORTCUTS) }
+        if (page in Pages.design) { designPage = page; selectTab(Tabs.DESIGN) }
+    }
+    val settingsViewModel: @Composable () -> SettingsViewModel = {
+        viewModel(
+            factory = SettingsViewModel.Factory(
+                container.appContext,
+                container.floatingButtonStore,
+                container.voiceBorderStore,
+                container.shakeTriggerStore,
+                container.quickRunStore,
+                container.ttsStore,
+                container.headsetButtonStore,
+                container.ensureOverlayPermission,
+                { container.startFloatingButton() },
+                { container.stopFloatingButton() },
+                { container.startHeadsetButtonService() },
+                { container.stopHeadsetButtonService() },
+                container.isRingerAccessEnabled,
+                container.openRingerAccessSettings,
+                container.aiSettingsStore,
+                container.voiceLanguageStore,
+                container.themeStore,
+                container.emergencySettingsStore,
+                container.permissionGate,
+            ),
+        )
     }
 
     Scaffold(
@@ -143,12 +191,10 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
             if (currentRoute == Routes.TABS) {
                 GlassNavBar(
                     items = listOf(
-                        GlassNavItem(Routes.HOME, Icons.Default.Home, stringResource(R.string.nav_home)),
-                        GlassNavItem(Routes.LIBRARY, Icons.Default.Bolt, stringResource(R.string.nav_shortcuts)),
-                        GlassNavItem(Routes.STORE, Icons.Default.Storefront, stringResource(R.string.nav_store)),
-                        GlassNavItem(Routes.GLASS_WIDGETS, Icons.Default.Widgets, stringResource(R.string.nav_widgets)),
-                        GlassNavItem(Routes.WALLPAPERS, Icons.Default.Wallpaper, stringResource(R.string.nav_wallpapers)),
-                        GlassNavItem(Routes.MORE, Icons.Default.MoreHoriz, stringResource(R.string.nav_more)),
+                        GlassNavItem(Tabs.HOME, Icons.Default.Home, stringResource(R.string.nav_home)),
+                        GlassNavItem(Tabs.SHORTCUTS, Icons.Default.Bolt, stringResource(R.string.nav_shortcuts)),
+                        GlassNavItem(Tabs.DESIGN, Icons.Default.Palette, stringResource(R.string.nav_design)),
+                        GlassNavItem(Tabs.SETTINGS, Icons.Default.Settings, stringResource(R.string.settings_title)),
                     ),
                     selectedRoute = selectedTab,
                     onSelect = selectTab,
@@ -158,9 +204,7 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
     ) { bottomPadding ->
         val startDestination = remember { if (container.onboardingStore.completed) Routes.TABS else Routes.ONBOARDING }
         androidx.compose.runtime.LaunchedEffect(openTab) {
-            if (openTab != null && openTab in Routes.topLevel && container.onboardingStore.completed) {
-                selectTab(openTab)
-            }
+            if (openTab != null && container.onboardingStore.completed) openPage(openTab)
         }
         NavHost(
             navController,
@@ -177,7 +221,7 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
                 OnboardingScreen(
                     onStart = {
                         container.onboardingStore.completed = true
-                        selectedTab = Routes.HOME
+                        selectedTab = Tabs.HOME
                         navController.navigate(Routes.TABS) { popUpTo(Routes.ONBOARDING) { inclusive = true } }
                     },
                 )
@@ -186,70 +230,94 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
             composable(Routes.TABS) {
                 TabsHost(
                     selected = selectedTab,
-                    onBackToHome = { selectedTab = Routes.HOME },
+                    onBackToHome = { selectedTab = Tabs.HOME },
                 ) { tab ->
                     when (tab) {
-                        Routes.HOME -> {
-                            HomeScreen(
-                                viewModel = libraryViewModel,
-                                onOpenVoice = { context.startActivity(Intent(context, VoiceRunActivity::class.java)) },
-                                onSeeAllShortcuts = { selectTab(Routes.LIBRARY) },
-                                onOpenGlassWidgets = { selectTab(Routes.GLASS_WIDGETS) },
-                                onOpenDetail = { id -> navController.navigate(Routes.detail(id)) },
-                                onOpenAutomations = { navController.navigate(Routes.AUTOMATIONS) },
-                            )
+                        Tabs.HOME -> HomeScreen(
+                            viewModel = libraryViewModel,
+                            onOpenVoice = { context.startActivity(Intent(context, VoiceRunActivity::class.java)) },
+                            onSeeAllShortcuts = { openPage(Pages.MINE) },
+                            onOpenDetail = { id -> navController.navigate(Routes.detail(id)) },
+                        )
+
+                        Tabs.SHORTCUTS -> {
+                            val header: @Composable (@Composable RowScope.() -> Unit) -> Unit = { actions ->
+                                TabHeader(
+                                    stringResource(R.string.nav_shortcuts),
+                                    listOf(
+                                        TabPage(Pages.MINE, stringResource(R.string.page_mine)),
+                                        TabPage(Pages.READY, stringResource(R.string.page_ready)),
+                                        TabPage(Pages.AUTOMATIC, stringResource(R.string.page_automatic)),
+                                    ),
+                                    shortcutsPage, { shortcutsPage = it }, actions,
+                                )
+                            }
+                            KeptPage(shortcutsPage) { page ->
+                                when (page) {
+                                    Pages.READY -> StoreScreen(
+                                        repository = container.repository,
+                                        registry = container.actionRegistry,
+                                        onOpenEditor = { id -> navController.navigate(Routes.editor(id)) },
+                                        header = { header {} },
+                                    )
+                                    Pages.AUTOMATIC -> AutomationsScreen(
+                                        onOpenMessages = { navController.navigate(Routes.MESSAGES) },
+                                        header = { header {} },
+                                    )
+                                    else -> LibraryScreen(
+                                        viewModel = libraryViewModel,
+                                        onCreate = { blank ->
+                                            // Not yet saved; the editor persists it on first Save.
+                                            navController.navigate(Routes.editor(blank.id))
+                                        },
+                                        onCreateWithAi = { draft ->
+                                            // Also not yet saved — same shape as onCreate, but the editor
+                                            // route needs the generated actions too, not just a fresh id.
+                                            container.pendingAiDraft = draft
+                                            navController.navigate(Routes.editor(draft.id))
+                                        },
+                                        onEdit = { id -> navController.navigate(Routes.editor(id)) },
+                                        onOpenDetail = { id -> navController.navigate(Routes.detail(id)) },
+                                        header = header,
+                                    )
+                                }
+                            }
                         }
 
-                        Routes.LIBRARY -> {
-                            LibraryScreen(
-                                viewModel = libraryViewModel,
-                                onCreate = { blank ->
-                                    // Not yet saved; the editor persists it on first Save.
-                                    navController.navigate(Routes.editor(blank.id))
-                                },
-                                onCreateWithAi = { draft ->
-                                    // Also not yet saved — same shape as onCreate, but the editor
-                                    // route needs the generated actions too, not just a fresh id.
-                                    container.pendingAiDraft = draft
-                                    navController.navigate(Routes.editor(draft.id))
-                                },
-                                onEdit = { id -> navController.navigate(Routes.editor(id)) },
-                                onOpenDetail = { id -> navController.navigate(Routes.detail(id)) },
-                                onOpenWidgets = { navController.navigate(Routes.WIDGETS) },
-                                onOpenMessages = { navController.navigate(Routes.MESSAGES) },
-                                onOpenSettings = { navController.navigate(Routes.SETTINGS) },
-                            )
+                        Tabs.DESIGN -> {
+                            val header: @Composable () -> Unit = {
+                                TabHeader(
+                                    stringResource(R.string.nav_design),
+                                    listOf(
+                                        TabPage(Pages.WIDGETS, stringResource(R.string.page_widgets)),
+                                        TabPage(Pages.WALLPAPERS, stringResource(R.string.page_wallpapers)),
+                                        TabPage(Pages.LOCK, stringResource(R.string.page_lock)),
+                                        TabPage(Pages.THEMES, stringResource(R.string.page_themes)),
+                                    ),
+                                    designPage, { designPage = it },
+                                )
+                            }
+                            // Wallpapers and Lock screen are one screen: a wallpaper can be handed to the other.
+                            KeptPage(if (designPage == Pages.LOCK) Pages.WALLPAPERS else designPage) { page ->
+                                when (page) {
+                                    Pages.WALLPAPERS -> WallpapersScreen(designPage == Pages.LOCK, { designPage = Pages.LOCK }, header)
+                                    Pages.THEMES -> ThemesScreen(header)
+                                    else -> GlassWidgetGalleryScreen(header)
+                                }
+                            }
                         }
 
-                        Routes.STORE -> {
-                            StoreScreen(
-                                repository = container.repository,
-                                registry = container.actionRegistry,
-                                onOpenEditor = { id -> navController.navigate(Routes.editor(id)) },
-                            )
-                        }
-                        Routes.GLASS_WIDGETS -> {
-                            GlassWidgetGalleryScreen()
-                        }
-                        Routes.WALLPAPERS -> {
-                            com.shortcutalter.app.ui.wallpapers.WallpapersScreen()
-                        }
-
-                        Routes.MORE -> {
-                            MoreScreen(
-                                onOpenAutomations = { navController.navigate(Routes.AUTOMATIONS) },
-                                onOpenGlassWidgets = { selectTab(Routes.GLASS_WIDGETS) },
-                                onOpenWidgets = { navController.navigate(Routes.WIDGETS) },
-                                onOpenMessages = { navController.navigate(Routes.MESSAGES) },
-                                onOpenSettings = { navController.navigate(Routes.SETTINGS) },
+                        Tabs.SETTINGS -> {
+                            val themeMode by container.themeStore.mode.collectAsStateWithLifecycle()
+                            SettingsHome(
+                                themeLabel = themeMode.localizedLabel(context),
+                                onOpenPage = { navController.navigate(Routes.settings(it)) },
+                                onOpenIsland = { navController.navigate(Routes.ISLAND) },
+                                onOpenHostedWidgets = { navController.navigate(Routes.WIDGETS) },
                             )
                         }
                     }
                 }
-            }
-
-            composable(Routes.AUTOMATIONS) {
-                com.shortcutalter.app.ui.automation.AutomationsScreen(onBack = { navController.popBackStack() })
             }
 
             composable(Routes.MESSAGES) {
@@ -272,42 +340,19 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
                 )
             }
 
-            composable(Routes.SETTINGS) {
-                val settingsViewModel: SettingsViewModel = viewModel(
-                    factory = SettingsViewModel.Factory(
-                        container.appContext,
-                        container.floatingButtonStore,
-                        container.voiceBorderStore,
-                        container.shakeTriggerStore,
-                        container.quickRunStore,
-                        container.ttsStore,
-                        container.headsetButtonStore,
-                        container.ensureOverlayPermission,
-                        { container.startFloatingButton() },
-                        { container.stopFloatingButton() },
-                        { container.startHeadsetButtonService() },
-                        { container.stopHeadsetButtonService() },
-                        container.isRingerAccessEnabled,
-                        container.openRingerAccessSettings,
-                        container.aiSettingsStore,
-                        container.voiceLanguageStore,
-                        container.themeStore,
-                        container.emergencySettingsStore,
-                        container.permissionGate,
-                    ),
-                )
-                SettingsScreen(
-                    viewModel = settingsViewModel,
+            composable(Routes.SETTINGS_PAGE) { entry ->
+                val page = SettingsPage.entries.find { it.name == entry.arguments?.getString("page") } ?: SettingsPage.LOOK
+                SettingsPageScreen(
+                    page = page,
+                    viewModel = settingsViewModel(),
                     onBack = { navController.popBackStack() },
                     onOpenVoiceCommandsCatalog = { navController.navigate(Routes.VOICE_COMMANDS_CATALOG) },
-                    onOpenIsland = { navController.navigate(Routes.ISLAND) },
                 )
             }
 
             composable(Routes.ISLAND) {
                 com.shortcutalter.app.ui.settings.IslandSettingsScreen(
                     onBack = { navController.popBackStack() },
-                    onOpenWallpapers = { selectTab(Routes.WALLPAPERS) },
                     ensureOverlay = container.ensureOverlayPermission,
                     openNotificationAccess = container.openNotificationAccessSettings,
                 )
@@ -407,15 +452,15 @@ private fun TabsHost(selected: String, onBackToHome: () -> Unit, content: @Compo
         }
         alpha.animateTo(1f, androidx.compose.animation.core.tween(200, easing = androidx.compose.animation.core.FastOutSlowInEasing))
     }
-    androidx.activity.compose.BackHandler(enabled = selected != Routes.HOME, onBack = onBackToHome)
-    val stateHolder = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
+    androidx.activity.compose.BackHandler(enabled = selected != Tabs.HOME, onBack = onBackToHome)
+    val stateHolder = rememberSaveableStateHolder()
     androidx.compose.ui.layout.Layout(
         content = {
             // The first time a tab opens, a skeleton of its layout shows at once (outside the
             // fade) while the real screen is built, then the screen fades in over it.
             if (selected !in ready) {
                 androidx.compose.foundation.layout.Box(Modifier.layoutId(LOADING_ID)) {
-                    com.shortcutalter.app.ui.theme.TabSkeleton(grid = selected == Routes.STORE || selected == Routes.GLASS_WIDGETS || selected == Routes.WALLPAPERS)
+                    com.shortcutalter.app.ui.theme.TabSkeleton(grid = selected == Tabs.DESIGN)
                 }
             }
             visited.forEach { tab ->
@@ -438,6 +483,13 @@ private fun TabsHost(selected: String, onBackToHome: () -> Unit, content: @Compo
             }
         }
     }
+}
+
+/** Shows one page of a tab, remembering where the others were scrolled to. */
+@Composable
+private fun KeptPage(page: String, content: @Composable (String) -> Unit) {
+    val holder = rememberSaveableStateHolder()
+    holder.SaveableStateProvider(page) { content(page) }
 }
 
 private const val LOADING_ID = "__tab_loading"

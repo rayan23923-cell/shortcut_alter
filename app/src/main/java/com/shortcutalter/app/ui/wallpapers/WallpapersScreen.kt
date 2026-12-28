@@ -119,42 +119,21 @@ private sealed interface Pick {
 }
 
 /**
- * The Wallpapers tab: wallpapers (generated in the theme colours, Wamid's own collection
+ * The Design tab's Wallpapers page (generated in the theme colours, Wamid's own collection
  * read from GitHub through a free CDN, Wikipedia's picture of the day, or the user's own
- * photos) and the lock screen (a wallpaper with your own text drawn in, and a row of
- * lock-screen icons).
+ * photos) and, with [lock], its Lock screen page (a wallpaper with your own text drawn in,
+ * and a row of lock-screen icons).
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun WallpapersScreen() {
-    var segment by remember { mutableIntStateOf(0) }
+fun WallpapersScreen(lock: Boolean, onOpenLock: () -> Unit, header: @Composable () -> Unit) {
     // A wallpaper sent from the gallery to the lock-screen designer.
     var lockBase by remember { mutableStateOf<Pick?>(null) }
-    Scaffold(
-        containerColor = Color.Transparent,
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.wall_title), fontWeight = FontWeight.Bold) },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
-            )
-        },
-    ) { padding ->
+    Scaffold(containerColor = Color.Transparent, topBar = header) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
-                val labels = listOf(R.string.wall_tab_wallpapers, R.string.wall_tab_lock)
-                labels.forEachIndexed { i, label ->
-                    SegmentedButton(
-                        selected = segment == i,
-                        onClick = { segment = i },
-                        shape = SegmentedButtonDefaults.itemShape(i, labels.size),
-                    ) { Text(stringResource(label)) }
-                }
-            }
-            Spacer(Modifier.height(8.dp))
-            if (segment == 0) {
-                WallpapersPane(onDesignLock = { lockBase = it; segment = 1 })
-            } else {
+            if (lock) {
                 LockPane(lockBase, onBaseChange = { lockBase = it })
+            } else {
+                WallpapersPane(onDesignLock = { lockBase = it; onOpenLock() })
             }
         }
     }

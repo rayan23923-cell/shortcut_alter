@@ -36,19 +36,65 @@ import com.shortcutalter.app.speech.OfflineSpeech
 import kotlinx.coroutines.launch
 import com.shortcutalter.app.trigger.QuickRunStore
 import com.shortcutalter.app.trigger.VoiceBorderStore
-import com.shortcutalter.app.ui.more.HairlineDivider
 
 /**
- * Settings > Voice > Assistant: how the voice assistant is opened (as the phone's assistant
- * by holding power/home, by shaking, by the Quick Settings tile), its signature look and
- * feel, and the remembered phrases that make repeated commands instant.
+ * The top of Settings > Voice: how to call the assistant. Its name, the user's own recorded
+ * commands, and the phone's assistant button.
  */
 @Composable
-fun AssistantSettingsGroups() {
+internal fun AssistantBasics() {
     val context = LocalContext.current
-    val container = (context.applicationContext as ShortcutAlterApp).container
     var isAssistant by remember { mutableStateOf(isDefaultAssistant(context)) }
     LaunchedEffect(Unit) { isAssistant = isDefaultAssistant(context) }
+    val wake = remember { com.shortcutalter.app.wake.WakeWordStore(context) }
+    val name = wake.assistantName
+    SettingsRow(
+        Icons.Default.AutoAwesome, TileBlue,
+        stringResource(R.string.wake_settings_title, name),
+        stringResource(if (wake.enabled && wake.hasModel) R.string.wake_settings_on else R.string.wake_settings_off, name),
+        onClick = { context.startActivity(Intent(context, com.shortcutalter.app.wake.WakeWordSetupActivity::class.java)) },
+    )
+    RowDivider()
+    SettingsRow(
+        Icons.Default.Mic, TileMauve,
+        stringResource(R.string.mycmd_settings_title), stringResource(R.string.mycmd_settings_desc),
+        onClick = { context.startActivity(Intent(context, com.shortcutalter.app.wake.PersonalCommandsActivity::class.java)) },
+    )
+    RowDivider()
+    SettingsRow(
+        Icons.Default.PowerSettingsNew, TileSage,
+        stringResource(R.string.assistant_default_title),
+        stringResource(if (isAssistant) R.string.assistant_default_on else R.string.assistant_default_desc),
+        onClick = { openAssistantSettings(context) },
+    )
+}
+
+/** The user's own sentences and what Wamid made of them, shared on request to improve it. */
+@Composable
+internal fun CommandLogRow() {
+    val context = LocalContext.current
+    var logOn by remember { mutableStateOf(com.shortcutalter.app.brain.CommandLog.enabled(context)) }
+    SettingsRow(
+        Icons.Default.History, TileGray,
+        stringResource(R.string.command_log_title),
+        stringResource(R.string.command_log_desc, com.shortcutalter.app.brain.CommandLog.count(context)),
+        onClick = {
+            val send = Intent(Intent.ACTION_SEND).setType("text/plain")
+                .putExtra(Intent.EXTRA_SUBJECT, "Wamid commands")
+                .putExtra(Intent.EXTRA_TEXT, com.shortcutalter.app.brain.CommandLog.report(context))
+            context.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        },
+        trailing = {
+            Switch(checked = logOn, onCheckedChange = { com.shortcutalter.app.brain.CommandLog.setEnabled(context, it); logOn = it })
+        },
+    )
+}
+
+/** The assistant's fine tuning, under Advanced: feel, learning, conversation, AI and offline speech. */
+@Composable
+internal fun AssistantAdvanced() {
+    val context = LocalContext.current
+    val container = (context.applicationContext as ShortcutAlterApp).container
     var shakeOpens by remember { mutableStateOf(container.shakeTriggerStore.opensAssistant) }
     val border = remember { VoiceBorderStore(context) }
     var haptics by remember { mutableStateOf(border.haptics) }
@@ -57,16 +103,9 @@ fun AssistantSettingsGroups() {
     var learnedCount by remember { mutableIntStateOf(quickRun.learnedCount()) }
 
     SettingsGroup(stringResource(R.string.assistant_group), footer = stringResource(R.string.assistant_group_footer)) {
-        SettingsRow(
-            Icons.Default.PowerSettingsNew, Color(0xFF6F8FAF),
-            stringResource(R.string.assistant_default_title),
-            stringResource(if (isAssistant) R.string.assistant_default_on else R.string.assistant_default_desc),
-            onClick = { openAssistantSettings(context) },
-        )
         if (com.shortcutalter.app.ReleaseFeatures.SPECIAL_FGS) {
-            HairlineDivider()
             SettingsRow(
-                Icons.Default.ScreenRotation, Color(0xFF7E9F86),
+                Icons.Default.ScreenRotation, TileSage,
                 stringResource(R.string.assistant_shake_title), stringResource(R.string.assistant_shake_desc),
                 trailing = {
                     Switch(checked = shakeOpens, onCheckedChange = { on ->
@@ -76,42 +115,23 @@ fun AssistantSettingsGroups() {
                     })
                 },
             )
+            RowDivider()
         }
-        HairlineDivider()
         SettingsRow(
-            Icons.Default.TouchApp, Color(0xFFB98A6E),
+            Icons.Default.TouchApp, TileClay,
             stringResource(R.string.assistant_haptics_title), stringResource(R.string.assistant_haptics_desc),
             trailing = { Switch(checked = haptics, onCheckedChange = { border.haptics = it; haptics = it }) },
         )
-    }
-
-    SettingsGroup(stringResource(R.string.predict_group)) {
+        RowDivider()
         SettingsRow(
-            Icons.Default.History, Color(0xFF5F9A9A),
+            Icons.Default.History, TileTeal,
             stringResource(R.string.predict_learn_title), stringResource(R.string.predict_learn_desc),
             trailing = { Switch(checked = learning, onCheckedChange = { quickRun.learningEnabled = it; learning = it }) },
         )
-        HairlineDivider()
-        // The user's own sentences and what Wamid made of them, shared on request to improve it.
-        var logOn by remember { mutableStateOf(com.shortcutalter.app.brain.CommandLog.enabled(context)) }
-        SettingsRow(
-            Icons.Default.History, Color(0xFF8E8E93),
-            stringResource(R.string.command_log_title),
-            stringResource(R.string.command_log_desc, com.shortcutalter.app.brain.CommandLog.count(context)),
-            onClick = {
-                val send = android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain")
-                    .putExtra(android.content.Intent.EXTRA_SUBJECT, "Wamid commands")
-                    .putExtra(android.content.Intent.EXTRA_TEXT, com.shortcutalter.app.brain.CommandLog.report(context))
-                context.startActivity(android.content.Intent.createChooser(send, null).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
-            },
-            trailing = {
-                Switch(checked = logOn, onCheckedChange = { com.shortcutalter.app.brain.CommandLog.setEnabled(context, it); logOn = it })
-            },
-        )
         if (learnedCount > 0) {
-            HairlineDivider()
+            RowDivider()
             SettingsRow(
-                Icons.Default.DeleteSweep, Color(0xFFC0615A),
+                Icons.Default.DeleteSweep, TileRed,
                 stringResource(R.string.predict_clear_title), stringResource(R.string.predict_clear_desc, learnedCount),
                 trailing = {
                     TextButton(onClick = { quickRun.clearLearned(); com.shortcutalter.app.nlu.VoiceHabits(context).clear(); learnedCount = 0 }) { Text(stringResource(R.string.predict_clear_action)) }
@@ -119,33 +139,9 @@ fun AssistantSettingsGroups() {
             )
         }
     }
-
-    WakeWordGroup()
     ConversationGroup()
     AiBrainGroup()
     OfflineSpeechGroup()
-}
-
-/** "Hey Siri" for Wamid: the assistant answers to its name. */
-@Composable
-private fun WakeWordGroup() {
-    val context = LocalContext.current
-    val store = remember { com.shortcutalter.app.wake.WakeWordStore(context) }
-    val name = store.assistantName
-    val on = store.enabled && store.hasModel
-    SettingsGroup {
-        SettingsRow(
-            Icons.Default.AutoAwesome, Color(0xFF4F8FEF),
-            stringResource(R.string.wake_settings_title, name),
-            stringResource(if (on) R.string.wake_settings_on else R.string.wake_settings_off, name),
-            onClick = { context.startActivity(android.content.Intent(context, com.shortcutalter.app.wake.WakeWordSetupActivity::class.java)) },
-        )
-        SettingsRow(
-            Icons.Default.Mic, Color(0xFF8B7CF6),
-            stringResource(R.string.mycmd_settings_title), stringResource(R.string.mycmd_settings_desc),
-            onClick = { context.startActivity(android.content.Intent(context, com.shortcutalter.app.wake.PersonalCommandsActivity::class.java)) },
-        )
-    }
 }
 
 /** Siri-style back-and-forth: confirm sensitive requests, cancel or correct after running. */
@@ -160,7 +156,7 @@ private fun ConversationGroup() {
             stringResource(R.string.convo_confirm_title), stringResource(R.string.convo_confirm_desc),
             trailing = { Switch(checked = confirm, onCheckedChange = { com.shortcutalter.app.brain.ConversationSettings.setConfirmSensitive(context, it); confirm = it }) },
         )
-        HairlineDivider()
+        RowDivider()
         SettingsRow(
             Icons.Default.AutoAwesome, Color(0xFF5F8F7F),
             stringResource(R.string.convo_follow_title), stringResource(R.string.convo_follow_desc),
@@ -184,7 +180,7 @@ private fun AiBrainGroup() {
             trailing = { Switch(checked = on, onCheckedChange = { com.shortcutalter.app.ai.AiBrainSettings.setEnabled(context, it); on = it }) },
         )
         if (on) {
-            HairlineDivider()
+            RowDivider()
             SettingsRow(
                 Icons.Default.History, Color(0xFF6F8F9F),
                 stringResource(R.string.ai_brain_always_title), stringResource(R.string.ai_brain_always_desc),
@@ -229,9 +225,9 @@ private fun OfflineSpeechGroup() {
                 }
             },
         )
-        HairlineDivider()
+        RowDivider()
         MlKitRow()
-        HairlineDivider()
+        RowDivider()
         SettingsRow(
             Icons.Default.CloudOff, Color(0xFF7F8FAF),
             stringResource(R.string.offline_prefer_title), stringResource(R.string.offline_prefer_desc),
