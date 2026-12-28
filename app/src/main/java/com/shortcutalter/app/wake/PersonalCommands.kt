@@ -68,32 +68,38 @@ object PersonalCommands {
      * doesn't sound like another recorded one, it becomes a recorded command. Returns true
      * when a command was added.
      */
-    fun offerTake(context: Context, phrase: String, frames: Array<FloatArray>): Boolean {
-        val key = phrase.trim()
-        if (key.isEmpty() || frames.isEmpty()) return false
+    fun offerTake(context: Context, phrase: String, frames: Array<FloatArray>, meaning: String = ""): Boolean {
+        val text = phrase.trim()
+        if (text.isEmpty() || frames.isEmpty()) return false
+        // Takes wait under what the request did, not how Google spelled it this time
+        // ("شغل الفلاش" / "شغلي الفلاش" are one command).
+        val key = meaning.ifBlank { text }
         val saved = load(context)
-        if (saved.commands.any { it.phrase == key }) return false
+        if (saved.commands.any { it.phrase == text }) return false
         val pendingFile = File(context.filesDir, PENDING)
         val pending = pendingFile.takeIf { it.exists() }?.readBytes()?.let(CommandTemplates::fromBytes) ?: CommandTemplates(emptyList())
         val takes = (pending.commands.firstOrNull { it.phrase == key }?.takes.orEmpty() + listOf(frames)).takeLast(3)
         val agreeing = takes.indices.flatMap { i -> (i + 1 until takes.size).map { j -> i to j } }
-            .firstOrNull { (i, j) -> CommandTemplates.takesAgree(listOf(takes[i], takes[j]), saved.mean) }
+            .minByOrNull { (i, j) -> CommandTemplates.selfDistance(listOf(takes[i], takes[j])) }
+            ?.takeIf { (i, j) -> CommandTemplates.takesAgree(listOf(takes[i], takes[j])) }
+        val us = java.util.Locale.US
         if (agreeing == null) {
-            // Keep the newest few phrases only: this is a waiting room, not a store.
+            // Keep the newest few requests only: this is a waiting room, not a store.
             val kept = (pending.commands.filter { it.phrase != key } + CommandTemplates.Command(key, takes)).takeLast(MAX_PENDING)
             pendingFile.writeBytes(CommandTemplates(kept, pending.mean).toBytes())
-            WakeLog.add("my commands: heard \"$key\" ${takes.size}x, waiting for a matching take")
+            val diff = if (takes.size >= 2) " (closest pair ${"%.3f".format(us, takes.indices.flatMap { i -> (i + 1 until takes.size).map { j -> CommandTemplates.selfDistance(listOf(takes[i], takes[j])) } }.min())})" else ""
+            WakeLog.add("my commands: heard \"$text\" [$key] ${takes.size}x$diff, waiting for a matching take")
             return false
         }
         val pair = listOf(takes[agreeing.first], takes[agreeing.second])
         val clash = CommandTemplates.clash(saved, pair)
         pendingFile.writeBytes(CommandTemplates(pending.commands.filter { it.phrase != key }, pending.mean).toBytes())
         if (clash != null) {
-            WakeLog.add("my commands: \"$key\" sounds like \"${clash.phrase}\", not learned")
+            WakeLog.add("my commands: \"$text\" sounds like \"${clash.phrase}\", not learned")
             return false
         }
-        save(context, saved.with(CommandTemplates.Command(key, pair)))
-        WakeLog.add("my commands: learned \"$key\"")
+        save(context, saved.with(CommandTemplates.Command(text, pair)))
+        WakeLog.add("my commands: learned \"$text\" (${"%.3f".format(us, CommandTemplates.selfDistance(pair))})")
         return true
     }
 
