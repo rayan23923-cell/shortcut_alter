@@ -1,5 +1,6 @@
 package com.shortcutalter.app.trigger
 
+import com.shortcutalter.app.platform.enterForegroundOrStop
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.Service
@@ -37,7 +38,7 @@ class ShakeDetectorService : Service(), SensorEventListener {
     override fun onCreate() {
         super.onCreate()
         sensorManager = getSystemService(Context.SENSOR_SERVICE) as SensorManager
-        startForeground(NOTIFICATION_ID, buildNotification())
+        if (!enterForegroundOrStop(NOTIFICATION_ID, buildNotification())) return
         sensorManager.registerListener(
             this,
             sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER),

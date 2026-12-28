@@ -158,7 +158,7 @@ class AppContainer(context: Context) {
     val startFloatingButton: () -> Unit = {
         // Not in the manifest when the build leaves specialUse services out.
         if (com.shortcutalter.app.ReleaseFeatures.SPECIAL_FGS) {
-            ContextCompat.startForegroundService(context, Intent(context, FloatingButtonService::class.java))
+            com.shortcutalter.app.platform.SafeStart.foregroundService(context, Intent(context, FloatingButtonService::class.java))
         }
     }
 
@@ -174,7 +174,7 @@ class AppContainer(context: Context) {
     val startShakeService: () -> Unit = {
         // Not in the manifest when the build leaves specialUse services out.
         if (com.shortcutalter.app.ReleaseFeatures.SPECIAL_FGS) {
-            ContextCompat.startForegroundService(context, Intent(context, ShakeDetectorService::class.java))
+            com.shortcutalter.app.platform.SafeStart.foregroundService(context, Intent(context, ShakeDetectorService::class.java))
         }
     }
 
@@ -187,7 +187,7 @@ class AppContainer(context: Context) {
     val startHeadsetButtonService: () -> Unit = {
         // Not in the manifest when the build leaves specialUse services out.
         if (com.shortcutalter.app.ReleaseFeatures.SPECIAL_FGS) {
-            ContextCompat.startForegroundService(context, Intent(context, HeadsetButtonService::class.java))
+            com.shortcutalter.app.platform.SafeStart.foregroundService(context, Intent(context, HeadsetButtonService::class.java))
         }
     }
 
@@ -212,7 +212,7 @@ class AppContainer(context: Context) {
         uiScope.launch {
             val agreed = disclosurePresenter?.invoke(PermissionDisclosure.Kind.NOTIFICATION_ACCESS) ?: false
             if (agreed) {
-                context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                com.shortcutalter.app.platform.SafeStart.activity(context, Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
             }
         }
     }
@@ -224,7 +224,7 @@ class AppContainer(context: Context) {
     }
 
     val openRingerAccessSettings: () -> Unit = {
-        context.startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        com.shortcutalter.app.platform.SafeStart.activity(context, Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
     }
 
     val emergencySettingsStore = EmergencySettingsStore(context)

@@ -1,5 +1,6 @@
 package com.shortcutalter.app.widget
 
+import com.shortcutalter.app.platform.enterForegroundOrStop
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.Service
@@ -53,7 +54,7 @@ class VoiceNoteRecordingService : Service() {
 
     @Suppress("DEPRECATION")
     private fun startRecording() {
-        startForeground(NOTIFICATION_ID, buildRecordingNotification())
+        if (!enterForegroundOrStop(NOTIFICATION_ID, buildRecordingNotification())) return
         val dir = File(getExternalFilesDir(Environment.DIRECTORY_MUSIC), "voice_notes").apply { mkdirs() }
         val name = "voice_${SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())}.m4a"
         val file = File(dir, name)
@@ -148,11 +149,11 @@ class VoiceNoteRecordingService : Service() {
         private const val SAVED_NOTIFICATION_ID = 4824
 
         fun start(context: Context) {
-            ContextCompat.startForegroundService(context, Intent(context, VoiceNoteRecordingService::class.java))
+            com.shortcutalter.app.platform.SafeStart.foregroundService(context, Intent(context, VoiceNoteRecordingService::class.java))
         }
 
         fun stop(context: Context) {
-            context.startService(Intent(context, VoiceNoteRecordingService::class.java).setAction(ACTION_STOP))
+            com.shortcutalter.app.platform.SafeStart.service(context, Intent(context, VoiceNoteRecordingService::class.java).setAction(ACTION_STOP))
         }
     }
 }

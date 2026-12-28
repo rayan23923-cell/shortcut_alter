@@ -18,6 +18,7 @@ class ShortcutAlterApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        CrashLog.install(this)
         container = AppContainer(this)
         com.shortcutalter.app.ui.theme.AppFonts.load(this)
         // "If → do" rules: live listeners for headphones/charger/battery, and the alarms

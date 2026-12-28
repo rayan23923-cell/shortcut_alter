@@ -316,7 +316,8 @@ class PlayerService : Service() {
 
         fun command(context: Context, action: String, extras: Intent.() -> Unit = {}) {
             val intent = Intent(context, PlayerService::class.java).setAction(action).apply(extras)
-            if (PlayerState.state.value.active) context.startService(intent) else context.startForegroundService(intent)
+            if (PlayerState.state.value.active) com.shortcutalter.app.platform.SafeStart.service(context, intent)
+            else com.shortcutalter.app.platform.SafeStart.foregroundService(context, intent)
         }
     }
 }
