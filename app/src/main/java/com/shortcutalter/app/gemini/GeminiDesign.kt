@@ -17,6 +17,11 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.addJsonObject
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonArray
+import kotlinx.serialization.json.putJsonObject
 import java.time.LocalDate
 import java.util.UUID
 
@@ -132,6 +137,27 @@ $actions
             widgets += (if (obj["kind"] is JsonPrimitive) listOf(obj) else obj.objects("widgets")).mapNotNull(::widget)
         }
         return DesignResult(shortcuts, widgets, skipped.toList(), broken)
+    }
+
+    /** What Gemini said around the design, for the user ("اضبط الوقت من ..."); empty when it said nothing. */
+    fun comment(reply: String): String =
+        reply.substringBefore("```").substringBefore('{').replace(Regex("[*#`]"), "").trim().take(240)
+
+    /** Asks for [shortcut] back with [change] made to it, in the same JSON as [lesson]. */
+    fun changeRequest(shortcut: Shortcut, change: String): String {
+        val now = buildJsonObject {
+            put("name", shortcut.name)
+            putJsonArray("steps") {
+                shortcut.actions.forEach { step ->
+                    addJsonObject {
+                        put("type", step.type)
+                        putJsonObject("params") { step.params.forEach { (k, v) -> put(k, v) } }
+                    }
+                }
+            }
+        }
+        return "Change this shortcut of mine:\n$now\n\nWhat I want changed: ${change.trim()}\n\n" +
+            "Keep everything I didn't mention exactly as it is, and answer with the whole shortcut."
     }
 
     /** Turns the names a widget refers to into ids and packages; what isn't found is left empty. */

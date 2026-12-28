@@ -23,9 +23,13 @@ sealed interface Target {
     /** A call / alarm / math answer handled by SmartCommand. */
     data class Smart(val kind: String, val detail: String) : Target
 
-    /** Build something new ("سويلي اختصار ..."): opens the Gemini page with [request]. */
-    data class Design(val request: String, val widget: Boolean) : Target
+    /** Build or change something ("سويلي اختصار ...", "لمن اشبك الشاحن ..."): handed to the talk
+     * screen (app/speak), or for a widget to the Gemini page, with [request]. */
+    data class Design(val request: String, val kind: DesignKind) : Target
 }
+
+/** What a [Target.Design] is about: a new shortcut or widget, an automation, or a saved shortcut. */
+enum class DesignKind { SHORTCUT, WIDGET, AUTOMATION, EDIT, DELETE }
 
 /** Who proposed it: used for tracing, tests and tie-breaking. */
 enum class Source { FOLLOW_UP, DESIGN, APP_SEARCH, APP_NAME, LEARNED, SHORTCUT_EXACT, SHORTCUT_LOOSE, SMART, INTENT_ENGINE, REMEMBERED, AI }

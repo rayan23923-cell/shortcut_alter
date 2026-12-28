@@ -47,8 +47,16 @@ class MainActivity : ScaledActivity() {
     /** A top-level tab to jump to (voice commands like "open the widgets"); see [EXTRA_OPEN_TAB]. */
     private val openTab = androidx.compose.runtime.mutableStateOf<String?>(null)
 
+    /** A sentence for the talk screen, from the assistant; see [sayIntent]. */
+    private val said = androidx.compose.runtime.mutableStateOf<String?>(null)
+
     companion object {
         const val EXTRA_OPEN_TAB = "open_tab"
+        private const val EXTRA_SAY = "say"
+
+        /** Opens the talk screen already working on [request] ("سويلي اختصار ..." said to the assistant). */
+        fun sayIntent(context: android.content.Context, request: String): Intent =
+            Intent(context, MainActivity::class.java).putExtra(EXTRA_SAY, request).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         const val TAB_WIDGETS = "glass_widgets"
         const val TAB_STORE = "store"
     }
@@ -136,6 +144,8 @@ class MainActivity : ScaledActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         openTab.value = intent?.getStringExtra(EXTRA_OPEN_TAB)
+        // Recreated (rotation, process death): the request was already taken.
+        if (savedInstanceState == null) said.value = intent?.getStringExtra(EXTRA_SAY)?.take(500)
         enableEdgeToEdge()
         val container = (application as ShortcutAlterApp).container
         container.disclosurePresenter = { kind -> showDisclosure(kind) }
@@ -236,7 +246,7 @@ class MainActivity : ScaledActivity() {
             }
             ShortcutAlterTheme(mode = themeMode) {
                 Surface(modifier = Modifier.fillMaxSize()) {
-                    ShortcutAlterNavGraph(container, openTab = openTab.value)
+                    ShortcutAlterNavGraph(container, openTab = openTab.value, said = said.value, onSaidTaken = { said.value = null })
                 }
             }
         }
@@ -266,6 +276,7 @@ class MainActivity : ScaledActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         intent.getStringExtra(EXTRA_OPEN_TAB)?.let { openTab.value = it }
+        intent.getStringExtra(EXTRA_SAY)?.let { said.value = it.take(500) }
         handleNfcIntent(intent)
     }
 

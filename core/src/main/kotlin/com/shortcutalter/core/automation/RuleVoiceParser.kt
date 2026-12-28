@@ -57,13 +57,21 @@ class RuleVoiceParser(private val resolveApp: (String) -> AutoAction.OpenApp? = 
         val minute = m.groupValues[2].takeIf { it.isNotEmpty() }?.toInt() ?: 0
         if (hour > 23 || minute > 59) return null
         hour = applyPeriod(hour, text.substring(m.range.first))
-        return AutoTrigger.TimeOfDay(hour, minute)
+        return withFraction(AutoTrigger.TimeOfDay(hour, minute), text.substring(m.groups[2]?.range?.last?.plus(1) ?: (m.groups[1]!!.range.last + 1)))
     }
 
     private fun wordHour(text: String): AutoTrigger? {
         val m = Regex("(?:الساعه)\\s+(\\S+)").find(text) ?: return null
         val hour = HOUR_WORDS[m.groupValues[1]] ?: return null
-        return AutoTrigger.TimeOfDay(applyPeriod(hour, text.substring(m.range.first)), 0)
+        return withFraction(AutoTrigger.TimeOfDay(applyPeriod(hour, text.substring(m.range.first)), 0), text.substring(m.range.last + 1))
+    }
+
+    /** «٧ ونص», «سبعة وربع», «ثمانية إلا ربع»: the fraction right after the hour. */
+    private fun withFraction(t: AutoTrigger.TimeOfDay, after: String): AutoTrigger.TimeOfDay {
+        if (t.minute != 0) return t
+        val shift = FRACTIONS.firstOrNull { (words, _) -> (after.trim() + " ").startsWith("$words ") }?.second ?: return t
+        val total = Math.floorMod(t.hour * 60 + shift, 24 * 60)
+        return AutoTrigger.TimeOfDay(total / 60, total % 60)
     }
 
     private fun applyPeriod(hour: Int, after: String): Int {
@@ -158,6 +166,7 @@ class RuleVoiceParser(private val resolveApp: (String) -> AutoAction.OpenApp? = 
             "تسعه" to 9, "تسع" to 9, "عشره" to 10, "عشر" to 10, "احدعش" to 11, "حداعش" to 11, "احدعشر" to 11,
             "اثنعش" to 12, "ثنعش" to 12, "اثناعشر" to 12,
         )
+        private val FRACTIONS = listOf("ونص" to 30, "و نص" to 30, "ونصف" to 30, "وربع" to 15, "و ربع" to 15, "وثلث" to 20, "الا ربع" to -15, "الا ثلث" to -20)
         private val REMIND = listOf("ذكرني", "ذكريني", "نبهني", "نبهيني", "remind me")
         private val SILENT = listOf("صامت", "صامته", "سايلنت", "سايلينت", "silent", "اسكت", "كتم", "اكتم", "mute")
         private val VIBRATE = listOf("هزاز", "اهتزاز", "vibrat")

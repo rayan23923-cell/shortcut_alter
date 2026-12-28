@@ -38,6 +38,6 @@ open in the normal customizer as a draft. This is instruction in a chat, not mod
 so a new Gemini chat needs the lesson again.
 
 By voice or in the command box: "سويلي اختصار يطفي الصوت" (`core/voice/DesignRequest`,
-`Target.Design`) opens this page already working. Without a key, or when Gemini can't be
-reached, `LocalDesign` builds the request alone if every part is a command the brain is sure of
-or a plainly named widget; otherwise the page says it needs Gemini. It never builds half.
+`Target.Design`) opens the talk screen (docs/TALK_SCREEN.md); "سويلي ويدجت ..." opens this page
+already working. `LocalDesign` builds a request alone if every part is a command the brain is
+sure of or a plainly named widget; otherwise it says it needs Gemini. It never builds half.

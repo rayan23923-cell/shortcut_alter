@@ -55,9 +55,24 @@ val AppSearchUnderstander = Understander { u, _ ->
 }
 
 /** "سويلي اختصار يطفي الصوت": build it, don't run the commands it mentions. */
-val DesignUnderstander = Understander { u, _ ->
-    val r = com.shortcutalter.core.voice.DesignRequest.parse(u.text) ?: return@Understander emptyList()
-    listOf(Proposal(Target.Design(com.shortcutalter.core.voice.DesignRequest.corrected(u.text), r.widget), 1.02, Source.DESIGN))
+val DesignUnderstander = Understander { u, ctx ->
+    val kind = designKind(u.text, ctx.shortcuts.map { it.name }) ?: return@Understander emptyList()
+    // Above an exact shortcut name (1.05): "عدل اختصار الصباح" must not run "الصباح".
+    val sure = if (kind == DesignKind.SHORTCUT || kind == DesignKind.WIDGET) 1.02 else 1.06
+    listOf(Proposal(Target.Design(com.shortcutalter.core.voice.DesignRequest.corrected(u.text), kind), sure, Source.DESIGN))
+}
+
+/** What [text] asks to build or change, or null when it is something to run. */
+internal fun designKind(text: String, names: List<String>): DesignKind? {
+    com.shortcutalter.core.voice.SavedShortcutRequest.parse(text, names)?.let {
+        return if (it.kind == com.shortcutalter.core.voice.SavedShortcutRequest.Kind.DELETE) DesignKind.DELETE else DesignKind.EDIT
+    }
+    when (val rule = com.shortcutalter.core.automation.RuleRequest.read(text)) {
+        com.shortcutalter.core.automation.RuleRequest.UnknownWhen -> return DesignKind.AUTOMATION
+        is com.shortcutalter.core.automation.RuleRequest.Rule -> if (rule.sure) return DesignKind.AUTOMATION
+        null -> Unit
+    }
+    return com.shortcutalter.core.voice.DesignRequest.parse(text)?.let { if (it.widget) DesignKind.WIDGET else DesignKind.SHORTCUT }
 }
 
 /**

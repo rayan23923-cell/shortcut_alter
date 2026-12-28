@@ -69,6 +69,6 @@ object CommandLog {
         is Target.Shortcut -> "shortcut:${t.name}"
         is Target.AppSearch -> "search:${t.app}"
         is Target.Smart -> "smart:${t.kind}"
-        is Target.Design -> if (t.widget) "design:widget" else "design:shortcut"
+        is Target.Design -> "design:" + t.kind.name.lowercase()
     }
 }

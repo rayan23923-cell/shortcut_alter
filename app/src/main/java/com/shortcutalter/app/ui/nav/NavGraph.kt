@@ -13,7 +13,6 @@ import com.shortcutalter.app.ui.settings.SettingsPageScreen
 import com.shortcutalter.app.ui.theme.TabHeader
 import com.shortcutalter.app.ui.theme.TabPage
 import com.shortcutalter.app.ui.wallpapers.WallpapersScreen
-import android.content.Intent
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -60,7 +59,7 @@ import com.shortcutalter.app.ui.voice.VoiceCommandsCatalogScreen
 import com.shortcutalter.app.ui.widgets.WidgetsScreen
 import com.shortcutalter.app.ui.glasswidgets.GlassWidgetGalleryScreen
 import com.shortcutalter.app.ui.store.StoreScreen
-import com.shortcutalter.app.widget.VoiceRunActivity
+import com.shortcutalter.app.speak.SpeakScreen
 import kotlinx.coroutines.launch
 
 private object Routes {
@@ -82,8 +81,12 @@ private object Routes {
     fun settings(page: SettingsPage) = "settings/${page.name}"
 }
 
-/** The four bottom tabs. Every other screen is reached by drilling in from one of them. */
+/**
+ * [SPEAK] is where the app opens: a full screen with no tab bar. The four bottom tabs hold
+ * everything else, one tap away. Every other screen is reached by drilling in from one of them.
+ */
 private object Tabs {
+    const val SPEAK = "speak"
     const val HOME = "home"
     const val SHORTCUTS = "shortcuts"
     const val DESIGN = "design"
@@ -104,7 +107,7 @@ private object Pages {
 }
 
 @Composable
-fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostController = rememberNavController(), openTab: String? = null) {
+fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostController = rememberNavController(), openTab: String? = null, said: String? = null, onSaidTaken: () -> Unit = {}) {
     val context = LocalContext.current
     // Every shortcut saved from the editor without voice phrases (built by hand, or an AI
     // draft whose reply left them out) gets them filled in the background.
@@ -146,7 +149,7 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
     // The bottom tabs are not separate nav destinations: switching tabs only changes this
     // value, and each visited tab stays composed (see TabsHost), so going back to a tab
     // doesn't rebuild its whole screen (widget previews, store grid, shortcut list).
-    var selectedTab by rememberSaveable { mutableStateOf(Tabs.HOME) }
+    var selectedTab by rememberSaveable { mutableStateOf(Tabs.SPEAK) }
     var shortcutsPage by rememberSaveable { mutableStateOf(Pages.MINE) }
     var designPage by rememberSaveable { mutableStateOf(Pages.WIDGETS) }
     val selectTab: (String) -> Unit = { route ->
@@ -188,7 +191,7 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
     Scaffold(
         containerColor = Color.Transparent,
         bottomBar = {
-            if (currentRoute == Routes.TABS) {
+            if (currentRoute == Routes.TABS && selectedTab != Tabs.SPEAK) {
                 GlassNavBar(
                     items = listOf(
                         GlassNavItem(Tabs.HOME, Icons.Default.Home, stringResource(R.string.nav_home)),
@@ -206,6 +209,9 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
         androidx.compose.runtime.LaunchedEffect(openTab) {
             if (openTab != null && container.onboardingStore.completed) openPage(openTab)
         }
+        androidx.compose.runtime.LaunchedEffect(said) {
+            if (said != null && container.onboardingStore.completed) selectTab(Tabs.SPEAK)
+        }
         NavHost(
             navController,
             startDestination = startDestination,
@@ -221,7 +227,7 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
                 OnboardingScreen(
                     onStart = {
                         container.onboardingStore.completed = true
-                        selectedTab = Tabs.HOME
+                        selectedTab = Tabs.SPEAK
                         navController.navigate(Routes.TABS) { popUpTo(Routes.ONBOARDING) { inclusive = true } }
                     },
                 )
@@ -230,12 +236,23 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
             composable(Routes.TABS) {
                 TabsHost(
                     selected = selectedTab,
-                    onBackToHome = { selectedTab = Tabs.HOME },
+                    onBack = { selectedTab = if (selectedTab == Tabs.HOME) Tabs.SPEAK else Tabs.HOME },
                 ) { tab ->
                     when (tab) {
+                        Tabs.SPEAK -> SpeakScreen(
+                            library = libraryViewModel,
+                            shown = selectedTab == Tabs.SPEAK,
+                            said = said,
+                            onSaidTaken = onSaidTaken,
+                            onOpenRest = { selectTab(Tabs.HOME) },
+                            onOpenAutomations = { openPage(Pages.AUTOMATIC) },
+                            onOpenDetail = { id -> navController.navigate(Routes.detail(id)) },
+                            onOpenAiSettings = { navController.navigate(Routes.settings(SettingsPage.AI)) },
+                        )
+
                         Tabs.HOME -> HomeScreen(
                             viewModel = libraryViewModel,
-                            onOpenVoice = { context.startActivity(Intent(context, VoiceRunActivity::class.java)) },
+                            onOpenVoice = { selectTab(Tabs.SPEAK) },
                             onSeeAllShortcuts = { openPage(Pages.MINE) },
                             onOpenDetail = { id -> navController.navigate(Routes.detail(id)) },
                         )
@@ -431,7 +448,7 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
  * rebuilt the next time they're opened.
  */
 @Composable
-private fun TabsHost(selected: String, onBackToHome: () -> Unit, content: @Composable (String) -> Unit) {
+private fun TabsHost(selected: String, onBack: () -> Unit, content: @Composable (String) -> Unit) {
     val visited = remember { mutableStateListOf<String>() }
     if (selected !in visited) visited.add(selected)
     // Tabs whose screen has been composed. A newly opened tab shows nothing for one frame
@@ -452,7 +469,7 @@ private fun TabsHost(selected: String, onBackToHome: () -> Unit, content: @Compo
         }
         alpha.animateTo(1f, androidx.compose.animation.core.tween(200, easing = androidx.compose.animation.core.FastOutSlowInEasing))
     }
-    androidx.activity.compose.BackHandler(enabled = selected != Tabs.HOME, onBack = onBackToHome)
+    androidx.activity.compose.BackHandler(enabled = selected != Tabs.SPEAK, onBack = onBack)
     val stateHolder = rememberSaveableStateHolder()
     androidx.compose.ui.layout.Layout(
         content = {

@@ -95,6 +95,10 @@ class NavigationSmokeTest {
         (RuntimeEnvironment.getApplication() as ShortcutAlterApp).container.onboardingStore.completed = true
         activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
         settle()
+        stop("speak", "What should I do?", "Try saying")
+        assertTrue("the tab bar stays out of the talk screen", !shows("Design"))
+        tap("Type instead"); stop("speak-type", "Write what you want")
+        tap("Everything else in Wamid")
         stop("home", "Tools", "Qibla")
 
         tap("Shortcuts")
@@ -119,5 +123,6 @@ class NavigationSmokeTest {
         tap("Permissions"); stop("permissions"); tap("Back")
         tap("Wamid Island"); stop("island", "Advanced options"); tap("Back")
         stop("settings-again", "Text and element size")
+        tap("Home"); tap("Press and Talk"); stop("speak-again", "Try saying")
     }
 }

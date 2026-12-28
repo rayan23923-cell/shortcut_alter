@@ -6,6 +6,7 @@ import com.shortcutalter.app.brain.Arbiter
 import com.shortcutalter.app.brain.Brain
 import com.shortcutalter.app.brain.BrainContext
 import com.shortcutalter.app.brain.Decision
+import com.shortcutalter.app.brain.DesignKind
 import com.shortcutalter.app.brain.Proposal
 import com.shortcutalter.app.brain.Target
 import com.shortcutalter.app.brain.Utterance
@@ -73,7 +74,15 @@ object VoiceInterpreter {
                         (t.detail.split(':').mapNotNull { it.toIntOrNull() }.takeIf { it.size == 2 }?.let { formatTime(it[0], it[1]) } ?: t.detail)
                     else -> context.getString(R.string.voice_understood_math) to t.detail
                 }
-                is Target.Design -> context.getString(if (t.widget) R.string.gemini_understood_widget else R.string.gemini_understood_shortcut) to t.request
+                is Target.Design -> context.getString(
+                    when (t.kind) {
+                        DesignKind.SHORTCUT -> R.string.gemini_understood_shortcut
+                        DesignKind.WIDGET -> R.string.gemini_understood_widget
+                        DesignKind.AUTOMATION -> R.string.speak_understood_rule
+                        DesignKind.EDIT -> R.string.speak_understood_edit
+                        DesignKind.DELETE -> R.string.speak_understood_delete
+                    },
+                ) to t.request
                 is Target.Intent -> t.label to intentDetail(t)
             }
             return Interpretation(title, detail, p.confidence, p)
