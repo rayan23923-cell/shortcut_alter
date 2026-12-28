@@ -12,6 +12,7 @@
 #   nothing          must not run anything
 # Add a sentence whenever a real user sentence goes wrong, before fixing the brain.
 @library	قل لي الطقس|وقت صلاة الفجر|ارفع الصوت|تشغيل الفلاش|اهتزاز|وضع النوم|روتين الصباح|افتح الكاميرا
+@apps	حصن المسلم|يوتيوب|واتساب|الحاسبة|كاميرا|تيليجرام
 
 # Flashlight
 شغل فلاش الموبايل	shortcut:تشغيل الفلاش|intent:SET_FLASHLIGHT_ON
@@ -215,3 +216,23 @@ make a shortcut that turns on the flashlight	design:shortcut
 افتح الويدجت	intent:WAMID_OPEN_WIDGETS
 شغل اختصار وضع النوم	shortcut:وضع النوم	run it, not build it
 سوي تايمر عشر دقايق	intent:SET_TIMER
+سوي لي وجد لمواقيت الصلاه	design:widget	how Google writes ويدجت (owner's log 2026-12-28)
+سوي لي وجهد لمواقيت الصلاه	design:widget
+سوي لي وجهك يعرض نسبه الشحن	design:widget
+سوي لي وجد يعرض نسبه الشحن	design:widget
+سوي الاختصار يعلي الصوت يشغل الفلاش ينص الصوت	design:shortcut
+انشاء اختصار يشغل اخر مقطع صوتي	design:shortcut
+سوي لي اختصار يعرف نسبه الشحن	design:shortcut
+
+# Owner's command log 2026-12-28
+الضوء 30	intent:SET_BRIGHTNESS|ask|nothing	"الضوء" alone is the flashlight; with a number it may be brightness. Not solved yet: must not turn the flashlight on
+خلي مستوى الضوء 20	intent:SET_BRIGHTNESS
+خلص صوت صفر	intent:SET_VOLUME	Google's "خلي صوت صفر"
+تطبيق حصن المسلم	intent:OPEN_APP
+شغل اخر مقطع صوتي	nothing|ask|intent:PLAY_MEDIA|intent:RESUME_MEDIA	not an app called "اخر مقطع"
+حسن المسلم	intent:OPEN_APP	an installed app, misheard by one letter
+حصن المسلم	intent:OPEN_APP
+تم	nothing
+نصي الصوت	intent:VOLUME_DOWN	lower it; it used to offer raising it
+نصي السطوع	intent:BRIGHTNESS_DOWN
+خلي الصوت نص	intent:SET_VOLUME|ask|nothing	half, not lower

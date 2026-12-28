@@ -42,6 +42,9 @@ class AppLaunchActions(private val context: Context) {
             val candidates = packageManager.queryIntentActivities(launchable, 0)
             val match = candidates.firstOrNull { it.loadLabel(packageManager).toString().equals(query, ignoreCase = true) }
                 ?: candidates.firstOrNull { it.loadLabel(packageManager).toString().contains(query, ignoreCase = true) }
+                // A misheard name ("حسن المسلم" for "حصن المسلم"): the closest installed label.
+                ?: com.shortcutalter.core.voice.AppNames.closest(query, candidates.map { it.loadLabel(packageManager).toString() })
+                    ?.let { label -> candidates.firstOrNull { it.loadLabel(packageManager).toString() == label } }
                 ?: throw ShortcutException("No installed app matches \"$query\"")
             packageManager.getLaunchIntentForPackage(match.activityInfo.packageName)
                 ?: throw ShortcutException("\"${match.loadLabel(packageManager)}\" can't be opened directly")

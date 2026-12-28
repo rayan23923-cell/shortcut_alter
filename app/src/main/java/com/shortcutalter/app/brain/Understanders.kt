@@ -29,8 +29,10 @@ class BrainContext(
     val prior: (String) -> (String) -> Double = { { 0.0 } },
     /** The request that ran a moment ago, for follow-ups like "بعد" or "طفيه" ([FollowUp]). */
     val last: Proposal? = null,
+    /** Names of the apps installed on the phone (launcher labels). */
+    val apps: List<String> = emptyList(),
 ) {
-    fun withLast(p: Proposal?) = BrainContext(shortcuts, matcher, fuzzySensitivity, enabledPacks, usage, learnedShortcut, rememberedIntent, prior, p)
+    fun withLast(p: Proposal?) = BrainContext(shortcuts, matcher, fuzzySensitivity, enabledPacks, usage, learnedShortcut, rememberedIntent, prior, p, apps)
 }
 
 /**
@@ -55,7 +57,19 @@ val AppSearchUnderstander = Understander { u, _ ->
 /** "سويلي اختصار يطفي الصوت": build it, don't run the commands it mentions. */
 val DesignUnderstander = Understander { u, _ ->
     val r = com.shortcutalter.core.voice.DesignRequest.parse(u.text) ?: return@Understander emptyList()
-    listOf(Proposal(Target.Design(u.text, r.widget), 1.02, Source.DESIGN))
+    listOf(Proposal(Target.Design(com.shortcutalter.core.voice.DesignRequest.corrected(u.text), r.widget), 1.02, Source.DESIGN))
+}
+
+/**
+ * Just an app's name ("حصن المسلم", "تطبيق يوتيوب"): open that installed app, even when
+ * Google misspelled it a little ([com.shortcutalter.core.voice.AppNames]). Below a sure
+ * command, so "الفلاش" stays the flashlight even if an app is called that.
+ */
+val AppNameUnderstander = Understander { u, ctx ->
+    if (ctx.apps.isEmpty()) return@Understander emptyList()
+    val label = com.shortcutalter.core.voice.AppNames.closest(u.text, ctx.apps) ?: return@Understander emptyList()
+    val exact = com.shortcutalter.core.voice.AppNames.clean(u.text) == com.shortcutalter.core.voice.AppNames.clean(label)
+    listOf(Proposal(Target.Intent("OPEN_APP", label, label), if (exact) 0.9 else 0.8, Source.APP_NAME))
 }
 
 /** A phrase that ran a shortcut before, unless the sentence clearly means another command. */

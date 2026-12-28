@@ -129,6 +129,14 @@ class GeminiTest {
         assertEquals(2, types("سويلي اختصار يشغل الفلاش ويرفع الصوت")?.size)
         assertNull(types("سويلي اختصار يشغل الفلاش ويترجم الرسالة للصيني"))
         assertNull(types("سويلي اختصار"))
+        // The owner's sentences, as Google wrote them (2026-12-28).
+        val three = make("سوي الاختصار يعلي الصوت يشغل الفلاش ينص الصوت")!!.shortcuts.single().actions
+        assertEquals(listOf("device.adjust_volume", "device.torch", "device.adjust_volume"), three.map { it.type })
+        assertEquals(listOf("Up", null, "Down"), three.map { it.params["direction"] })
+        assertEquals("device.battery_level", types("سوي لي اختصار يعرف نسبه الشحن")?.first())
+        assertEquals(GlassWidgetKind.PRAYER, make("سوي لي وجد لمواقيت الصلاه")?.widgets?.single()?.kind)
+        assertEquals(GlassWidgetKind.SYSTEM, make("سوي لي وجهك يعرض نسبه الشحن")?.widgets?.single()?.kind)
+        assertEquals("سوي لي ويدجت يعرض الشحن", com.shortcutalter.core.voice.DesignRequest.corrected("سوي لي وجهك يعرض الشحن"))
         assertEquals(GlassWidgetKind.WEATHER, make("سويلي ويدجت للطقس")?.widgets?.single()?.kind)
         assertEquals(GlassWidgetKind.PRAYER, make("ضيف ويدجت مواقيت الصلاة")?.widgets?.single()?.kind)
         assertNull(make("سويلي ويدجت للطقس بلون احمر"))

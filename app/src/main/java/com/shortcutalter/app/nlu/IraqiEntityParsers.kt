@@ -96,6 +96,8 @@ internal object IraqiEntityParsers {
     fun parsePercent(text: String): Int? {
         Regex("(\\d+)").find(text)?.groupValues?.get(1)?.toIntOrNull()?.let { return it.coerceIn(0, 100) }
         for ((word, value) in TENS_WORDS) if (text.contains(word)) return value
+        // "الصوت صفر" (owner's log, 2026-12-28): zero as a whole word only (not "اصفر").
+        if (text.split(' ').any { it == "صفر" || it == "zero" }) return 0
         return null
     }
 

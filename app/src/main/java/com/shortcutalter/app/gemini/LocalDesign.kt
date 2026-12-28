@@ -30,26 +30,24 @@ object LocalDesign {
         GlassWidgetKind.QIBLA to setOf("قبله", "qibla"),
         GlassWidgetKind.HIJRI to setOf("هجري", "hijri"),
         GlassWidgetKind.DATE to setOf("تاريخ", "date"),
-        GlassWidgetKind.SYSTEM to setOf("بطاريه", "battery"),
+        GlassWidgetKind.SYSTEM to setOf("بطاريه", "شحن", "battery"),
         GlassWidgetKind.TODO to setOf("مهام", "todo", "tasks"),
         GlassWidgetKind.MEDIA to setOf("موسيقي", "اغاني", "music"),
         GlassWidgetKind.PHOTO to setOf("صوره", "photo"),
         GlassWidgetKind.ALARM to setOf("منبه", "alarm"),
         GlassWidgetKind.SEARCH to setOf("بحث", "search"),
     )
-    private val FILLER = setOf("مواقيت", "وقت", "اوقات", "شاشه", "رييسيه", "علي", "the", "my", "on", "home", "screen")
+    private val NOT_VERBS = setOf("يوتيوب", "يوم", "يمين", "يسار", "يا")
+    private val FILLER = setOf("يعرض", "يعرف", "يبين", "نسبه", "مواقيت", "وقت", "اوقات", "شاشه", "رييسيه", "علي", "the", "my", "on", "home", "screen")
 
     fun build(request: String, matcher: IraqiIntentMatcher?, known: (String) -> Boolean, now: Long = System.currentTimeMillis()): DesignResult? {
         val r = DesignRequest.parse(request) ?: return null
         if (r.widget) return widget(r.body)?.let { DesignResult(emptyList(), listOf(it)) }
         val ctx = BrainContext(shortcuts = emptyList(), matcher = matcher)
-        val sentence = imperative(r.body)
-        val proposals = Brain.split(Utterance(sentence), ctx)?.map { it.second }
-            ?: listOfNotNull((Brain.decideLocally(Utterance(sentence), ctx).decision as? Decision.Run)?.proposal?.takeIf { it.confidence >= Arbiter.SURE })
-        // More "and it ..." parts than understood requests: one was missed, or swallowed as an app's name.
-        if (proposals.size < 1 + r.body.split(' ').count { it.startsWith("وي") && it.length >= 5 }) return null
+        // Every part must be understood.
+        val proposals = parts(r.body).flatMap { part -> understand(part, ctx) ?: return null }
         val steps = proposals.flatMap { steps(it) ?: return null }
-        if (steps.any { !known(it.type) }) return null
+        if (steps.isEmpty() || steps.any { !known(it.type) }) return null
         val shortcut = Shortcut(
             id = UUID.randomUUID().toString(), name = r.body.take(40),
             actions = steps.map { it.copy(id = UUID.randomUUID().toString()) }, createdAt = now, updatedAt = now,
@@ -69,14 +67,29 @@ object LocalDesign {
         return DesignedWidget(kind, GlassWidgetConfig())
     }
 
-    /** "يطفي" → "طفي": what the shortcut does, as the command that does it. */
-    private fun imperative(body: String) = body.split(' ').joinToString(" ") { w -> verb(w)?.let { (and, v) -> and + v } ?: w }
+    /** What one part does, tried as the command that does it: "يطفي الصوت" → "طفي الصوت", "ينص الصوت" → "نصي الصوت". */
+    private fun understand(part: List<String>, ctx: BrainContext): List<Proposal>? {
+        val first = part.first().let { if (it.startsWith("وي")) it.drop(1) else it }
+        val stem = first.removePrefix("ي")
+        val verbs = if (stem == first) listOf(first) else listOf(stem, "ا$stem", "${stem}ي", first)
+        return verbs.sortedBy { if (isVerb(it)) 0 else 1 }.firstNotNullOfOrNull { verb ->
+            val said = Utterance((listOf(verb) + part.drop(1)).joinToString(" "))
+            val found = Brain.split(said, ctx)?.map { it.second }
+                ?: listOfNotNull((Brain.decideLocally(said, ctx).decision as? Decision.Run)?.proposal?.takeIf { it.confidence >= Arbiter.SURE })
+            // An unknown verb must not become the name of an app to open.
+            found.takeIf { it.isNotEmpty() && (isVerb(verb) || it.none { p -> (p.target as? Target.Intent)?.id == "OPEN_APP" }) }
+        }
+    }
 
-    private fun verb(word: String): Pair<String, String>? {
-        val and = if (word.startsWith("وي")) "و" else ""
-        val w = word.removePrefix(and)
-        if (!w.startsWith("ي") || w.length < 4) return null
-        val v = w.drop(1)
-        return listOf(v, "ا$v").firstOrNull { ArabicFold.concept(ArabicFold.stem(it)) != null }?.let { and to it }
+    private fun isVerb(word: String) = ArabicFold.concept(ArabicFold.stem(word)) != null
+
+    /** "يعلي الصوت يشغل الفلاش" → one part per "it does ..." verb, joined with "و" or not. */
+    private fun parts(body: String): List<List<String>> {
+        val out = mutableListOf<MutableList<String>>()
+        for (w in body.split(' ').filter { it.isNotBlank() }) {
+            val opens = w.removePrefix("و").let { it.startsWith("ي") && it.length >= 3 && it !in NOT_VERBS }
+            if (out.isEmpty() || opens) out += mutableListOf(w) else out.last() += w
+        }
+        return out
     }
 }

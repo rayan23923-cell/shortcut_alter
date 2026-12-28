@@ -28,6 +28,7 @@ object Brain {
         FollowUpUnderstander,
         DesignUnderstander,
         AppSearchUnderstander,
+        AppNameUnderstander,
         LearnedPhraseUnderstander,
         ShortcutNameUnderstander,
         RememberedIntentUnderstander,
@@ -121,6 +122,18 @@ object Brain {
         d is Decision.Run && d.proposal.source in setOf(Source.DESIGN, Source.LEARNED, Source.SHORTCUT_EXACT, Source.REMEMBERED, Source.APP_SEARCH)
 
     /** Builds a [BrainContext] from the app's stores. */
+    /** Launcher labels, read at most every few minutes (reading them takes ~0.1 s). */
+    private object InstalledAppNames {
+        @Volatile private var cached: Pair<Long, List<String>>? = null
+        fun get(context: Context): List<String> {
+            val now = System.currentTimeMillis()
+            cached?.let { (at, list) -> if (now - at < 5 * 60_000) return list }
+            val list = runCatching { com.shortcutalter.app.ui.automation.InstalledApps.load(context).map { it.label } }.getOrDefault(emptyList())
+            cached = now to list
+            return list
+        }
+    }
+
     suspend fun contextFor(context: Context): BrainContext {
         val container = (context.applicationContext as ShortcutAlterApp).container
         val store = QuickRunStore(context)
@@ -134,6 +147,7 @@ object Brain {
             learnedShortcut = store::learnedShortcutId,
             rememberedIntent = habits::rememberedIntent,
             prior = habits::priorFor,
+            apps = InstalledAppNames.get(context),
         )
     }
 }
