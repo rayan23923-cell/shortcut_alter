@@ -124,7 +124,7 @@ class GlassWidgetConfigActivity : ScaledActivity() {
         val draftKind = intent?.getStringExtra(EXTRA_DRAFT_KIND)?.let { k -> GlassWidgetKind.entries.firstOrNull { it.name == k } }
         val draft = draftKind != null
         widgetId = if (draft) {
-            savedInstanceState?.getInt(STATE_DRAFT_ID) ?: GlassWidgets.newDraftId()
+            savedInstanceState?.getInt(STATE_DRAFT_ID) ?: intent.getIntExtra(EXTRA_DRAFT_ID, 0).takeIf { it < 0 } ?: GlassWidgets.newDraftId()
         } else {
             intent?.extras?.getInt(AppWidgetManager.EXTRA_APPWIDGET_ID, INVALID_APPWIDGET_ID) ?: INVALID_APPWIDGET_ID
         }
@@ -144,7 +144,7 @@ class GlassWidgetConfigActivity : ScaledActivity() {
 
         val store = GlassWidgetStore(this)
         val container = (application as ShortcutAlterApp).container
-        val initial = if (draft && savedInstanceState == null) {
+        val initial = if (draft && savedInstanceState == null && !intent.hasExtra(EXTRA_DRAFT_ID)) {
             val finish = GlassPalette.finishes.firstOrNull { it.key == intent.getStringExtra(EXTRA_DRAFT_FINISH) }
             var c = GlassWidgetConfig(style = finish?.style ?: GlassWidgetStyle(), layout = intent.getIntExtra(EXTRA_DRAFT_LAYOUT, 0))
             if (kind == GlassWidgetKind.DOCK) {
@@ -205,12 +205,21 @@ class GlassWidgetConfigActivity : ScaledActivity() {
         const val EXTRA_DRAFT_KIND = "glass_draft_kind"
         const val EXTRA_DRAFT_LAYOUT = "glass_draft_layout"
         const val EXTRA_DRAFT_FINISH = "glass_draft_finish"
+        /** A draft whose settings are already in [GlassWidgetStore] (one designed by Gemini). */
+        private const val EXTRA_DRAFT_ID = "glass_draft_id"
         const val EXTRA_FOR_ISLAND = "for_island"
         private const val STATE_DRAFT_ID = "draft_id"
 
         /** Changes a widget already on the island's page. */
         fun islandIntent(context: android.content.Context, widgetId: Int): Intent =
             Intent(context, GlassWidgetConfigActivity::class.java).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
+
+        /** Opens the customizer for a new widget that starts out as [config]. */
+        fun draftIntent(context: android.content.Context, kind: GlassWidgetKind, config: GlassWidgetConfig): Intent {
+            val id = GlassWidgets.newDraftId()
+            GlassWidgetStore(context).save(id, config)
+            return Intent(context, GlassWidgetConfigActivity::class.java).putExtra(EXTRA_DRAFT_KIND, kind.name).putExtra(EXTRA_DRAFT_ID, id)
+        }
 
         /** Opens the customizer for a gallery design that isn't on the home screen yet. */
         fun draftIntent(context: android.content.Context, design: WidgetDesign): Intent =

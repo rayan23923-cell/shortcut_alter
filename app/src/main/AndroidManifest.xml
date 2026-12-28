@@ -796,6 +796,154 @@
             </intent-filter>
         </activity-alias>
 
+        <!-- Gemini (docs/GEMINI.md): names it can open by voice, each running one shortcut.
+             Off until the user links a name; the negative priority keeps MainActivity the
+             one that opens for "Wamid" itself. Own task, so a run leaves the user where
+             they were. -->
+        <activity
+            android:name=".gemini.GeminiRunActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:showWhenLocked="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+        <activity-alias
+            android:name=".gemini.Open_HOME"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_gemini_home"
+            android:label="@string/gemini_name_home"
+            android:targetActivity=".gemini.GeminiRunActivity">
+            <intent-filter android:priority="-1">
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".gemini.Open_WORK"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_gemini_work"
+            android:label="@string/gemini_name_work"
+            android:targetActivity=".gemini.GeminiRunActivity">
+            <intent-filter android:priority="-1">
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".gemini.Open_SLEEP"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_gemini_sleep"
+            android:label="@string/gemini_name_sleep"
+            android:targetActivity=".gemini.GeminiRunActivity">
+            <intent-filter android:priority="-1">
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".gemini.Open_MORNING"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_gemini_morning"
+            android:label="@string/gemini_name_morning"
+            android:targetActivity=".gemini.GeminiRunActivity">
+            <intent-filter android:priority="-1">
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".gemini.Open_CAR"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_gemini_car"
+            android:label="@string/gemini_name_car"
+            android:targetActivity=".gemini.GeminiRunActivity">
+            <intent-filter android:priority="-1">
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".gemini.Open_STUDY"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_gemini_study"
+            android:label="@string/gemini_name_study"
+            android:targetActivity=".gemini.GeminiRunActivity">
+            <intent-filter android:priority="-1">
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".gemini.Open_SPORT"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_gemini_sport"
+            android:label="@string/gemini_name_sport"
+            android:targetActivity=".gemini.GeminiRunActivity">
+            <intent-filter android:priority="-1">
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".gemini.Open_PRAYER"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_gemini_prayer"
+            android:label="@string/gemini_name_prayer"
+            android:targetActivity=".gemini.GeminiRunActivity">
+            <intent-filter android:priority="-1">
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".gemini.Open_TRAVEL"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_gemini_travel"
+            android:label="@string/gemini_name_travel"
+            android:targetActivity=".gemini.GeminiRunActivity">
+            <intent-filter android:priority="-1">
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".gemini.Open_GAMES"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_gemini_games"
+            android:label="@string/gemini_name_games"
+            android:targetActivity=".gemini.GeminiRunActivity">
+            <intent-filter android:priority="-1">
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".gemini.Open_ASSISTANT"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_gemini_assistant"
+            android:label="@string/gemini_name_assistant"
+            android:targetActivity=".gemini.GeminiRunActivity">
+            <intent-filter android:priority="-1">
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity
+            android:name=".gemini.GeminiActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
         <!-- Quick Settings tile that opens the voice assistant. -->
         <service
             android:name=".trigger.AssistantTileService"
