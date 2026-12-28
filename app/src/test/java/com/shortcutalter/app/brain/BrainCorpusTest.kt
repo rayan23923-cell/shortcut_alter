@@ -43,7 +43,11 @@ class BrainCorpusTest {
         }
     }
 
-    private fun ctx() = BrainContext(shortcuts = library, matcher = matcher)
+    private val apps: List<String> by lazy {
+        corpus.firstOrNull { it.startsWith("@apps\t") }?.substringAfter('\t')?.split('|')?.map { it.trim() }.orEmpty()
+    }
+
+    private fun ctx() = BrainContext(shortcuts = library, matcher = matcher, apps = apps)
 
     /** The decision in the corpus's own words. */
     private fun label(d: Decision): String = when (d) {
@@ -52,6 +56,7 @@ class BrainCorpusTest {
             is Target.Shortcut -> "shortcut:${t.name}"
             is Target.AppSearch -> "search:${t.app}"
             is Target.Smart -> "smart:${t.kind}"
+            is Target.Design -> if (t.widget) "design:widget" else "design:shortcut"
         }
         is Decision.Ask -> "ask"
         Decision.Nothing -> "nothing"
@@ -85,7 +90,7 @@ class BrainCorpusTest {
                 when {
                     e.startsWith("intent:") -> e.removePrefix("intent:") !in ids
                     e.startsWith("shortcut:") -> e.removePrefix("shortcut:") !in names
-                    e.startsWith("search:") || e.startsWith("smart:") -> false
+                    e.startsWith("search:") || e.startsWith("smart:") || e.startsWith("design:") -> false
                     else -> e !in setOf("ask", "nothing")
                 }
             }.map { "corpus.tsv:${case.line} $it" }

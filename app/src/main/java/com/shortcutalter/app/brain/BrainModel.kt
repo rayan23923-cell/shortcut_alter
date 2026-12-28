@@ -22,10 +22,13 @@ sealed interface Target {
 
     /** A call / alarm / math answer handled by SmartCommand. */
     data class Smart(val kind: String, val detail: String) : Target
+
+    /** Build something new ("سويلي اختصار ..."): opens the Gemini page with [request]. */
+    data class Design(val request: String, val widget: Boolean) : Target
 }
 
 /** Who proposed it: used for tracing, tests and tie-breaking. */
-enum class Source { FOLLOW_UP, APP_SEARCH, LEARNED, SHORTCUT_EXACT, SHORTCUT_LOOSE, SMART, INTENT_ENGINE, REMEMBERED, AI }
+enum class Source { FOLLOW_UP, DESIGN, APP_SEARCH, APP_NAME, LEARNED, SHORTCUT_EXACT, SHORTCUT_LOOSE, SMART, INTENT_ENGINE, REMEMBERED, AI }
 
 /**
  * One reading of the utterance. [confidence] is on one scale for every source:

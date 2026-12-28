@@ -50,6 +50,12 @@ class ShareReceiverActivity : ScaledActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val sharedText = intent?.getStringExtra(Intent.EXTRA_TEXT).orEmpty()
+        // An answer from Gemini in Wamid's own format: review and save it, don't run it.
+        if (com.shortcutalter.app.gemini.GeminiDesign.looksLikeDesign(sharedText)) {
+            startActivity(com.shortcutalter.app.gemini.GeminiActivity.reviewIntent(this, sharedText))
+            finish()
+            return
+        }
         val container = (application as ShortcutAlterApp).container
 
         setContent {

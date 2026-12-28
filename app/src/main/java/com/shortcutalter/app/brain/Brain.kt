@@ -26,7 +26,9 @@ object Brain {
     /** The on-device understanders, in tie-break order (earlier wins a tie). */
     val understanders: List<Understander> = listOf(
         FollowUpUnderstander,
+        DesignUnderstander,
         AppSearchUnderstander,
+        AppNameUnderstander,
         LearnedPhraseUnderstander,
         ShortcutNameUnderstander,
         RememberedIntentUnderstander,
@@ -81,6 +83,8 @@ object Brain {
     fun split(u: Utterance, ctx: BrainContext): List<Pair<String, Proposal>>? {
         val words = u.text.trim().split(Regex("\\s+")).filter { it.isNotBlank() }
         if (words.size < 3) return null
+        // "سويلي اختصار يطفي الصوت ويشغل الفلاش" is one thing to build, not two to run.
+        if (com.shortcutalter.core.voice.DesignRequest.parse(u.text) != null) return null
         return splitFrom(words, ctx, depth = 0)?.takeIf { it.size >= 2 }
     }
 
@@ -115,9 +119,21 @@ object Brain {
     private const val MAX_PARTS = 4
 
     private fun userWordsDecided(d: Decision): Boolean =
-        d is Decision.Run && d.proposal.source in setOf(Source.LEARNED, Source.SHORTCUT_EXACT, Source.REMEMBERED, Source.APP_SEARCH)
+        d is Decision.Run && d.proposal.source in setOf(Source.DESIGN, Source.LEARNED, Source.SHORTCUT_EXACT, Source.REMEMBERED, Source.APP_SEARCH)
 
     /** Builds a [BrainContext] from the app's stores. */
+    /** Launcher labels, read at most every few minutes (reading them takes ~0.1 s). */
+    private object InstalledAppNames {
+        @Volatile private var cached: Pair<Long, List<String>>? = null
+        fun get(context: Context): List<String> {
+            val now = System.currentTimeMillis()
+            cached?.let { (at, list) -> if (now - at < 5 * 60_000) return list }
+            val list = runCatching { com.shortcutalter.app.ui.automation.InstalledApps.load(context).map { it.label } }.getOrDefault(emptyList())
+            cached = now to list
+            return list
+        }
+    }
+
     suspend fun contextFor(context: Context): BrainContext {
         val container = (context.applicationContext as ShortcutAlterApp).container
         val store = QuickRunStore(context)
@@ -131,6 +147,7 @@ object Brain {
             learnedShortcut = store::learnedShortcutId,
             rememberedIntent = habits::rememberedIntent,
             prior = habits::priorFor,
+            apps = InstalledAppNames.get(context),
         )
     }
 }

@@ -42,7 +42,7 @@ class NavigationSmokeTest {
     class App : ShortcutAlterApp() {
         override fun attachBaseContext(base: Context) {
             super.attachBaseContext(base)
-            MlKit.initialize(base)
+            runCatching { MlKit.initialize(base) }
         }
     }
 
@@ -112,7 +112,7 @@ class NavigationSmokeTest {
         tap("Fine control: text, icons, buttons"); stop("size", "Apply"); tap("Back")
         tap("Look & font"); stop("look", "More colours", "More fonts")
         tap("More colours"); stop("look-more"); tap("Back")
-        tap("Voice & assistant"); stop("voice", "Advanced options")
+        tap("Voice & assistant"); stop("voice", "Advanced options", "Gemini")
         tap("Advanced options"); stop("voice-more"); tap("Back")
         tap("Emergency"); stop("emergency"); tap("Back")
         tap("AI"); stop("ai"); tap("Back")

@@ -582,7 +582,7 @@ class VoiceRunActivity : ScaledActivity() {
 
             val outcome = Actuator.runProposal(this, text, proposal)
             log(text, alternatives, LOG.label(proposal), outcome.javaClass.simpleName)
-            if (text == firstText && outcome != QuickRunOutcome.NoMatch && outcome !is QuickRunOutcome.Blocked) learnPhrase = text.also { learnMeaning = LOG.label(proposal) }
+            if (text == firstText && proposal.target !is com.shortcutalter.app.brain.Target.Design && outcome != QuickRunOutcome.NoMatch && outcome !is QuickRunOutcome.Blocked) learnPhrase = text.also { learnMeaning = LOG.label(proposal) }
             say(if (outcome == QuickRunOutcome.NoMatch) getString(R.string.voice_understood_failed, understood!!.title) else messageFor(outcome, locale, text), locale)
             if (outcome == QuickRunOutcome.NoMatch || outcome is QuickRunOutcome.Blocked || !ConversationSettings.followUp(this)) return
             // Never listen unseen: if the command opened another app, the conversation ends.

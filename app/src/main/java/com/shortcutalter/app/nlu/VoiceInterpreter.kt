@@ -73,6 +73,7 @@ object VoiceInterpreter {
                         (t.detail.split(':').mapNotNull { it.toIntOrNull() }.takeIf { it.size == 2 }?.let { formatTime(it[0], it[1]) } ?: t.detail)
                     else -> context.getString(R.string.voice_understood_math) to t.detail
                 }
+                is Target.Design -> context.getString(if (t.widget) R.string.gemini_understood_widget else R.string.gemini_understood_shortcut) to t.request
                 is Target.Intent -> t.label to intentDetail(t)
             }
             return Interpretation(title, detail, p.confidence, p)

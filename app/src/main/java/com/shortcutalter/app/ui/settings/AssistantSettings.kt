@@ -67,6 +67,12 @@ internal fun AssistantBasics() {
         stringResource(if (isAssistant) R.string.assistant_default_on else R.string.assistant_default_desc),
         onClick = { openAssistantSettings(context) },
     )
+    RowDivider()
+    SettingsRow(
+        Icons.Default.AutoAwesome, TileTeal,
+        stringResource(R.string.gemini_title), stringResource(R.string.gemini_settings_desc),
+        onClick = { context.startActivity(Intent(context, com.shortcutalter.app.gemini.GeminiActivity::class.java)) },
+    )
 }
 
 /** The user's own sentences and what Wamid made of them, shared on request to improve it. */

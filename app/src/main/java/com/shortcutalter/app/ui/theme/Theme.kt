@@ -100,7 +100,10 @@ fun ShortcutAlterTheme(
             shapes = GlassShapes,
             typography = androidx.compose.runtime.remember(AppFonts.currentKey) { typographyFor(AppFonts.family(AppFonts.currentKey)) },
         ) {
-            if (backdrop) GlassBackdrop { content() } else content()
+            // Text without a Surface around it would otherwise be black, unreadable on a dark backdrop.
+            if (backdrop) CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides colors.onSurface) {
+                GlassBackdrop { content() }
+            } else content()
         }
     }
 }

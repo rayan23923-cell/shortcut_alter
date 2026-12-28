@@ -43,6 +43,7 @@ runs anything, and none of them decides alone.
 
 | Understander | Source | Confidence | Reads |
 |---|---|---|---|
+| `DesignUnderstander` | `DESIGN` | 1.02 | "سويلي اختصار ...", "صمم ويدجت ..." (core `DesignRequest`): opens the Gemini page, see docs/GEMINI.md |
 | `AppSearchUnderstander` | `APP_SEARCH` | 0.97 | "افتح يوتيوب على X" (core `ContextualCommandParser`) |
 | `LearnedPhraseUnderstander` | `LEARNED` | 1.10 | Exact words that ran a shortcut before, unless they clearly mean another command |
 | `ShortcutNameUnderstander` | `SHORTCUT_EXACT` / `SHORTCUT_LOOSE` | 1.05 / 0.80 | Saved shortcut names. A loose (spelling) match that means a different command is dropped (`ShortcutMeaningGuard`) |

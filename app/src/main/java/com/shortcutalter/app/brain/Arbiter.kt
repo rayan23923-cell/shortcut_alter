@@ -42,7 +42,7 @@ object Arbiter {
     fun unsure(decision: Decision): Boolean = decision !is Decision.Run && decision !is Decision.Blocked
 
     /** Sources whose word is final when they are sure (the user's own words and names). */
-    private val DECISIVE = setOf(Source.APP_SEARCH, Source.LEARNED, Source.SHORTCUT_EXACT, Source.REMEMBERED)
+    private val DECISIVE = setOf(Source.DESIGN, Source.APP_SEARCH, Source.LEARNED, Source.SHORTCUT_EXACT, Source.REMEMBERED)
 
     /**
      * One proposal per *meaning*. Two understanders reading the same request their own way
@@ -60,6 +60,7 @@ object Arbiter {
         is Target.Shortcut -> "s:${t.id}"
         is Target.Intent -> intentKey(t.id)
         is Target.AppSearch -> intentKey(if (t.navigate) "NAVIGATE_TO_PLACE" else "APP_SEARCH")
+        is Target.Design -> "design"
         is Target.Smart -> intentKey(
             when (t.kind) {
                 "call" -> "DIAL_CONTACT"
