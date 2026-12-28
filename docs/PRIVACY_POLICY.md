@@ -34,7 +34,11 @@ The app asks for a permission only when a shortcut you built needs it, after an 
 None of this data is uploaded by the app except as described in sections 3 and 4.
 
 ### 3. Voice recognition
-Voice commands use **Google's speech recognition service on your device** (the Android system recognizer). Your voice is processed by Google according to [Google's Privacy Policy](https://policies.google.com/privacy). The app receives only the recognized text and does not store or send audio anywhere.
+Voice commands use **Google's speech recognition service on your device** (the Android system recognizer). Your voice is processed by Google according to [Google's Privacy Policy](https://policies.google.com/privacy). The app receives only the recognized text and does not send audio anywhere.
+
+If you turn on the wake word (calling the assistant by name), the app records you saying the name a few times. Those short recordings, and what the app learns from them, stay in the app's private storage on your device and are never sent anywhere. Listening for the name runs entirely on your device, with a visible notification while it is on. Use "Forget my voice" in the wake word settings or uninstall the app to delete them.
+
+The app keeps a list of your last 500 voice and typed commands (the recognized text and what the app understood) on your device, so you can share it with the developer to improve understanding. It is shared only when you tap "Share my commands" and choose where to send it, and you can switch it off (which deletes it) in Settings > Voice > Assistant.
 
 ### 4. Optional AI features
 If you choose to enable the AI assistant and enter **your own API key** (Anthropic Claude or Google Gemini), the text you type or say to the assistant is sent directly from your device to that provider to generate a shortcut. The key is stored encrypted on your device. Those requests are governed by the provider's policy ([Anthropic](https://www.anthropic.com/legal/privacy), [Google](https://policies.google.com/privacy)). AI features are off until you add a key. AI-generated shortcuts are shown for your review before saving, and you can report harmful or wrong output from inside the app.
@@ -84,7 +88,11 @@ Updates to this policy will be published at this same address.
 لا يرفع التطبيق أيًا من هذه البيانات إلا كما هو موضّح في البندين ٣ و ٤.
 
 ### ٣. التعرّف على الصوت
-تستخدم الأوامر الصوتية **خدمة التعرّف على الكلام من Google على جهازك** (أداة التعرّف الخاصة بنظام أندرويد). تعالج Google صوتك وفق [سياسة خصوصية Google](https://policies.google.com/privacy). يستلم التطبيق النص المتعرَّف عليه فقط، ولا يخزّن الصوت ولا يرسله إلى أي مكان.
+تستخدم الأوامر الصوتية **خدمة التعرّف على الكلام من Google على جهازك** (أداة التعرّف الخاصة بنظام أندرويد). تعالج Google صوتك وفق [سياسة خصوصية Google](https://policies.google.com/privacy). يستلم التطبيق النص المتعرَّف عليه فقط، ولا يرسل الصوت إلى أي مكان.
+
+إذا فعّلت كلمة التنبيه (مناداة المساعد باسمه)، يسجّل التطبيق صوتك وأنت تقول الاسم بضع مرات. تبقى هذه التسجيلات القصيرة وما يتعلّمه التطبيق منها في التخزين الخاص بالتطبيق على جهازك، ولا تُرسَل إلى أي مكان. الاستماع للاسم يعمل كلّه على جهازك، مع إشعار ظاهر طوال تشغيله. لحذفها استخدم «امسح صوتي المتعلَّم» في إعدادات كلمة التنبيه، أو احذف التطبيق.
+
+يحتفظ التطبيق على جهازك بقائمة آخر 500 أمر صوتي أو مكتوب (النص المتعرَّف عليه وما فهمه التطبيق)، لتتمكن من مشاركتها مع المطوّر لتحسين الفهم. لا تُشارك إلا عندما تضغط «شارك أوامري» وتختار وجهة الإرسال، ويمكنك إيقافها (وهذا يحذفها) من الإعدادات > الصوت > المساعد.
 
 ### ٤. ميزات الذكاء الاصطناعي الاختيارية
 إذا فعّلت المساعد الذكي وأدخلت **مفتاح API الخاص بك** (Anthropic Claude أو Google Gemini)، يُرسَل النص الذي تكتبه أو تقوله للمساعد مباشرة من جهازك إلى ذلك المزوّد لإنشاء اختصار. يُخزَّن المفتاح مشفّرًا على جهازك. تخضع هذه الطلبات لسياسة المزوّد ([Anthropic](https://www.anthropic.com/legal/privacy)، [Google](https://policies.google.com/privacy)). تبقى ميزات الذكاء الاصطناعي معطّلة حتى تضيف مفتاحًا. تُعرض الاختصارات المولَّدة بالذكاء الاصطناعي عليك للمراجعة قبل الحفظ، ويمكنك الإبلاغ عن أي نتيجة ضارة أو خاطئة من داخل التطبيق.

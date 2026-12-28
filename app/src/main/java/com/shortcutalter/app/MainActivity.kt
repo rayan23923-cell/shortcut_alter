@@ -126,6 +126,13 @@ class MainActivity : ComponentActivity() {
         pendingOverlayPermission?.trySend(Settings.canDrawOverlays(this))
     }
 
+    override fun onResume() {
+        super.onResume()
+        // The wake word stops on an app update or reboot; Wamid in front is when Android
+        // lets it open the mic again, so the user's saved voice just keeps working.
+        com.shortcutalter.app.wake.WakeWordService.ensureRunning(this, fromForeground = true)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         openTab.value = intent?.getStringExtra(EXTRA_OPEN_TAB)

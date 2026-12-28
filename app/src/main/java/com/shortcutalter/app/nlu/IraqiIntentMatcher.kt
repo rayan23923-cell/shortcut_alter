@@ -1,6 +1,8 @@
 package com.shortcutalter.app.nlu
 
 import android.content.Context
+import com.shortcutalter.core.voice.IntentEngine
+import com.shortcutalter.core.voice.IntentSpec
 import kotlinx.serialization.json.Json
 
 /**
@@ -34,6 +36,47 @@ class IraqiIntentMatcher private constructor(config: IraqiNormalizerConfig) {
         intent.patterns.map { pattern -> CompiledPattern(intent, tokenize(normalize(pattern))) }
             .filter { it.tokens.isNotEmpty() }
     }
+
+    /** Deep understanding over the same catalog (see [IntentEngine]): any word order,
+     * dialect synonyms, fillers anywhere, attached pronouns, small spelling slips. It reads
+     * the words as spoken (with its own spelling folding), not through [normalize]: some of
+     * the catalog's token rules rewrite common words ("على" -> "ارفع", "دور" -> "شغل") in
+     * ways that only make sense for one intent and would garble names and other intents. */
+    private val engine: IntentEngine = IntentEngine(
+        config.intentCatalog.map { intent ->
+            IntentSpec(
+                id = intent.id,
+                label = intent.nameAr,
+                patterns = intent.patterns.filter { it.isNotBlank() }.distinct(),
+                // Needs its entity only if it can't run without one: "دز واتساب" alone still
+                // opens WhatsApp to write in, while "افتح" alone has no app to open.
+                needsSlot = intent.entities.required.isNotEmpty() && !IraqiIntentCommand.canRun(intent.id, ""),
+                priority = intent.priority,
+            )
+        },
+        IntentEngine.CATALOG_EQUIVALENTS,
+    )
+
+    private val byId: Map<String, IraqiIntent> = config.intentCatalog.associateBy { it.id }
+
+    fun intent(id: String): IraqiIntent? = byId[id]
+
+    /** Ranked understanding of [text]; [partial] while the user is still speaking. */
+    fun understand(text: String, partial: Boolean = false, prior: (String) -> Double = { 0.0 }): IntentEngine.Result =
+        engine.understand(stripSoftPhrases(text), partial, prior)
+
+    private fun stripSoftPhrases(text: String): String {
+        var t = " ${text.trim()} "
+        for (f in multiWordFillers) t = t.replace(" $f ", " ")
+        return t.trim()
+    }
+
+    /** The entity as [IraqiIntentActionMapper] expects it: times, durations, numbers and
+     * modes go through [normalize] (its parsers read that canonical form); names, places
+     * and free text stay exactly as spoken. */
+    fun entityText(intentId: String, slot: String): String = if (intentId in PARSED_SLOTS) normalize(slot) else slot
+
+    private val multiWordFillers = config.normalization.fillers.filter { it.contains(' ') }
 
     fun normalize(text: String): String {
         var t = text
@@ -70,7 +113,28 @@ class IraqiIntentMatcher private constructor(config: IraqiNormalizerConfig) {
      * one (see [IraqiIntentActionMapper]), handed over exactly as spoken/typed rather than
      * further parsed here, since only the mapper for a specific intent knows how to
      * interpret it (a bare phrase, a time expression, a phone number, ...). */
-    fun match(text: String): Match? {
+    fun match(text: String, prior: (String) -> Double = { 0.0 }, remembered: String? = null): Match? {
+        val result = understand(text, prior = prior)
+        // A phrase the user already confirmed: straight to that intent, with its entity
+        // read the way that intent reads it.
+        remembered?.let { id ->
+            val intent = byId[id] ?: return@let
+            val c = result.ranked.firstOrNull { it.id == id }
+            return Match(intent, entityText(id, c?.slot.orEmpty()))
+        }
+        result.confident?.let { c ->
+            byId[c.id]?.let { return Match(it, entityText(c.id, c.slot)) }
+        }
+        // The old prefix match only when the engine has no better idea: otherwise a bare
+        // "شغل ..." would open an app called "فلاش الموبايل" instead of asking.
+        val prefix = prefixMatch(text) ?: return null
+        val best = result.best
+        return prefix.takeIf { best == null || best.score < IntentEngine.SUGGEST || best.id == it.intent.id }
+    }
+
+    /** The original matcher: the sentence must start with one of the catalog's patterns.
+     * Kept as a fallback so nothing that matched before stops matching. */
+    internal fun prefixMatch(text: String): Match? {
         val queryTokens = tokenize(normalize(text))
         if (queryTokens.isEmpty()) return null
 
@@ -93,6 +157,11 @@ class IraqiIntentMatcher private constructor(config: IraqiNormalizerConfig) {
 
     companion object {
         private const val ASSET_NAME = "iraqi_normalizer_master.json"
+
+        private val PARSED_SLOTS = setOf(
+            "SET_ALARM", "SET_TIMER", "SET_REMINDER", "SET_VOLUME", "SET_BRIGHTNESS", "CALCULATE_MATH",
+            "CREATE_CALENDAR_EVENT", "SET_RINGER_MODE",
+        )
 
         @Volatile
         private var cached: IraqiIntentMatcher? = null

@@ -45,9 +45,14 @@ object ContextualSearchCommand {
             candidates += view(app.webUrl(q), null)
         }
 
+        // A new search must replace the one already open: an app that is already running
+        // (YouTube, TikTok...) otherwise just comes back to front showing the old results.
+        val fresh = q.isNotEmpty() && !command.navigate
         for (intent in candidates) {
             try {
-                context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                if (fresh && intent.`package` != null) intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                context.startActivity(intent)
                 return true
             } catch (_: ActivityNotFoundException) {
             } catch (_: SecurityException) {

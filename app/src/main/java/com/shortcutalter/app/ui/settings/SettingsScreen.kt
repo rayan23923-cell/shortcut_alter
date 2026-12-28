@@ -511,16 +511,6 @@ private fun VoiceTab(viewModel: SettingsViewModel, onOpenVoiceCommandsCatalog: (
         SettingsRow(Icons.Default.BorderStyle, TileBlue, stringResource(R.string.settings_border_style_title), stringResource(R.string.settings_border_style_desc)) {
             ChoiceChips(VoiceBorderStyle.entries, { viewModel.voiceBorderStyle == it }, { it.localizedLabel(context) }) { viewModel.chooseVoiceBorderStyle(it) }
         }
-        RowDivider()
-        SettingsRow(
-            Icons.Default.LineWeight, TileGray, stringResource(R.string.settings_border_width_title),
-            stringResource(R.string.settings_border_width_desc, formatOneDecimal(viewModel.voiceBorderThicknessCm)),
-        ) {
-            Slider(
-                value = viewModel.voiceBorderThicknessCm, onValueChange = viewModel::changeVoiceBorderThicknessCm,
-                valueRange = VoiceBorderStore.MIN_THICKNESS_CM..VoiceBorderStore.MAX_THICKNESS_CM,
-            )
-        }
         if (ReleaseFeatures.SPECIAL_FGS) {
             RowDivider()
             SettingsRow(

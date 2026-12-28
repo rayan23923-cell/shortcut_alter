@@ -19,7 +19,7 @@ import com.shortcutalter.app.widget.VoiceRunActivity
  * it, a heads-up notification appears instead and one tap opens the assistant.
  */
 object AssistantLauncher {
-    enum class Source { SHAKE, HEADSET, TILE, LOCK_ICON }
+    enum class Source { SHAKE, HEADSET, TILE, LOCK_ICON, POWER_MENU }
 
     private const val CHANNEL_ID = "assistant_prompt"
     private const val NOTIFICATION_ID = 4833

@@ -53,7 +53,20 @@ object QuickRunMatcher {
         fuzzySensitivity: Int = 0,
         enabledPackCodes: Set<String> = VoiceLanguageRegistry.allCodes,
         usage: Map<String, Int> = emptyMap(),
-    ): Shortcut? {
+    ): Shortcut? = matchDetailed(query, shortcuts, fuzzySensitivity, enabledPackCodes, usage)?.shortcut
+
+    /** How a shortcut was found: [exact] = its name or voice phrase as said; otherwise a
+     * looser stage (part of a name, spelling distance, shared words) that can land on a
+     * shortcut whose name only *looks* like the command ("نزل الصوت" ~ "ارفع الصوت"). */
+    data class Found(val shortcut: Shortcut, val exact: Boolean)
+
+    fun matchDetailed(
+        query: String,
+        shortcuts: List<Shortcut>,
+        fuzzySensitivity: Int = 0,
+        enabledPackCodes: Set<String> = VoiceLanguageRegistry.allCodes,
+        usage: Map<String, Int> = emptyMap(),
+    ): Found? {
         matchOnce(query, shortcuts, fuzzySensitivity, enabledPackCodes, usage)?.let { return it }
         val collapsed = PhraseCleanup.collapseRepeats(query, fold = VoiceLanguageRegistry::normalizeForFuzzyMatch)
         if (collapsed == query.trim()) return null
@@ -66,16 +79,16 @@ object QuickRunMatcher {
         fuzzySensitivity: Int,
         enabledPackCodes: Set<String>,
         usage: Map<String, Int>,
-    ): Shortcut? {
+    ): Found? {
         val q = stripCommandWords(query.trim(), enabledPackCodes)
         if (q.isEmpty()) return null
         val aliases = shortcuts.flatMap(::aliasesOf)
-        aliases.firstOrNull { (alias, _) -> alias.equals(q, ignoreCase = true) }?.let { return it.second }
+        aliases.firstOrNull { (alias, _) -> alias.equals(q, ignoreCase = true) }?.let { return Found(it.second, true) }
         val contained = aliases.filter { (alias, _) -> alias.contains(q, ignoreCase = true) }.map { it.second }.distinct()
-        contained.singleOrNull()?.let { return it }
-        fuzzyMatch(q, aliases, fuzzySensitivity, usage)?.let { return it }
-        if (contained.size > 1) mostUsed(contained, usage)?.let { return it }
-        return wordMatch(q, aliases, fuzzySensitivity, usage)
+        contained.singleOrNull()?.let { return Found(it, false) }
+        fuzzyMatch(q, aliases, fuzzySensitivity, usage)?.let { return Found(it, false) }
+        if (contained.size > 1) mostUsed(contained, usage)?.let { return Found(it, false) }
+        return wordMatch(q, aliases, fuzzySensitivity, usage)?.let { Found(it, false) }
     }
 
     /** Stage 4: the shortcut whose name has the most words present in [query]. */

@@ -125,6 +125,7 @@ object ContextualCommandParser {
     )
     private val FILLERS = setOf(
         "لي", "الي", "إلي", "لو", "سمحت", "سمحتي", "ممكن", "رجاء", "رجاءا", "من", "فضلك", "يا", "وميض", "هلا",
+        "تطبيق", "التطبيق", "برنامج", "البرنامج", "app", "application",
         "please", "can", "you", "could", "hey", "me", "up", "to", "the", "a", "an", "for",
     )
 

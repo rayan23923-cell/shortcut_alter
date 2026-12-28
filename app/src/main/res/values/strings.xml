@@ -122,6 +122,39 @@
     <string name="voice_listening">Listening…</string>
     <string name="voice_speak_now">Speak now clearly</string>
     <string name="voice_preparing">Getting ready…</string>
+    <string name="ai_brain_group">Full understanding (AI)</string>
+    <string name="ai_brain_footer">Your sentence is sent to the AI provider you chose in Settings > AI (Gemini or Claude), with your key, only when this is on. Needs internet.</string>
+    <string name="ai_brain_title">Understand any wording</string>
+    <string name="ai_brain_desc">A language model reads the whole sentence in any dialect and picks the right command or shortcut when the phone isn\'t sure, and lets ريان answer questions that aren\'t commands</string>
+    <string name="ai_brain_needs_key">Add a Gemini (free) or Claude key in Settings > AI to turn this on</string>
+    <string name="ai_brain_always_title">Use it for every command</string>
+    <string name="ai_brain_always_desc">Most accurate; about a second slower. Off: only when the phone isn\'t sure</string>
+    <string name="mlkit_title">Google on-device Arabic (AI)</string>
+    <string name="mlkit_ready">Ready: used automatically when there is no internet</string>
+    <string name="mlkit_downloadable">Supported on this phone: download once (Wi-Fi)</string>
+    <string name="mlkit_unavailable">Not supported on this phone: Google offers it only on phones with Gemini Nano (Pixel 10 and newer flagships)</string>
+    <string name="offline_group">Without internet</string>
+    <string name="offline_footer">Uses your phone\'s own offline speech pack (Google). Wamid does not send or store your voice. Needs Android 13+ to manage from here.</string>
+    <string name="offline_arabic_title">Offline Arabic</string>
+    <string name="offline_checking">Checking your phone…</string>
+    <string name="offline_installed">Installed (%1$s), works without internet</string>
+    <string name="offline_downloading">Downloading… check back in a minute</string>
+    <string name="offline_downloadable">Available to download (%1$s)</string>
+    <string name="offline_unsupported">Your phone\'s recogniser offers no Arabic pack here. Try Google app or Gboard voice settings > Offline speech recognition.</string>
+    <string name="offline_download_action">Download</string>
+    <string name="offline_refresh_action">Refresh</string>
+    <string name="offline_open_settings">Settings</string>
+    <string name="offline_prefer_title">Prefer offline</string>
+    <string name="offline_prefer_desc">Recognise on the phone when the pack is installed. Online is often a little more accurate.</string>
+    <string name="voice_understood_shortcut">Run shortcut</string>
+    <string name="voice_understood_search">Search in %1$s</string>
+    <string name="voice_understood_navigate">Directions</string>
+    <string name="voice_understood_call">Call</string>
+    <string name="voice_understood_alarm">Alarm</string>
+    <string name="voice_understood_math">Calculate</string>
+    <string name="voice_understood_thinking">Understanding…</string>
+    <string name="voice_did_you_mean">Did you mean?</string>
+    <string name="voice_did_you_mean_spoken">Did you mean %1$s?</string>
 
     <!-- i18n: MessagesScreen chrome. -->
     <string name="messages_title">Messages</string>
@@ -181,8 +214,8 @@
 
     <!-- i18n: FloatingButtonService's persistent notification chrome. -->
     <string name="floating_button_channel_name">Floating Button</string>
-    <string name="floating_button_notif_title">Floating shortcut button is on</string>
-    <string name="floating_button_notif_text">Drag it anywhere; tap to type, say, or record a voice note, or hold it down to talk right away</string>
+    <string name="floating_button_notif_title">Floating assistant is on</string>
+    <string name="floating_button_notif_text">Tap to talk, hold for more, drag onto ✕ to turn it off</string>
 
     <!-- i18n: QuickRunNotification's persistent notification chrome. -->
     <string name="quickrun_channel_name">Quick Run</string>
@@ -283,8 +316,8 @@
 
     <string name="settings_theme_title">Theme</string>
     <string name="settings_theme_desc">Follow the system setting, or force light/dark mode.</string>
-    <string name="settings_floating_button_title">Floating shortcut button</string>
-    <string name="settings_floating_button_desc">A draggable bubble you can put anywhere on screen, in any app — like iPhone\'s AssistiveTouch — to type or say a shortcut\'s name.</string>
+    <string name="settings_floating_button_title">Floating assistant</string>
+    <string name="settings_floating_button_desc">A small orb on the screen edge over any app: tap to talk to Wamid, hold to type or record a voice note. It tucks into the edge when idle.</string>
     <string name="settings_not_enabled_yet">Not turned on yet.</string>
     <string name="settings_open_settings">Open Settings</string>
     <string name="settings_ringer_title">Ringer access</string>
@@ -1242,4 +1275,110 @@
     <string name="quick_tile_static_6">Shortcut 6</string>
     <string name="quick_tile_static_7">Shortcut 7</string>
     <string name="quick_tile_static_8">Shortcut 8</string>
+    <string name="convo_group">Conversation</string>
+    <string name="convo_footer">Like Siri: after a command you can say \"cancel\" to undo it, \"no, I meant…\" to replace it, or just say the next command.</string>
+    <string name="convo_confirm_title">Confirm before calling or sending</string>
+    <string name="convo_confirm_desc">Shows and asks \"Call Ahmed?\" first. Answer yes, no, or correct it</string>
+    <string name="convo_follow_title">Listen for a correction after running</string>
+    <string name="convo_follow_desc">The mic stays open a few seconds for cancel, a correction or the next command</string>
+    <string name="convo_ask_confirm">%1$s?</string>
+    <string name="convo_hint_confirm">Say yes, no, or correct it</string>
+    <string name="convo_hint_follow">Say \"cancel\", \"no, I meant…\" or the next command</string>
+    <string name="convo_do_it">Do it</string>
+    <string name="convo_undo">Undo</string>
+    <string name="convo_done">Done</string>
+    <string name="convo_cancelled">OK, nothing done</string>
+    <string name="convo_undone">Undone</string>
+    <string name="convo_cant_undo">That one can\'t be undone</string>
+    <string name="wake_title">Call %1$s</string>
+    <string name="wake_intro">Like \"Hey Siri\": teach Wamid your voice by saying \"%1$s\" six times, then call it from anywhere and it answers. Your recordings stay on this phone and are never sent anywhere.</string>
+    <string name="wake_name_label">Assistant name</string>
+    <string name="wake_say_it">Say \"%1$s\" now…</string>
+    <string name="wake_nothing_heard">Didn\'t hear anything, try again a bit louder</string>
+    <string name="wake_redo">Take %1$d doesn\'t sound like the others, say it again</string>
+    <string name="wake_bad_length">Say just the name, not too short or long</string>
+    <string name="wake_ready">Done! Learned \"%1$s\". Try it below</string>
+    <string name="wake_retrain">Tap the mic to teach \"%1$s\" again</string>
+    <string name="wake_take">Tap the mic and say \"%3$s\" (%1$d of %2$d)</string>
+    <string name="wake_try_group">Try it</string>
+    <string name="wake_try">Try: say \"%1$s\"</string>
+    <string name="wake_testing">Listening… say \"%1$s\" (tap to stop)</string>
+    <string name="wake_heard_count">Heard you %1$d times</string>
+    <string name="wake_sensitivity">Sensitivity</string>
+    <string name="wake_sensitivity_desc">Higher answers more easily, and more often by mistake</string>
+    <string name="wake_always">Let %1$s always listen</string>
+    <string name="wake_always_desc">Opens the assistant when you call it, even on the lock screen</string>
+    <string name="wake_privacy">Listening happens on the phone, offline: it only measures loudness, and when you speak compares the word with your fingerprint. A notification with Stop is always shown. Light on battery.</string>
+    <string name="wake_overlay_title">Allow display over other apps</string>
+    <string name="wake_overlay_desc">So %1$s opens right away when you call it from another app</string>
+    <string name="wake_forget">Forget my voice</string>
+    <string name="wake_channel">Assistant wake word</string>
+    <string name="wake_notif_title">%1$s is listening for its name</string>
+    <string name="wake_notif_text">Call it any time. Tap for settings</string>
+    <string name="wake_stop">Stop</string>
+    <string name="wake_heard_channel">When you call the assistant</string>
+    <string name="wake_heard_title">%1$s is listening</string>
+    <string name="wake_heard_text">Tap and say what you need</string>
+    <string name="wake_settings_title">Call %1$s</string>
+    <string name="wake_settings_on">On: say \"%1$s\" from anywhere</string>
+    <string name="wake_settings_off">Teach it your voice and call it like \"Hey Siri\"</string>
+    <string name="voice_listening_named">%1$s is listening…</string>
+    <string name="voice_unlock_needed">Unlock your phone and I\'ll carry on</string>
+    <string name="wake_upgrade">A smarter ear for %1$s is here: record the name once more (6 times) to switch to it.</string>
+    <string name="wake_battery_title">Let it run in the background</string>
+    <string name="wake_battery_desc">Battery saving pauses the microphone, so %1$s stops hearing you. Choose Wamid, then "Do not optimize". On Tecno phones also allow auto-start in Phone Master.</string>
+    <string name="wake_diagnostics_title">Send diagnostics</string>
+    <string name="wake_diagnostics_desc">What the listener did on this phone (no audio, no words). Share it with the developer to fix problems.</string>
+    <string name="wake_power_title">Call %1$s with the power button</string>
+    <string name="wake_power_desc">The steadiest way, like the side button on an iPhone, and it works locked. Pick Wamid as the digital assistant app. On Tecno phones also turn on holding the power button for the assistant in Settings.</string>
+    <string name="voice_understood_failed">I understood \"%1$s\" but could not do it on this phone</string>
+    <string name="voice_did_all">Done: %1$s</string>
+    <string name="command_log_title">Share my commands</string>
+    <string name="command_log_desc">What you said and what Wamid understood (%1$d kept on this phone). Tap to share it with the developer; switch off to stop keeping it.</string>
+    <string-array name="wake_take_style">
+        <item>Normally</item>
+        <item>A bit faster</item>
+        <item>Quietly</item>
+        <item>From a step away</item>
+        <item>Like you are calling someone</item>
+        <item>Normally once more</item>
+    </string-array>
+    <string name="wake_blocked_title">%1$s can\'t hear you</string>
+    <string name="wake_blocked_text">Android paused the microphone after an update or restart. Tap once to turn it back on.</string>
+    <string name="controls_assistant_sub">Your assistant</string>
+    <string name="controls_assistant_tap">Tap to talk</string>
+    <string name="mycmd_title">My commands in my voice</string>
+    <string name="mycmd_intro">Type a command and say it twice. From then on ريان knows it by your voice and runs it at once, offline. Anything you did not record goes to Google as before. Recordings stay on your phone.</string>
+    <string name="mycmd_on_title">Use my commands before Google</string>
+    <string name="mycmd_on_desc">ريان listens for your recorded commands first. If none matches, you say it again for Google</string>
+    <string name="mycmd_phrase_label">Command, e.g. turn on the flashlight</string>
+    <string name="mycmd_type_first">Type a command or pick one above</string>
+    <string name="mycmd_tap_to_record">Tap the mic and say the command</string>
+    <string name="mycmd_say">Say “%1$s” (%2$d of %3$d)</string>
+    <string name="mycmd_again">The two takes did not sound alike. Say it again the same way</string>
+    <string name="mycmd_saved">Saved “%1$s”</string>
+    <string name="mycmd_too_close">This sounds like “%1$s”. Use slightly different words so they are not mixed up</string>
+    <string name="mycmd_list_group">My recorded commands</string>
+    <string name="mycmd_test">Try it: say a command</string>
+    <string name="mycmd_test_say">Say any command</string>
+    <string name="mycmd_test_heard">Heard: “%1$s”</string>
+    <string name="mycmd_test_none">No recorded command matched, so it goes to Google</string>
+    <string name="mycmd_delete">Delete</string>
+    <string name="mycmd_settings_title">My commands in my voice</string>
+    <string name="mycmd_settings_desc">Commands you record in your voice, working offline</string>
+    <string name="mycmd_say_again">Say it again</string>
+    <string-array name="mycmd_suggestions">
+        <item>flashlight on</item>
+        <item>flashlight off</item>
+        <item>volume up</item>
+        <item>volume down</item>
+        <item>weather</item>
+        <item>battery</item>
+        <item>open YouTube</item>
+        <item>call mom</item>
+        <item>wifi on</item>
+        <item>stop the music</item>
+    </string-array>
+    <string name="mycmd_learn_title">Learn my commands by itself</string>
+    <string name="mycmd_learn_desc">When Google understands a command and it runs without you undoing it, ريان keeps your voice. After two takes that sound alike it becomes one of your commands; delete it from the list any time</string>
 </resources>
