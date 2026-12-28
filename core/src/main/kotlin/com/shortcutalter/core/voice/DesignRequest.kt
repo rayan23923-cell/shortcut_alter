@@ -8,14 +8,16 @@ data class DesignRequest(val widget: Boolean, val body: String) {
     companion object {
         private val CREATE = setOf(
             "سوي", "سويلي", "سولي", "سويلنا", "سو", "اسوي", "تسوي", "تسويلي", "اعمل", "اعملي", "اعمللي", "اصنع", "اصنعلي", "صمم", "صمملي", "صممي",
-            "انشي", "انشيلي", "انشء", "انشا", "ابني", "ابنيلي", "ركب", "ركبلي", "ضيف", "ضيفلي", "اضف", "اضفلي", "خلق", "اخلق",
+            "انشي", "انشيلي", "انشء", "انشا", "انشاء", "انشئ", "انشئلي", "انشالي", "ابني", "ابنيلي", "ركب", "ركبلي", "ضيف", "ضيفلي", "اضف", "اضفلي", "خلق", "اخلق",
             "create", "make", "build", "design", "add",
         )
 
         /** Wanting is weaker: "اريد اختصار الطقس" may just mean the shortcut that exists. */
         private val WANT = setOf("اريد", "اريدلك", "ابي", "ابغي", "احتاج", "عايز", "بدي", "want", "need")
-        private val SHORTCUT = setOf("اختصار", "اختصارات", "shortcut")
-        private val WIDGET = setOf("ويدجت", "ودجت", "ويدجيت", "ودجيت", "ويدجات", "ودجات", "ويجت", "ويدجتات", "ودجتات", "ودجه", "ويدجه", "widget")
+        private val SHORTCUT = setOf("اختصار", "اختصارات", "الاختصار", "الاختصارات", "اختصاري", "shortcut")
+        private val WIDGET = setOf("ويدجت", "ودجت", "ويدجيت", "ودجيت", "ويدجات", "ودجات", "ويجت", "ويدجتات", "ودجتات", "ودجه", "ويدجه", "الويدجت", "الودجت", "الويجت",
+            // How Google writes "ويدجت" in Iraqi speech (owner's command log, 2026-12-28).
+            "وجد", "وجهد", "وجهك", "وجت", "ويجد", "widget")
 
         /** May stand between the parts without changing them. */
         private val LINK = setOf(
