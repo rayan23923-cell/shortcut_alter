@@ -48,7 +48,7 @@ internal object WeatherMolds {
         val s = scale(); mark(s); text("${s.shown} $unit", cx, 70f, 20f, weight = 700); text(s.level, cx, 87f, 11.5f, weight = 600); text(inPlace(), cx, 101f, 11.5f, weight = 600); capsule(15f, 121f, 137f, 137f, s.part)
     }
     private fun spectrum(title: Int, scale: Pen.() -> Scale) = Mold(152f, 152f) {
-        val s = scale(); left(d.s(title), 15f, 17f, 8.5f, weight = 700, maxW = 66f); right(d.place.name, 137f, 17f, 8.5f, weight = 600, maxW = 54f)
+        val s = scale(); left(d.s(title), 15f, 17f, 10f, weight = 700, maxW = 66f); right(d.place.name, 137f, 17f, 10f, dim, 500, 52f)
         left(s.shown, 16f, 73f, 34f, weight = 700); left(s.level, 17f, 98f, 14.5f, acc, 700); left(s.advice, 17f, 113f, 10.5f, dim, 500)
         c.drawRoundRect(RectF(15f, 127f, 137f, 131.6f), 2.3f, 2.3f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
             shader = LinearGradient(15f, 0f, 137f, 0f, intArrayOf(0xFF4BB543.toInt(), 0xFFD9E021.toInt(), 0xFFF7931E.toInt(), 0xFFE5352B.toInt(), 0xFF8E2C8E.toInt()), null, Shader.TileMode.CLAMP)
@@ -149,8 +149,8 @@ internal object WeatherMolds {
             text(d.context.resources.getStringArray(R.array.mold_compass)[Math.round(deg / 45).mod(8)], cx, 98f, 17f, weight = 700, maxW = 90f); text(d.s(R.string.mold_wind), cx, 122f, 16f, dim, 600, maxW = 96f); text(wind(), cx, 146f, 19f, weight = 700, maxW = 96f)
         },
         Mold(152f, 152f) {
-            c.save(); c.rotate(((now?.windDeg ?: 45.0).toFloat() + 180) % 360, cx, 37f); icon(R.drawable.symf_navigation, cx, 37f, 36f, acc); c.restore()
-            text(wind(), cx, 84f, 21f, weight = 700); text(d.s(R.string.mold_wind), cx, 103f, 11.5f, dim, 500); text(inPlace(), cx, 116f, 11.5f, dim, 500); bar(16f, 132f, 136f, 135.4f, ((now?.windKmh ?: 0.0) / 60).toFloat().coerceIn(.04f, 1f), acc, well)
+            c.save(); c.rotate(((now?.windDeg ?: 45.0).toFloat() + 180) % 360, cx, 32f); icon(R.drawable.symf_navigation, cx, 32f, 34f, acc); c.restore()
+            text(wind(), cx, 72f, 21f, weight = 700); text(d.s(R.string.mold_wind), cx, 98f, 11.5f, dim, 500); text(inPlace(), cx, 114f, 11.5f, dim, 500); bar(16f, 132f, 136f, 135.4f, ((now?.windKmh ?: 0.0) / 60).toFloat().coerceIn(.04f, 1f), acc, well)
         },
         // Sunrise over sunset, each with its horizon.
         Mold(152f, 152f, cut = { w, h -> Path().apply { addRoundRect(RectF(0f, 0f, w, h * .49f), w * .145f, w * .145f, Path.Direction.CW); addRoundRect(RectF(0f, h * .51f, w, h), w * .145f, w * .145f, Path.Direction.CW) } }) {

@@ -19,7 +19,7 @@ internal object DateMolds {
         val lead = Math.floorMod(first.dayOfWeek.value - start.value, 7)
         val rows = (lead + first.lengthOfMonth() + 6) / 7
         val sx = (r - l) / 7; val sy = (b - t) / (rows + 1)
-        for (i in 0 until 7) { val dow = start.plus(i.toLong()); text(if (short) d.dayShort(dow) else d.dayLetter(dow), l + (col(i) + .5f) * sx, t + sy * .5f, size * .8f, dim, 600, maxW = sx * .95f) }
+        for (i in 0 until 7) { val dow = start.plus(i.toLong()); text(if (short) d.dayShort(dow) else d.dayLetter(dow), l + (col(i) + .5f) * sx, t + sy * .5f, size * .92f, dim, 600, maxW = sx * .95f) }
         for (day in 1..first.lengthOfMonth()) {
             val i = lead + day - 1; val x = l + (col(i % 7) + .5f) * sx; val y = t + (i / 7 + 1.5f) * sy; val now = day == d.today.dayOfMonth
             if (now) { val k = minOf(sx, sy) * .52f; if (square) rr(x - k, y - k, x + k, y + k, k * .4f, acc) else disc(x, y, k, acc) }
@@ -117,7 +117,7 @@ internal object DateMolds {
 
     private fun yearDots() = Mold(330f, 180f) {
         val n = d.today.lengthOfYear(); val gone = d.today.dayOfYear
-        left(d.s(R.string.mold_days_left, n - gone), 16f, 28f, 16f, acc, 700, 200f); left("${d.today.year}", 16f, 47f, 10f, dim, 600, 180f)
+        left(d.many(R.plurals.mold_days_left, n - gone), 16f, 28f, 16f, acc, 700, 200f); left("${d.today.year}", 16f, 47f, 10f, dim, 600, 180f)
         right("${GlassWidgetMath.percent(gone / n.toFloat())}%", 314f, 28f, 20f, weight = 700); right(d.date("EEE d MMM"), 314f, 47f, 10f, dim, 600, 110f)
         dots(18f, 66f, 9.485f, 9.3f, 3f, 32, n, gone, acc, ink)
     }
@@ -156,7 +156,7 @@ internal object DateMolds {
         },
         Mold(152f, 152f) {
             val u = until(); val y = Math.abs(u.days) / 365.25
-            para(u.title, 14f, 32f, 124f, 13f, weight = 500, lines = 2); text(d.s(R.string.mold_days, Math.abs(u.days)), cx, 76f, 27f, acc, 700, maxW = 124f)
+            para(u.title, 14f, 32f, 124f, 13f, weight = 500, lines = 2); text(d.many(R.plurals.mold_days, Math.abs(u.days).toInt()), cx, 76f, 27f, acc, 700, maxW = 124f)
             text(if (y < 1) d.date("d MMM yyyy", u.at) else d.s(R.string.mold_years, String.format(java.util.Locale.US, "%.1f", y)), cx, 128f, 14.5f, weight = 500)
         },
     )

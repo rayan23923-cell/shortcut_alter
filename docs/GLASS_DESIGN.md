@@ -13,10 +13,13 @@ app's files, icons, name or branding may be added.
 | `GlassBackdrop` | The theme's base colour (plain near-black in Midnight; soft pools of light in the others). Doesn't move: an idle screen draws nothing. Drawn by `ShortcutAlterTheme(backdrop = true)` behind every full-screen activity. |
 | `Modifier.glass()` / `GlassCard` | A pane: flat translucent fill + an even hairline edge. |
 | `glassBorderStroke()` | The same edge as a `BorderStroke`, for Material components with a `border` param. |
-| `GlassNavBar` | A bar floating over the page: icons only, the open tab in a lime disc, the Studio in a disc of its own beside it. Pages run on under it; end every tab's list with `LocalBarRoom.current` of room. |
+| `GlassNavBar` | A bar floating over the page: an icon and its name for each tab, the open one in a lime capsule, the Studio in a disc of its own beside it. Pages run on under it; end every tab's list with `LocalBarRoom.current` of room. |
 | `AppFonts.poster()` | Kufam (a fixed bold cut, since Android 11 ignores a resource font's weight axis) for big titles, unless the owner chose an app font. |
 | `SearchPill`, `FilterChip` | The search field and choice chips. Import `FilterChip` from `ui.theme`, not Material. |
-| `IconTile`, `GlyphBadge` | Icons on solid vivid discs; `onDisc()` picks white or black ink. |
+| `IconTile`, `GlyphBadge` | Icons on quiet grey discs (`quietDisc()`). Only the owner's own shortcuts carry the colour they chose; `onDisc()` picks white or black ink there. |
+| `Motion`, `Modifier.pressScale` | The two speeds and the one easing of the app, and the small give of anything that can be pressed. |
+| `BottomActions`, `EmptyState` | The button that stays above the bar, with the list fading under it; the card an empty page shows, with the button that fills it. |
+| `drawGlassOrb` | The talk button at rest. |
 | `TabHeader` / `TextTabs` | The top of every tab: large title at the start, round `HeaderButton`s at the end, and the tab's pages as words that slide, the open one underlined with its count. `Segments` is for a choice inside a page. |
 | `Advanced` | A closed "Advanced options" section for settings most people never touch. |
 | Colour scheme | `background`/`surface` transparent, `surfaceContainerHighest` translucent (so every stock `Card` is glass). Dialog/menu/sheet containers stay opaque for legibility. |
@@ -26,6 +29,22 @@ backdrop is already soft, so a translucent fill reads as frosted on every API le
 
 Midnight is the default theme. `ThemeStore` moved everyone on "Automatic" to it once
 (`black_glass`); choosing "Automatic" afterwards is respected.
+
+## Rules for a screen
+
+Taken on 2026-12-29 from the design guides the owner sent (impeccable, no-slop-design, emilkowalski's
+and Anthropic's skills, and others), keeping what fits an Android app:
+
+- The accent means "on", "chosen" or "the main action". It is never decoration.
+- Whatever can be tapped is at least 48dp, gives a little when pressed (`pressScale`), and tells a
+  screen reader its role and whether it is chosen.
+- Moves take 100 to 220 ms, ease out and never bounce.
+- Section headings are ordinary words in `titleSmall`: no capitals, no letter spacing (it breaks
+  Arabic). Nothing is smaller than 13sp except the names in the bar.
+- An empty page says what goes there and has the button for it. Deleting offers an undo.
+- Counts use plurals. No em dashes and no talk of the code in what people read.
+- Nothing pretends to be another system's window, and nothing glows without a reason.
+- `NavigationSmokeTest` also opens the tabs in Arabic (Iraq) with large text: look at those pictures.
 
 ## Where things live
 
@@ -78,6 +97,8 @@ an outline (`Cuts`), tap `Zone`s and a `Pen.() -> Unit`; `Molds` lists them by k
   appended to: a placed widget remembers its number.
 - `Pen` colours (`ink`, `dim`, `acc`, `well`…) come from the Studio's look, so never write a colour.
 - Whatever is drawn must be in `d.said` for screen readers; `Pen.text` adds it by itself.
+- Nothing written is smaller than 9dp on a widget of the usual size. `Pen.text` shrinks a long line only
+  that far, then cuts it short; `MoldShotTest` fails on smaller writing, in both languages.
 - Zones are real buttons (`widget_g_mold_zones`, at most `Molds.ZONES`); `WidgetActions` does volume,
   brightness, Do Not Disturb and rotation, and opens the phone's own page where Android allows no more.
 - Numbers are always Western digits (`MoldData.plain`).

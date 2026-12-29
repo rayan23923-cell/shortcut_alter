@@ -208,7 +208,7 @@ fun IslandSettingsScreen(
         containerColor = Color.Transparent,
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.island_title), fontWeight = FontWeight.Bold) },
+                title = { Text(stringResource(R.string.island_title)) },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.action_back)) } },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
             )
@@ -672,7 +672,7 @@ private fun RemovableChip(text: String, onRemove: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(text, style = MaterialTheme.typography.labelLarge, maxLines = 1)
-        IconButton(onClick = onRemove, modifier = Modifier.size(32.dp)) { Icon(Icons.Default.Close, stringResource(R.string.common_remove), modifier = Modifier.size(16.dp)) }
+        IconButton(onClick = onRemove) { Icon(Icons.Default.Close, stringResource(R.string.common_remove), modifier = Modifier.size(16.dp)) }
     }
 }
 

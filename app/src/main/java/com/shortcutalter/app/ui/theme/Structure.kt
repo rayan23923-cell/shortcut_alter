@@ -1,5 +1,8 @@
 package com.shortcutalter.app.ui.theme
 
+import com.shortcutalter.app.ui.automation.TonalPill
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.PaddingValues
@@ -22,10 +25,8 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.unit.Dp
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -88,12 +89,11 @@ fun TabHeader(
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     Column(Modifier.fillMaxWidth().statusBarsPadding().padding(bottom = 8.dp)) {
-        Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(start = 20.dp, end = 12.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(start = 20.dp, end = 16.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(
                 title,
                 Modifier.weight(1f).semantics { heading() },
                 style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -107,7 +107,7 @@ fun TabHeader(
 @Composable
 fun HeaderButton(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) {
     Box(
-        Modifier.size(42.dp).glass(GlassDefaults.PillShape, onClick),
+        Modifier.size(48.dp).glass(GlassDefaults.PillShape, onClick),
         contentAlignment = Alignment.Center,
     ) { Icon(icon, label, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurface) }
 }
@@ -127,17 +127,18 @@ fun TextTabs(pages: List<TabPage>, selected: String?, onSelect: (String) -> Unit
         val item = info.visibleItemsInfo.find { it.index == index } ?: return@LaunchedEffect
         state.animateScrollBy(item.offset + item.size / 2f - (info.viewportStartOffset + info.viewportEndOffset) / 2f)
     }
-    LazyRow(modifier.fillMaxWidth(), state, contentPadding = PaddingValues(horizontal = 12.dp)) {
+    LazyRow(modifier.fillMaxWidth(), state, contentPadding = PaddingValues(horizontal = 8.dp)) {
         itemsIndexed(pages, key = { _, p -> p.key }) { i, page ->
             val on = i == index
-            val ink by animateColorAsState(if (on) scheme.onSurface else scheme.onSurfaceVariant, label = "tabInk")
-            val line by animateFloatAsState(if (on) 1f else 0f, label = "tabLine")
+            val ink by animateColorAsState(if (on) scheme.onSurface else scheme.onSurfaceVariant, Motion.change(), label = "tabInk")
+            val line by animateFloatAsState(if (on) 1f else 0f, Motion.change(), label = "tabLine")
+            val source = remember { MutableInteractionSource() }
             Row(
-                Modifier.height(44.dp).selectable(on, remember { MutableInteractionSource() }, null, role = Role.Tab) { onSelect(page.key) }
+                Modifier.height(48.dp).pressScale(source, 0.95f).selectable(on, source, null, role = Role.Tab) { onSelect(page.key) }
                     .padding(horizontal = 12.dp)
                     .drawBehind {
                         val h = 3.dp.toPx(); val w = size.width * line
-                        drawRoundRect(scheme.primary, Offset((size.width - w) / 2, size.height - h - 3.dp.toPx()), Size(w, h), CornerRadius(h), alpha = line)
+                        drawRoundRect(scheme.primary, Offset((size.width - w) / 2, size.height - h - 5.dp.toPx()), Size(w, h), CornerRadius(h), alpha = line)
                     },
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(5.dp),
@@ -159,16 +160,16 @@ fun Segments(pages: List<TabPage>, selected: String?, onSelect: (String) -> Unit
     ) {
         val width = maxWidth / pages.size
         val index = pages.indexOfFirst { it.key == selected }
-        val x by animateDpAsState(width * index.coerceAtLeast(0), spring(stiffness = Spring.StiffnessMediumLow), label = "segment")
+        val x by animateDpAsState(width * index.coerceAtLeast(0), Motion.change(), label = "segment")
         if (index >= 0) Box(
-            Modifier.offset(x = x).width(width).height(36.dp).clip(GlassDefaults.PillShape)
+            Modifier.offset(x = x).width(width).height(40.dp).clip(GlassDefaults.PillShape)
                 .background(glass.accent),
         )
         Row(Modifier.fillMaxWidth()) {
             pages.forEachIndexed { i, page ->
-                val color by animateColorAsState(if (i == index) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant, label = "segmentInk")
+                val color by animateColorAsState(if (i == index) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant, Motion.change(), label = "segmentInk")
                 Box(
-                    Modifier.weight(1f).height(36.dp).selectable(
+                    Modifier.weight(1f).height(40.dp).selectable(
                         selected = i == index,
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null,
@@ -204,7 +205,7 @@ fun SearchPill(value: String, onChange: (String) -> Unit, hint: String, modifier
         cursorBrush = SolidColor(glass.accent),
         decorationBox = { field ->
             Row(
-                Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(GlassDefaults.PillShape).background(ink.copy(alpha = 0.09f)).padding(horizontal = 18.dp),
+                Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(GlassDefaults.PillShape).background(ink.copy(alpha = 0.09f)).padding(start = 18.dp, end = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(Icons.Default.Search, null, tint = ink, modifier = Modifier.size(22.dp))
@@ -214,7 +215,7 @@ fun SearchPill(value: String, onChange: (String) -> Unit, hint: String, modifier
                 }
                 if (value.isNotEmpty()) Icon(
                     Icons.Default.Close, stringResource(R.string.common_clear), tint = muted,
-                    modifier = Modifier.clip(GlassDefaults.PillShape).clickable(role = Role.Button) { onChange("") }.padding(8.dp).size(20.dp),
+                    modifier = Modifier.clip(GlassDefaults.PillShape).clickable(role = Role.Button) { onChange("") }.padding(14.dp).size(20.dp),
                 )
             }
         },
@@ -232,11 +233,11 @@ fun Advanced(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     var expanded by rememberSaveable { mutableStateOf(open) }
-    val turn by animateFloatAsState(if (expanded) 180f else 0f, label = "advanced")
+    val turn by animateFloatAsState(if (expanded) 180f else 0f, Motion.change(), label = "advanced")
     Column {
         Row(
             Modifier.fillMaxWidth().clip(SmoothCornerShape(16.dp)).clickable(role = Role.Button) { expanded = !expanded }
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+                .heightIn(min = 48.dp).padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
@@ -272,7 +273,33 @@ fun FilterChip(selected: Boolean, onClick: () -> Unit, label: @Composable () -> 
     )
 }
 
-/** macOS-style grouped-list separator: a hairline inset to line up with the row text. */
+/**
+ * The bottom of a page with one main thing to do: the button, and what may stand beside it.
+ * The list runs out of sight behind it instead of ending at an edge.
+ */
+@Composable
+fun BottomActions(content: @Composable RowScope.() -> Unit) {
+    val base = LocalGlass.current.baseBottom
+    Row(
+        Modifier.fillMaxWidth()
+            .background(Brush.verticalGradient(0f to base.copy(alpha = 0f), 0.3f to base.copy(alpha = 0.96f), 0.5f to base))
+            .padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 10.dp + LocalBarRoom.current),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        content = content,
+    )
+}
+
+/** An empty place that says what belongs there and, where there is one, offers the way to fill it. */
+@Composable
+fun EmptyState(text: String, modifier: Modifier = Modifier, action: String? = null, onAction: () -> Unit = {}) {
+    Column(modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+        if (action != null) TonalPill(action, onClick = onAction)
+    }
+}
+
+/** Grouped-list separator: a hairline inset to line up with the row text. */
 @Composable
 fun HairlineDivider(inset: Dp = 72.dp) {
     HorizontalDivider(

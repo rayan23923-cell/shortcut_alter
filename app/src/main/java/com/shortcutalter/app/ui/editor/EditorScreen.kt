@@ -368,7 +368,7 @@ private fun StepsSummary(shortcut: com.shortcutalter.core.model.Shortcut, regist
         Spacer(Modifier.height(12.dp))
         Text(shortcut.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Text(
-            if (shortcut.actions.isEmpty()) stringResource(R.string.editor_empty_body) else stringResource(R.string.lib_action_count, shortcut.actions.size),
+            if (shortcut.actions.isEmpty()) stringResource(R.string.editor_empty_body) else androidx.compose.ui.res.pluralStringResource(R.plurals.lib_action_count, shortcut.actions.size, shortcut.actions.size),
             style = MaterialTheme.typography.bodyMedium,
             color = muted,
         )

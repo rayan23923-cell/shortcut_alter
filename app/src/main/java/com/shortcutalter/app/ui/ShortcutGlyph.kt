@@ -1,5 +1,6 @@
 package com.shortcutalter.app.ui
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -26,8 +27,9 @@ fun ShortcutGlyphBadge(shortcut: Shortcut, size: Dp = 40.dp, onClick: (() -> Uni
 }
 
 @Composable
-fun GlyphBadge(glyph: String, tint: Color, size: Dp = 40.dp, onClick: (() -> Unit)? = null) = ScaledIcons {
-    val color = Color(WidgetPalette.vivid(tint.toArgb()))
+fun GlyphBadge(glyph: String, tint: Color = Color.Unspecified, size: Dp = 40.dp, onClick: (() -> Unit)? = null) = ScaledIcons {
+    val quiet = tint == Color.Unspecified
+    val color = if (quiet) quietDisc() else Color(WidgetPalette.vivid(tint.toArgb()))
     Box(
         modifier = Modifier
             .size(size)
@@ -36,9 +38,14 @@ fun GlyphBadge(glyph: String, tint: Color, size: Dp = 40.dp, onClick: (() -> Uni
             .let { m -> if (onClick != null) m.clickable(onClick = onClick) else m },
         contentAlignment = Alignment.Center,
     ) {
-        GlyphIcon(glyph, onDisc(color), size * 0.5f)
+        GlyphIcon(glyph, if (quiet) MaterialTheme.colorScheme.onSurface else onDisc(color), size * 0.5f)
     }
 }
+
+/** The disc of what isn't the user's own yet: ready-made shortcuts, tools, suggestions. Only a
+ * shortcut's own colour, which its owner chose, is shown in colour. */
+@Composable
+fun quietDisc(): Color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
 
 /** Ink that stays readable on a solid disc of [color]. */
 fun onDisc(color: Color): Color = if (color.luminance() > 0.5f) Color(0xFF101114) else Color.White

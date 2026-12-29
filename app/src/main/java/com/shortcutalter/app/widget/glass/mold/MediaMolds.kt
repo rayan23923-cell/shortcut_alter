@@ -20,7 +20,7 @@ internal object MediaMolds {
     private class Song(val title: String, val artist: String, val info: NowPlaying.Info, val part: Float)
     private fun Pen.song(): Song {
         val i = NowPlaying.current(d.context)
-        return Song(i.title ?: d.s(R.string.glass_media_idle_title), i.artist ?: i.appLabel ?: d.s(R.string.glass_media_idle_subtitle), i, if (d.preview) .62f else i.fraction)
+        return Song(i.title ?: d.s(R.string.glass_media_idle_title), i.artist ?: i.appLabel ?: d.s(R.string.mold_media_idle), i, if (d.preview) .62f else i.fraction)
     }
     private fun Pen.play(s: Song, x: Float, y: Float, size: Float, color: Int) = icon(if (s.info.playing && !d.preview) R.drawable.symf_pause else R.drawable.symf_play_arrow, x, y, size, color)
     private fun Pen.prev(x: Float, y: Float, size: Float, color: Int = ink) = icon(R.drawable.symf_skip_previous, x, y, size, color)
@@ -76,7 +76,7 @@ internal object MediaMolds {
         Mold(152f, 152f, zones = listOf(key(0f, 114f, 46f, 152f, PREV), key(46f, 114f, 106f, 152f, PLAY), key(106f, 114f, 152f, 152f, NEXT))) {
             val s = song(); cover(s, 8f, 8f, 144f, 112f, 15f)
             val p = Path().apply { addRoundRect(RectF(8f, 8f, 144f, 112f), 15f, 15f, Path.Direction.CW) }
-            c.drawPath(p, Paint(Paint.ANTI_ALIAS_FLAG).apply { shader = LinearGradient(0f, 44f, 0f, 112f, 0x00000000, 0xC8000000.toInt(), Shader.TileMode.CLAMP) })
+            c.drawPath(p, Paint(Paint.ANTI_ALIAS_FLAG).apply { shader = LinearGradient(0f, 34f, 0f, 84f, 0x00000000, 0xD2000000.toInt(), Shader.TileMode.CLAMP) })
             text(s.title, cx, 82f, 14.5f, -1, 700, maxW = 122f); text(s.artist, cx, 99f, 11.5f, 0xCCFFFFFF.toInt(), 500, maxW = 122f); keys(s, cx, 131f, .94f)
         },
         // The sleeve inside a ring that runs with the song.

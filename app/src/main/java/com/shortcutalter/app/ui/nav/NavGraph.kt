@@ -288,6 +288,7 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
                                         viewModel = libraryViewModel,
                                         onOpenVoice = { selectTab(Tabs.SPEAK) },
                                         onSeeAllShortcuts = { openPage(Pages.MINE) },
+                                        onOpenReady = { openPage(Pages.READY) },
                                         onOpenDetail = { id -> navController.navigate(Routes.detail(id)) },
                                         header = { header {} },
                                     )

@@ -14,6 +14,7 @@ import androidx.compose.ui.semantics.getOrNull
 import com.google.mlkit.common.MlKit
 import com.shortcutalter.app.FakeAndroidKeyStore
 import com.shortcutalter.app.MainActivity
+import com.shortcutalter.app.R
 import com.shortcutalter.app.ShortcutAlterApp
 import com.shortcutalter.app.widget.glass.WidgetStudio
 import org.junit.Assert.assertEquals
@@ -142,5 +143,24 @@ class NavigationSmokeTest {
         tap("Wamid Island"); stop("island", "Advanced options"); tap("Back")
         stop("settings-again", "Text and element size")
         tap("Shortcuts"); tap("Home"); tap("Press and Talk"); stop("speak-again", "Try saying")
+    }
+
+    /** The owner's own setting: Arabic (Iraq), and the text a step larger than usual. */
+    @Test @Config(qualifiers = "ar-rIQ-ldrtl-w411dp-h891dp-night-xhdpi")
+    fun `the tabs open in Arabic with large text`() {
+        RuntimeEnvironment.setFontScale(1.15f)
+        (RuntimeEnvironment.getApplication() as ShortcutAlterApp).container.onboardingStore.completed = true
+        activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
+        fun word(id: Int) = activity.getString(id)
+        settle(); stop("ar-speak", word(R.string.speak_prompt))
+        tap(word(R.string.speak_open_rest)); stop("ar-home", word(R.string.home_tools), word(R.string.home_no_shortcuts))
+        tap(word(R.string.page_mine)); stop("ar-mine", word(R.string.lib_new_shortcut))
+        tap(word(R.string.page_ready)); stop("ar-ready")
+        tap(word(R.string.page_automatic)); stop("ar-automatic")
+        tap(word(R.string.page_widgets)); stop("ar-widgets", word(R.string.gallery_favorites))
+        tap(word(R.string.nav_studio)); stop("ar-studio")
+        tap(word(R.string.page_wallpapers)); stop("ar-wall"); tap(word(R.string.page_lock)); stop("ar-lock")
+        tap(word(R.string.settings_title)); stop("ar-settings")
+        tap(word(R.string.settings_page_look)); stop("ar-look")
     }
 }

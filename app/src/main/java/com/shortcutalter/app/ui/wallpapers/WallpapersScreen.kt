@@ -2,6 +2,15 @@
 
 package com.shortcutalter.app.ui.wallpapers
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.Role
+import com.shortcutalter.app.ui.theme.Segments
+import com.shortcutalter.app.ui.theme.GlassDefaults
+import com.shortcutalter.app.ui.theme.pressScale
+import androidx.compose.material3.ripple
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -192,8 +201,8 @@ private fun WallpapersPane(shelf: String, collection: List<OnlineWallpaper>?, on
         columns = GridCells.Fixed(2),
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp + LocalBarRoom.current),
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         if (shelf == Wall.ALL) item(span = { GridItemSpan(maxLineSpan) }) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -263,10 +272,11 @@ private fun Loading() {
 /** A wallpaper as a tall card, its name over its foot. */
 @Composable
 private fun Thumb(label: String?, background: Color = Color(0xFF1B1C22), onClick: () -> Unit, content: @Composable () -> Unit) {
-    val shape = SmoothCornerShape(26.dp)
+    val shape = GlassDefaults.CardShape
+    val source = remember { MutableInteractionSource() }
     Box(
-        Modifier.fillMaxWidth().aspectRatio(1f / 2f).clip(shape).background(background)
-            .border(0.8.dp, Color.White.copy(alpha = 0.12f), shape).clickable(onClickLabel = label, onClick = onClick),
+        Modifier.fillMaxWidth().aspectRatio(1f / 2f).pressScale(source, 0.98f).clip(shape).background(background)
+            .border(0.8.dp, Color.White.copy(alpha = 0.12f), shape).clickable(source, ripple(), onClickLabel = label, role = Role.Button, onClick = onClick),
     ) {
         content()
         if (label != null) Text(
@@ -443,31 +453,22 @@ private fun LockTextCard(base: Pick?, onBaseChange: (Pick) -> Unit) {
                     OutlinedButton(onClick = { pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }) {
                         Text(stringResource(R.string.wall_from_photos), maxLines = 1)
                     }
-                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(0.dp)) {
                         WamidThemes.all.forEach { t ->
-                            Box(
-                                Modifier.size(28.dp).clip(CircleShape).background(Color(t.wall[1]))
-                                    .border(if ((chosen as? Pick.Generated)?.theme == t) 2.dp else 0.dp, MaterialTheme.colorScheme.primary, CircleShape)
-                                    .clickable { onBaseChange(Pick.Generated(t)) },
-                            )
+                            Dot(Color(t.wall[1]), (chosen as? Pick.Generated)?.theme == t, if (arabic) t.nameAr else t.nameEn) { onBaseChange(Pick.Generated(t)) }
                         }
                     }
                     Text(stringResource(R.string.lock_text_position), style = MaterialTheme.typography.labelLarge)
-                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        LockTextPosition.entries.forEach { p ->
-                            FilterChip(
-                                selected = position == p,
-                                onClick = { position = p },
-                                label = {
-                                    Text(stringResource(when (p) {
-                                        LockTextPosition.TOP -> R.string.lock_pos_top
-                                        LockTextPosition.MIDDLE -> R.string.lock_pos_middle
-                                        LockTextPosition.BOTTOM -> R.string.lock_pos_bottom
-                                    }), maxLines = 1)
-                                },
-                            )
-                        }
-                    }
+                    Segments(
+                        LockTextPosition.entries.map { p ->
+                            TabPage(p.name, stringResource(when (p) {
+                                LockTextPosition.TOP -> R.string.lock_pos_top
+                                LockTextPosition.MIDDLE -> R.string.lock_pos_middle
+                                LockTextPosition.BOTTOM -> R.string.lock_pos_bottom
+                            }))
+                        },
+                        position.name, { position = LockTextPosition.valueOf(it) },
+                    )
                 }
             }
             OutlinedTextField(value = text, onValueChange = { text = it.take(80) }, modifier = Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.lock_text_field)) })
@@ -481,14 +482,8 @@ private fun LockTextCard(base: Pick?, onBaseChange: (Pick) -> Unit) {
                     FilterChip(selected = fontKey == f.key, onClick = { fontKey = f.key }, label = { Text(if (arabic) f.nameAr else f.nameEn, fontFamily = fam) })
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                textColors.forEach { c ->
-                    Box(
-                        Modifier.size(28.dp).clip(CircleShape).background(Color(c))
-                            .border(if (color == c) 2.dp else 1.dp, if (color == c) MaterialTheme.colorScheme.primary else Color.Gray, CircleShape)
-                            .clickable { color = c },
-                    )
-                }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                textColors.forEach { c -> Dot(Color(c), color == c, null) { color = c } }
             }
             Text(stringResource(R.string.lock_text_size), style = MaterialTheme.typography.labelLarge)
             Slider(value = size, onValueChange = { size = it }, valueRange = 0.05f..0.16f)
@@ -509,6 +504,18 @@ private fun LockTextCard(base: Pick?, onBaseChange: (Pick) -> Unit) {
                 }
             }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(if (busy) R.string.wall_applying else R.string.lock_text_apply)) }
         }
+    }
+}
+
+/** One colour to pick: a small dot in 48 dp of touch, a ring round it when chosen. */
+@Composable
+private fun Dot(color: Color, chosen: Boolean, name: String?, onClick: () -> Unit) {
+    Box(
+        Modifier.size(48.dp).clip(CircleShape).semantics { selected = chosen; if (name != null) contentDescription = name }.clickable(role = Role.RadioButton, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (chosen) Box(Modifier.size(40.dp).border(2.dp, MaterialTheme.colorScheme.primary, CircleShape))
+        Box(Modifier.size(30.dp).clip(CircleShape).background(color).border(1.dp, Color.White.copy(alpha = 0.3f), CircleShape))
     }
 }
 

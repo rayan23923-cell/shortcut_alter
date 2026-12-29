@@ -63,15 +63,24 @@ class Pen(val c: Canvas, val d: MoldData, val ink: Int, val acc: Int, val w: Flo
             if (face == null) runCatching { fontVariationSettings = "'wght' ${if (isArabic(s)) min(weight, 700) else weight}" }
         }
 
-    /** One line whose capitals are centred on [y], shrunk to [maxW]. Answers its width. */
+    /** The smallest writing that can still be read, about 9 dp on a widget of the usual size. */
+    private val least = 9.1f / if (w > 200 && w / h > 1.3f) 330f / w else 160f / max(w, h)
+
+    /** One line whose capitals are centred on [y], shrunk to [maxW] and, once that would make it
+     * too small to read, cut short instead. Answers its width. */
     fun text(
-        s: String, x: Float, y: Float, size: Float, color: Int = ink, weight: Int = 600, align: Paint.Align = Paint.Align.CENTER,
+        words: String, x: Float, y: Float, size: Float, color: Int = ink, weight: Int = 600, align: Paint.Align = Paint.Align.CENTER,
         maxW: Float = w * 0.88f, face: Typeface? = null,
     ): Float {
+        var s = words
         val p = type(s, size, color, weight, align, face)
         val wide = p.measureText(s)
-        if (wide > maxW) p.textSize *= maxW / wide
+        if (wide > maxW) {
+            p.textSize = max(size * maxW / wide, min(size, least))
+            if (p.measureText(s) > maxW + 0.5f) s = android.text.TextUtils.ellipsize(s, android.text.TextPaint(p), maxW, android.text.TextUtils.TruncateAt.END).toString()
+        }
         d.said += s
+        d.wrote(s, p.textSize)
         val b = Rect().also { p.getTextBounds("0", 0, 1, it) }
         c.drawText(s, x, y - b.exactCenterY(), p)
         return min(wide, maxW)
@@ -99,6 +108,7 @@ class Pen(val c: Canvas, val d: MoldData, val ink: Int, val acc: Int, val w: Flo
             box = android.text.StaticLayout.Builder.obtain(s, 0, s.length, p, (width * 10).toInt()).setAlignment(align)
                 .setIncludePad(false).setMaxLines(lines).setEllipsize(android.text.TextUtils.TruncateAt.END).build()
         }
+        d.wrote(s, k)
         c.save(); c.translate(l, if (middle) y - box.height / 20f else y); c.scale(0.1f, 0.1f); box.draw(c); c.restore()
     }
 

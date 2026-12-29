@@ -7,7 +7,9 @@ import android.os.BatteryManager
 import android.view.View
 import android.widget.FrameLayout
 import androidx.test.core.app.ApplicationProvider
+import com.shortcutalter.app.widget.glass.mold.MoldData
 import com.shortcutalter.app.widget.glass.mold.Molds
+import com.shortcutalter.app.widget.glass.mold.Pen
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Test
@@ -51,4 +53,26 @@ class MoldShotTest {
 
     @Test @Config(sdk = [30], application = Application::class, qualifiers = "ar-rIQ-w411dp-h891dp-night-xhdpi")
     fun `the drawn designs in Arabic`() { assumeTrue(System.getenv("WAMID_SHOTS") == "1"); shoot("ar") }
+
+    /** Small print stays readable from arm's length: nothing under [SMALLEST] dp on a widget of the usual size. */
+    private fun readable() {
+        val small = GlassWidgetKind.entries.flatMap { kind ->
+            Molds.of(kind).mapIndexedNotNull { i, m ->
+                val dp = if (m.w > 200 && m.w / m.h > 1.3f) 330f / m.w else 160f / maxOf(m.w, m.h)
+                val data = MoldData(context, GlassWidgetConfig(style = GlassPalette.finishes.first().style, layout = kind.molded + i), 7, preview = true)
+                val pen = Pen(Canvas(Bitmap.createBitmap(8, 8, Bitmap.Config.ARGB_8888)), data, -1, 0xFFC6FF00.toInt(), m.w, m.h)
+                m.draw(pen)
+                (data.smallest * dp).takeIf { it < SMALLEST }?.let { "$kind-$i %.1f dp \"%s\"".format(it, data.smallestText) }
+            }
+        }
+        assertTrue("Too small to read:\n" + small.joinToString("\n"), small.isEmpty())
+    }
+
+    @Test @Config(sdk = [30], application = Application::class, qualifiers = "en-w411dp-h891dp-night-xhdpi")
+    fun `nothing is written too small`() = readable()
+
+    @Test @Config(sdk = [30], application = Application::class, qualifiers = "ar-rIQ-w411dp-h891dp-night-xhdpi")
+    fun `nothing is written too small in Arabic`() = readable()
+
+    private companion object { const val SMALLEST = 9f }
 }

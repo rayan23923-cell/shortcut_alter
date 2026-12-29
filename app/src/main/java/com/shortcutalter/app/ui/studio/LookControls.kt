@@ -1,5 +1,8 @@
 package com.shortcutalter.app.ui.studio
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -55,7 +58,7 @@ import com.shortcutalter.app.widget.glass.WidgetLook
 fun Section(title: String, content: @Composable () -> Unit) {
     GlassCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp)) {
-            Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.height(10.dp))
             content()
         }
@@ -107,23 +110,24 @@ private fun FontChip(sample: String, family: FontFamily?, name: String, selected
             name,
             style = MaterialTheme.typography.labelSmall,
             maxLines = 1,
-            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+            color = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
 
 @Composable
 fun SwatchRow(colors: List<Int>, selected: Int, onPick: (Int) -> Unit) {
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    LazyRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         items(colors) { argb ->
             val isSelected = argb == selected
             Box(
                 Modifier
-                    .size(40.dp)
+                    .size(48.dp).padding(2.dp)
                     .clip(CircleShape)
                     .background(Color(argb))
                     .border(if (isSelected) 3.dp else 1.dp, if (isSelected) MaterialTheme.colorScheme.primary else Color.White.copy(alpha = 0.4f), CircleShape)
-                    .clickable { onPick(argb) },
+                    .semantics { this.selected = isSelected }
+                    .clickable(role = Role.RadioButton) { onPick(argb) },
                 contentAlignment = Alignment.Center,
             ) {
                 if (isSelected) {
@@ -154,7 +158,8 @@ fun MaterialGrid(current: GlassWidgetStyle, onPick: (GlassWidgetStyle) -> Unit) 
                             .background(Color(st.tint).copy(alpha = st.opacity / 100f))
                             .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.18f), Color.Transparent)))
                             .border(if (selected) 2.dp else 1.dp, if (selected) MaterialTheme.colorScheme.primary else Color.White.copy(alpha = 0.3f), shape)
-                            .clickable { onPick(st) },
+                            .semantics { this.selected = selected }
+                            .clickable(role = Role.RadioButton) { onPick(st) },
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(

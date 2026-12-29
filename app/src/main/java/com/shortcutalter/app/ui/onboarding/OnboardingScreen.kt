@@ -262,7 +262,6 @@ private fun PageTitle(title: String, subtitle: String) {
         title,
         style = MaterialTheme.typography.headlineMedium,
         fontWeight = FontWeight.SemiBold,
-        letterSpacing = (-0.3).sp,
         textAlign = TextAlign.Center,
         modifier = Modifier.fillMaxWidth(),
     )
@@ -289,7 +288,7 @@ internal fun WelcomePage(onNext: () -> Unit) {
     Column(Modifier.fillMaxSize().padding(horizontal = 28.dp)) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
             Spacer(Modifier.height(24.dp))
-            AnimatedVisibility(shown, enter = scaleIn(spring(dampingRatio = 0.65f, stiffness = 300f), initialScale = 0.8f) + fadeIn()) {
+            AnimatedVisibility(shown, enter = scaleIn(spring(dampingRatio = 0.9f, stiffness = 300f), initialScale = 0.92f) + fadeIn()) {
                 if (icon != null) {
                     Image(icon, null, Modifier.size(84.dp).clip(SmoothCornerShape(22.dp)))
                 }
@@ -355,7 +354,7 @@ internal fun InterestsPage(chosen: List<String>, onToggle: (Interest) -> Unit, o
 private fun InterestCard(interest: Interest, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val glass = LocalGlass.current
     val shape = SmoothCornerShape(22.dp)
-    val scale by animateFloatAsState(if (selected) 1f else 0.985f, spring(dampingRatio = 0.6f, stiffness = 600f), label = "pick")
+    val scale by animateFloatAsState(if (selected) 1f else 0.985f, spring(dampingRatio = 0.9f, stiffness = 600f), label = "pick")
     Box(modifier.scale(scale)) {
         GlassCard(
             Modifier.fillMaxWidth().height(156.dp)
@@ -364,7 +363,7 @@ private fun InterestCard(interest: Interest, selected: Boolean, modifier: Modifi
             onClick = onClick,
         ) {
             Column(Modifier.fillMaxSize().padding(16.dp)) {
-                IconTile(interest.icon, interest.tint, 40.dp)
+                IconTile(interest.icon, size = 40.dp)
                 Spacer(Modifier.weight(1f))
                 Text(stringResource(interest.title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.height(2.dp))
@@ -389,7 +388,7 @@ private fun CheckDot(checked: Boolean, modifier: Modifier = Modifier) {
             .border(1.5.dp, if (checked) glass.accent else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.25f), CircleShape),
         contentAlignment = Alignment.Center,
     ) {
-        AnimatedVisibility(checked, enter = scaleIn(spring(dampingRatio = 0.5f, stiffness = 700f)) + fadeIn(), exit = scaleOut() + fadeOut()) {
+        AnimatedVisibility(checked, enter = scaleIn(spring(dampingRatio = 0.9f, stiffness = 700f), initialScale = 0.9f) + fadeIn(), exit = scaleOut(targetScale = 0.9f) + fadeOut()) {
             Box(Modifier.size(22.dp).clip(CircleShape).background(glass.accent), contentAlignment = Alignment.Center) {
                 Icon(Icons.Default.Check, null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(14.dp))
             }
@@ -418,7 +417,7 @@ internal fun SetupPage(items: List<SetupItem>, unchecked: List<String>, onToggle
                                     .padding(horizontal = 16.dp, vertical = 12.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                IconTile(icon, tint, 34.dp)
+                                IconTile(icon, size = 34.dp)
                                 Spacer(Modifier.width(14.dp))
                                 Column(Modifier.weight(1f)) {
                                     Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
@@ -478,7 +477,7 @@ internal fun ReadyPage(selected: List<SetupItem>, onDone: () -> Unit) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
             Spacer(Modifier.height(20.dp))
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                Reveal(shown, scaleIn(spring(dampingRatio = 0.55f, stiffness = 380f), initialScale = 0.6f) + fadeIn()) {
+                Reveal(shown, scaleIn(spring(dampingRatio = 0.9f, stiffness = 380f), initialScale = 0.9f) + fadeIn()) {
                     Box(Modifier.size(64.dp).clip(CircleShape).background(LocalGlass.current.accent), contentAlignment = Alignment.Center) {
                         Icon(Icons.Default.Check, null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(34.dp))
                     }

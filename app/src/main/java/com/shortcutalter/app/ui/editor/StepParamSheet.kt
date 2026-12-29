@@ -424,7 +424,7 @@ private fun Stepper(value: String, onChange: (String) -> Unit, decimal: Boolean)
 private fun RoundButton(icon: ImageVector, onClick: () -> Unit) {
     val glass = LocalGlass.current
     Box(
-        Modifier.size(44.dp).clip(CircleShape).background(glass.accent.copy(alpha = 0.16f)).clickable(onClick = onClick),
+        Modifier.size(48.dp).clip(CircleShape).background(glass.accent.copy(alpha = 0.16f)).clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) { Icon(icon, null, tint = glass.accent) }
 }

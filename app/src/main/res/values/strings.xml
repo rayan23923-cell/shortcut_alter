@@ -21,7 +21,7 @@
     <string name="lib_restore">Restore library</string>
     <string name="lib_new_shortcut">New shortcut</string>
     <string name="lib_search_placeholder">Search shortcuts...</string>
-    <string name="lib_empty">Tap + to build your first shortcut</string>
+    <string name="lib_empty">No shortcuts yet. Start one with the New shortcut button, or add a ready-made one below.</string>
     <string name="lib_no_match">No shortcuts match</string>
     <string name="lib_import_failed_title">Import failed</string>
     <string name="lib_trigger_setup_failed_title">Couldn\'t set up trigger</string>
@@ -31,7 +31,10 @@
     <string name="lib_restore_confirm_text">This replaces every shortcut currently in the app with the ones from the backup file you pick. This can\'t be undone.</string>
     <string name="lib_restore_action">Restore</string>
     <string name="lib_ai_failed_title">Couldn\'t create that shortcut</string>
-    <string name="lib_action_count">%1$d actions</string>
+    <plurals name="lib_action_count">
+        <item quantity="one">%d action</item>
+        <item quantity="other">%d actions</item>
+    </plurals>
     <string name="lib_menu_duplicate">Duplicate</string>
     <string name="lib_menu_move_to_folder">Move to Folder</string>
     <string name="lib_menu_voice_phrase_off">Voice Phrase</string>
@@ -51,30 +54,30 @@
     <string name="lib_existing_folders">Existing folders</string>
     <string name="lib_move_action">Move</string>
     <string name="lib_voice_phrase_dialog_title">Voice phrase for \"%1$s\"</string>
-    <string name="lib_voice_phrase_dialog_desc">Say this instead of the shortcut\'s name to run it — the name still works too, this is just an extra alias (e.g. \"يلا نطلع\" for a shortcut actually named \"Leave for Work\").</string>
+    <string name="lib_voice_phrase_dialog_desc">Say this instead of the shortcut\'s name to run it. The name still works too, this is just an extra alias (e.g. \"يلا نطلع\" for a shortcut actually named \"Leave for Work\").</string>
     <string name="lib_voice_phrase_label">Voice phrase</string>
     <string name="lib_ai_dialog_title">Create a shortcut with AI</string>
-    <string name="lib_ai_dialog_desc">Describe what you want in plain language — the app builds real steps from it, and opens them in the editor for you to review before saving.</string>
+    <string name="lib_ai_dialog_desc">Describe what you want in plain language. The app builds real steps from it, and opens them in the editor for you to review before saving.</string>
     <string name="lib_ai_dialog_label">What should this shortcut do?</string>
     <string name="lib_ai_generating">Generating…</string>
     <string name="lib_ai_generate_action">Generate</string>
     <string name="lib_ai_voice_start">Speak your request</string>
     <string name="lib_ai_voice_stop">Stop listening</string>
     <string name="lib_ai_voice_listening">Listening… keep talking, pauses are fine. Tap the mic to stop, or Generate when done.</string>
-    <string name="lib_ai_voice_review">Check the text — edit it, or tap the mic to add more — then tap Generate.</string>
+    <string name="lib_ai_voice_review">Check the text. Edit it, or tap the mic to add more. Then tap Generate.</string>
     <string name="lib_ai_voice_clear">Clear</string>
     <string name="lib_ai_voice_lang_iraqi">Iraqi Arabic</string>
     <string name="lib_ai_voice_lang_english">English</string>
     <string name="lib_ai_voice_unavailable">Google speech recognition isn\'t available on this phone.</string>
-    <string name="lib_ai_voice_no_match">Didn\'t catch that — tap the mic and try again.</string>
+    <string name="lib_ai_voice_no_match">Didn\'t catch that. Tap the mic and try again.</string>
     <string name="lib_ai_voice_network">Speech recognition needs an internet connection.</string>
     <string name="lib_ai_voice_permission">Microphone permission is needed to speak your request.</string>
-    <string name="lib_ai_voice_failed">Speech recognition failed — tap the mic and try again.</string>
+    <string name="lib_ai_voice_failed">Speech recognition failed. Tap the mic and try again.</string>
     <string name="lib_wifi_dialog_title">Run \"%1$s\" on Wi-Fi connect</string>
-    <string name="lib_wifi_dialog_desc">Runs automatically whenever this device connects to the given network (only while the app is running — see docs/ROADMAP.md).</string>
+    <string name="lib_wifi_dialog_desc">Runs automatically whenever this device connects to the given network, while the app is running.</string>
     <string name="lib_wifi_ssid_label">Network name (SSID)</string>
     <string name="lib_schedule_dialog_title">Run \"%1$s\" daily</string>
-    <string name="lib_schedule_dialog_desc">Runs automatically at this time every day (approximate — see docs/ROADMAP.md).</string>
+    <string name="lib_schedule_dialog_desc">Runs automatically at about this time every day.</string>
     <string name="lib_hour_label">Hour (0-23)</string>
     <string name="lib_minute_label">Minute (0-59)</string>
 
@@ -145,14 +148,14 @@
     <!-- i18n: MessagesScreen chrome. -->
     <string name="messages_title">Messages</string>
     <string name="messages_add_rule">Add rule</string>
-    <string name="messages_empty">Tap + to run a shortcut whenever a matching notification arrives\n(WhatsApp, SMS, Instagram — any app) — even while the screen is locked.</string>
+    <string name="messages_empty">Tap + to run a shortcut whenever a matching notification arrives\n(WhatsApp, SMS, Instagram, any app), even while the screen is locked.</string>
     <string name="messages_deleted_shortcut">(deleted shortcut)</string>
     <string name="messages_rule_app">app: %1$s</string>
     <string name="messages_rule_contains">contains: \"%1$s\"</string>
     <string name="messages_rule_every_notification">Every notification</string>
     <string name="messages_dialog_title_add">Run a shortcut on notification</string>
     <string name="messages_dialog_title_edit">Edit rule</string>
-    <string name="messages_dialog_desc">Runs automatically when a matching notification arrives — even while the screen is locked. Needs \"Notification access\", a special permission granted from Settings, not a runtime dialog.</string>
+    <string name="messages_dialog_desc">Runs automatically when a matching notification arrives, even while the screen is locked. Needs \"Notification access\", a special permission granted from Settings, not a runtime dialog.</string>
     <string name="messages_access_not_granted">Notification access isn\'t granted yet.</string>
     <string name="messages_create_shortcut_first">Create a shortcut first.</string>
     <string name="messages_shortcut_label">Shortcut</string>
@@ -247,13 +250,13 @@
     <!-- i18n: ShortcutDetailScreen chrome. -->
     <string name="detail_title">Shortcut Details</string>
     <string name="detail_voice_phrases_header">Voice phrases (%1$d)</string>
-    <string name="detail_voice_phrases_desc">Saying any of these runs this shortcut — Iraqi and other Arabic dialects, and English.</string>
+    <string name="detail_voice_phrases_desc">Saying any of these runs this shortcut, in Iraqi, in other Arabic dialects or in English.</string>
     <string name="detail_voice_phrases_more">Show all</string>
     <string name="detail_voice_phrases_less">Show fewer</string>
     <string name="detail_voice_phrases_none">No voice phrases yet.</string>
     <string name="detail_voice_phrases_generate">Generate phrases</string>
     <string name="detail_voice_phrases_regenerate">Regenerate</string>
-    <string name="detail_voice_phrases_failed">Couldn\'t generate voice phrases — check your internet connection and your Gemini key in Settings.</string>
+    <string name="detail_voice_phrases_failed">Couldn\'t generate voice phrases. Check your internet connection and your Gemini key in Settings.</string>
     <string name="detail_deleted">This shortcut was deleted</string>
     <string name="detail_actions_header">Actions</string>
     <string name="detail_no_actions">No actions yet</string>
@@ -276,20 +279,20 @@
     <string name="settings_border_style_title">Listening border style</string>
     <string name="settings_border_style_desc">The color of the ring shown around the screen edge while listening.</string>
     <string name="settings_border_width_title">Listening border width</string>
-    <string name="settings_border_width_desc">How thick the ring gets at full voice volume — up to %1$s cm.</string>
+    <string name="settings_border_width_desc">How thick the ring gets at full voice volume, up to %1$s cm.</string>
     <string name="settings_shake_title">Shake sensitivity</string>
-    <string name="settings_shake_desc">How hard the device needs to be shaken to run its assigned shortcut — lower is more sensitive. Currently %1$sG.</string>
+    <string name="settings_shake_desc">How hard the device needs to be shaken to run its assigned shortcut. Lower is more sensitive. Currently %1$sG.</string>
     <string name="settings_fuzzy_title">Predictive text detection level</string>
-    <string name="settings_fuzzy_desc">How loosely a spoken or typed name has to match a shortcut\'s real name — higher forgives more mis-transcription, at the cost of more mistaken matches. Currently: %1$s.</string>
+    <string name="settings_fuzzy_desc">How loosely a spoken or typed name has to match a shortcut\'s real name. Higher forgives more mis-transcription, at the cost of more mistaken matches. Currently: %1$s.</string>
     <string name="settings_fuzzy_strict">Strict</string>
     <string name="settings_fuzzy_balanced">Balanced</string>
     <string name="settings_fuzzy_loose">Loose</string>
     <string name="settings_fuzzy_very_loose">Very loose</string>
     <string name="settings_tts_voice_title">Spoken feedback voice</string>
     <string name="settings_tts_rate_title">Speech rate</string>
-    <string name="settings_tts_rate_desc">How fast the spoken feedback talks — %1$sx.</string>
+    <string name="settings_tts_rate_desc">How fast the spoken feedback talks, %1$sx.</string>
     <string name="settings_tts_pitch_title">Speech pitch</string>
-    <string name="settings_tts_pitch_desc">How high or low the spoken feedback sounds — %1$sx.</string>
+    <string name="settings_tts_pitch_desc">How high or low the spoken feedback sounds, %1$sx.</string>
     <string name="settings_headset_title">Voice command via headset button</string>
     <string name="settings_headset_desc">Hold the headset\'s play/pause or hook button to run a shortcut by voice, the same as long-pressing the floating button. Only catches the button reliably when nothing else is actively playing audio.</string>
     <string name="settings_voice_packs_title">Voice command language packs</string>
@@ -303,8 +306,8 @@
     <string name="settings_ai_provider_title">AI provider</string>
     <string name="settings_ai_provider_anthropic">Anthropic</string>
     <string name="settings_ai_provider_gemini">Google Gemini (free)</string>
-    <string name="settings_ai_provider_anthropic_desc">Paid API usage — you\'ll need a payment method on your Anthropic account.</string>
-    <string name="settings_ai_provider_gemini_desc">Free — generate a key at aistudio.google.com/apikey with just a Google account, no payment method needed.</string>
+    <string name="settings_ai_provider_anthropic_desc">Paid API usage. You\'ll need a payment method on your Anthropic account.</string>
+    <string name="settings_ai_provider_gemini_desc">Free. Generate a key at aistudio.google.com/apikey with just a Google account, no payment method needed.</string>
     <string name="settings_ai_key_title">API key</string>
     <string name="settings_ai_key_desc">Needed for \"Create with AI\" on the shortcuts screen (and the dialect fallback/image description features). There\'s no server for this app, so your request text is sent directly to the provider above using this key, at your own usage cost.</string>
     <string name="settings_ai_key_label_new">New key (leave blank to keep current)</string>
@@ -314,8 +317,8 @@
     <string name="settings_floating_button_error_title">Couldn\'t turn on the floating button</string>
 
     <string name="settings_section_emergency">Emergency</string>
-    <string name="settings_emergency_desc">Say \"طوارئ\" (or \"SOS\") to call and/or message the contacts below immediately — no confirmation prompt, since the trigger phrase itself is the confirmation.</string>
-    <string name="settings_emergency_message_caveat">The message opens pre-filled in your Messages app rather than sending silently — Google Play only allows silent SMS sending for an app\'s default SMS handler, which this app isn\'t. One tap to actually send.</string>
+    <string name="settings_emergency_desc">Say \"طوارئ\" (or \"SOS\") to call or message the contacts below at once. It doesn\'t ask you to confirm: saying the word is the confirmation.</string>
+    <string name="settings_emergency_message_caveat">The message opens pre-filled in your Messages app rather than sending silently. Google Play only allows silent SMS sending for an app\'s default SMS handler, which this app isn\'t. One tap to actually send.</string>
     <string name="settings_emergency_number_label">Emergency number</string>
     <string name="settings_emergency_message_label">Emergency message</string>
     <string name="settings_emergency_call_title">Call the emergency number</string>
@@ -344,7 +347,7 @@
     <string name="home_title">Shortcuts</string>
     <string name="home_quick_shortcuts">Quick Shortcuts</string>
     <string name="home_see_all">See All</string>
-    <string name="home_no_shortcuts">No shortcuts yet — create one from the Shortcuts tab</string>
+    <string name="home_no_shortcuts">The shortcuts you run most will show up here.</string>
     <string name="home_shortcut_failed">Shortcut failed</string>
     <string name="home_press_and_talk">Press and Talk</string>
     <string name="home_press_and_talk_hint">Say a command like: open the camera</string>
@@ -534,15 +537,15 @@
     <string name="act_file_unzip_title">Extract Archive</string>
     <string name="act_file_unzip_desc">Lets the user pick a .zip file and returns the first text entry inside it.</string>
     <string name="act_device_run_intent_title">Run Intent</string>
-    <string name="act_device_run_intent_desc">Starts another app via an explicit Android Intent — action, package/component, data, and extras.</string>
+    <string name="act_device_run_intent_desc">Starts another app via an explicit Android Intent: action, package/component, data, and extras.</string>
     <string name="act_interaction_notify_title">Show Notification</string>
     <string name="act_interaction_notify_desc">Posts a notification.</string>
     <string name="act_device_set_brightness_title">Set Brightness</string>
     <string name="act_device_set_brightness_desc">Sets the screen brightness, 0-100%.</string>
     <string name="act_media_recognize_text_title">Extract Text from Image</string>
-    <string name="act_media_recognize_text_desc">Reads text out of an image (OCR) — chain this after Take Photo.</string>
+    <string name="act_media_recognize_text_desc">Reads text out of an image (OCR). Chain this after Take Photo.</string>
     <string name="act_media_scan_barcode_title">Scan QR/Barcode</string>
-    <string name="act_media_scan_barcode_desc">Decodes a QR code or barcode from an image — chain this after Take Photo.</string>
+    <string name="act_media_scan_barcode_desc">Decodes a QR code or barcode from an image. Chain this after Take Photo.</string>
     <string name="act_device_take_photo_title">Take Photo</string>
     <string name="act_device_take_photo_desc">Opens the Camera app and returns the photo taken.</string>
     <string name="act_media_generate_qr_code_title">Generate QR Code</string>
@@ -612,7 +615,7 @@
     <string name="glass_config_countdown">Countdown</string>
     <string name="glass_config_countdown_title">Title</string>
     <string name="glass_config_dock">Dock shortcuts</string>
-    <string name="glass_config_dock_slot_empty">Slot %1$d — empty</string>
+    <string name="glass_config_dock_slot_empty">Slot %1$d is empty</string>
     <string name="glass_config_dock_pick">Choose a shortcut</string>
     <string name="glass_config_dock_clear">Leave empty</string>
     <string name="home_greeting_morning">Good morning</string>
@@ -641,7 +644,7 @@
     <string name="disclosure_overlay_body">To show the floating shortcut button or Wamid Island over other apps, Android needs you to allow \"Display over other apps\" on the next screen. This is for display only and reads nothing from other apps\' screens.</string>
     <string name="disclosure_notification_access_title">Read notifications</string>
     <string name="disclosure_notification_access_body">The \"Messages\" trigger runs a shortcut when a notification matching your rule arrives, and Wamid Island shows your notifications, calls and music around the camera and lets you answer them. To do that, Android needs you to grant Notification access on the next screen. Notifications are read on your phone only; their content is never stored or sent anywhere.</string>
-    <string name="ai_review_title">Created with AI — review before saving</string>
+    <string name="ai_review_title">Created with AI. Review before saving</string>
     <string name="ai_review_body">Check every step: AI can make mistakes, and steps can call, message or change settings.</string>
     <string name="ai_report_action">Report</string>
     <string name="ai_report_title">Report this AI result</string>
@@ -652,7 +655,7 @@
     <string name="ai_report_details">Details (optional)</string>
     <string name="ai_report_send">Send report</string>
     <string name="ai_report_subject">Wamid: AI result report</string>
-    <string name="ai_report_thanks">Thanks — send the email to finish your report.</string>
+    <string name="ai_report_thanks">Thanks. Send the email to finish your report.</string>
     <string name="ai_report_no_email">No email app found to send the report.</string>
     <string name="more_privacy_policy">Privacy policy</string>
     <string name="store_search_hint">Search shortcuts…</string>
@@ -1655,17 +1658,24 @@
     <string name="mold_uptime">%1$s uptime</string>
     <string name="mold_daytime">Daytime</string>
     <string name="mold_nighttime">Nighttime</string>
-    <string name="mold_days_left">%1$d days left</string>
+    <plurals name="mold_days_left">
+        <item quantity="one">%d day left</item>
+        <item quantity="other">%d days left</item>
+    </plurals>
     <string name="mold_year_progress">%1$s progress</string>
     <string name="mold_day_of">Day %1$d / %2$d</string>
-    <string name="mold_days">%1$d days</string>
+    <plurals name="mold_days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
     <string name="mold_years">%1$s years</string>
     <string name="mold_in">in %1$s</string>
     <string name="mold_kmh">%1$s km/h</string>
     <string name="mold_humidity">Humidity</string>
     <string name="mold_wind">Wind</string>
-    <string name="mold_air_title">AIR QUALITY</string>
-    <string name="mold_uv_title">UV INDEX</string>
+    <string name="mold_air_title">Air quality</string>
+    <string name="mold_uv_title">UV index</string>
+    <string name="mold_media_idle">Tap to play</string>
     <string name="mold_sunrise_in">Sunrise in %1$s</string>
     <string name="mold_sunset_in">Sunset in %1$s</string>
     <string name="mold_my_apps">My apps</string>
@@ -1727,4 +1737,9 @@
         <item>Zaid</item>
         <item>Mum</item>
     </string-array>
+    <string name="quoted">“%1$s”</string>
+    <string name="common_undo">Undo</string>
+    <string name="common_clear_search">Clear search</string>
+    <string name="lib_deleted">“%1$s” deleted</string>
+    <string name="home_pick_ready">Pick a ready-made one</string>
 </resources>

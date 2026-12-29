@@ -161,7 +161,7 @@ internal object ClockMolds {
             spots(2).forEachIndexed { i, s ->
                 val y = if (i == 0) 27f else 108f
                 lamp(s, 17f, y, 3.4f); left(s.name, 24f, y, 9.5f, dim, maxW = 60f); left(stamp(s.at.toLocalTime()), 13f, y + 16f, 16.5f, weight = 700, maxW = 76f)
-                right(d.date("EEE d MMM", s.at), 140f, y, 10f, dim, 500, 52f); right(d.s(if (s.day) R.string.mold_daytime else R.string.mold_nighttime), 140f, y + 16f, 10f, dim, 500, 48f)
+                right(d.date("EEE d", s.at), 140f, y, 10f, dim, 500, 52f); right(d.s(if (s.day) R.string.mold_daytime else R.string.mold_nighttime), 140f, y + 16f, 10f, dim, 500, 48f)
             }
             line(14f, 76f, 138f, 76f, off, 1f); rr(50f, 68f, 102f, 84f, 8f, acc); text(spots(2).last().diff, 76f, 76f, 9.5f, onAcc, 700, maxW = 44f)
         },

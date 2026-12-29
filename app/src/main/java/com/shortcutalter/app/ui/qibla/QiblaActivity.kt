@@ -146,7 +146,7 @@ private fun QiblaScreen(initialCity: String, onBack: () -> Unit) {
         containerColor = Color.Transparent,
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.qibla_title), fontWeight = FontWeight.Bold) },
+                title = { Text(stringResource(R.string.qibla_title)) },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.common_back)) } },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
             )

@@ -23,7 +23,15 @@ class MoldData(val context: Context, val config: GlassWidgetConfig, val widgetId
     /** The words that were drawn, for a screen reader. */
     val said = mutableListOf<String>()
 
+    /** The smallest writing on the drawing, in its own units, and what it says. */
+    var smallest = Float.MAX_VALUE; private set
+    var smallestText = ""; private set
+    fun wrote(s: String, size: Float) { if (s.isNotBlank() && size < smallest) { smallest = size; smallestText = s } }
+
     fun s(id: Int, vararg args: Any): String = plain(if (args.isEmpty()) context.getString(id) else context.getString(id, *args))
+
+    /** A counted thing in the phone's own grammar: "3 أيام" but "11 يوماً". */
+    fun many(id: Int, n: Int): String = plain(context.resources.getQuantityString(id, n, n))
 
     /** The widgets write every number in one set of digits, the same as the clocks beside them. */
     fun plain(s: String): String = if (s.none { it in '\u0660'..'\u0669' }) s else s.map { if (it in '\u0660'..'\u0669') '0' + (it - '\u0660') else it }.joinToString("")

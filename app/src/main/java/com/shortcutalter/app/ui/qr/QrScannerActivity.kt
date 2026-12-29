@@ -175,7 +175,7 @@ private fun QrScannerScreen(autoStart: Boolean, onBack: () -> Unit) {
         containerColor = Color.Transparent,
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.qr_title), fontWeight = FontWeight.Bold) },
+                title = { Text(stringResource(R.string.qr_title)) },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.common_back)) } },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
             )

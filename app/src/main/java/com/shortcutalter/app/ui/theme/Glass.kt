@@ -1,5 +1,9 @@
 package com.shortcutalter.app.ui.theme
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.material3.ripple
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -90,8 +94,11 @@ val MidnightGlass = GlassColors(
 
 val LocalGlass = staticCompositionLocalOf { DarkGlass }
 
+/** Corners get smaller with what they hold: a page-wide pane, a card among others, a choice inside a pane. */
 object GlassDefaults {
     val CornerRadius: Dp = 28.dp
+    val CardShape: Shape = SmoothCornerShape(22.dp)
+    val TileShape: Shape = SmoothCornerShape(16.dp)
     val Shape: Shape = SmoothCornerShape(CornerRadius)
     val PillShape: Shape = RoundedCornerShape(50)
 }
@@ -108,10 +115,12 @@ fun Modifier.glassBorder(colors: GlassColors, shape: Shape, width: Dp = 0.8.dp):
 @Composable
 fun Modifier.glass(shape: Shape = GlassDefaults.Shape, onClick: (() -> Unit)? = null): Modifier {
     val colors = LocalGlass.current
-    return this
+    if (onClick == null) return glassFill(colors, shape).glassBorder(colors, shape)
+    val source = remember { MutableInteractionSource() }
+    return pressScale(source)
         .glassFill(colors, shape)
         .glassBorder(colors, shape)
-        .let { m -> if (onClick != null) m.clickable(onClick = onClick) else m }
+        .clickable(source, ripple(), role = Role.Button, onClick = onClick)
 }
 
 /** Convenience container: a glass pane laid out as a [Box]. */

@@ -1,5 +1,12 @@
 package com.shortcutalter.app.ui.glasswidgets
 
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import com.shortcutalter.app.ui.theme.GlassDefaults
+import com.shortcutalter.app.ui.theme.EmptyState
+import com.shortcutalter.app.ui.theme.pressScale
+import androidx.compose.material3.ripple
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.RowScope
@@ -260,11 +267,11 @@ fun GlassWidgetGalleryScreen(header: @Composable (@Composable RowScope.() -> Uni
                 if (kinds.getValue(k).contains(word, ignoreCase = true)) all else all.filter { designName(k, it.layout).contains(word, ignoreCase = true) }
             }
             val single = stringResource(R.string.glass_widget_shortcut_name).contains(word, ignoreCase = true)
-            if (found.isEmpty() && !single) Quiet(stringResource(R.string.gallery_none), body)
+            if (found.isEmpty() && !single) EmptyState(stringResource(R.string.gallery_none), body, stringResource(R.string.common_clear_search)) { query = "" }
             else DesignRows(found, dockIds, apps, favorites, onHeart, body, if (single) shortcut else null)
         } else HorizontalPager(pager, body, key = { if (it == 0) FAVORITES else SHELF[it - 1].name }) { page ->
             val kind = SHELF.getOrNull(page - 1)
-            if (kind == null && liked.isEmpty()) Quiet(stringResource(R.string.gallery_no_favorites), Modifier.fillMaxSize())
+            if (kind == null && liked.isEmpty()) EmptyState(stringResource(R.string.gallery_no_favorites), Modifier.fillMaxSize())
             else DesignRows(
                 if (kind == null) liked else WidgetDesigns.of(kind), dockIds, apps, favorites, onHeart, Modifier.fillMaxSize(),
                 if (kind == GlassWidgetKind.LAUNCHER) shortcut else null,
@@ -275,11 +282,6 @@ fun GlassWidgetGalleryScreen(header: @Composable (@Composable RowScope.() -> Uni
 
 private const val FAVORITES = "#favorites"
 
-@Composable
-private fun Quiet(text: String, modifier: Modifier) = Text(
-    text, modifier.padding(32.dp), color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,
-)
-
 /** The designs of one page, [last] under them. */
 @Composable
 private fun DesignRows(designs: List<WidgetDesign>, dockIds: List<String>, apps: List<String>, favorites: Set<String>, onHeart: (WidgetDesign) -> Unit, modifier: Modifier, last: (@Composable () -> Unit)? = null) {
@@ -287,7 +289,7 @@ private fun DesignRows(designs: List<WidgetDesign>, dockIds: List<String>, apps:
     val rows = remember(designs) { rowsOf(designs) }
     LazyColumn(
         modifier,
-        contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 6.dp, bottom = 16.dp + LocalBarRoom.current),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp + LocalBarRoom.current),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         items(rows, key = { it.first().id }) { row ->
@@ -313,22 +315,24 @@ private fun DesignRows(designs: List<WidgetDesign>, dockIds: List<String>, apps:
 /** One widget on a dark card: its picture, then its name and a heart. */
 @Composable
 private fun Card(name: String, stage: Dp, onClick: () -> Unit, cells: String? = null, liked: Boolean = false, onHeart: (() -> Unit)? = null, preview: @Composable () -> Unit) {
-    val shape = SmoothCornerShape(22.dp)
+    val shape = GlassDefaults.CardShape
+    val source = remember { MutableInteractionSource() }
+    val haptic = LocalHapticFeedback.current
     Column(
-        Modifier.fillMaxWidth().clip(shape).background(Brush.verticalGradient(listOf(Color(0xFF1B1C24), Color(0xFF0F1013))))
+        Modifier.fillMaxWidth().pressScale(source, 0.98f).clip(shape).background(Brush.verticalGradient(listOf(Color(0xFF1B1C24), Color(0xFF0F1013))))
             .border(0.8.dp, Color.White.copy(alpha = 0.05f), shape)
-            .clickable(role = Role.Button, onClickLabel = stringResource(R.string.glass_gallery_add), onClick = onClick),
+            .clickable(source, ripple(), role = Role.Button, onClickLabel = stringResource(R.string.glass_gallery_add), onClick = onClick),
     ) {
-        Box(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 14.dp).height(stage), contentAlignment = Alignment.Center) { preview() }
-        Row(Modifier.fillMaxWidth().height(46.dp).padding(start = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 16.dp).height(stage), contentAlignment = Alignment.Center) { preview() }
+        Row(Modifier.fillMaxWidth().height(48.dp).padding(start = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(name, Modifier.weight(1f), color = Color.White, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (cells != null) Text(cells, color = Color.White.copy(alpha = 0.45f), style = MaterialTheme.typography.labelSmall)
+            if (cells != null) Text(cells, color = Color.White.copy(alpha = 0.65f), style = MaterialTheme.typography.labelSmall)
             if (onHeart != null) Box(
-                Modifier.size(42.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onHeart), contentAlignment = Alignment.Center,
+                Modifier.size(48.dp).clip(CircleShape).clickable(role = Role.Button) { haptic.performHapticFeedback(HapticFeedbackType.LongPress); onHeart() }, contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     if (liked) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                    stringResource(if (liked) R.string.gallery_unlike else R.string.gallery_like), Modifier.size(18.dp),
+                    stringResource(if (liked) R.string.gallery_unlike else R.string.gallery_like), Modifier.size(20.dp),
                     tint = if (liked) MaterialTheme.colorScheme.primary else Color.White.copy(alpha = 0.7f),
                 )
             }

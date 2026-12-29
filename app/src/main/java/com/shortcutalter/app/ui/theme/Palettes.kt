@@ -54,7 +54,7 @@ private fun schemeFor(g: GlassColors, ink: Color, muted: Color, dialog: Color, o
             surfaceContainerLowest = dialog.darken(0.35f), surfaceContainerLow = dialog.darken(0.15f),
             surfaceContainer = dialog, surfaceContainerHigh = dialog.lighten(0.04f),
             surfaceContainerHighest = Color.White.copy(alpha = 0.07f),
-            outline = Color.White.copy(alpha = 0.20f), outlineVariant = Color.White.copy(alpha = 0.10f),
+            outline = Color.White.copy(alpha = 0.40f), outlineVariant = Color.White.copy(alpha = 0.10f),
         )
     } else {
         lightColorScheme(
@@ -68,7 +68,7 @@ private fun schemeFor(g: GlassColors, ink: Color, muted: Color, dialog: Color, o
             surfaceContainerLowest = Color.White, surfaceContainerLow = dialog.lighten(0.5f),
             surfaceContainer = dialog, surfaceContainerHigh = dialog.darken(0.03f),
             surfaceContainerHighest = Color.White.copy(alpha = 0.62f),
-            outline = ink.copy(alpha = 0.20f), outlineVariant = ink.copy(alpha = 0.10f),
+            outline = ink.copy(alpha = 0.55f), outlineVariant = ink.copy(alpha = 0.10f),
         )
     }
 
