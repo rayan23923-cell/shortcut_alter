@@ -1,5 +1,9 @@
 package com.shortcutalter.app.speak
 
+import com.shortcutalter.app.ui.theme.drawGlassOrb
+import com.shortcutalter.app.ui.theme.pressScale
+import androidx.compose.material3.ripple
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -81,7 +85,6 @@ import com.shortcutalter.app.ui.theme.GlassCard
 import com.shortcutalter.app.ui.theme.Icon
 import com.shortcutalter.app.ui.theme.LocalGlass
 import com.shortcutalter.app.widget.SignatureOrb
-import com.shortcutalter.app.widget.drawWamidOrb
 import com.shortcutalter.core.automation.AutoAction
 import com.shortcutalter.core.automation.AutomationRule
 import com.shortcutalter.core.model.Shortcut
@@ -173,7 +176,7 @@ internal fun SpeakContent(
 ) {
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
         Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.app_name), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.app_name), Modifier.weight(1f), style = MaterialTheme.typography.headlineMedium)
             IconButton(onClick = onOpenRest) { Icon(Icons.Default.Apps, stringResource(R.string.speak_open_rest)) }
         }
         val quiet = model.heard.isBlank() && model.answer.isBlank() && model.draft == null && model.mic == Mic.OFF
@@ -194,7 +197,7 @@ internal fun SpeakContent(
 private fun Conversation(model: SpeakModel, onOpenAiSettings: () -> Unit, onOpenGemini: (String) -> Unit) {
     if (model.heard.isNotBlank()) {
         Text(
-            "«${model.heard}»",
+            stringResource(R.string.quoted, model.heard),
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 4.dp),
@@ -279,7 +282,7 @@ private fun Examples(onSay: (String) -> Unit) {
             listOf(R.string.speak_ex_shortcut, R.string.speak_ex_rule, R.string.speak_ex_daily).forEachIndexed { i, id ->
                 if (i > 0) HorizontalDivider(Modifier.padding(horizontal = 16.dp), thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
                 val text = stringResource(id)
-                Line("«$text»") { onSay(text) }
+                Line(stringResource(R.string.quoted, text)) { onSay(text) }
             }
         }
     }
@@ -327,7 +330,7 @@ private fun Library(
 @Composable
 private fun Heading(text: String, action: String? = null, onAction: () -> Unit = {}) {
     Row(Modifier.fillMaxWidth().heightIn(min = 40.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(text, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+        Text(text, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
         if (action != null) TextButton(onClick = onAction) { Text(action) }
     }
 }
@@ -374,16 +377,18 @@ private fun TalkBar(model: SpeakModel, onPress: () -> Unit) {
     }
     Column(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         val size = if (typing || model.draft != null) 84.dp else 132.dp
-        val press = Modifier.size(size).clip(CircleShape).clickable(onClickLabel = label, role = Role.Button, onClick = onPress)
+        val source = remember { MutableInteractionSource() }
+        val press = Modifier.size(size).pressScale(source, 0.95f).clip(CircleShape).clickable(source, ripple(), onClickLabel = label, role = Role.Button, onClick = onPress)
         val name = stringResource(R.string.home_press_and_talk)
         val described = press.semantics { this.contentDescription = name }
         if (model.mic == Mic.OFF) {
-            Canvas(described) { drawWamidOrb(voice = 0f, active = false, spin = 40f, drift = 1f, ripple = 0f, breathe = 1f) }
+            val accent = LocalGlass.current.accent
+            Canvas(described) { drawGlassOrb(accent) }
         } else {
             SignatureOrb(model.level, active = model.mic == Mic.LISTENING, colors = listOf(LocalGlass.current.accent), modifier = described)
         }
         if (model.mic == Mic.OFF && model.draft == null && model.answer.isBlank()) {
-            Text(stringResource(R.string.speak_prompt), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.speak_prompt), style = MaterialTheme.typography.titleLarge)
         }
         Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         TextButton(onClick = { typing = !typing }) {

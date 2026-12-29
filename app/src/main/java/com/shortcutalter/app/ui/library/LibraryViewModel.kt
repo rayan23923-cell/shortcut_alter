@@ -128,11 +128,26 @@ class LibraryViewModel(
         repository.save(shortcut.copy(voicePhrase = phrase?.trim()?.ifBlank { null }))
     }
 
-    fun delete(id: String) = viewModelScope.launch {
-        repository.delete(id)
-        timeTriggerRepository.forShortcut(id)?.let { timeTriggerScheduler.cancel(it) }
-        timeTriggerRepository.delete(id)
+    /** A shortcut just deleted, with the daily time it had, until its "undo" is gone. */
+    class Deleted(val shortcut: Shortcut, val time: TimeTrigger?)
+
+    var deleted by mutableStateOf<Deleted?>(null)
+        private set
+
+    fun delete(shortcut: Shortcut) = viewModelScope.launch {
+        val time = timeTriggerRepository.forShortcut(shortcut.id)
+        repository.delete(shortcut.id)
+        time?.let { timeTriggerScheduler.cancel(it) }
+        timeTriggerRepository.delete(shortcut.id)
+        deleted = Deleted(shortcut, time)
     }
+
+    fun undoDelete(gone: Deleted) = viewModelScope.launch {
+        repository.save(gone.shortcut)
+        gone.time?.let { timeTriggerRepository.save(it); if (it.enabled) timeTriggerScheduler.schedule(it) }
+    }
+
+    fun deletedSeen(gone: Deleted) { if (deleted === gone) deleted = null }
 
     fun duplicate(shortcut: Shortcut) = viewModelScope.launch {
         val now = System.currentTimeMillis()

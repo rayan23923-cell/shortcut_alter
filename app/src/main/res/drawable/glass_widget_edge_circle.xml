@@ -1,14 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Sheen and edge for the circle-shaped pane. -->
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item>
-        <shape android:shape="oval">
-            <gradient android:angle="270" android:startColor="#33FFFFFF" android:centerColor="#08FFFFFF" android:endColor="#00FFFFFF" />
-        </shape>
-    </item>
-    <item>
-        <shape android:shape="oval">
-            <stroke android:width="1dp" android:color="#59FFFFFF" />
-        </shape>
-    </item>
-</layer-list>
+<!-- The pane's rim: one fine, even line of light. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="#00FFFFFF" />
+    <stroke android:width="0.8dp" android:color="#61FFFFFF" />
+</shape>

@@ -18,7 +18,7 @@
     <string name="lib_restore">استعادة المكتبة</string>
     <string name="lib_new_shortcut">اختصار جديد</string>
     <string name="lib_search_placeholder">ابحث عن اختصار...</string>
-    <string name="lib_empty">اضغط + لبناء أول اختصار لك</string>
+    <string name="lib_empty">لا توجد اختصارات بعد. ابدأ واحداً من زر «اختصار جديد» أو أضف من الجاهزة.</string>
     <string name="lib_no_match">لا توجد اختصارات مطابقة</string>
     <string name="lib_import_failed_title">فشل الاستيراد</string>
     <string name="lib_trigger_setup_failed_title">تعذّر إعداد المشغّل</string>
@@ -28,7 +28,14 @@
     <string name="lib_restore_confirm_text">هذا يستبدل كل اختصار موجود حالياً بالتطبيق بالاختصارات من ملف النسخة الاحتياطية الذي تختاره. لا يمكن التراجع عن هذا.</string>
     <string name="lib_restore_action">استعادة</string>
     <string name="lib_ai_failed_title">تعذّر إنشاء هذا الاختصار</string>
-    <string name="lib_action_count">%1$d إجراء</string>
+    <plurals name="lib_action_count">
+        <item quantity="zero">بلا إجراءات</item>
+        <item quantity="one">إجراء واحد</item>
+        <item quantity="two">إجراءان</item>
+        <item quantity="few">%d إجراءات</item>
+        <item quantity="many">%d إجراءً</item>
+        <item quantity="other">%d إجراء</item>
+    </plurals>
     <string name="lib_menu_duplicate">تكرار</string>
     <string name="lib_menu_move_to_folder">نقل إلى مجلد</string>
     <string name="lib_menu_voice_phrase_off">عبارة صوتية</string>
@@ -48,30 +55,30 @@
     <string name="lib_existing_folders">المجلدات الحالية</string>
     <string name="lib_move_action">نقل</string>
     <string name="lib_voice_phrase_dialog_title">عبارة صوتية لـ\"%1$s\"</string>
-    <string name="lib_voice_phrase_dialog_desc">قل هذه العبارة بدل اسم الاختصار لتشغيله — الاسم يبقى يعمل أيضاً، هذه مجرد لقب إضافي (مثلاً \"يلا نطلع\" لاختصار اسمه الفعلي \"Leave for Work\").</string>
+    <string name="lib_voice_phrase_dialog_desc">قل هذه العبارة بدل اسم الاختصار لتشغيله. الاسم يبقى يعمل أيضاً، هذه مجرد لقب إضافي (مثلاً \"يلا نطلع\" لاختصار اسمه الفعلي \"Leave for Work\").</string>
     <string name="lib_voice_phrase_label">العبارة الصوتية</string>
     <string name="lib_ai_dialog_title">إنشاء اختصار بالذكاء الاصطناعي</string>
-    <string name="lib_ai_dialog_desc">صف ما تريده بلغة بسيطة — يبني التطبيق خطوات حقيقية منه، ويفتحها بالمحرّر لمراجعتها قبل الحفظ.</string>
+    <string name="lib_ai_dialog_desc">صف ما تريده بلغة بسيطة. يبني التطبيق خطوات حقيقية منه، ويفتحها بالمحرّر لمراجعتها قبل الحفظ.</string>
     <string name="lib_ai_dialog_label">ماذا يجب أن يفعل هذا الاختصار؟</string>
     <string name="lib_ai_generating">جارٍ الإنشاء…</string>
     <string name="lib_ai_generate_action">إنشاء</string>
     <string name="lib_ai_voice_start">اطلب بصوتك</string>
     <string name="lib_ai_voice_stop">إيقاف الاستماع</string>
     <string name="lib_ai_voice_listening">أسمعك… احچي براحتك، السكتات ما توقفه. اضغط المايك حتى توقف، أو \"إنشاء\" من تخلص.</string>
-    <string name="lib_ai_voice_review">راجع النص — عدّله أو اضغط المايك وضيف عليه — وبعدين اضغط \"إنشاء\".</string>
+    <string name="lib_ai_voice_review">راجع النص. عدّله أو اضغط المايك وضيف عليه. وبعدين اضغط \"إنشاء\".</string>
     <string name="lib_ai_voice_clear">مسح</string>
     <string name="lib_ai_voice_lang_iraqi">عراقي</string>
     <string name="lib_ai_voice_lang_english">English</string>
     <string name="lib_ai_voice_unavailable">التعرّف على الكلام من Google غير متوفر على هذا الجهاز.</string>
-    <string name="lib_ai_voice_no_match">ما فهمت الكلام — اضغط المايك وحاول مرة ثانية.</string>
+    <string name="lib_ai_voice_no_match">ما فهمت الكلام. اضغط المايك وحاول مرة ثانية.</string>
     <string name="lib_ai_voice_network">التعرّف على الكلام يحتاج اتصال بالإنترنت.</string>
     <string name="lib_ai_voice_permission">لازم تسمح بالمايكروفون حتى تطلب بصوتك.</string>
-    <string name="lib_ai_voice_failed">فشل التعرّف على الكلام — اضغط المايك وحاول مرة ثانية.</string>
+    <string name="lib_ai_voice_failed">فشل التعرّف على الكلام. اضغط المايك وحاول مرة ثانية.</string>
     <string name="lib_wifi_dialog_title">تشغيل \"%1$s\" عند اتصال واي فاي</string>
-    <string name="lib_wifi_dialog_desc">يعمل تلقائياً كلما اتصل هذا الجهاز بالشبكة المحدَّدة (فقط أثناء تشغيل التطبيق — انظر docs/ROADMAP.md).</string>
+    <string name="lib_wifi_dialog_desc">يعمل تلقائياً كلما اتصل هذا الجهاز بالشبكة المحدَّدة، ما دام التطبيق يعمل.</string>
     <string name="lib_wifi_ssid_label">اسم الشبكة (SSID)</string>
     <string name="lib_schedule_dialog_title">تشغيل \"%1$s\" يومياً</string>
-    <string name="lib_schedule_dialog_desc">يعمل تلقائياً بهذا الوقت كل يوم (تقريبي — انظر docs/ROADMAP.md).</string>
+    <string name="lib_schedule_dialog_desc">يعمل تلقائياً قرابة هذا الوقت كل يوم.</string>
     <string name="lib_hour_label">الساعة (0-23)</string>
     <string name="lib_minute_label">الدقيقة (0-59)</string>
 
@@ -135,14 +142,14 @@
 
     <string name="messages_title">الرسائل</string>
     <string name="messages_add_rule">إضافة قاعدة</string>
-    <string name="messages_empty">اضغط + لتشغيل اختصار كلما وصل إشعار مطابق\n(واتساب، رسائل نصية، إنستغرام — أي تطبيق) — حتى مع قفل الشاشة.</string>
+    <string name="messages_empty">اضغط + لتشغيل اختصار كلما وصل إشعار مطابق\n(واتساب، رسائل نصية، إنستغرام، أي تطبيق)، حتى مع قفل الشاشة.</string>
     <string name="messages_deleted_shortcut">(اختصار محذوف)</string>
     <string name="messages_rule_app">التطبيق: %1$s</string>
     <string name="messages_rule_contains">يحتوي: \"%1$s\"</string>
     <string name="messages_rule_every_notification">كل إشعار</string>
     <string name="messages_dialog_title_add">تشغيل اختصار عند إشعار</string>
     <string name="messages_dialog_title_edit">تعديل القاعدة</string>
-    <string name="messages_dialog_desc">يعمل تلقائياً عند وصول إشعار مطابق — حتى مع قفل الشاشة. يحتاج \"صلاحية الوصول للإشعارات\"، وهي صلاحية خاصة تُمنَح من الإعدادات، لا حوار وقت التشغيل.</string>
+    <string name="messages_dialog_desc">يعمل تلقائياً عند وصول إشعار مطابق، حتى مع قفل الشاشة. يحتاج \"صلاحية الوصول للإشعارات\"، وهي صلاحية خاصة تُمنَح من الإعدادات، لا حوار وقت التشغيل.</string>
     <string name="messages_access_not_granted">صلاحية الوصول للإشعارات لم تُمنَح بعد.</string>
     <string name="messages_create_shortcut_first">أنشئ اختصاراً أولاً.</string>
     <string name="messages_shortcut_label">الاختصار</string>
@@ -218,13 +225,13 @@
 
     <string name="detail_title">تفاصيل الاختصار</string>
     <string name="detail_voice_phrases_header">العبارات الصوتية (%1$d)</string>
-    <string name="detail_voice_phrases_desc">تكول أي وحدة منها يشتغل هذا الاختصار — باللهجة العراقية وباقي اللهجات العربية والإنكليزي.</string>
+    <string name="detail_voice_phrases_desc">تكول أي وحدة منها يشتغل هذا الاختصار، باللهجة العراقية وباقي اللهجات العربية والإنكليزي.</string>
     <string name="detail_voice_phrases_more">عرض الكل</string>
     <string name="detail_voice_phrases_less">عرض أقل</string>
     <string name="detail_voice_phrases_none">ماكو عبارات صوتية بعد.</string>
     <string name="detail_voice_phrases_generate">توليد العبارات</string>
     <string name="detail_voice_phrases_regenerate">إعادة التوليد</string>
-    <string name="detail_voice_phrases_failed">ما گدرت أولّد العبارات الصوتية — تأكد من الإنترنت ومن مفتاح Gemini بالإعدادات.</string>
+    <string name="detail_voice_phrases_failed">ما گدرت أولّد العبارات الصوتية. تأكد من الإنترنت ومن مفتاح Gemini بالإعدادات.</string>
     <string name="detail_deleted">تم حذف هذا الاختصار</string>
     <string name="detail_actions_header">الإجراءات</string>
     <string name="detail_no_actions">لا توجد إجراءات بعد</string>
@@ -246,20 +253,20 @@
     <string name="settings_border_style_title">نمط حدود الاستماع</string>
     <string name="settings_border_style_desc">لون الحلقة التي تظهر حول حافة الشاشة أثناء الاستماع.</string>
     <string name="settings_border_width_title">سُمك حدود الاستماع</string>
-    <string name="settings_border_width_desc">مدى سُمك الحلقة عند أعلى صوت — حتى %1$s سم.</string>
+    <string name="settings_border_width_desc">مدى سُمك الحلقة عند أعلى صوت، حتى %1$s سم.</string>
     <string name="settings_shake_title">حساسية الهزّ</string>
-    <string name="settings_shake_desc">مدى قوة هزّ الجهاز اللازمة لتشغيل الاختصار المخصَّص له — كلما قلّت، زادت الحساسية. حالياً %1$sG.</string>
+    <string name="settings_shake_desc">مدى قوة هزّ الجهاز اللازمة لتشغيل الاختصار المخصَّص له. كلما قلّت، زادت الحساسية. حالياً %1$sG.</string>
     <string name="settings_fuzzy_title">مستوى كشف النص التنبؤي</string>
-    <string name="settings_fuzzy_desc">مدى مرونة مطابقة اسم منطوق أو مكتوب مع الاسم الفعلي للاختصار — الأعلى يتسامح مع أخطاء أكثر بالتفريغ النصي، على حساب مطابقات خاطئة أكثر. حالياً: %1$s.</string>
+    <string name="settings_fuzzy_desc">مدى مرونة مطابقة اسم منطوق أو مكتوب مع الاسم الفعلي للاختصار. الأعلى يتسامح مع أخطاء أكثر بالتفريغ النصي، على حساب مطابقات خاطئة أكثر. حالياً: %1$s.</string>
     <string name="settings_fuzzy_strict">صارم</string>
     <string name="settings_fuzzy_balanced">متوازن</string>
     <string name="settings_fuzzy_loose">مرن</string>
     <string name="settings_fuzzy_very_loose">مرن جداً</string>
     <string name="settings_tts_voice_title">صوت التغذية الراجعة المنطوقة</string>
     <string name="settings_tts_rate_title">سرعة الكلام</string>
-    <string name="settings_tts_rate_desc">مدى سرعة التغذية الراجعة المنطوقة — %1$sx.</string>
+    <string name="settings_tts_rate_desc">مدى سرعة التغذية الراجعة المنطوقة، %1$sx.</string>
     <string name="settings_tts_pitch_title">حدة الكلام</string>
-    <string name="settings_tts_pitch_desc">مدى ارتفاع أو انخفاض صوت التغذية الراجعة — %1$sx.</string>
+    <string name="settings_tts_pitch_desc">مدى ارتفاع أو انخفاض صوت التغذية الراجعة، %1$sx.</string>
     <string name="settings_headset_title">أمر صوتي عبر زر السماعة</string>
     <string name="settings_headset_desc">اضغط مطولاً زر التشغيل/الإيقاف بالسماعة لتشغيل اختصار بالصوت، تماماً مثل الضغط المطول على الزر العائم. يلتقط الزر بموثوقية فقط عند عدم تشغيل صوت آخر فعلياً.</string>
     <string name="settings_voice_packs_title">حزم لغة الأوامر الصوتية</string>
@@ -273,8 +280,8 @@
     <string name="settings_ai_provider_title">مزوّد الذكاء الاصطناعي</string>
     <string name="settings_ai_provider_anthropic">Anthropic</string>
     <string name="settings_ai_provider_gemini">جوجل Gemini (مجاني)</string>
-    <string name="settings_ai_provider_anthropic_desc">استخدام مدفوع — تحتاج طريقة دفع مضافة لحساب Anthropic.</string>
-    <string name="settings_ai_provider_gemini_desc">مجاني — أنشئ مفتاحاً من aistudio.google.com/apikey بحساب جوجل فقط، بلا أي طريقة دفع.</string>
+    <string name="settings_ai_provider_anthropic_desc">استخدام مدفوع. تحتاج طريقة دفع مضافة لحساب Anthropic.</string>
+    <string name="settings_ai_provider_gemini_desc">مجاني. أنشئ مفتاحاً من aistudio.google.com/apikey بحساب جوجل فقط، بلا أي طريقة دفع.</string>
     <string name="settings_ai_key_title">مفتاح API</string>
     <string name="settings_ai_key_desc">مطلوب لميزة \"إنشاء بالذكاء الاصطناعي\" بشاشة الاختصارات (وميزتي التعرّف على اللهجة ووصف الصور). لا يوجد خادم لهذا التطبيق، فنص طلبك يُرسَل مباشرة للمزوّد أعلاه باستخدام هذا المفتاح، على حساب استخدامك الخاص.</string>
     <string name="settings_ai_key_label_new">مفتاح جديد (اتركه فارغاً للإبقاء على الحالي)</string>
@@ -284,8 +291,8 @@
     <string name="settings_floating_button_error_title">تعذّر تفعيل الزر العائم</string>
 
     <string name="settings_section_emergency">الطوارئ</string>
-    <string name="settings_emergency_desc">قل \"طوارئ\" (أو \"استغاثة\"/\"نجدة\") ليتصل و/أو يرسل رسالة فورًا للجهات أدناه — بلا أي طلب تأكيد، لأن عبارة التفعيل نفسها هي التأكيد.</string>
-    <string name="settings_emergency_message_caveat">تُفتح الرسالة معبّأة مسبقًا بتطبيق الرسائل بدل إرسالها مباشرة — جوجل بلاي لا يسمح بالإرسال الصامت للرسائل إلا لتطبيق الرسائل الافتراضي بالجهاز، وهذا التطبيق ليس كذلك. اضغط إرسال مرة واحدة فقط.</string>
+    <string name="settings_emergency_desc">قل \"طوارئ\" (أو \"استغاثة\" أو \"نجدة\") ليتصل أو يرسل رسالة فوراً للجهات أدناه. لا يطلب تأكيداً: قول الكلمة هو التأكيد.</string>
+    <string name="settings_emergency_message_caveat">تُفتح الرسالة معبّأة مسبقًا بتطبيق الرسائل بدل إرسالها مباشرة. جوجل بلاي لا يسمح بالإرسال الصامت للرسائل إلا لتطبيق الرسائل الافتراضي بالجهاز، وهذا التطبيق ليس كذلك. اضغط إرسال مرة واحدة فقط.</string>
     <string name="settings_emergency_number_label">رقم الطوارئ</string>
     <string name="settings_emergency_message_label">رسالة الطوارئ</string>
     <string name="settings_emergency_call_title">الاتصال برقم الطوارئ</string>
@@ -311,7 +318,7 @@
     <string name="home_title">الاختصارات</string>
     <string name="home_quick_shortcuts">اختصارات سريعة</string>
     <string name="home_see_all">عرض الكل</string>
-    <string name="home_no_shortcuts">لا توجد اختصارات بعد — أنشئ واحداً من تبويب الاختصارات</string>
+    <string name="home_no_shortcuts">اختصاراتك الأكثر استخداماً ستظهر هنا.</string>
     <string name="home_shortcut_failed">فشل الاختصار</string>
     <string name="home_press_and_talk">اضغط وتحدث</string>
     <string name="home_press_and_talk_hint">قل أمراً مثل: افتح الكاميرا</string>
@@ -495,15 +502,15 @@
     <string name="act_file_unzip_title">استخراج أرشيف</string>
     <string name="act_file_unzip_desc">يتيح للمستخدم اختيار ملف .zip ويُعيد أول عنصر نصي بداخله.</string>
     <string name="act_device_run_intent_title">تشغيل Intent</string>
-    <string name="act_device_run_intent_desc">يشغّل تطبيقاً آخر عبر Intent أندرويد صريح — إجراء، حزمة/مكوّن، بيانات، وإضافات.</string>
+    <string name="act_device_run_intent_desc">يشغّل تطبيقاً آخر عبر Intent أندرويد صريح: إجراء، حزمة/مكوّن، بيانات، وإضافات.</string>
     <string name="act_interaction_notify_title">عرض إشعار</string>
     <string name="act_interaction_notify_desc">ينشر إشعاراً.</string>
     <string name="act_device_set_brightness_title">ضبط سطوع الشاشة</string>
     <string name="act_device_set_brightness_desc">يضبط سطوع الشاشة، 0-100%.</string>
     <string name="act_media_recognize_text_title">استخراج نص من صورة</string>
-    <string name="act_media_recognize_text_desc">يقرأ النص من صورة (OCR) — اربطه بعد التقاط صورة.</string>
+    <string name="act_media_recognize_text_desc">يقرأ النص من صورة (OCR). اربطه بعد التقاط صورة.</string>
     <string name="act_media_scan_barcode_title">مسح QR/باركود</string>
-    <string name="act_media_scan_barcode_desc">يفك ترميز رمز QR أو باركود من صورة — اربطه بعد التقاط صورة.</string>
+    <string name="act_media_scan_barcode_desc">يفك ترميز رمز QR أو باركود من صورة. اربطه بعد التقاط صورة.</string>
     <string name="act_device_take_photo_title">التقاط صورة</string>
     <string name="act_device_take_photo_desc">يفتح تطبيق الكاميرا ويُعيد الصورة الملتقطة.</string>
     <string name="act_media_generate_qr_code_title">توليد رمز QR</string>
@@ -546,15 +553,15 @@
     <string name="glass_countdown_today">إنه اليوم!</string>
     <string name="glass_countdown_days_ago">يوم مضى</string>
     <string name="glass_dock_empty">إضافة</string>
-    <string name="glass_widget_clock_name">ساعة زجاجية</string>
+    <string name="glass_widget_clock_name">الساعة</string>
     <string name="glass_widget_clock_desc">ساعة كبيرة وتاريخ على لوح زجاجي. اضغط لفتح المنبّهات.</string>
-    <string name="glass_widget_progress_name">تقدّم الوقت الزجاجي</string>
+    <string name="glass_widget_progress_name">تقدّم الوقت</string>
     <string name="glass_widget_progress_desc">كم مضى من اليوم والأسبوع والشهر والسنة.</string>
-    <string name="glass_widget_system_name">البطارية والتخزين</string>
+    <string name="glass_widget_system_name">البطارية</string>
     <string name="glass_widget_system_desc">مستوى البطارية وحالة الشحن والمساحة المتاحة. اضغط للتحديث.</string>
-    <string name="glass_widget_countdown_name">عدّ تنازلي زجاجي</string>
+    <string name="glass_widget_countdown_name">العد التنازلي</string>
     <string name="glass_widget_countdown_desc">الأيام المتبقية حتى تاريخ تختاره، بعنوان من اختيارك.</string>
-    <string name="glass_widget_dock_name">Dock الاختصارات</string>
+    <string name="glass_widget_dock_name">شريط الاختصارات</string>
     <string name="glass_widget_dock_desc">أربعة من اختصاراتك في شريط زجاجي، كلٌّ منها بضغطة واحدة.</string>
     <string name="glass_widget_shortcut_name">اختصار واحد</string>
     <string name="glass_widget_shortcut_desc">اختصار واحد كزر زجاجي صغير.</string>
@@ -573,7 +580,7 @@
     <string name="glass_config_countdown">العدّ التنازلي</string>
     <string name="glass_config_countdown_title">العنوان</string>
     <string name="glass_config_dock">اختصارات الـ Dock</string>
-    <string name="glass_config_dock_slot_empty">الخانة %1$d — فارغة</string>
+    <string name="glass_config_dock_slot_empty">الخانة %1$d فارغة</string>
     <string name="glass_config_dock_pick">اختر اختصاراً</string>
     <string name="glass_config_dock_clear">اتركها فارغة</string>
     <string name="home_greeting_morning">صباح الخير</string>
@@ -599,7 +606,7 @@
     <string name="disclosure_overlay_body">لإظهار زر الاختصارات العائم أو جزيرة وميض فوق التطبيقات الأخرى، يحتاج أندرويد أن تسمح بـ \"الظهور فوق التطبيقات الأخرى\" في الشاشة التالية. هذا الإذن للعرض فقط، ولا يقرأ أي شيء من شاشات التطبيقات الأخرى.</string>
     <string name="disclosure_notification_access_title">قراءة الإشعارات</string>
     <string name="disclosure_notification_access_body">مشغّل \"الرسائل\" يشغّل اختصاراً عند وصول إشعار يطابق قاعدتك، و\"جزيرة وميض\" تعرض إشعاراتك ومكالماتك والموسيقى حول الكاميرا وتتيح الرد عليها. لذلك يحتاج أندرويد أن تمنح \"الوصول إلى الإشعارات\" في الشاشة التالية. تُقرأ الإشعارات على هاتفك فقط، ولا يُخزَّن محتواها ولا يُرسل لأي مكان.</string>
-    <string name="ai_review_title">أُنشئ بالذكاء الاصطناعي — راجعه قبل الحفظ</string>
+    <string name="ai_review_title">أُنشئ بالذكاء الاصطناعي. راجعه قبل الحفظ</string>
     <string name="ai_review_body">تحقق من كل خطوة: قد يخطئ الذكاء الاصطناعي، وبعض الخطوات تتصل أو ترسل أو تغيّر الإعدادات.</string>
     <string name="ai_report_action">إبلاغ</string>
     <string name="ai_report_title">الإبلاغ عن نتيجة الذكاء الاصطناعي</string>
@@ -610,7 +617,7 @@
     <string name="ai_report_details">تفاصيل (اختياري)</string>
     <string name="ai_report_send">إرسال البلاغ</string>
     <string name="ai_report_subject">وميض: بلاغ عن نتيجة ذكاء اصطناعي</string>
-    <string name="ai_report_thanks">شكراً — أرسل البريد لإكمال البلاغ.</string>
+    <string name="ai_report_thanks">شكراً. أرسل البريد لإكمال البلاغ.</string>
     <string name="ai_report_no_email">لا يوجد تطبيق بريد لإرسال البلاغ.</string>
     <string name="more_privacy_policy">سياسة الخصوصية</string>
     <string name="store_search_hint">ابحث عن اختصار…</string>
@@ -810,9 +817,9 @@
     <string name="app_picker_pick">اختيار التطبيق</string>
     <string name="qr_scan_prompt">وجّه الكاميرا نحو رمز الكيوار أو الباركود</string>
     <string name="messages_app_label">التطبيق (اختياري)</string>
-    <string name="glass_widget_apps_name">تطبيقات زجاجية</string>
+    <string name="glass_widget_apps_name">التطبيقات</string>
     <string name="glass_widget_apps_desc">أربعة تطبيقات تختارها، كل واحد بضغطة.</string>
-    <string name="glass_widget_contacts_name">جهات اتصال زجاجية</string>
+    <string name="glass_widget_contacts_name">جهات الاتصال</string>
     <string name="glass_widget_contacts_desc">أربعة أشخاص تختارهم: اضغط للاتصال.</string>
     <string name="glass_config_apps">التطبيقات</string>
     <string name="glass_config_contacts">جهات الاتصال</string>
@@ -823,7 +830,7 @@
     <string name="glass_config_font_default">الافتراضي</string>
     <string name="prayer_adjust_title">تصحيح أوقات الصلاة</string>
     <string name="prayer_adjust_desc">قدّم أو أخّر أي صلاة بالدقائق لتطابق مسجد منطقتك. يطبَّق على كل ودجتات الصلاة والأوامر الصوتية.</string>
-    <string name="glass_widget_scanner_name">ماسح كيوار زجاجي</string>
+    <string name="glass_widget_scanner_name">ماسح الرموز</string>
     <string name="glass_widget_scanner_desc">امسح رمز كيوار بضغطة، مع زر للفلاش.</string>
     <string name="glass_scan">مسح</string>
     <string name="glass_torch">الفلاش</string>
@@ -857,7 +864,7 @@
     <string name="fx_preset_quran">تلاوة</string>
     <string name="fx_preset_electronic">إلكتروني</string>
     <string name="fx_preset_treble">حدّة</string>
-    <string name="glass_widget_soundfx_name">مؤثرات صوتية زجاجية</string>
+    <string name="glass_widget_soundfx_name">المؤثرات الصوتية</string>
     <string name="glass_widget_soundfx_desc">إعدادات المعادل والباس والصوت المحيطي وتعلية الصوت على الشاشة الرئيسية.</string>
     <string name="glass_media_section">معلومات الأغنية والتقديم</string>
     <string name="glass_media_access_desc">لعرض الأغنية التي تعمل في التطبيقات الأخرى والتقديم بالشريط، اسمح لوميض بالوصول للإشعارات. بدونه تبقى الأزرار تعمل.</string>
@@ -883,6 +890,19 @@
         <item>مع التاريخ</item>
         <item>رفيعة</item>
         <item>حلقة</item>
+        <item>عجلة</item>
+        <item>طرفية</item>
+        <item>كتل</item>
+        <item>بخط اليد</item>
+        <item>مربعة</item>
+        <item>أرقام زجاجية</item>
+        <item>طويلة</item>
+        <item>عجلة فاخرة</item>
+        <item>أقراص</item>
+        <item>بتوقيع اليوم</item>
+        <item>عملاقة</item>
+        <item>عقارب كبيرة</item>
+        <item>تحية</item>
     </string-array>
     <string-array name="glass_media_names">
         <item>مشغّل</item>
@@ -893,18 +913,22 @@
         <item>كبسولة</item>
         <item>مستوى الصوت</item>
         <item>استوديو</item>
+        <item>كبسولة الغلاف</item>
+        <item>غلاف كامل</item>
+        <item>عجلة تحكم</item>
     </string-array>
     <string-array name="glass_shape_names">
         <item>دائري الزوايا</item>
         <item>ناعم</item>
         <item>مربع</item>
         <item>دائرة</item>
+        <item>كبسولة</item>
     </string-array>
     <string name="player_up_next">التالي</string>
     <string name="player_empty_hint">اضغط لإضافة أغاني من هاتفك</string>
     <string name="glass_config_add_home">أضف إلى الشاشة الرئيسية</string>
     <string name="glass_config_add_hint">أكّد من نافذة الشاشة الرئيسية، وسيظهر الويدجت بإعداداتك.</string>
-    <string name="glass_widget_weather_name">طقس زجاجي</string>
+    <string name="glass_widget_weather_name">الطقس</string>
     <string name="glass_widget_weather_desc">الطقس الآن والساعات القادمة والأسبوع لمدينتك أو موقعك.</string>
     <string-array name="glass_weather_names">
         <item>بسيط</item>
@@ -912,6 +936,10 @@
         <item>الأسبوع</item>
         <item>تفاصيل</item>
         <item>سماء</item>
+        <item>كبسولة</item>
+        <item>سطر</item>
+        <item>جملة</item>
+        <item>شمس كبيرة</item>
     </string-array>
     <string-array name="weather_conditions">
         <item>صافٍ</item>
@@ -941,7 +969,7 @@
     <string name="weather_section">الطقس</string>
     <string name="weather_fahrenheit">عرض فهرنهايت بدل مئوي</string>
     <string name="weather_attribution">بيانات الطقس من Open-Meteo.com ‏(CC BY 4.0)</string>
-    <string name="glass_widget_todo_name">مهام زجاجية</string>
+    <string name="glass_widget_todo_name">المهام</string>
     <string name="glass_widget_todo_desc">قائمة مهامك على الشاشة الرئيسية: اضغط على المهمة لإنجازها و+ لإضافة مهمة.</string>
     <string-array name="glass_todo_names">
         <item>قائمة تحقق</item>
@@ -965,9 +993,9 @@
     <string name="todo_widget_empty">لا توجد مهام. اضغط + لإضافة مهمة.</string>
     <string name="todo_done_label">منجزة</string>
     <string name="todo_open_list">افتح القائمة</string>
-    <string name="glass_widget_search_name">بحث زجاجي</string>
+    <string name="glass_widget_search_name">البحث</string>
     <string name="glass_widget_search_desc">شريط واحد للتطبيقات واختصاراتك وأوامر وميض والويب، مع الصوت وكيو آر.</string>
-    <string name="glass_widget_worldclock_name">ساعة عالمية زجاجية</string>
+    <string name="glass_widget_worldclock_name">الساعة العالمية</string>
     <string name="glass_widget_worldclock_desc">وقتك بجانب حتى ثلاث مدن، مع فرق الساعات.</string>
     <string name="glass_widget_alarm_name">المنبه القادم</string>
     <string name="glass_widget_alarm_desc">منبهك القادم من أي تطبيق ساعة وكم باقي عليه.</string>
@@ -1007,7 +1035,7 @@
     <string name="settings_size_sample_title">الإشعارات</string>
     <string name="settings_size_sample_desc">هكذا راح تظهر القوائم بالتطبيق</string>
     <string name="settings_font_title">خط التطبيق</string>
-    <string name="settings_font_desc">الخط المستخدم بكل شاشات وميض. لودجتات الشاشة الرئيسية خط خاص يُختار من تخصيص كل ودجت.</string>
+    <string name="settings_font_desc">خط كل شاشات وميض. خط الودجات تختاره من تبويب الاستوديو.</string>
     <string name="settings_font_sample">وميض ٠١٢٣</string>
     <string name="quickrun_running">جارٍ التنفيذ: %1$s…</string>
     <string name="quickrun_done">تم: %1$s</string>
@@ -1312,11 +1340,10 @@
     <string name="mycmd_learn_title">يتعلم أوامري لحاله</string>
     <string name="mycmd_learn_desc">لما كوكل يفهم أمر وينفذ صح وما تلغيه، ريان يحفظ صوتك. بعد مرتين متشابهات يصير الأمر من أوامرك، وتكدر تحذفه من القائمة</string>
     <string name="advanced_options">خيارات متقدمة</string>
-    <string name="nav_design">التصميم</string>
     <string name="page_mine">اختصاراتي</string>
     <string name="page_ready">جاهزة</string>
     <string name="page_automatic">تلقائية</string>
-    <string name="page_widgets">الودجت</string>
+    <string name="page_widgets">الودجات</string>
     <string name="page_wallpapers">الخلفيات</string>
     <string name="page_lock">القفل</string>
     <string name="page_themes">الثيمات</string>
@@ -1477,4 +1504,216 @@
     <string name="step_show">يعرض لك النتيجة</string>
     <string name="step_notify">ينبهك: %1$s</string>
     <string name="step_speak">يگول: %1$s</string>
+    <string name="glass_widget_toggles_name">أزرار سريعة</string>
+    <string name="glass_widget_toggles_desc">واي فاي وبلوتوث وفلاش وصوت، ومفتاح الرنين والاهتزاز.</string>
+    <string name="weather_word_now">الآن</string>
+    <string name="weather_word_in">في</string>
+    <string name="weather_word_feels">الإحساس</string>
+    <string name="weather_line">%1$s، الإحساس %2$s</string>
+    <string name="gallery_search">ابحث عن ودجت</string>
+    <string name="gallery_none">لا يوجد ودجت بهذا الاسم</string>
+    <string name="wall_ribbed">زجاج مضلع</string>
+    <string name="ribbed_ember">جمر</string>
+    <string name="ribbed_violet">بنفسج</string>
+    <string name="ribbed_citrus">حمضيات</string>
+    <string name="ribbed_copper">نحاس</string>
+    <string name="ribbed_tide">موج</string>
+    <string name="ribbed_smoke">دخان</string>
+    <string name="face_morning">صباح الخير</string>
+    <string name="face_afternoon">مساء الخير</string>
+    <string name="face_evening">مساء النور</string>
+    <string name="face_night">تصبح على خير</string>
+    <string-array name="glass_battery_names">
+        <item>بطارية وتخزين</item>
+        <item>شريط</item>
+        <item>أعمدة</item>
+        <item>موجة</item>
+        <item>كبسولة</item>
+        <item>كبسولة مضيئة</item>
+        <item>ممتلئة</item>
+        <item>حلقة</item>
+        <item>مئة نقطة</item>
+        <item>برق</item>
+    </string-array>
+    <string-array name="glass_toggles_names">
+        <item>صف أزرار</item>
+        <item>الرنين</item>
+        <item>الكشاف</item>
+        <item>الصوت</item>
+        <item>أربعة أزرار</item>
+    </string-array>
+
+    <!-- Studio and the widget gallery's chips (docs/GLASS_DESIGN.md) -->
+    <string name="nav_studio">الاستوديو</string>
+    <string name="page_look">الشكل الموحّد</string>
+    <string name="studio_hint">اختر مرة واحدة، وكل الودجات تتبع اختيارك: الموجودة على شاشتك والتي تضيفها لاحقاً.</string>
+    <string name="studio_glass">نوع الزجاج</string>
+    <string name="studio_reset">الرجوع إلى الشكل الأصلي</string>
+    <string name="studio_look">اللون والزجاج والخط</string>
+    <string name="studio_shared_look">موحّدة لكل ودجاتك، وتتغير من الاستوديو.</string>
+    <string name="studio_own_look">هذا الودجت له ألوانه الخاصة.</string>
+    <string name="studio_follow">اجعله مثل باقي الودجات</string>
+    <string name="studio_open">افتح الاستوديو</string>
+    <string name="gallery_favorites">المفضلة</string>
+    <string name="gallery_no_favorites">لا توجد مفضلة بعد. اضغط القلب على أي تصميم ليظهر هنا.</string>
+    <string name="gallery_like">أضف إلى المفضلة</string>
+    <string name="gallery_unlike">أزل من المفضلة</string>
+    <!-- The drawn designs (widget/glass/mold). -->
+    <string name="glass_finish_obsidian">سبج</string>
+    <string name="glass_widget_digits_name">ساعة رقمية</string>
+    <string name="glass_widget_digits_desc">الوقت وحده كبيراً، بثمانية وعشرين شكلاً.</string>
+    <string name="glass_widget_dial_name">ساعة عقارب</string>
+    <string name="glass_widget_dial_desc">أقراص بعقارب، لكل واحد علاماته.</string>
+    <string name="glass_widget_calendar_name">تقويم</string>
+    <string name="glass_widget_calendar_desc">الأسبوع والشهر والسنة بنظرة واحدة.</string>
+    <string name="glass_widget_switch_name">زر إعداد</string>
+    <string name="glass_widget_switch_desc">إعداد واحد لكل زر: واي فاي وبلوتوث وفلاش وصوت وغيرها.</string>
+    <string name="glass_widget_level_name">الصوت والسطوع</string>
+    <string name="glass_widget_level_desc">ارفع الصوت أو السطوع واخفضهما، أو غيّر وضع الرنين.</string>
+    <string name="glass_widget_device_name">معلومات الجهاز</string>
+    <string name="glass_widget_device_desc">الذاكرة والتخزين والحرارة والشبكة وغيرها.</string>
+    <string name="glass_widget_launcher_name">زر تطبيق</string>
+    <string name="glass_widget_launcher_desc">تطبيق واحد بالشكل الذي تحبه.</string>
+    <string name="mold_on">مفعّل</string>
+    <string name="mold_off">متوقف</string>
+    <string name="mold_set_wifi">واي فاي</string>
+    <string name="mold_set_bluetooth">بلوتوث</string>
+    <string name="mold_set_torch">الفلاش</string>
+    <string name="mold_set_data">بيانات الهاتف</string>
+    <string name="mold_set_hotspot">نقطة الاتصال</string>
+    <string name="mold_set_location">الموقع</string>
+    <string name="mold_set_sound">الصوت</string>
+    <string name="mold_set_vibrate">الاهتزاز</string>
+    <string name="mold_set_dnd">عدم الإزعاج</string>
+    <string name="mold_set_airplane">وضع الطيران</string>
+    <string name="mold_set_rotate">التدوير التلقائي</string>
+    <string name="mold_set_dark">الوضع الداكن</string>
+    <string name="mold_set_alarm">المنبه</string>
+    <string name="mold_silent">صامت</string>
+    <string name="mold_ring">رنين</string>
+    <string name="mold_ringer">وضع الرنين</string>
+    <string name="mold_volume">الصوت</string>
+    <string name="mold_brightness">السطوع</string>
+    <string name="mold_ram">الذاكرة</string>
+    <string name="mold_storage">التخزين</string>
+    <string name="mold_heat">الحرارة</string>
+    <string name="mold_i_heat">حرارة البطارية</string>
+    <string name="mold_i_volt">فولتية البطارية</string>
+    <string name="mold_i_chip">المعالج</string>
+    <string name="mold_i_power">مصدر الطاقة</string>
+    <string name="mold_i_data">البيانات المستهلكة</string>
+    <string name="mold_i_ip">عنوان IP</string>
+    <string name="mold_i_boot">آخر تشغيل</string>
+    <string name="mold_i_name">اسم الجهاز</string>
+    <string name="mold_i_net">الشبكة</string>
+    <string name="mold_i_os">إصدار أندرويد</string>
+    <string name="mold_i_hz">معدل التحديث</string>
+    <string name="mold_i_px">دقة الشاشة</string>
+    <string name="mold_i_free">التخزين المتبقي</string>
+    <string name="mold_i_full">وقت اكتمال الشحن</string>
+    <string name="mold_i_up">مدة التشغيل</string>
+    <string name="mold_wireless">شحن لاسلكي</string>
+    <string name="mold_mobile">%1$s للهاتف</string>
+    <string name="mold_offline">غير متصل</string>
+    <string name="mold_online">متصل</string>
+    <string name="mold_h">" س"</string>
+    <string name="mold_d_h">%1$dي %2$dس</string>
+    <string name="mold_h_m">%1$dس %2$dد</string>
+    <string name="mold_m">%1$dد</string>
+    <string name="mold_to_full">يكتمل بعد %1$s</string>
+    <string name="mold_uptime">يعمل منذ %1$s</string>
+    <string name="mold_daytime">نهار</string>
+    <string name="mold_nighttime">ليل</string>
+    <plurals name="mold_days_left">
+        <item quantity="zero">آخر يوم</item>
+        <item quantity="one">باقي يوم واحد</item>
+        <item quantity="two">باقي يومان</item>
+        <item quantity="few">باقي %d أيام</item>
+        <item quantity="many">باقي %d يوماً</item>
+        <item quantity="other">باقي %d يوم</item>
+    </plurals>
+    <string name="mold_year_progress">تقدّم %1$s</string>
+    <string name="mold_day_of">اليوم %1$d / %2$d</string>
+    <plurals name="mold_days">
+        <item quantity="zero">اليوم</item>
+        <item quantity="one">يوم واحد</item>
+        <item quantity="two">يومان</item>
+        <item quantity="few">%d أيام</item>
+        <item quantity="many">%d يوماً</item>
+        <item quantity="other">%d يوم</item>
+    </plurals>
+    <string name="mold_years">%1$s سنة</string>
+    <string name="mold_in">في %1$s</string>
+    <string name="mold_kmh">%1$s كم/س</string>
+    <string name="mold_humidity">الرطوبة</string>
+    <string name="mold_wind">الرياح</string>
+    <string name="mold_air_title">جودة الهواء</string>
+    <string name="mold_uv_title">مؤشر الأشعة</string>
+    <string name="mold_media_idle">اضغط للتشغيل</string>
+    <string name="mold_sunrise_in">الشروق في %1$s</string>
+    <string name="mold_sunset_in">الغروب في %1$s</string>
+    <string name="mold_my_apps">تطبيقاتي</string>
+    <string name="mold_my_apps_line">كلها في مكان واحد.</string>
+    <string name="mold_thought">ذكر اليوم</string>
+    <string-array name="mold_air">
+        <item>جيد</item>
+        <item>متوسط</item>
+        <item>ضار للحساسين</item>
+        <item>ضار</item>
+        <item>ضار جداً</item>
+        <item>خطر</item>
+    </string-array>
+    <string-array name="mold_air_advice">
+        <item>استمتع بالخارج</item>
+        <item>هواء مقبول</item>
+        <item>خفّف نشاطك خارجاً</item>
+        <item>ابقَ في الداخل إن أمكن</item>
+        <item>تجنّب الخروج</item>
+        <item>لا تخرج</item>
+    </string-array>
+    <string-array name="mold_uv">
+        <item>منخفض</item>
+        <item>متوسط</item>
+        <item>عالٍ</item>
+        <item>عالٍ جداً</item>
+        <item>شديد</item>
+    </string-array>
+    <string-array name="mold_uv_advice">
+        <item>لا حاجة للوقاية</item>
+        <item>احتمِ بالظل ظهراً</item>
+        <item>غطّ رأسك وبشرتك</item>
+        <item>تجنّب شمس الظهيرة</item>
+        <item>ابقَ في الظل</item>
+    </string-array>
+    <string-array name="mold_compass">
+        <item>شمالية</item>
+        <item>شمالية شرقية</item>
+        <item>شرقية</item>
+        <item>جنوبية شرقية</item>
+        <item>جنوبية</item>
+        <item>جنوبية غربية</item>
+        <item>غربية</item>
+        <item>شمالية غربية</item>
+    </string-array>
+    <string-array name="mold_moon">
+        <item>محاق</item>
+        <item>هلال متزايد</item>
+        <item>تربيع أول</item>
+        <item>أحدب متزايد</item>
+        <item>بدر</item>
+        <item>أحدب متناقص</item>
+        <item>تربيع أخير</item>
+        <item>هلال متناقص</item>
+    </string-array>
+    <string-array name="mold_people">
+        <item>سارة</item>
+        <item>عمر</item>
+        <item>زيد</item>
+        <item>أمي</item>
+    </string-array>
+    <string name="quoted">«%1$s»</string>
+    <string name="common_undo">تراجع</string>
+    <string name="common_clear_search">مسح البحث</string>
+    <string name="lib_deleted">حُذف «%1$s»</string>
+    <string name="home_pick_ready">اختر من الجاهزة</string>
 </resources>

@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -38,6 +39,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
@@ -88,21 +90,30 @@ fun GlassWidgetPreview(
  */
 @Composable
 fun RemoteWidgetPreview(kind: GlassWidgetKind, config: GlassWidgetConfig, modifier: Modifier = Modifier, revision: Int = 0) {
+    // The glass is drawn for the exact size it will be shown in, so its edge never stretches.
+    androidx.compose.foundation.layout.BoxWithConstraints(modifier, propagateMinConstraints = true) {
+        if (constraints.hasBoundedWidth && constraints.hasBoundedHeight) SizedPreview(kind, config, revision, maxWidth.value.toInt() to maxHeight.value.toInt(), Modifier.fillMaxSize())
+        else SizedPreview(kind, config, revision, null, Modifier)
+    }
+}
+
+@Composable
+private fun SizedPreview(kind: GlassWidgetKind, config: GlassWidgetConfig, revision: Int, size: Pair<Int, Int>?, modifier: Modifier) {
     val context = LocalContext.current
     val viewContext = remember(context) { UiScale.widgetPreviewContext(context) }
     val minute = rememberNow(60_000)
     // Building the RemoteViews (fonts and dials drawn to bitmaps) is the slow part, so it
     // runs off the main thread and is cached: going back to the gallery tab re-uses the
     // last render instead of redrawing every card.
-    val key = PreviewCache.key(kind, config, "${minute.withSecond(0).withNano(0)}#$revision")
+    val key = PreviewCache.key(kind, config, "${minute.withSecond(0).withNano(0)}#$revision#$size")
     val views by androidx.compose.runtime.produceState(PreviewCache.get(key), key) {
-        if (value == null) {
-            value = kotlinx.coroutines.withContext(PreviewCache.dispatcher) {
-                runCatching { GlassWidgetRenderer.render(context.applicationContext, kind, PREVIEW_WIDGET_ID, config, preview = true) }
-                    .onFailure { android.util.Log.w("GlassPreview", "preview failed for $kind", it) }
-                    .getOrNull()
-            }?.also { PreviewCache.put(key, it) }
-        }
+        // The last picture stays until the new one is drawn, so a change doesn't blink.
+        val ready = PreviewCache.get(key) ?: kotlinx.coroutines.withContext(PreviewCache.dispatcher) {
+            runCatching { GlassWidgetRenderer.render(context.applicationContext, kind, PREVIEW_WIDGET_ID, config, preview = true, size = size) }
+                .onFailure { android.util.Log.w("GlassPreview", "preview failed for $kind", it) }
+                .getOrNull()
+        }?.also { PreviewCache.put(key, it) }
+        if (ready != null) value = ready
     }
     AndroidView(
         factory = { FrameLayout(it) },
@@ -120,9 +131,7 @@ fun RemoteWidgetPreview(kind: GlassWidgetKind, config: GlassWidgetConfig, modifi
 
 /** Recently rendered previews, keyed by everything that changes their look. */
 private object PreviewCache {
-    // One render at a time: the renderer's bitmap/font caches aren't built for parallel use.
-    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
-    val dispatcher = kotlinx.coroutines.Dispatchers.Default.limitedParallelism(1)
+    val dispatcher = com.shortcutalter.app.widget.glass.WidgetStudio.drawing
     private val map = object : java.util.LinkedHashMap<String, android.widget.RemoteViews>(64, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, android.widget.RemoteViews>?) = size > 80
     }
@@ -133,15 +142,19 @@ private object PreviewCache {
 
 private const val PREVIEW_WIDGET_ID = 0
 
-/** The pane itself: tint at the chosen opacity, a top-lit sheen, and the bright edge. */
+/** The pane itself: the tint fading from the lit top corner, and an even rim. */
 @Composable
 fun GlassPane(style: GlassWidgetStyle, modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
-    val shape = SmoothCornerShape(24.dp)
+    val shape = SmoothCornerShape(28.dp)
     Box(
         modifier
             .clip(shape)
-            .background(Color(style.tint).copy(alpha = style.opacity / 100f), shape)
-            .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.20f), Color.White.copy(alpha = 0.03f), Color.Transparent)), shape)
+            .background(
+                Color(style.tint).copy(alpha = style.opacity / 100f).let { c ->
+                    Brush.linearGradient(listOf(c.copy(alpha = (c.alpha * 1.3f).coerceAtMost(1f)), c.copy(alpha = c.alpha * 0.45f)), Offset(Float.POSITIVE_INFINITY, 0f), Offset(0f, Float.POSITIVE_INFINITY))
+                },
+                shape,
+            )
             .border(1.dp, Color.White.copy(alpha = 0.35f), shape)
             .padding(16.dp),
         content = content,
@@ -203,9 +216,7 @@ fun GlyphBubble(glyph: String, color: Color, textColor: Color = Color.White, siz
         Modifier
             .size(size.dp)
             .clip(CircleShape)
-            .background(color.copy(alpha = color.alpha * 0.9f))
-            .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.33f), Color.Transparent)))
-            .border(1.dp, Color.White.copy(alpha = 0.4f), CircleShape),
+            .background(color),
         contentAlignment = Alignment.Center,
     ) {
         GlyphIcon(glyph, textColor, (size * 0.5f).dp)

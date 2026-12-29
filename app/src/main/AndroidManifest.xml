@@ -247,6 +247,10 @@
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/glass_widget_clock" />
@@ -417,6 +421,17 @@
                 android:resource="@xml/glass_widget_scanner" />
         </receiver>
         <receiver
+            android:name=".widget.glass.GlassTogglesWidget"
+            android:exported="false"
+            android:label="@string/glass_widget_toggles_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_widget_toggles" />
+        </receiver>
+        <receiver
             android:name=".widget.glass.GlassSearchWidget"
             android:exported="false"
             android:label="@string/glass_widget_search_name">
@@ -513,6 +528,85 @@
         </receiver>
         <!-- Flashlight button of the scanner widget. -->
         <receiver android:name=".widget.glass.TorchToggleReceiver" android:exported="false" />
+        <receiver android:name=".widget.glass.RingerReceiver" android:exported="false" />
+        <receiver android:name=".widget.glass.WidgetActions" android:exported="false" />
+        <receiver
+            android:name=".widget.glass.GlassDigitsWidget"
+            android:exported="false"
+            android:label="@string/glass_widget_digits_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_widget_digits" />
+        </receiver>
+        <receiver
+            android:name=".widget.glass.GlassDialWidget"
+            android:exported="false"
+            android:label="@string/glass_widget_dial_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_widget_dial" />
+        </receiver>
+        <receiver
+            android:name=".widget.glass.GlassCalendarWidget"
+            android:exported="false"
+            android:label="@string/glass_widget_calendar_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_widget_calendar" />
+        </receiver>
+        <receiver
+            android:name=".widget.glass.GlassSwitchWidget"
+            android:exported="false"
+            android:label="@string/glass_widget_switch_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_widget_switch" />
+        </receiver>
+        <receiver
+            android:name=".widget.glass.GlassLevelWidget"
+            android:exported="false"
+            android:label="@string/glass_widget_level_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_widget_level" />
+        </receiver>
+        <receiver
+            android:name=".widget.glass.GlassDeviceWidget"
+            android:exported="false"
+            android:label="@string/glass_widget_device_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_widget_device" />
+        </receiver>
+        <receiver
+            android:name=".widget.glass.GlassLauncherWidget"
+            android:exported="false"
+            android:label="@string/glass_widget_launcher_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_widget_launcher" />
+        </receiver>
         <!-- Gallery "Add": the launcher calls back here with the new widget id so the
              chosen design (layout + finish) is applied to it. -->
         <receiver android:name=".widget.glass.WidgetPinReceiver" android:exported="false" />

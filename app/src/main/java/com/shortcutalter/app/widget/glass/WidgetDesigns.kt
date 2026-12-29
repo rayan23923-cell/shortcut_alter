@@ -13,15 +13,29 @@ data class WidgetDesign(val kind: GlassWidgetKind, val layout: Int, val finish: 
 }
 
 object WidgetDesigns {
-    /** One design per layout (no repeats of the same face in other finishes: the finish,
-     * or "material", is picked in the customizer). Finishes rotate so the gallery varies. */
+    /** Layouts older than the signature ones, per kind: those come after them in the gallery. */
+    private val OLDER = mapOf(
+        GlassWidgetKind.CLOCK to 8, GlassWidgetKind.PROGRESS to 2, GlassWidgetKind.SYSTEM to 2, GlassWidgetKind.COUNTDOWN to 2,
+        GlassWidgetKind.DOCK to 2, GlassWidgetKind.NOTE to 3, GlassWidgetKind.PRAYER to 3, GlassWidgetKind.QIBLA to 2,
+        GlassWidgetKind.QUOTE to 3, GlassWidgetKind.PHOTO to 1, GlassWidgetKind.MEDIA to 8, GlassWidgetKind.APPS to 2,
+        GlassWidgetKind.CONTACTS to 2, GlassWidgetKind.WEATHER to 5, GlassWidgetKind.SEARCH to 2,
+    )
+
+    /** One design per layout, all in the same glass with the same single accent, so a home
+     * screen matches. Everything is still adjustable in the customizer. */
     val all: List<WidgetDesign> = GlassWidgetKind.entries.flatMap { kind ->
-        (0 until kind.layoutCount).map { layout ->
-            WidgetDesign(kind, layout, SHOWCASE[(layout + kind.ordinal) % SHOWCASE.size])
+        val older = OLDER[kind] ?: 0
+        val faces = FACES[kind] ?: kind.molded
+        ((kind.molded until kind.layoutCount) + (faces until kind.molded) + (older until faces) + (0 until older)).map { layout ->
+            WidgetDesign(kind, layout, GlassPalette.finishes.first())
         }
     }
 
-    private val SHOWCASE get() = GlassPalette.finishes.filter { it.key in setOf("frost", "smoke", "night", "onyx", "mist", "ice") }
+    /** From here on a kind's layouts are the drawn faces ([WidgetFaces]); they open the gallery. */
+    private val FACES get() = mapOf(
+        GlassWidgetKind.CLOCK to 14, GlassWidgetKind.SYSTEM to 6, GlassWidgetKind.WEATHER to 8,
+        GlassWidgetKind.MEDIA to 10, GlassWidgetKind.TOGGLES to 4,
+    )
 
     fun byId(id: String): WidgetDesign? = all.firstOrNull { it.id == id }
 

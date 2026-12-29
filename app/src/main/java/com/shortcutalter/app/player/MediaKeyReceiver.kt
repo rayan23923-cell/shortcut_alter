@@ -115,6 +115,8 @@ class MediaKeyReceiver : BroadcastReceiver() {
     private fun refresh(context: Context) {
         GlassWidgets.refreshKind(context, GlassWidgetKind.MEDIA)
         GlassWidgets.refreshKind(context, GlassWidgetKind.SOUNDFX)
+        GlassWidgets.refreshKind(context, GlassWidgetKind.TOGGLES)
+        GlassWidgets.refreshKind(context, GlassWidgetKind.LEVEL)
     }
 
     companion object {

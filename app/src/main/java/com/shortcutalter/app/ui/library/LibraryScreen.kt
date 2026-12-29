@@ -1,5 +1,13 @@
 package com.shortcutalter.app.ui.library
 
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.ui.res.pluralStringResource
+import com.shortcutalter.app.ui.theme.EmptyState
+import com.shortcutalter.app.ui.theme.BottomActions
 import com.shortcutalter.app.ui.theme.SmoothCornerShape
 import android.Manifest
 import android.content.pm.PackageManager
@@ -103,7 +111,19 @@ fun LibraryScreen(
     var listView by remember { mutableStateOf(viewPrefs.getBoolean("list", true)) }
     var headerMenu by remember { mutableStateOf(false) }
 
+    val snackbar = remember { SnackbarHostState() }
+    // Deleting asks nothing: the shortcut is gone at once and one tap brings it back.
+    viewModel.deleted?.let { gone ->
+        val message = stringResource(R.string.lib_deleted, gone.shortcut.name)
+        val undo = stringResource(R.string.common_undo)
+        LaunchedEffect(gone) {
+            if (snackbar.showSnackbar(message, undo, duration = SnackbarDuration.Long) == SnackbarResult.ActionPerformed) viewModel.undoDelete(gone)
+            viewModel.deletedSeen(gone)
+        }
+    }
+
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             header {
                 IconButton(onClick = { headerMenu = true }) { Icon(Icons.Default.MoreVert, stringResource(R.string.common_more)) }
@@ -129,12 +149,8 @@ fun LibraryScreen(
         // The Automations screen's bottom bar: one wide accent capsule to build a new one
         // by hand, and a round glass button beside it to describe one instead (AI).
         bottomBar = {
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp),
-                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-            ) {
+            BottomActions {
                 PrimaryCapsule(stringResource(R.string.lib_new_shortcut), Modifier.weight(1f), leading = Icons.Default.Add) { onCreate(viewModel.createBlank()) }
-                Spacer(Modifier.size(12.dp))
                 Box(
                     Modifier.size(52.dp).glass(CircleShape) { showAiPrompt = true },
                     contentAlignment = androidx.compose.ui.Alignment.Center,
@@ -143,8 +159,10 @@ fun LibraryScreen(
         },
         containerColor = androidx.compose.ui.graphics.Color.Transparent,
     ) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding)) {
-            Box(Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
+        // The list runs on under the button, which fades it out.
+        val end = padding.calculateBottomPadding()
+        Column(Modifier.fillMaxSize().padding(top = padding.calculateTopPadding())) {
+            Box(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
                 GlassSearchField(searchQuery, stringResource(R.string.lib_search_placeholder)) { searchQuery = it }
             }
 
@@ -157,15 +175,14 @@ fun LibraryScreen(
             }
 
             if (filteredShortcuts.isEmpty() && searchQuery.isNotBlank()) {
-                Box(Modifier.fillMaxSize(), contentAlignment = androidx.compose.ui.Alignment.Center) {
-                    Text(stringResource(R.string.lib_no_match), style = MaterialTheme.typography.bodyLarge)
-                }
+                EmptyState(stringResource(R.string.lib_no_match), action = stringResource(R.string.common_clear_search)) { searchQuery = "" }
             } else {
                 if (listView || filteredShortcuts.isEmpty()) {
                     GroupedShortcutList(
                         shortcuts = filteredShortcuts,
                         showEmpty = shortcuts.isEmpty(),
                         library = shortcuts,
+                        bottom = end,
                         onRun = { viewModel.run(it) },
                         onToggle = { shortcut, on -> viewModel.setEnabled(shortcut, on) },
                         onAdd = { viewModel.add(it) },
@@ -178,7 +195,7 @@ fun LibraryScreen(
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(2),
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 96.dp),
+                    contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 8.dp, bottom = end),
                     verticalArrangement = Arrangement.spacedBy(if (listView) 8.dp else 0.dp),
                 ) {
                     items(filteredShortcuts, key = { it.id }, contentType = { if (listView) 1 else 2 }) { shortcut ->
@@ -378,7 +395,7 @@ private fun ShortcutCard(
         Column(modifier) {
             Text(shortcut.name, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             Text(
-                if (shortcut.enabled) stringResource(R.string.lib_action_count, shortcut.actions.size) else stringResource(R.string.lib_shortcut_off),
+                if (shortcut.enabled) pluralStringResource(R.plurals.lib_action_count, shortcut.actions.size, shortcut.actions.size) else stringResource(R.string.lib_shortcut_off),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -451,7 +468,7 @@ private fun ShortcutMenu(
             Entry(R.string.lib_menu_move_to_folder, Icons.Default.Folder) { onMoveToFolder(shortcut) }
             Entry(R.string.lib_menu_duplicate, Icons.Default.ContentCopy) { viewModel.duplicate(shortcut) }
             Entry(R.string.common_share, Icons.Default.Share) { viewModel.export(shortcut) }
-            Entry(R.string.common_delete, Icons.Default.Delete) { viewModel.delete(shortcut.id) }
+            Entry(R.string.common_delete, Icons.Default.Delete) { viewModel.delete(shortcut) }
         }
     }
 }

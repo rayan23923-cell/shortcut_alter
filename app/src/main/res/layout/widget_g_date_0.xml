@@ -38,6 +38,9 @@
                 android:textSize="15sp"
                 android:fontFamily="sans-serif-medium"
                 android:includeFontPadding="false"
+                android:shadowColor="#4D000000"
+                android:shadowDy="2"
+                android:shadowRadius="4"
                 android:maxLines="1"
                 android:ellipsize="end"
                 android:textAllCaps="true"
@@ -48,8 +51,11 @@
                 android:layout_height="wrap_content"
                 android:textColor="@color/glass_widget_text"
                 android:textSize="64sp"
-                android:fontFamily="sans-serif-light"
+                android:fontFamily="sans-serif-medium"
                 android:includeFontPadding="false"
+                android:shadowColor="#4D000000"
+                android:shadowDy="2"
+                android:shadowRadius="4"
                 android:maxLines="1"
                 android:ellipsize="end" />
             <TextView
@@ -59,6 +65,9 @@
                 android:textColor="@color/glass_widget_text_dim"
                 android:textSize="14sp"
                 android:includeFontPadding="false"
+                android:shadowColor="#4D000000"
+                android:shadowDy="2"
+                android:shadowRadius="4"
                 android:maxLines="1"
                 android:ellipsize="end" />
         </LinearLayout>

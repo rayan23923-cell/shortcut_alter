@@ -79,13 +79,13 @@ fun RuleSentence(trigger: AutoTrigger?, action: AutoAction?, modifier: Modifier 
     val context = LocalContext.current
     val placeholder = MaterialTheme.colorScheme.onSurfaceVariant
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
-        if (trigger != null) IconTile(AutomationText.icon(trigger), AutomationText.tint(trigger), tile) else EmptyTile(tile)
+        if (trigger != null) IconTile(AutomationText.icon(trigger), size = tile) else EmptyTile(tile)
         Icon(
             Icons.Default.ChevronLeft, null,
             tint = placeholder.copy(alpha = 0.6f),
             modifier = Modifier.size(16.dp).rotate(if (LocalLayoutDirection.current == LayoutDirection.Rtl) 0f else 180f),
         )
-        if (action != null) IconTile(AutomationText.icon(action), AutomationText.tint(action), tile) else EmptyTile(tile)
+        if (action != null) IconTile(AutomationText.icon(action), size = tile) else EmptyTile(tile)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(

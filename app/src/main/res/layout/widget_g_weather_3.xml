@@ -58,6 +58,9 @@
                             android:textSize="12sp"
                             android:fontFamily="sans-serif-medium"
                             android:includeFontPadding="false"
+                            android:shadowColor="#4D000000"
+                            android:shadowDy="2"
+                            android:shadowRadius="4"
                             android:maxLines="1"
                             android:ellipsize="end"
                             android:layout_marginStart="4dp" />
@@ -68,8 +71,11 @@
                         android:layout_height="wrap_content"
                         android:textColor="@color/glass_widget_text"
                         android:textSize="44sp"
-                        android:fontFamily="sans-serif-light"
+                        android:fontFamily="sans-serif-medium"
                         android:includeFontPadding="false"
+                        android:shadowColor="#4D000000"
+                        android:shadowDy="2"
+                        android:shadowRadius="4"
                         android:maxLines="1"
                         android:ellipsize="end"
                         android:letterSpacing="-0.04"
@@ -82,6 +88,9 @@
                         android:textSize="12sp"
                         android:fontFamily="sans-serif-medium"
                         android:includeFontPadding="false"
+                        android:shadowColor="#4D000000"
+                        android:shadowDy="2"
+                        android:shadowRadius="4"
                         android:maxLines="1"
                         android:ellipsize="end" />
                 </LinearLayout>
@@ -128,6 +137,9 @@
                             android:textColor="@color/glass_widget_text_dim"
                             android:textSize="10sp"
                             android:includeFontPadding="false"
+                            android:shadowColor="#4D000000"
+                            android:shadowDy="2"
+                            android:shadowRadius="4"
                             android:maxLines="1"
                             android:ellipsize="end" />
                         <TextView
@@ -138,6 +150,9 @@
                             android:textSize="14sp"
                             android:fontFamily="sans-serif-medium"
                             android:includeFontPadding="false"
+                            android:shadowColor="#4D000000"
+                            android:shadowDy="2"
+                            android:shadowRadius="4"
                             android:maxLines="1"
                             android:ellipsize="end"
                             android:layout_marginTop="1dp" />
@@ -171,6 +186,9 @@
                             android:textColor="@color/glass_widget_text_dim"
                             android:textSize="10sp"
                             android:includeFontPadding="false"
+                            android:shadowColor="#4D000000"
+                            android:shadowDy="2"
+                            android:shadowRadius="4"
                             android:maxLines="1"
                             android:ellipsize="end" />
                         <TextView
@@ -181,6 +199,9 @@
                             android:textSize="14sp"
                             android:fontFamily="sans-serif-medium"
                             android:includeFontPadding="false"
+                            android:shadowColor="#4D000000"
+                            android:shadowDy="2"
+                            android:shadowRadius="4"
                             android:maxLines="1"
                             android:ellipsize="end"
                             android:layout_marginTop="1dp" />
@@ -220,6 +241,9 @@
                             android:textColor="@color/glass_widget_text_dim"
                             android:textSize="10sp"
                             android:includeFontPadding="false"
+                            android:shadowColor="#4D000000"
+                            android:shadowDy="2"
+                            android:shadowRadius="4"
                             android:maxLines="1"
                             android:ellipsize="end" />
                         <TextView
@@ -230,6 +254,9 @@
                             android:textSize="14sp"
                             android:fontFamily="sans-serif-medium"
                             android:includeFontPadding="false"
+                            android:shadowColor="#4D000000"
+                            android:shadowDy="2"
+                            android:shadowRadius="4"
                             android:maxLines="1"
                             android:ellipsize="end"
                             android:layout_marginTop="1dp" />
@@ -263,6 +290,9 @@
                             android:textColor="@color/glass_widget_text_dim"
                             android:textSize="10sp"
                             android:includeFontPadding="false"
+                            android:shadowColor="#4D000000"
+                            android:shadowDy="2"
+                            android:shadowRadius="4"
                             android:maxLines="1"
                             android:ellipsize="end" />
                         <TextView
@@ -273,6 +303,9 @@
                             android:textSize="14sp"
                             android:fontFamily="sans-serif-medium"
                             android:includeFontPadding="false"
+                            android:shadowColor="#4D000000"
+                            android:shadowDy="2"
+                            android:shadowRadius="4"
                             android:maxLines="1"
                             android:ellipsize="end"
                             android:layout_marginTop="1dp" />

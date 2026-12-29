@@ -56,6 +56,12 @@ object AppFonts {
         currentKey = key
     }
 
+    /** Titles set like posters: an angular kufi, unless the owner chose a font of their own. */
+    fun poster(): FontFamily = if (currentKey == DEFAULT) Poster else family(currentKey)
+
+    // A fixed bold cut: Android 11 ignores the weight axis when a variable font comes from resources.
+    private val Poster = FontFamily(Font(R.font.face_kufam_bold, FontWeight.Bold))
+
     fun family(key: String): FontFamily {
         if (key == DEFAULT) return ReadexPro
         val font = all.firstOrNull { it.key == key } ?: return ReadexPro

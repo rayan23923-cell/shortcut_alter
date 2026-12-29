@@ -1,8 +1,10 @@
 <resources>
-    <!-- Window background matches the glass backdrop's base so there's no white flash
+    <!-- Window background matches the glass backdrop's base (black in the default theme) so there's no white flash
          before Compose draws its first frame. -->
     <style name="Theme.ShortcutAlter" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/glass_window_bg</item>
+        <item name="android:statusBarColor">@color/glass_window_bg</item>
+        <item name="android:navigationBarColor">@color/glass_window_bg</item>
     </style>
     <!-- Permission request screen: invisible itself, only its dialogs show. -->
     <style name="Theme.ShortcutAlter.Transparent" parent="android:Theme.Material.Light.NoActionBar">

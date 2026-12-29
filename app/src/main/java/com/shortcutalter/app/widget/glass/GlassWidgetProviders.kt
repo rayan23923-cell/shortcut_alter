@@ -31,7 +31,16 @@ abstract class GlassWidgetProvider(private val kind: GlassWidgetKind) : AppWidge
     }
 }
 
-class GlassClockWidget : GlassWidgetProvider(GlassWidgetKind.CLOCK)
+/** Also receives [WidgetTicker]'s minute, for the clocks that are drawings. */
+class GlassClockWidget : GlassWidgetProvider(GlassWidgetKind.CLOCK) {
+    override fun onReceive(context: Context, intent: android.content.Intent) {
+        when (intent.action) {
+            WidgetTicker.ACTION_TICK -> WidgetTicker.tick(context)
+            android.content.Intent.ACTION_TIME_CHANGED, android.content.Intent.ACTION_TIMEZONE_CHANGED -> WidgetTicker.tick(context, force = true)
+            else -> super.onReceive(context, intent)
+        }
+    }
+}
 class GlassProgressWidget : GlassWidgetProvider(GlassWidgetKind.PROGRESS)
 class GlassSystemWidget : GlassWidgetProvider(GlassWidgetKind.SYSTEM)
 class GlassCountdownWidget : GlassWidgetProvider(GlassWidgetKind.COUNTDOWN)
@@ -52,6 +61,15 @@ class GlassWeatherWidget : GlassWidgetProvider(GlassWidgetKind.WEATHER)
 class GlassTodoWidget : GlassWidgetProvider(GlassWidgetKind.TODO)
 class GlassSearchWidget : GlassWidgetProvider(GlassWidgetKind.SEARCH)
 class GlassWorldClockWidget : GlassWidgetProvider(GlassWidgetKind.WORLDCLOCK)
+
+class GlassTogglesWidget : GlassWidgetProvider(GlassWidgetKind.TOGGLES)
+class GlassDigitsWidget : GlassWidgetProvider(GlassWidgetKind.DIGITS)
+class GlassDialWidget : GlassWidgetProvider(GlassWidgetKind.DIAL)
+class GlassCalendarWidget : GlassWidgetProvider(GlassWidgetKind.CALENDAR)
+class GlassSwitchWidget : GlassWidgetProvider(GlassWidgetKind.SWITCH)
+class GlassLevelWidget : GlassWidgetProvider(GlassWidgetKind.LEVEL)
+class GlassDeviceWidget : GlassWidgetProvider(GlassWidgetKind.DEVICE)
+class GlassLauncherWidget : GlassWidgetProvider(GlassWidgetKind.LAUNCHER)
 
 /** Also re-draws when the user sets or changes an alarm in any clock app. */
 class GlassAlarmWidget : GlassWidgetProvider(GlassWidgetKind.ALARM) {

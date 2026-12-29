@@ -1,5 +1,14 @@
 package com.shortcutalter.app.ui.settings
 
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.Bluetooth
+import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.PhotoCamera
+import androidx.compose.material.icons.filled.Contacts
+import com.shortcutalter.app.ui.automation.SectionCaption
 import android.content.Intent
 import android.net.Uri
 import androidx.annotation.StringRes
@@ -56,7 +65,7 @@ import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.filled.Vibration
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
+import com.shortcutalter.app.ui.theme.FilterChip
 import com.shortcutalter.app.ui.theme.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -137,7 +146,7 @@ fun SettingsHome(
         topBar = { TabHeader(stringResource(R.string.settings_title)) },
     ) { padding ->
         Column(
-            Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
+            Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = com.shortcutalter.app.ui.theme.LocalBarRoom.current),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             QuickSizeCard(onMore = { onOpenPage(SettingsPage.SIZE) })
@@ -193,7 +202,7 @@ fun SettingsPageScreen(page: SettingsPage, viewModel: SettingsViewModel, onBack:
         containerColor = Color.Transparent,
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(page.title), fontWeight = FontWeight.Bold) },
+                title = { Text(stringResource(page.title)) },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.action_back)) } },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
             )
@@ -231,13 +240,7 @@ fun SettingsPageScreen(page: SettingsPage, viewModel: SettingsViewModel, onBack:
 fun SettingsGroup(title: String? = null, footer: String? = null, content: @Composable ColumnScope.() -> Unit) {
     Column {
         if (title != null) {
-            Text(
-                title.uppercase(),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                letterSpacing = 0.6.sp,
-                modifier = Modifier.padding(start = 16.dp, bottom = 6.dp),
-            )
+            SectionCaption(title)
         }
         GlassCard(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(vertical = 4.dp), content = content)
@@ -266,10 +269,14 @@ fun SettingsRow(
     Column(
         Modifier.fillMaxWidth()
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-            .padding(horizontal = 16.dp, vertical = 11.dp),
+            .heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 12.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconTile(icon, color, 34.dp)
+            // Quiet icons, so the accent is left to what is switched on; the one that matters in a hurry keeps its red.
+            val scheme = MaterialTheme.colorScheme
+            Box(Modifier.size(34.dp), contentAlignment = Alignment.Center) {
+                Icon(icon, null, Modifier.size(24.dp), tint = if (color == TileRed) color else scheme.onSurface)
+            }
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Text(title, style = MaterialTheme.typography.bodyLarge)
@@ -302,16 +309,16 @@ internal fun <T> ChoiceChips(options: List<T>, isSelected: (T) -> Boolean, label
     }
 }
 
-// Calm tile colours, shared with the rest of the app's muted palette.
-internal val TileBlue = Color(0xFF6F8FAF)
-internal val TileSage = Color(0xFF7E9F86)
-internal val TileClay = Color(0xFFB98A6E)
-internal val TileOchre = Color(0xFFB7A06A)
-internal val TileMauve = Color(0xFF8F7F9F)
-internal val TileTeal = Color(0xFF5F9A9A)
-internal val TileRose = Color(0xFFB07C86)
-internal val TileGray = Color(0xFF8A8F98)
-internal val TileRed = Color(0xFFC0615A)
+// The vivid disc colours, the same family the widgets use.
+internal val TileBlue = Color(0xFF1283FF)
+internal val TileSage = Color(0xFF00B84A)
+internal val TileClay = Color(0xFFFF8F00)
+internal val TileOchre = Color(0xFFE0B000)
+internal val TileMauve = Color(0xFF8F5BFF)
+internal val TileTeal = Color(0xFF00BF95)
+internal val TileRose = Color(0xFFFF4A9E)
+internal val TileGray = Color(0xFF5B5E66)
+internal val TileRed = Color(0xFFFF2D55)
 
 // ---- Tabs ---------------------------------------------------------------------------------
 
@@ -391,7 +398,7 @@ private fun FontCards(fonts: List<com.shortcutalter.app.ui.theme.AppFont>) {
         }
 }
 
-/** A tiny window preview (macOS traffic lights over the theme's backdrop and accent). */
+/** The theme on a tiny screen of the app: a title, a card and a button in its own colours. */
 @Composable
 private fun ThemeCard(mode: AppThemeMode, label: String, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val g = glassFor(mode, isSystemInDarkTheme())
@@ -403,20 +410,17 @@ private fun ThemeCard(mode: AppThemeMode, label: String, selected: Boolean, modi
                 .border(if (selected) 2.dp else 1.dp, if (selected) MaterialTheme.colorScheme.primary else Color.Gray.copy(alpha = 0.3f), shape)
                 .padding(8.dp),
         ) {
-            Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                listOf(Color(0xFFE0675B), Color(0xFFE2B54F), Color(0xFF6BBF6A)).forEach {
-                    Box(Modifier.size(6.dp).clip(CircleShape).background(it))
-                }
-            }
-            Column(Modifier.align(Alignment.BottomStart), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Box(Modifier.width(38.dp).height(6.dp).clip(CircleShape).background(g.accent))
-                Box(Modifier.width(24.dp).height(5.dp).clip(CircleShape).background((if (g.isDark) Color.White else Color.Black).copy(alpha = 0.25f)))
+            val ink = if (g.isDark) Color.White else Color.Black
+            Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Box(Modifier.width(30.dp).height(6.dp).clip(CircleShape).background(ink.copy(alpha = 0.75f)))
+                Box(Modifier.fillMaxWidth().weight(1f).clip(SmoothCornerShape(8.dp)).background(Brush.verticalGradient(listOf(g.fillTop, g.fillBottom))))
+                Box(Modifier.width(38.dp).height(9.dp).clip(CircleShape).background(g.accent))
             }
             if (selected) {
                 Box(
                     Modifier.align(Alignment.TopEnd).size(18.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary),
                     contentAlignment = Alignment.Center,
-                ) { Icon(Icons.Default.Check, null, tint = Color.White, modifier = Modifier.size(12.dp)) }
+                ) { Icon(Icons.Default.Check, null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(12.dp)) }
             }
         }
         Spacer(Modifier.height(6.dp))
@@ -527,6 +531,19 @@ private fun ListeningGroup(viewModel: SettingsViewModel) {
     }
 }
 
+private fun permissionIcon(label: Int): ImageVector = when (label) {
+    R.string.permission_name_location -> Icons.Default.LocationOn
+    R.string.permission_name_contacts -> Icons.Default.Contacts
+    R.string.permission_name_phone -> Icons.Default.Call
+    R.string.permission_name_camera -> Icons.Default.PhotoCamera
+    R.string.permission_name_microphone -> Icons.Default.Mic
+    R.string.permission_name_calendar -> Icons.Default.CalendarMonth
+    R.string.permission_name_notifications -> Icons.Default.Notifications
+    R.string.permission_name_bluetooth -> Icons.Default.Bluetooth
+    R.string.permission_name_storage -> Icons.Default.Folder
+    else -> Icons.Default.Key
+}
+
 @Composable
 private fun PermissionsPage(viewModel: SettingsViewModel) {
     LaunchedEffect(Unit) { viewModel.refreshPermissions() }
@@ -535,10 +552,11 @@ private fun PermissionsPage(viewModel: SettingsViewModel) {
     SettingsGroup(footer = stringResource(R.string.settings_permissions_desc)) {
         viewModel.permissionStatus.forEach { (label, granted) ->
             SettingsRow(
-                if (granted) Icons.Default.Check else Icons.Default.Key,
-                if (granted) TileSage else TileGray,
+                permissionIcon(label),
+                TileGray,
                 stringResource(label).replaceFirstChar { it.titlecase() },
                 stringResource(if (granted) R.string.settings_permission_granted else R.string.settings_permission_missing),
+                trailing = if (granted) { { Icon(Icons.Default.Check, null, tint = MaterialTheme.colorScheme.primary) } } else null,
             )
             RowDivider()
         }

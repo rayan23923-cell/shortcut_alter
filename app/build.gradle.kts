@@ -192,7 +192,7 @@ abstract class WidgetFontVariantsTask : DefaultTask() {
         raw.mkdirs()
         val fonts = fontDir.get().asFile.listFiles().orEmpty()
             .map { it.nameWithoutExtension }
-            .filter { it.startsWith("cal_") || it == "amiri_bold" }
+            .filter { it.startsWith("cal_") || it == "amiri_bold" || it == "readex_pro" }
             .sorted()
         val element = Regex("""<TextView\b([^>]*?)/>""")
         val attr = Regex("""android:([A-Za-z_]+)="([^"]*)"""")
@@ -220,8 +220,24 @@ abstract class WidgetFontVariantsTask : DefaultTask() {
                     entries += "{\"id\":\"$id\",\"sp\":$size,\"w\":$weight,\"lines\":${a["maxLines"] ?: "1"}," +
                         "\"color\":\"${esc(color)}\",\"text\":\"${esc(a["text"].orEmpty())}\"}"
                     val keep = a.filterKeys { it.startsWith("layout_") || it == "id" || it == "visibility" }
-                    val body = keep.entries.joinToString("") { "\n        android:${it.key}=\"${it.value}\"" }
-                    "<ImageView$body\n        android:scaleType=\"centerInside\"\n        android:importantForAccessibility=\"yes\" />"
+                    fun Map<String, String>.xml() = this.entries.joinToString("") { "\n        android:${it.key}=\"${it.value}\"" }
+                    // adjustViewBounds: a drawing squeezed by a small widget narrows with its height.
+                    // (Only with a free width: a fixed one would stretch the height to match.)
+                    fun image(free: Boolean) = "\n        android:scaleType=\"centerInside\"" + (if (free) "\n        android:adjustViewBounds=\"true\"" else "") +
+                        "\n        android:importantForAccessibility=\"yes\" />"
+                    val gravity = a["gravity"].orEmpty()
+                    val stretched = a["layout_width"] == "0dp" || a["layout_width"] == "match_parent"
+                    if (stretched && (a["maxLines"] ?: "1") == "1" && "center" !in gravity.replace("center_vertical", "")) {
+                        // A label wider than its text keeps to its own side, as the text itself would.
+                        // (ImageView has no scale type that follows the reading direction.)
+                        val side = if ("end" in gravity) "end" else "start"
+                        val inner = keep.filterKeys { !it.startsWith("layout_") }
+                        "<FrameLayout${keep.filterKeys { it.startsWith("layout_") }.xml()}>\n        <ImageView${inner.xml()}" +
+                            "\n        android:layout_width=\"wrap_content\"\n        android:layout_height=\"wrap_content\"" +
+                            "\n        android:layout_gravity=\"center_vertical|$side\"${image(true)}\n        </FrameLayout>"
+                    } else {
+                        "<ImageView${keep.xml()}${image(a["layout_width"] == "wrap_content")}"
+                    }
                 }
                 if (meta.length > 1) meta.append(",")
                 meta.append("\"${file.nameWithoutExtension}\":[${entries.joinToString(",")}]")

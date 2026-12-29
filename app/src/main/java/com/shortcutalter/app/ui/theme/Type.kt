@@ -1,5 +1,6 @@
 package com.shortcutalter.app.ui.theme
 
+import androidx.compose.ui.unit.sp
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
@@ -31,22 +32,26 @@ val ReadexPro = FontFamily(
     readex(FontWeight.ExtraBold),
 )
 
-/** Material's default type scale with every style set in [family]. */
+/**
+ * Material's type scale in [family]. Letters keep the spacing they were drawn with (Material
+ * tracks its small styles for Roboto, which pulls Arabic's joined letters apart), headings are
+ * one weight everywhere, and the small print is a step larger than Material's.
+ */
 fun typographyFor(family: FontFamily): Typography = Typography().let { t ->
-    fun TextStyle.readex() = copy(fontFamily = family)
+    fun TextStyle.readex(weight: FontWeight? = fontWeight) = copy(fontFamily = family, letterSpacing = 0.sp, fontWeight = weight)
     Typography(
         displayLarge = t.displayLarge.readex(),
         displayMedium = t.displayMedium.readex(),
         displaySmall = t.displaySmall.readex(),
-        headlineLarge = t.headlineLarge.readex(),
-        headlineMedium = t.headlineMedium.readex(),
-        headlineSmall = t.headlineSmall.readex(),
-        titleLarge = t.titleLarge.readex(),
+        headlineLarge = t.headlineLarge.readex(FontWeight.SemiBold),
+        headlineMedium = t.headlineMedium.readex(FontWeight.SemiBold),
+        headlineSmall = t.headlineSmall.readex(FontWeight.SemiBold),
+        titleLarge = t.titleLarge.readex(FontWeight.SemiBold),
         titleMedium = t.titleMedium.readex(),
         titleSmall = t.titleSmall.readex(),
         bodyLarge = t.bodyLarge.readex(),
         bodyMedium = t.bodyMedium.readex(),
-        bodySmall = t.bodySmall.readex(),
+        bodySmall = t.bodySmall.readex().copy(fontSize = 13.sp, lineHeight = 18.sp),
         labelLarge = t.labelLarge.readex(),
         labelMedium = t.labelMedium.readex(),
         labelSmall = t.labelSmall.readex(),

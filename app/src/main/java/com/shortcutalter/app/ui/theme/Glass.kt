@@ -1,5 +1,9 @@
 package com.shortcutalter.app.ui.theme
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.material3.ripple
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -74,25 +78,27 @@ val LightGlass = GlassColors(
     accentSecondary = Color(0xFF1E88E5),
 )
 
-/** "Midnight": a calm, near-black neutral theme — grey frosted panes with hairline
- * edges, barely-there grey light instead of the colourful aurora, and a single blue
- * accent reserved for selected states. */
+/** "Midnight": the app's signature look. Black, with charcoal cards lit from above and one
+ * lime, the same as the drawn widgets' own, for whatever is on or selected. */
 val MidnightGlass = GlassColors(
     isDark = true,
-    baseTop = Color(0xFF111113),
-    baseBottom = Color(0xFF0D0D0F),
-    orbs = listOf(Color(0xFF2C2C2E), Color(0xFF1F2733), Color(0xFF262626), Color(0xFF1E2A2E)),
-    fillTop = Color.White.copy(alpha = 0.075f),
-    fillBottom = Color.White.copy(alpha = 0.07f),
-    edge = Color.White.copy(alpha = 0.05f),
-    accent = Color(0xFF2F8CFF),
-    accentSecondary = Color(0xFF3D7BFF),
+    baseTop = Color.Black,
+    baseBottom = Color.Black,
+    orbs = listOf(Color.Black, Color.Black),
+    fillTop = Color(0xFF1B1C22),
+    fillBottom = Color(0xFF111215),
+    edge = Color.White.copy(alpha = 0.06f),
+    accent = Color(0xFFC6FF00),
+    accentSecondary = Color(0xFFDCFF5C),
 )
 
 val LocalGlass = staticCompositionLocalOf { DarkGlass }
 
+/** Corners get smaller with what they hold: a page-wide pane, a card among others, a choice inside a pane. */
 object GlassDefaults {
-    val CornerRadius: Dp = 24.dp
+    val CornerRadius: Dp = 28.dp
+    val CardShape: Shape = SmoothCornerShape(22.dp)
+    val TileShape: Shape = SmoothCornerShape(16.dp)
     val Shape: Shape = SmoothCornerShape(CornerRadius)
     val PillShape: Shape = RoundedCornerShape(50)
 }
@@ -109,10 +115,12 @@ fun Modifier.glassBorder(colors: GlassColors, shape: Shape, width: Dp = 0.8.dp):
 @Composable
 fun Modifier.glass(shape: Shape = GlassDefaults.Shape, onClick: (() -> Unit)? = null): Modifier {
     val colors = LocalGlass.current
-    return this
+    if (onClick == null) return glassFill(colors, shape).glassBorder(colors, shape)
+    val source = remember { MutableInteractionSource() }
+    return pressScale(source)
         .glassFill(colors, shape)
         .glassBorder(colors, shape)
-        .let { m -> if (onClick != null) m.clickable(onClick = onClick) else m }
+        .clickable(source, ripple(), role = Role.Button, onClick = onClick)
 }
 
 /** Convenience container: a glass pane laid out as a [Box]. */

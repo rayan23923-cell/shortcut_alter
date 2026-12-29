@@ -1,17 +1,22 @@
 package com.shortcutalter.app.ui.automation
 
+import com.shortcutalter.app.ui.quietDisc
+import com.shortcutalter.app.ui.theme.pressScale
+import com.shortcutalter.app.ui.theme.Motion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.Role
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.material3.ripple
 import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -45,7 +50,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -55,34 +59,35 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.shortcutalter.app.R
 import com.shortcutalter.app.automation.AutomationNeed
 import com.shortcutalter.app.automation.AutomationPermissions
+import com.shortcutalter.app.ui.onDisc
 import com.shortcutalter.app.ui.theme.LocalGlass
 import com.shortcutalter.app.ui.theme.SmoothCornerShape
 import com.shortcutalter.app.ui.theme.ScaledIcons
 
-/** A small rounded-square icon chip with a quiet tint — the settings-list idiom. */
+/** An icon on a disc: quiet unless a [tint] says something, then solid with its icon in white (black on light colours). */
 @Composable
-fun IconTile(icon: ImageVector, tint: Color, size: Dp = 32.dp) = ScaledIcons {
+fun IconTile(icon: ImageVector, tint: Color = Color.Unspecified, size: Dp = 32.dp) = ScaledIcons {
+    val quiet = tint == Color.Unspecified
     Box(
-        Modifier.size(size).clip(SmoothCornerShape(size * 0.3f)).background(tint.copy(alpha = 0.2f)),
+        Modifier.size(size).clip(RoundedCornerShape(50)).background(if (quiet) quietDisc() else tint),
         contentAlignment = Alignment.Center,
-    ) { Icon(icon, null, tint = tint, modifier = Modifier.size(size * 0.56f)) }
+    ) { Icon(icon, null, tint = if (quiet) MaterialTheme.colorScheme.onSurface else onDisc(tint), modifier = Modifier.size(size * 0.52f)) }
 }
 
-/** Grouped-list section caption, set small and a little tracked, like a Mac sidebar. */
+/** The name over a group of rows. Every page writes it this way. */
 @Composable
 fun SectionCaption(text: String, modifier: Modifier = Modifier) {
     Text(
         text,
-        modifier = modifier.padding(start = 20.dp, end = 20.dp, bottom = 6.dp),
-        style = MaterialTheme.typography.labelMedium,
-        letterSpacing = 0.4.sp,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp).semantics { heading() },
+        style = MaterialTheme.typography.titleSmall,
+        fontWeight = FontWeight.SemiBold,
+        color = MaterialTheme.colorScheme.onSurface,
     )
 }
 
@@ -91,25 +96,23 @@ fun SectionCaption(text: String, modifier: Modifier = Modifier) {
 fun PrimaryCapsule(text: String, modifier: Modifier = Modifier, enabled: Boolean = true, leading: ImageVector? = null, onClick: () -> Unit) {
     val glass = LocalGlass.current
     val source = remember { MutableInteractionSource() }
-    val pressed by source.collectIsPressedAsState()
-    val scale by animateFloatAsState(if (pressed) 0.97f else 1f, spring(dampingRatio = 0.7f, stiffness = 800f), label = "press")
-    val fill by animateColorAsState(if (enabled) glass.accent else glass.accent.copy(alpha = 0.35f), label = "fill")
+    val fill by animateColorAsState(if (enabled) glass.accent else glass.accent.copy(alpha = 0.35f), Motion.change(), label = "fill")
     Row(
         modifier
-            .scale(scale)
+            .pressScale(source)
             .height(52.dp)
             .clip(RoundedCornerShape(50))
             .background(fill)
-            .clickable(interactionSource = source, indication = null, enabled = enabled, onClick = onClick)
+            .clickable(interactionSource = source, indication = ripple(), enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = 22.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (leading != null) {
-            Icon(leading, null, tint = Color.White, modifier = Modifier.size(18.dp))
+            Icon(leading, null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
         }
-        Text(text, color = Color.White, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall)
+        Text(text, color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall)
     }
 }
 
@@ -117,13 +120,17 @@ fun PrimaryCapsule(text: String, modifier: Modifier = Modifier, enabled: Boolean
 @Composable
 fun TonalPill(text: String, modifier: Modifier = Modifier, done: Boolean = false, onClick: () -> Unit) {
     val glass = LocalGlass.current
+    val source = remember { MutableInteractionSource() }
+    // Drawn small, touched large: the finger gets 48 dp whatever the pill's size.
     Box(
         modifier
+            .minimumInteractiveComponentSize()
+            .pressScale(source, 0.95f)
             .clip(RoundedCornerShape(50))
             .background(if (done) Color.Transparent else glass.accent.copy(alpha = 0.16f))
             .let { if (done) it.border(0.8.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(50)) else it }
-            .clickable(enabled = !done, onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 6.dp),
+            .clickable(source, ripple(), enabled = !done, role = Role.Button, onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(

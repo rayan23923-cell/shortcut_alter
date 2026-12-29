@@ -40,12 +40,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:src="@drawable/glass_widget_circle"
-                    android:importantForAccessibility="no" />
-                <ImageView
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:src="@drawable/glass_widget_circle_edge"
-                    android:importantForAccessibility="no" />
+                    android:importantForAccessibility="no"
+                    android:foreground="@drawable/glass_widget_bevel" />
                 <TextView
                     android:id="@+id/dock_glyph_0"
                     android:layout_width="match_parent"
@@ -53,6 +49,9 @@
                     android:textColor="@color/glass_widget_text"
                     android:textSize="22sp"
                     android:includeFontPadding="false"
+                    android:shadowColor="#4D000000"
+                    android:shadowDy="2"
+                    android:shadowRadius="4"
                     android:maxLines="1"
                     android:ellipsize="end"
                     android:gravity="center" />
@@ -70,6 +69,9 @@
                     android:textColor="@color/glass_widget_text"
                     android:textSize="1sp"
                     android:includeFontPadding="false"
+                    android:shadowColor="#4D000000"
+                    android:shadowDy="2"
+                    android:shadowRadius="4"
                     android:maxLines="1"
                     android:ellipsize="end"
                     android:visibility="gone" />
@@ -84,12 +86,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:src="@drawable/glass_widget_circle"
-                    android:importantForAccessibility="no" />
-                <ImageView
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:src="@drawable/glass_widget_circle_edge"
-                    android:importantForAccessibility="no" />
+                    android:importantForAccessibility="no"
+                    android:foreground="@drawable/glass_widget_bevel" />
                 <TextView
                     android:id="@+id/dock_glyph_1"
                     android:layout_width="match_parent"
@@ -97,6 +95,9 @@
                     android:textColor="@color/glass_widget_text"
                     android:textSize="22sp"
                     android:includeFontPadding="false"
+                    android:shadowColor="#4D000000"
+                    android:shadowDy="2"
+                    android:shadowRadius="4"
                     android:maxLines="1"
                     android:ellipsize="end"
                     android:gravity="center" />
@@ -114,6 +115,9 @@
                     android:textColor="@color/glass_widget_text"
                     android:textSize="1sp"
                     android:includeFontPadding="false"
+                    android:shadowColor="#4D000000"
+                    android:shadowDy="2"
+                    android:shadowRadius="4"
                     android:maxLines="1"
                     android:ellipsize="end"
                     android:visibility="gone" />
@@ -128,12 +132,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:src="@drawable/glass_widget_circle"
-                    android:importantForAccessibility="no" />
-                <ImageView
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:src="@drawable/glass_widget_circle_edge"
-                    android:importantForAccessibility="no" />
+                    android:importantForAccessibility="no"
+                    android:foreground="@drawable/glass_widget_bevel" />
                 <TextView
                     android:id="@+id/dock_glyph_2"
                     android:layout_width="match_parent"
@@ -141,6 +141,9 @@
                     android:textColor="@color/glass_widget_text"
                     android:textSize="22sp"
                     android:includeFontPadding="false"
+                    android:shadowColor="#4D000000"
+                    android:shadowDy="2"
+                    android:shadowRadius="4"
                     android:maxLines="1"
                     android:ellipsize="end"
                     android:gravity="center" />
@@ -158,6 +161,9 @@
                     android:textColor="@color/glass_widget_text"
                     android:textSize="1sp"
                     android:includeFontPadding="false"
+                    android:shadowColor="#4D000000"
+                    android:shadowDy="2"
+                    android:shadowRadius="4"
                     android:maxLines="1"
                     android:ellipsize="end"
                     android:visibility="gone" />
@@ -172,12 +178,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:src="@drawable/glass_widget_circle"
-                    android:importantForAccessibility="no" />
-                <ImageView
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:src="@drawable/glass_widget_circle_edge"
-                    android:importantForAccessibility="no" />
+                    android:importantForAccessibility="no"
+                    android:foreground="@drawable/glass_widget_bevel" />
                 <TextView
                     android:id="@+id/dock_glyph_3"
                     android:layout_width="match_parent"
@@ -185,6 +187,9 @@
                     android:textColor="@color/glass_widget_text"
                     android:textSize="22sp"
                     android:includeFontPadding="false"
+                    android:shadowColor="#4D000000"
+                    android:shadowDy="2"
+                    android:shadowRadius="4"
                     android:maxLines="1"
                     android:ellipsize="end"
                     android:gravity="center" />
@@ -202,6 +207,9 @@
                     android:textColor="@color/glass_widget_text"
                     android:textSize="1sp"
                     android:includeFontPadding="false"
+                    android:shadowColor="#4D000000"
+                    android:shadowDy="2"
+                    android:shadowRadius="4"
                     android:maxLines="1"
                     android:ellipsize="end"
                     android:visibility="gone" />

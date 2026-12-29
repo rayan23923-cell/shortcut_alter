@@ -1,5 +1,7 @@
 package com.shortcutalter.app.ui.theme
 
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
@@ -93,6 +95,7 @@ fun ShortcutAlterTheme(
     val (glass, scheme) = paletteFor(mode, isSystemInDarkTheme())
     val colors = scheme ?: if (glass.isDark) DarkColors else LightColors
     val context = LocalContext.current
+    if (backdrop) SystemBars(glass.isDark)
     val iconScale = remember(context) { UiScale.appliedTo(context).iconFactor }
     CompositionLocalProvider(LocalGlass provides glass, LocalIconScale provides iconScale) {
         MaterialTheme(
@@ -105,5 +108,18 @@ fun ShortcutAlterTheme(
                 GlassBackdrop { content() }
             } else content()
         }
+    }
+}
+
+/** Clear system bars whose icons follow the app's own light or dark theme, not only the phone's. */
+@Composable
+private fun SystemBars(dark: Boolean) {
+    val context = LocalContext.current
+    androidx.compose.runtime.LaunchedEffect(context, dark) {
+        val activity = generateSequence(context) { (it as? android.content.ContextWrapper)?.baseContext }
+            .filterIsInstance<androidx.activity.ComponentActivity>().firstOrNull() ?: return@LaunchedEffect
+        val clear = android.graphics.Color.TRANSPARENT
+        val style = if (dark) SystemBarStyle.dark(clear) else SystemBarStyle.light(clear, clear)
+        activity.enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
     }
 }

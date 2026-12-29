@@ -1,5 +1,8 @@
 package com.shortcutalter.app.ui.store
 
+import androidx.compose.foundation.layout.offset
+import com.shortcutalter.app.ui.theme.GlassDefaults
+import com.shortcutalter.app.ui.theme.EmptyState
 import com.shortcutalter.app.ui.theme.SmoothCornerShape
 import android.content.Context
 import androidx.compose.foundation.background
@@ -133,7 +136,7 @@ fun StoreScreen(
 
     Scaffold(
         containerColor = Color.Transparent,
-        snackbarHost = { SnackbarHost(snackbar) },
+        snackbarHost = { SnackbarHost(snackbar, Modifier.padding(bottom = com.shortcutalter.app.ui.theme.LocalBarRoom.current)) },
         topBar = header,
     ) { padding ->
         val data = catalog
@@ -153,7 +156,7 @@ fun StoreScreen(
                 }
             }
             if (data == null) com.shortcutalter.app.ui.theme.SkeletonGrid(rows = 4)
-            else StoreGrid(data, query, category, arabic, added, onOpen = { selected = it }, onAdd = { add(it, false) })
+            else StoreGrid(data, query, category, arabic, added, onOpen = { selected = it }, onAdd = { add(it, false) }, onClear = { query = ""; category = null })
         }
     }
 
@@ -184,6 +187,7 @@ private fun StoreGrid(
     added: List<String>,
     onOpen: (StoreItem) -> Unit,
     onAdd: (StoreItem) -> Unit,
+    onClear: () -> Unit,
 ) {
     val results = remember(data, query, category) { data.search(query, category) }
     val gridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
@@ -196,17 +200,13 @@ private fun StoreGrid(
         columns = GridCells.Adaptive(160.dp),
         state = gridState,
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 120.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp + com.shortcutalter.app.ui.theme.LocalBarRoom.current),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         if (results.isEmpty()) {
             item(span = { GridItemSpan(maxLineSpan) }) {
-                Text(
-                    stringResource(R.string.store_no_results),
-                    modifier = Modifier.padding(32.dp),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                EmptyState(stringResource(R.string.store_no_results), action = stringResource(R.string.common_clear_search), onAction = onClear)
             }
         }
         items(results, key = { it.id }) { item ->
@@ -224,7 +224,7 @@ private fun SearchField(value: String, onChange: (String) -> Unit) {
         placeholder = { Text(stringResource(R.string.store_search_hint)) },
         leadingIcon = { Icon(Icons.Default.Search, null) },
         trailingIcon = {
-            if (value.isNotEmpty()) IconButton(onClick = { onChange("") }) { Icon(Icons.Default.Close, null) }
+            if (value.isNotEmpty()) IconButton(onClick = { onChange("") }) { Icon(Icons.Default.Close, stringResource(R.string.common_clear)) }
         },
         singleLine = true,
         colors = TextFieldDefaults.colors(
@@ -241,34 +241,34 @@ private fun CategoryChip(label: String, selected: Boolean, onClick: () -> Unit) 
     com.shortcutalter.app.ui.picker.CategoryChip(label, null, Color.Unspecified, selected, onClick)
 
 @Composable
-private fun GlyphTile(glyph: String, color: Long, size: Int) {
-    GlyphBadge(glyph, Color(color), size.dp)
+private fun GlyphTile(glyph: String, size: Int) {
+    GlyphBadge(glyph, size = size.dp)
 }
 
 @Composable
 private fun StoreCard(item: StoreItem, arabic: Boolean, isAdded: Boolean, onClick: () -> Unit, onAdd: () -> Unit) {
     Column(
-        Modifier.fillMaxWidth().heightIn(min = 150.dp).glass(SmoothCornerShape(24.dp), onClick).padding(14.dp),
+        Modifier.fillMaxWidth().heightIn(min = 150.dp).glass(GlassDefaults.CardShape, onClick).padding(16.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            GlyphTile(item.glyph, item.color, 42)
+            GlyphTile(item.glyph, 42)
             Spacer(Modifier.weight(1f))
-            Box(
-                Modifier
-                    .size(34.dp)
-                    .clip(CircleShape)
-                    .background(if (isAdded) MaterialTheme.colorScheme.primary.copy(alpha = 0.22f) else LocalGlass.current.fillTop)
-                    .clickable(enabled = !isAdded, onClick = onAdd),
-                contentAlignment = Alignment.Center,
-            ) { Icon(if (isAdded) Icons.Default.Check else Icons.Default.Add, stringResource(R.string.store_add), Modifier.size(20.dp)) }
+            // 48 dp to touch, sitting in the card's corner.
+            IconButton(onClick = onAdd, enabled = !isAdded, modifier = Modifier.offset(x = 10.dp)) {
+                Icon(
+                    if (isAdded) Icons.Default.Check else Icons.Default.Add, stringResource(if (isAdded) R.string.store_added else R.string.store_add),
+                    Modifier.size(24.dp), tint = LocalGlass.current.accent,
+                )
+            }
         }
         Spacer(Modifier.height(10.dp))
-        Text(item.name.get(arabic), fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(item.name.get(arabic), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
         Spacer(Modifier.height(4.dp))
         Text(
             item.description.get(arabic),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+            minLines = 2,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
@@ -286,10 +286,10 @@ private fun StoreDetail(
 ) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 24.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            GlyphTile(item.glyph, item.color, 64)
+            GlyphTile(item.glyph, 64)
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f)) {
-                Text(item.name.get(arabic), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                Text(item.name.get(arabic), style = MaterialTheme.typography.titleLarge)
                 Text(item.description.get(arabic), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }

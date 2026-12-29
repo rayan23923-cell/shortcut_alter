@@ -39,10 +39,22 @@ class ThemeStore(context: Context) {
         _mode.value = value
     }
 
-    private fun readMode(): AppThemeMode =
-        AppThemeMode.entries.find { it.name == prefs.getString(KEY_MODE, null) } ?: AppThemeMode.AUTO
+    private fun readMode(): AppThemeMode {
+        val saved = AppThemeMode.entries.find { it.name == prefs.getString(KEY_MODE, null) }
+        // The black glass look is the app's own now, on phones in light mode too. Whoever had
+        // picked a theme keeps it, and picking "Automatic" after this is remembered.
+        if (!prefs.getBoolean(KEY_BLACK_GLASS, false)) {
+            prefs.edit().putBoolean(KEY_BLACK_GLASS, true).apply()
+            if (saved == null || saved == AppThemeMode.AUTO) {
+                prefs.edit().putString(KEY_MODE, AppThemeMode.MIDNIGHT.name).apply()
+                return AppThemeMode.MIDNIGHT
+            }
+        }
+        return saved ?: AppThemeMode.MIDNIGHT
+    }
 
     private companion object {
         const val KEY_MODE = "mode"
+        const val KEY_BLACK_GLASS = "black_glass"
     }
 }

@@ -8,22 +8,18 @@ import android.nfc.Tag
 import android.os.Bundle
 import android.provider.Settings
 import android.widget.Toast
-import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.compose.setContent
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
-import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shortcutalter.app.ui.nav.ShortcutAlterNavGraph
 import com.shortcutalter.app.trigger.AppThemeMode
 import com.shortcutalter.app.ui.theme.ShortcutAlterTheme
-import com.shortcutalter.app.ui.theme.glassFor
 import com.shortcutalter.app.widget.glass.GlassWidgets
 import com.shortcutalter.app.widget.HeadlessUserInteraction
 import com.shortcutalter.core.engine.Value
@@ -58,6 +54,7 @@ class MainActivity : ScaledActivity() {
         fun sayIntent(context: android.content.Context, request: String): Intent =
             Intent(context, MainActivity::class.java).putExtra(EXTRA_SAY, request).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         const val TAB_WIDGETS = "glass_widgets"
+        const val TAB_STUDIO = "studio"
         const val TAB_STORE = "store"
     }
 
@@ -234,16 +231,6 @@ class MainActivity : ScaledActivity() {
 
         setContent {
             val themeMode by container.themeStore.mode.collectAsStateWithLifecycle()
-            val systemDark = isSystemInDarkTheme()
-            val dark = glassFor(themeMode, systemDark).isDark
-            // Glass redesign: the aurora backdrop runs edge to edge, under transparent
-            // system bars whose icon colour follows the app's own light/dark choice (not
-            // only the system's), so a forced-dark app never gets dark-on-dark status icons.
-            LaunchedEffect(dark) {
-                val transparent = android.graphics.Color.TRANSPARENT
-                val style = if (dark) SystemBarStyle.dark(transparent) else SystemBarStyle.light(transparent, transparent)
-                enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
-            }
             ShortcutAlterTheme(mode = themeMode) {
                 Surface(modifier = Modifier.fillMaxSize()) {
                     ShortcutAlterNavGraph(container, openTab = openTab.value, said = said.value, onSaidTaken = { said.value = null })

@@ -1,5 +1,6 @@
 package com.shortcutalter.app.ui.automation
 
+import com.shortcutalter.app.ui.theme.BottomActions
 import androidx.compose.material.icons.filled.Notifications
 import com.shortcutalter.app.ui.settings.SettingsRow
 import com.shortcutalter.app.ui.settings.TileMauve
@@ -88,12 +89,8 @@ fun AutomationsScreen(onOpenMessages: () -> Unit, header: @Composable () -> Unit
         containerColor = Color.Transparent,
         topBar = header,
         bottomBar = {
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
+            BottomActions {
                 PrimaryCapsule(stringResource(R.string.auto_new_rule), Modifier.weight(1f), leading = Icons.Default.Add) { sheet = Sheet.Edit(null) }
-                Spacer(Modifier.size(12.dp))
                 Box(
                     Modifier.size(52.dp).glass(CircleShape) { sheet = Sheet.Voice },
                     contentAlignment = Alignment.Center,
@@ -102,8 +99,9 @@ fun AutomationsScreen(onOpenMessages: () -> Unit, header: @Composable () -> Unit
         },
     ) { padding ->
         LazyColumn(
-            Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
+            // The list runs on under the button, which fades it out.
+            Modifier.fillMaxSize().padding(top = padding.calculateTopPadding()),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = padding.calculateBottomPadding()),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             item { SectionCaption(stringResource(R.string.auto_yours)) }
@@ -153,7 +151,7 @@ fun AutomationsScreen(onOpenMessages: () -> Unit, header: @Composable () -> Unit
                     }
                 }
             }
-            item { Spacer(Modifier.height(24.dp)) }
+            item { Spacer(Modifier.height(8.dp)) }
         }
     }
 

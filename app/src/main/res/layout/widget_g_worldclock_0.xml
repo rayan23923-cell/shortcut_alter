@@ -49,6 +49,9 @@
                         android:textSize="14sp"
                         android:fontFamily="sans-serif-medium"
                         android:includeFontPadding="false"
+                        android:shadowColor="#4D000000"
+                        android:shadowDy="2"
+                        android:shadowRadius="4"
                         android:maxLines="1"
                         android:ellipsize="end" />
                     <TextView
@@ -58,6 +61,9 @@
                         android:textColor="@color/glass_widget_text_dim"
                         android:textSize="11sp"
                         android:includeFontPadding="false"
+                        android:shadowColor="#4D000000"
+                        android:shadowDy="2"
+                        android:shadowRadius="4"
                         android:maxLines="1"
                         android:ellipsize="end"
                         android:layout_marginTop="1dp" />
@@ -76,8 +82,11 @@
                     android:format12Hour="h:mm"
                     android:textColor="@color/glass_widget_text"
                     android:textSize="24sp"
-                    android:fontFamily="sans-serif-light"
+                    android:fontFamily="sans-serif-medium"
                     android:includeFontPadding="false"
+                    android:shadowColor="#4D000000"
+                    android:shadowDy="2"
+                    android:shadowRadius="4"
                     android:maxLines="1" />
             </LinearLayout>
             <LinearLayout
@@ -100,6 +109,9 @@
                         android:textSize="14sp"
                         android:fontFamily="sans-serif-medium"
                         android:includeFontPadding="false"
+                        android:shadowColor="#4D000000"
+                        android:shadowDy="2"
+                        android:shadowRadius="4"
                         android:maxLines="1"
                         android:ellipsize="end" />
                     <TextView
@@ -109,6 +121,9 @@
                         android:textColor="@color/glass_widget_text_dim"
                         android:textSize="11sp"
                         android:includeFontPadding="false"
+                        android:shadowColor="#4D000000"
+                        android:shadowDy="2"
+                        android:shadowRadius="4"
                         android:maxLines="1"
                         android:ellipsize="end"
                         android:layout_marginTop="1dp" />
@@ -127,8 +142,11 @@
                     android:format12Hour="h:mm"
                     android:textColor="@color/glass_widget_text"
                     android:textSize="24sp"
-                    android:fontFamily="sans-serif-light"
+                    android:fontFamily="sans-serif-medium"
                     android:includeFontPadding="false"
+                    android:shadowColor="#4D000000"
+                    android:shadowDy="2"
+                    android:shadowRadius="4"
                     android:maxLines="1" />
             </LinearLayout>
             <LinearLayout
@@ -151,6 +169,9 @@
                         android:textSize="14sp"
                         android:fontFamily="sans-serif-medium"
                         android:includeFontPadding="false"
+                        android:shadowColor="#4D000000"
+                        android:shadowDy="2"
+                        android:shadowRadius="4"
                         android:maxLines="1"
                         android:ellipsize="end" />
                     <TextView
@@ -160,6 +181,9 @@
                         android:textColor="@color/glass_widget_text_dim"
                         android:textSize="11sp"
                         android:includeFontPadding="false"
+                        android:shadowColor="#4D000000"
+                        android:shadowDy="2"
+                        android:shadowRadius="4"
                         android:maxLines="1"
                         android:ellipsize="end"
                         android:layout_marginTop="1dp" />
@@ -178,8 +202,11 @@
                     android:format12Hour="h:mm"
                     android:textColor="@color/glass_widget_text"
                     android:textSize="24sp"
-                    android:fontFamily="sans-serif-light"
+                    android:fontFamily="sans-serif-medium"
                     android:includeFontPadding="false"
+                    android:shadowColor="#4D000000"
+                    android:shadowDy="2"
+                    android:shadowRadius="4"
                     android:maxLines="1" />
             </LinearLayout>
             <LinearLayout
@@ -202,6 +229,9 @@
                         android:textSize="14sp"
                         android:fontFamily="sans-serif-medium"
                         android:includeFontPadding="false"
+                        android:shadowColor="#4D000000"
+                        android:shadowDy="2"
+                        android:shadowRadius="4"
                         android:maxLines="1"
                         android:ellipsize="end" />
                     <TextView
@@ -211,6 +241,9 @@
                         android:textColor="@color/glass_widget_text_dim"
                         android:textSize="11sp"
                         android:includeFontPadding="false"
+                        android:shadowColor="#4D000000"
+                        android:shadowDy="2"
+                        android:shadowRadius="4"
                         android:maxLines="1"
                         android:ellipsize="end"
                         android:layout_marginTop="1dp" />
@@ -229,8 +262,11 @@
                     android:format12Hour="h:mm"
                     android:textColor="@color/glass_widget_text"
                     android:textSize="24sp"
-                    android:fontFamily="sans-serif-light"
+                    android:fontFamily="sans-serif-medium"
                     android:includeFontPadding="false"
+                    android:shadowColor="#4D000000"
+                    android:shadowDy="2"
+                    android:shadowRadius="4"
                     android:maxLines="1" />
             </LinearLayout>
         </LinearLayout>

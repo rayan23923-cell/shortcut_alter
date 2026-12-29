@@ -1,5 +1,9 @@
 package com.shortcutalter.app.ui.library
 
+import androidx.compose.material3.IconButton
+import androidx.compose.ui.res.pluralStringResource
+import com.shortcutalter.app.ui.theme.EmptyState
+import androidx.compose.ui.unit.Dp
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -69,6 +73,7 @@ fun GroupedShortcutList(
     onToggle: (Shortcut, Boolean) -> Unit,
     onAdd: (Shortcut) -> Unit,
     onOpenDetail: (String) -> Unit,
+    bottom: Dp = 24.dp,
     menu: @Composable (Shortcut) -> Unit,
 ) {
     val context = LocalContext.current
@@ -91,18 +96,13 @@ fun GroupedShortcutList(
 
     LazyColumn(
         Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp + bottom),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         if (showEmpty) {
             item {
                 GlassCard(Modifier.fillMaxWidth()) {
-                    Text(
-                        stringResource(R.string.lib_empty),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 22.dp),
-                    )
+                    EmptyState(stringResource(R.string.lib_empty))
                 }
             }
             item { Spacer(Modifier.height(14.dp)) }
@@ -163,7 +163,7 @@ private fun ShortcutRow(shortcut: Shortcut, onClick: () -> Unit, onRun: () -> Un
         Column(Modifier.weight(1f)) {
             Text(shortcut.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
-                if (shortcut.enabled) stringResource(R.string.lib_action_count, shortcut.actions.size) else stringResource(R.string.lib_shortcut_off),
+                if (shortcut.enabled) pluralStringResource(R.plurals.lib_action_count, shortcut.actions.size, shortcut.actions.size) else stringResource(R.string.lib_shortcut_off),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -175,11 +175,11 @@ private fun ShortcutRow(shortcut: Shortcut, onClick: () -> Unit, onRun: () -> Un
             onCheckedChange = onToggle,
             colors = SwitchDefaults.colors(checkedTrackColor = glass.accent, checkedBorderColor = Color.Transparent),
         )
-        Spacer(Modifier.width(6.dp))
-        Box(
-            Modifier.size(34.dp).clip(CircleShape).background(glass.accent.copy(alpha = 0.16f)).clickable(onClick = onRun),
-            contentAlignment = Alignment.Center,
-        ) { Icon(Icons.Default.PlayArrow, stringResource(R.string.common_run), tint = glass.accent, modifier = Modifier.size(20.dp)) }
+        IconButton(onClick = onRun) {
+            Box(Modifier.size(36.dp).clip(CircleShape).background(glass.accent.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
+                Icon(Icons.Default.PlayArrow, stringResource(R.string.common_run), tint = glass.accent, modifier = Modifier.size(20.dp))
+            }
+        }
         menu()
     }
 }
@@ -190,7 +190,7 @@ private fun SuggestionRow(item: StoreItem, arabic: Boolean, added: Boolean, onAd
         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        GlyphBadge(item.glyph, Color(item.color), 38.dp)
+        GlyphBadge(item.glyph, size = 38.dp)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(item.name.get(arabic), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)

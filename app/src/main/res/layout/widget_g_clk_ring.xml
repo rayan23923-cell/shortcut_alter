@@ -49,6 +49,9 @@
                     android:textSize="34sp"
                     android:fontFamily="sans-serif-medium"
                     android:includeFontPadding="false"
+                    android:shadowColor="#4D000000"
+                    android:shadowDy="2"
+                    android:shadowRadius="4"
                     android:maxLines="1" />
                 <TextClock
                     android:id="@+id/clock_date"
@@ -59,6 +62,9 @@
                     android:textColor="@color/glass_widget_text_dim"
                     android:textSize="12sp"
                     android:includeFontPadding="false"
+                    android:shadowColor="#4D000000"
+                    android:shadowDy="2"
+                    android:shadowRadius="4"
                     android:maxLines="1"
                     android:layout_marginTop="2dp" />
             </LinearLayout>

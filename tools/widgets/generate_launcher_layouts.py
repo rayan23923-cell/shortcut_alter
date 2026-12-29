@@ -17,7 +17,7 @@ def search_bar(h="48dp"):
         tv("search_hint", 14, DIM, w="0dp", layout_weight="1", layout_marginStart="10dp"),
         img("search_mic", "34dp", "34dp", "@drawable/sym_mic", padding="7dp"),
         img("search_qr", "34dp", "34dp", "@drawable/sym_qr_code_2", padding="7dp"),
-    ], h=h, gravity="center_vertical", padding="8dp", background=CHIP, id="@+id/search_bar")
+    ], h=h, gravity="center_vertical", paddingStart="14dp", paddingEnd="8dp", background="@drawable/glass_widget_slot", id="@+id/search_bar")
 
 
 def app_cell(i):
@@ -42,14 +42,14 @@ def wc_row(i):
             tv(f"wc_diff_{i}", 11, DIM, layout_marginTop="1dp"),
         ], w="0dp", layout_weight="1"),
         img(f"wc_icon_{i}", "18dp", "18dp", layout_marginHorizontal="8dp"),
-        clock(f"wc_time_{i}", "HH:mm", "h:mm", 24, font="sans-serif-light"),
+        clock(f"wc_time_{i}", "HH:mm", "h:mm", 24, font="sans-serif-medium"),
     ], h="0dp", layout_weight="1", gravity="center_vertical", id=f"@+id/wc_row_{i}")
 
 
 def wc_cell(i):
     return col([
         img(f"wc_icon_{i}", "22dp", "22dp"),
-        clock(f"wc_time_{i}", "HH:mm", "h:mm", 26, font="sans-serif-light", layout_marginTop="6dp"),
+        clock(f"wc_time_{i}", "HH:mm", "h:mm", 26, font="sans-serif-medium", layout_marginTop="6dp"),
         tv(f"wc_name_{i}", 12, font="sans-serif-medium", layout_marginTop="2dp"),
         tv(f"wc_diff_{i}", 10, DIM, layout_marginTop="1dp"),
     ], w="0dp", layout_weight="1", gravity="center_horizontal", id=f"@+id/wc_row_{i}")
@@ -67,14 +67,14 @@ def alarm():
             tv("alarm_label", 12, DIM, layout_marginStart="6dp"),
         ], gravity="center_vertical"),
         space(h="0dp", weight="1"),
-        tv("alarm_time", 40, font="sans-serif-light", letterSpacing="-0.03"),
+        tv("alarm_time", 40, font="sans-serif-medium", letterSpacing="-0.03"),
         tv("alarm_day", 12, font="sans-serif-medium"),
     ], h="match_parent"), padding="14dp"))
     write_layout("widget_g_alarm_1", glass(row([
         img("alarm_icon", "40dp", "40dp", "@drawable/sym_alarm", padding="9dp", background="@drawable/glass_widget_circle_edge"),
         col([
             tv("alarm_label", 11, DIM),
-            tv("alarm_time", 30, font="sans-serif-light"),
+            tv("alarm_time", 30, font="sans-serif-medium"),
         ], w="0dp", layout_weight="1", layout_marginStart="12dp"),
         col([
             tv("alarm_day", 12, font="sans-serif-medium"),

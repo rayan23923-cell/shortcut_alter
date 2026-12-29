@@ -33,8 +33,11 @@
             android:format12Hour="h:mm"
             android:textColor="@color/glass_widget_text"
             android:textSize="72sp"
-            android:fontFamily="sans-serif-thin"
+            android:fontFamily="sans-serif-medium"
             android:includeFontPadding="false"
+            android:shadowColor="#4D000000"
+            android:shadowDy="2"
+            android:shadowRadius="4"
             android:maxLines="1"
             android:letterSpacing="-0.02" />
     </LinearLayout>

@@ -55,6 +55,9 @@
                         android:textSize="14sp"
                         android:fontFamily="sans-serif-medium"
                         android:includeFontPadding="false"
+                        android:shadowColor="#4D000000"
+                        android:shadowDy="2"
+                        android:shadowRadius="4"
                         android:maxLines="1"
                         android:ellipsize="end" />
                     <TextView
@@ -64,26 +67,50 @@
                         android:textColor="@color/glass_widget_text_dim"
                         android:textSize="12sp"
                         android:includeFontPadding="false"
+                        android:shadowColor="#4D000000"
+                        android:shadowDy="2"
+                        android:shadowRadius="4"
                         android:maxLines="1"
                         android:ellipsize="end"
                         android:layout_marginTop="2dp" />
                 </LinearLayout>
-                <ImageView
-                    android:id="@+id/media_play"
-                    android:layout_width="44dp"
-                    android:layout_height="44dp"
-                    android:src="@drawable/sym_play_arrow"
-                    android:importantForAccessibility="no"
-                    android:padding="9dp"
-                    android:background="@drawable/glass_widget_circle_edge"
-                    android:layout_marginHorizontal="6dp" />
-                <ImageView
-                    android:id="@+id/media_next"
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
-                    android:src="@drawable/sym_skip_next"
-                    android:importantForAccessibility="no"
-                    android:padding="7dp" />
+                <FrameLayout
+                    android:layout_width="46dp"
+                    android:layout_height="46dp"
+                    android:layout_marginHorizontal="8dp">
+                    <ImageView
+                        android:id="@+id/media_play_bg"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:src="@drawable/glass_widget_circle"
+                        android:importantForAccessibility="no"
+                        android:foreground="@drawable/glass_widget_bevel" />
+                    <ImageView
+                        android:id="@+id/media_play"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:src="@drawable/sym_play_arrow"
+                        android:importantForAccessibility="no"
+                        android:padding="10dp" />
+                </FrameLayout>
+                <FrameLayout
+                    android:layout_width="34dp"
+                    android:layout_height="34dp">
+                    <ImageView
+                        android:id="@+id/media_next_bg"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:src="@drawable/glass_widget_circle"
+                        android:importantForAccessibility="no"
+                        android:foreground="@drawable/glass_widget_bevel" />
+                    <ImageView
+                        android:id="@+id/media_next"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:src="@drawable/sym_skip_next"
+                        android:importantForAccessibility="no"
+                        android:padding="8dp" />
+                </FrameLayout>
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>

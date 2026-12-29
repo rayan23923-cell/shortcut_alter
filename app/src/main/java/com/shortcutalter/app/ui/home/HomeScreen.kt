@@ -1,5 +1,11 @@
 package com.shortcutalter.app.ui.home
 
+import com.shortcutalter.app.ui.theme.drawGlassOrb
+import com.shortcutalter.app.ui.theme.EmptyState
+import androidx.compose.runtime.remember
+import com.shortcutalter.app.ui.theme.pressScale
+import androidx.compose.material3.ripple
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import android.content.Intent
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.rememberScrollState
@@ -14,13 +20,8 @@ import com.shortcutalter.app.player.PlayerActivity
 import com.shortcutalter.app.ui.qibla.QiblaActivity
 import com.shortcutalter.app.ui.qr.QrScannerActivity
 import com.shortcutalter.app.ui.automation.IconTile
-import com.shortcutalter.app.ui.settings.TileBlue
-import com.shortcutalter.app.ui.settings.TileSage
-import com.shortcutalter.app.ui.settings.TileMauve
-import com.shortcutalter.app.ui.settings.TileClay
 import com.shortcutalter.app.ui.theme.GlassDefaults
-import com.shortcutalter.app.widget.drawWamidOrb
-import com.shortcutalter.app.ui.theme.SmoothCornerShape
+import com.shortcutalter.app.ui.theme.LocalGlass
 import android.text.format.DateFormat
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
@@ -54,7 +55,7 @@ import java.time.ZoneId
 import java.util.Date
 
 /**
- * The home tab, down to three things: talk to the assistant, run a shortcut, open a tool.
+ * The first page of the Shortcuts tab, down to three things: talk to the assistant, run a shortcut, open a tool.
  * Shortcuts are ordered by how often they run (long-press opens one's page).
  */
 @Composable
@@ -62,7 +63,9 @@ fun HomeScreen(
     viewModel: LibraryViewModel,
     onOpenVoice: () -> Unit,
     onSeeAllShortcuts: () -> Unit,
+    onOpenReady: () -> Unit = onSeeAllShortcuts,
     onOpenDetail: (String) -> Unit = {},
+    header: @Composable () -> Unit = {},
 ) {
     val shortcuts by viewModel.shortcuts.collectAsStateWithLifecycle()
     val runCounts by viewModel.runCounts.collectAsStateWithLifecycle(initialValue = emptyMap())
@@ -70,8 +73,10 @@ fun HomeScreen(
         shortcuts = shortcuts.sortedByDescending { runCounts[it.id] ?: 0 }.take(QUICK_ACCESS_LIMIT),
         onOpenVoice = onOpenVoice,
         onSeeAllShortcuts = onSeeAllShortcuts,
+        onOpenReady = onOpenReady,
         onRun = { viewModel.run(it) },
         onOpenDetail = onOpenDetail,
+        header = header,
     )
 
     RunOutcomes(viewModel)
@@ -104,22 +109,17 @@ internal fun HomeContent(
     onSeeAllShortcuts: () -> Unit,
     onRun: (Shortcut) -> Unit,
     onOpenDetail: (String) -> Unit,
-) {
-    Column(
-        Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
-    ) {
+    onOpenReady: () -> Unit = onSeeAllShortcuts,
+    header: @Composable () -> Unit = {},
+) = Column(Modifier.fillMaxSize()) {
+    header()
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = com.shortcutalter.app.ui.theme.LocalBarRoom.current)) {
         Greeting()
         TalkOrb(onOpenVoice)
         Section(stringResource(R.string.home_quick_shortcuts), stringResource(R.string.home_see_all), onSeeAllShortcuts)
         GlassCard(Modifier.fillMaxWidth()) {
             if (shortcuts.isEmpty()) {
-                Text(
-                    stringResource(R.string.home_no_shortcuts),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().padding(28.dp),
-                )
+                EmptyState(stringResource(R.string.home_no_shortcuts), action = stringResource(R.string.home_pick_ready), onAction = onOpenReady)
             } else {
                 Column(Modifier.padding(8.dp)) {
                     shortcuts.chunked(COLUMNS).forEach { row ->
@@ -157,19 +157,21 @@ private fun Greeting() {
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Text(stringResource(greeting), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+        Text(stringResource(greeting), style = MaterialTheme.typography.headlineMedium)
     }
 }
 
 /** The assistant's own orb as the one big button of the page, held still until it listens. */
 @Composable
 private fun TalkOrb(onClick: () -> Unit) {
+    val source = remember { MutableInteractionSource() }
+    val accent = LocalGlass.current.accent
     Column(
-        Modifier.fillMaxWidth().clip(GlassDefaults.Shape).clickable(role = Role.Button, onClick = onClick).padding(vertical = 12.dp),
+        Modifier.fillMaxWidth().pressScale(source, 0.98f).clip(GlassDefaults.Shape).clickable(source, ripple(), role = Role.Button, onClick = onClick).padding(vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Canvas(Modifier.size(176.dp)) { drawWamidOrb(voice = 0f, active = false, spin = 40f, drift = 1f, ripple = 0f, breathe = 1f) }
-        Text(stringResource(R.string.home_press_and_talk), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+        Canvas(Modifier.size(176.dp)) { drawGlassOrb(accent) }
+        Text(stringResource(R.string.home_press_and_talk), style = MaterialTheme.typography.titleLarge)
         Spacer(Modifier.height(2.dp))
         Text(
             stringResource(R.string.home_press_and_talk_hint),
@@ -185,7 +187,7 @@ private fun Section(title: String, action: String? = null, onAction: () -> Unit 
         Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(start = 4.dp, top = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
         if (action != null) TextButton(onClick = onAction) { Text(action) }
     }
 }
@@ -198,16 +200,16 @@ private fun Tools() {
     GlassCard(Modifier.fillMaxWidth()) {
         Row(Modifier.padding(8.dp)) {
             Tile(stringResource(R.string.home_tool_scan), Modifier.weight(1f), { open(QrScannerActivity::class.java) }) {
-                IconTile(Icons.Default.QrCodeScanner, TileBlue, 50.dp)
+                IconTile(Icons.Default.QrCodeScanner, size = 50.dp)
             }
             Tile(stringResource(R.string.home_tool_qibla), Modifier.weight(1f), { open(QiblaActivity::class.java) }) {
-                IconTile(Icons.Default.Explore, TileSage, 50.dp)
+                IconTile(Icons.Default.Explore, size = 50.dp)
             }
             Tile(stringResource(R.string.home_tool_player), Modifier.weight(1f), { open(PlayerActivity::class.java) }) {
-                IconTile(Icons.Default.PlayCircle, TileMauve, 50.dp)
+                IconTile(Icons.Default.PlayCircle, size = 50.dp)
             }
             Tile(stringResource(R.string.home_tool_sound), Modifier.weight(1f), { open(SoundFxActivity::class.java) }) {
-                IconTile(Icons.Default.GraphicEq, TileClay, 50.dp)
+                IconTile(Icons.Default.GraphicEq, size = 50.dp)
             }
         }
     }
@@ -217,8 +219,9 @@ private fun Tools() {
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun Tile(label: String, modifier: Modifier, onClick: () -> Unit, onLongClick: (() -> Unit)? = null, icon: @Composable () -> Unit) {
+    val source = remember { MutableInteractionSource() }
     Column(
-        modifier.clip(SmoothCornerShape(18.dp)).combinedClickable(onClick = onClick, onLongClick = onLongClick).padding(vertical = 10.dp, horizontal = 4.dp),
+        modifier.pressScale(source, 0.95f).clip(GlassDefaults.TileShape).combinedClickable(source, ripple(), onClick = onClick, onLongClick = onLongClick).padding(vertical = 10.dp, horizontal = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {

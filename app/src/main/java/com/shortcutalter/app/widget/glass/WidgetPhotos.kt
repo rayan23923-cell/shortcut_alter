@@ -38,11 +38,20 @@ object WidgetPhotos {
         file.absolutePath
     }.getOrNull()
 
+    fun raw(path: String): Bitmap? = runCatching { BitmapFactory.decodeFile(path) }.getOrNull()
+
+    /** Stands in until a photo is picked: the accent fading into the dark. */
+    fun placeholder(accent: Int): Bitmap = Bitmap.createBitmap(420, 420, Bitmap.Config.ARGB_8888).also {
+        Canvas(it).drawRect(0f, 0f, 420f, 420f, Paint().apply {
+            shader = android.graphics.LinearGradient(420f, 0f, 0f, 420f, accent, 0xFF17181B.toInt(), Shader.TileMode.CLAMP)
+        })
+    }
+
     fun load(path: String): Bitmap? {
-        val src = runCatching { BitmapFactory.decodeFile(path) }.getOrNull() ?: return null
+        val src = raw(path) ?: return null
         val out = Bitmap.createBitmap(src.width, src.height, Bitmap.Config.ARGB_8888)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { shader = BitmapShader(src, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP) }
-        val radius = max(src.width, src.height) * 0.09f
+        val radius = max(src.width, src.height) * 0.15f
         Canvas(out).drawRoundRect(RectF(0f, 0f, src.width.toFloat(), src.height.toFloat()), radius, radius, paint)
         return out
     }

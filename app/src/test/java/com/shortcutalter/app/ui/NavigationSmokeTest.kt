@@ -14,7 +14,11 @@ import androidx.compose.ui.semantics.getOrNull
 import com.google.mlkit.common.MlKit
 import com.shortcutalter.app.FakeAndroidKeyStore
 import com.shortcutalter.app.MainActivity
+import com.shortcutalter.app.R
 import com.shortcutalter.app.ShortcutAlterApp
+import com.shortcutalter.app.widget.glass.WidgetStudio
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.BeforeClass
 import org.junit.Test
@@ -85,6 +89,11 @@ class NavigationSmokeTest {
         settle()
     }
 
+    /** The Studio's sample widgets, as a fingerprint of their pixels. */
+    private fun stage(): Int = picture().let { p ->
+        (p.height / 7 until p.height / 3 step 9).sumOf { y -> (p.width / 5 until p.width * 4 / 5 step 9).sumOf { x -> p.getPixel(x, y) * 31 + x } }
+    }
+
     private fun stop(name: String, vararg expected: String) {
         expected.forEach { assertTrue("$name doesn't show \"$it\"; it shows ${nodes().flatMap(::texts).take(60)}", shows(it)) }
         if (System.getenv("WAMID_SHOTS") == null) return
@@ -96,20 +105,30 @@ class NavigationSmokeTest {
         activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
         settle()
         stop("speak", "What should I do?", "Try saying")
-        assertTrue("the tab bar stays out of the talk screen", !shows("Design"))
+        assertTrue("the tab bar stays out of the talk screen", !shows("Studio"))
         tap("Type instead"); stop("speak-type", "Write what you want")
         tap("Everything else in Wamid")
         stop("home", "Tools", "Qibla")
 
-        tap("Shortcuts")
+        tap("Mine")
         stop("mine", "New shortcut")
         tap("Ready-made"); stop("ready", "All")
         tap("Automatic"); stop("automatic", "When a notification arrives")
 
-        tap("Design"); stop("widgets", "Quick access")
+        tap("Widgets"); stop("widgets", "Search widgets", "Favourites", "29", "2×2")
+        tap("Add to favourites")
+        tap("Favourites"); stop("widgets-favourites", "Remove from favourites", "1")
+        tap("Digital Clock"); assertTrue("each word shows its own kind", !shows("29")); stop("widgets-digits", "33")
+        tap("Studio"); stop("studio", "Glass style", "Accent colour")
+        val before = stage()
+        tap("Paper")
+        assertEquals("one tap restyles every widget", 94, WidgetStudio.look(activity).style.opacity)
+        repeat(20) { if (stage() == before) { Thread.sleep(100); settle() } }
+        assertNotEquals("the widgets on the page are redrawn too", before, stage())
+        stop("studio-paper")
+        tap("Themes"); stop("themes")
         tap("Wallpapers"); stop("wallpapers")
         tap("Lock"); stop("lock")
-        tap("Themes"); stop("themes")
 
         tap("Settings")
         stop("settings", "Text and element size", "Smallest", "Small", "Normal", "Large")
@@ -123,6 +142,25 @@ class NavigationSmokeTest {
         tap("Permissions"); stop("permissions"); tap("Back")
         tap("Wamid Island"); stop("island", "Advanced options"); tap("Back")
         stop("settings-again", "Text and element size")
-        tap("Home"); tap("Press and Talk"); stop("speak-again", "Try saying")
+        tap("Shortcuts"); tap("Home"); tap("Press and Talk"); stop("speak-again", "Try saying")
+    }
+
+    /** The owner's own setting: Arabic (Iraq), and the text a step larger than usual. */
+    @Test @Config(qualifiers = "ar-rIQ-ldrtl-w411dp-h891dp-night-xhdpi")
+    fun `the tabs open in Arabic with large text`() {
+        RuntimeEnvironment.setFontScale(1.15f)
+        (RuntimeEnvironment.getApplication() as ShortcutAlterApp).container.onboardingStore.completed = true
+        activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
+        fun word(id: Int) = activity.getString(id)
+        settle(); stop("ar-speak", word(R.string.speak_prompt))
+        tap(word(R.string.speak_open_rest)); stop("ar-home", word(R.string.home_tools), word(R.string.home_no_shortcuts))
+        tap(word(R.string.page_mine)); stop("ar-mine", word(R.string.lib_new_shortcut))
+        tap(word(R.string.page_ready)); stop("ar-ready")
+        tap(word(R.string.page_automatic)); stop("ar-automatic")
+        tap(word(R.string.page_widgets)); stop("ar-widgets", word(R.string.gallery_favorites))
+        tap(word(R.string.nav_studio)); stop("ar-studio")
+        tap(word(R.string.page_wallpapers)); stop("ar-wall"); tap(word(R.string.page_lock)); stop("ar-lock")
+        tap(word(R.string.settings_title)); stop("ar-settings")
+        tap(word(R.string.settings_page_look)); stop("ar-look")
     }
 }

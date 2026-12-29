@@ -19,6 +19,7 @@ import java.time.ZoneId
 object GlassWidgetAlarms {
     private val midnightKinds = listOf(
         GlassWidgetKind.DATE, GlassWidgetKind.HIJRI, GlassWidgetKind.COUNTDOWN, GlassWidgetKind.QUOTE, GlassWidgetKind.PRAYER,
+        GlassWidgetKind.CALENDAR, GlassWidgetKind.PROGRESS,
     )
 
     fun scheduleMidnight(context: Context) {

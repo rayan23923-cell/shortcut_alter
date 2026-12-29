@@ -120,7 +120,7 @@ fun VoiceRuleSheet(onResult: (RuleVoiceParser.Draft) -> Unit, onDismiss: () -> U
             Spacer(Modifier.height(20.dp))
             Text(
                 when {
-                    transcript.isNotBlank() -> "«$transcript»"
+                    transcript.isNotBlank() -> stringResource(R.string.quoted, transcript)
                     failed != null -> stringResource(failed!!)
                     else -> stringResource(R.string.auto_voice_listening)
                 },

@@ -27,6 +27,7 @@ open class ShortcutAlterApp : Application() {
         if (com.shortcutalter.app.automation.AutomationStore.get(this).rules.value.isNotEmpty()) {
             com.shortcutalter.app.automation.AutomationScheduler.rescheduleAll(this)
         }
+        com.shortcutalter.app.widget.glass.WidgetTicker.register(this)
         // Warm the store catalog off the main thread so the Store tab opens instantly.
         kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
             runCatching { com.shortcutalter.app.ui.store.StoreCatalogLoader.load(this@ShortcutAlterApp) }

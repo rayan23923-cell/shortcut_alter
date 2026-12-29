@@ -1,5 +1,6 @@
 package com.shortcutalter.app.themes
 
+import androidx.compose.foundation.background
 import android.content.Intent
 import android.os.Bundle
 import android.provider.Settings
@@ -92,7 +93,7 @@ class ThemesActivity : ScaledActivity() {
             ShortcutAlterTheme(mode = themeMode) {
                 ThemesScreen {
                     TopAppBar(
-                        title = { Text(stringResource(R.string.themes_title), fontWeight = FontWeight.Bold) },
+                        title = { Text(stringResource(R.string.themes_title)) },
                         navigationIcon = { IconButton(onClick = { finish() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.common_back)) } },
                         colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
                     )
@@ -102,7 +103,7 @@ class ThemesActivity : ScaledActivity() {
     }
 }
 
-/** Also the Themes page of the Design tab, which passes its own [header]. */
+/** Also the Themes page of the Studio tab, which passes its own [header]. */
 @Composable
 fun ThemesScreen(header: @Composable () -> Unit) {
     val context = LocalContext.current
@@ -156,7 +157,7 @@ fun ThemesScreen(header: @Composable () -> Unit) {
         topBar = header,
     ) { padding ->
         Column(
-            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
+            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = com.shortcutalter.app.ui.theme.LocalBarRoom.current),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Text(stringResource(R.string.themes_intro), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -276,10 +277,9 @@ private fun ThemeCard(theme: WamidTheme, name: String, active: Boolean, apps: Li
             }
             if (active) {
                 Box(
-                    Modifier.align(Alignment.TopEnd).padding(8.dp).size(22.dp).clip(SmoothCornerShape(11.dp))
-                        .then(Modifier),
+                    Modifier.align(Alignment.TopEnd).padding(10.dp).size(24.dp).clip(SmoothCornerShape(12.dp)).background(MaterialTheme.colorScheme.primary),
                     contentAlignment = Alignment.Center,
-                ) { Icon(Icons.Filled.Check, null, tint = Color.White) }
+                ) { Icon(Icons.Filled.Check, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onPrimary) }
             }
         }
         Text(
