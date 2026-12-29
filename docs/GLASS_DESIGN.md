@@ -14,7 +14,7 @@ app's files, icons, name or branding may be added.
 | `Modifier.glass()` / `GlassCard` | A pane: flat translucent fill + an even hairline edge. |
 | `glassBorderStroke()` | The same edge as a `BorderStroke`, for Material components with a `border` param. |
 | `GlassNavBar` | Bottom bar with the four tabs; the open one's icon sits in a violet pill and only it shows its name. |
-| `AppFonts.poster()` | Kufam for big titles, unless the owner chose an app font. |
+| `AppFonts.poster()` | Kufam (a fixed bold cut, since Android 11 ignores a resource font's weight axis) for big titles, unless the owner chose an app font. |
 | `EchoTitle` | A poster title whose word sinks into the black below it. |
 | `SearchPill`, `FilterChip` | The search field and choice chips. Import `FilterChip` from `ui.theme`, not Material. |
 | `IconTile`, `GlyphBadge` | Icons on solid vivid discs; `onDisc()` picks white or black ink. |
@@ -73,6 +73,8 @@ by `WidgetFaces` and shown in the `widget_g_face*` layouts. `WidgetDesigns.FACES
 - Digits on drawn clocks are Western in every language, because the display fonts have no others.
 - Fonts `face_abril` (Abril Fatface) and `face_sacramento` (Sacramento) come from Google Fonts,
   SIL Open Font License.
+
+- A round pane is inset to the middle square of its cell (`keepRound`), so it never turns oval.
 
 `RibbedGlass` draws the ribbed-glass wallpapers on the phone.
 

@@ -1525,4 +1525,23 @@
     <string name="face_afternoon">مساء الخير</string>
     <string name="face_evening">مساء النور</string>
     <string name="face_night">تصبح على خير</string>
+    <string-array name="glass_battery_names">
+        <item>بطارية وتخزين</item>
+        <item>شريط</item>
+        <item>أعمدة</item>
+        <item>موجة</item>
+        <item>كبسولة</item>
+        <item>كبسولة مضيئة</item>
+        <item>ممتلئة</item>
+        <item>حلقة</item>
+        <item>مئة نقطة</item>
+        <item>برق</item>
+    </string-array>
+    <string-array name="glass_toggles_names">
+        <item>صف أزرار</item>
+        <item>الرنين</item>
+        <item>الكشاف</item>
+        <item>الصوت</item>
+        <item>أربعة أزرار</item>
+    </string-array>
 </resources>

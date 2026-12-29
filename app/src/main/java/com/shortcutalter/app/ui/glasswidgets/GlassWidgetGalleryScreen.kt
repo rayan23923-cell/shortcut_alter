@@ -101,7 +101,7 @@ private val SHELF = listOf(
 ).let { it + (GlassWidgetKind.entries - it.toSet()) }
 
 /** Wide designs take the full row in the gallery; the rest sit two per row. */
-private fun wide(kind: GlassWidgetKind, layout: Int): Boolean = when (kind) {
+internal fun wide(kind: GlassWidgetKind, layout: Int): Boolean = when (kind) {
     GlassWidgetKind.PROGRESS, GlassWidgetKind.SOUNDFX, GlassWidgetKind.TODO, GlassWidgetKind.WORLDCLOCK -> true
     GlassWidgetKind.DOCK, GlassWidgetKind.APPS -> layout < 3
     GlassWidgetKind.CONTACTS -> layout < 2
@@ -322,6 +322,8 @@ fun designName(kind: GlassWidgetKind, layout: Int): String {
     val names = when (kind) {
         GlassWidgetKind.CLOCK -> R.array.glass_clock_names
         GlassWidgetKind.MEDIA -> R.array.glass_media_names
+        GlassWidgetKind.SYSTEM -> R.array.glass_battery_names
+        GlassWidgetKind.TOGGLES -> R.array.glass_toggles_names
         GlassWidgetKind.WEATHER -> R.array.glass_weather_names
         GlassWidgetKind.TODO -> R.array.glass_todo_names
         else -> 0

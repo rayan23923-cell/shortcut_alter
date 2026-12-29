@@ -116,7 +116,9 @@ object GlassWidgetRenderer {
                 RemoteViews(context.packageName, layoutRes)
             }
             return views.also {
-                applyChrome(it, style, if (config.shape != 0) config.shape else designShape(layoutRes))
+                val shape = if (config.shape != 0) config.shape else designShape(layoutRes)
+                applyChrome(it, style, shape)
+                keepRound(it, shape, this)
                 if (config.padding >= 0) {
                     val px = (config.padding * context.resources.displayMetrics.density).toInt()
                     it.setViewPadding(R.id.glass_content, px, px, px, px)
@@ -189,6 +191,15 @@ object GlassWidgetRenderer {
         views.setImageViewResource(R.id.glass_edge, GlassShapes.edge(shape))
         views.setInt(R.id.glass_pane, "setColorFilter", style.tint or OPAQUE)
         views.setInt(R.id.glass_pane, "setImageAlpha", style.paneAlpha)
+    }
+
+    /** A round pane stays round in a cell that isn't square: it is inset to the middle square. */
+    private fun keepRound(views: RemoteViews, shape: Int, r: Ctx) {
+        val (w, h) = r.sizeDp(TILE_DP, TILE_DP)
+        val density = r.context.resources.displayMetrics.density
+        val x = if (shape == GlassShapes.CIRCLE && w > h) ((w - h) / 2 * density).toInt() else 0
+        val y = if (shape == GlassShapes.CIRCLE && h > w) ((h - w) / 2 * density).toInt() else 0
+        for (id in intArrayOf(R.id.glass_pane, R.id.glass_edge)) views.setViewPadding(id, x, y, x, y)
     }
 
     /** The shape a layout is drawn for: capsules and circles, otherwise the rounded tile. */
@@ -282,7 +293,10 @@ object GlassWidgetRenderer {
     private fun face(r: Ctx, layoutRes: Int = R.layout.widget_g_face, shape: Int = 0, full: Boolean = false, draw: WidgetFaces.(android.graphics.Canvas, Float, Float) -> Unit): RemoteViews {
         val views = r.views(layoutRes)
         val s = if (r.config.shape != 0) r.config.shape else shape
-        if (s != 0) applyChrome(views, r.style, s)
+        if (s != 0) {
+            applyChrome(views, r.style, s)
+            keepRound(views, s, r)
+        }
         val (dw, dh) = r.sizeDp(TILE_DP, TILE_DP)
         val k = minOf(r.context.resources.displayMetrics.density, FACE_MAX_PX / maxOf(dw, dh))
         val w = dw * k
@@ -291,7 +305,7 @@ object GlassWidgetRenderer {
             // The picture is cut to the pane's own corners: an ImageView isn't clipped to them.
             val radius = when (s) { 1 -> 14f * k; 2 -> 4f * k; GlassShapes.CIRCLE, GlassShapes.PILL -> minOf(w, h) / 2; else -> TILE_RADIUS_DP * k }
             c.clipPath(android.graphics.Path().apply {
-                if (s == GlassShapes.CIRCLE) addOval(android.graphics.RectF(0f, 0f, w, h), android.graphics.Path.Direction.CW)
+                if (s == GlassShapes.CIRCLE) addCircle(w / 2, h / 2, minOf(w, h) / 2, android.graphics.Path.Direction.CW)
                 else addRoundRect(android.graphics.RectF(0f, 0f, w, h), radius, radius, android.graphics.Path.Direction.CW)
             })
             if (full) draw(c, w, h) else {

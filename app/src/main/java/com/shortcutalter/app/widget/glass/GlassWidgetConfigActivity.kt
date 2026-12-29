@@ -23,7 +23,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -263,10 +265,10 @@ private fun GlassWidgetCustomizer(
                 Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                OutlinedButton(onClick = onCancel, modifier = Modifier.weight(1f).height(52.dp)) {
+                OutlinedButton(onClick = onCancel, modifier = Modifier.weight(0.7f).height(52.dp)) {
                     Text(stringResource(R.string.common_cancel))
                 }
-                Button(onClick = { onSave(config) }, modifier = Modifier.weight(1f).height(52.dp)) {
+                Button(onClick = { onSave(config) }, modifier = Modifier.weight(1.3f).height(52.dp), contentPadding = PaddingValues(horizontal = 12.dp)) {
                     Text(stringResource(saveLabel), fontWeight = FontWeight.Bold, maxLines = 1)
                 }
             }
@@ -288,7 +290,10 @@ private fun GlassWidgetCustomizer(
                     contentAlignment = Alignment.Center,
                 ) {
                     androidx.compose.runtime.key(adjustTick) {
-                        RemoteWidgetPreview(kind, config, Modifier.fillMaxWidth().height(previewHeight(kind, config.layout)), revision = adjustTick)
+                        // Square designs stay square here, as they will on the home screen.
+                        val h = previewHeight(kind, config.layout)
+                        val wide = com.shortcutalter.app.ui.glasswidgets.wide(kind, config.layout)
+                        RemoteWidgetPreview(kind, config, (if (wide) Modifier.fillMaxWidth() else Modifier.width(h)).height(h), revision = adjustTick)
                     }
                 }
             }
@@ -953,13 +958,22 @@ private fun WeatherSection(config: GlassWidgetConfig, onUpdated: () -> Unit) {
 /** Every layout of the kind as a small live preview: tap one to use it. */
 @Composable
 private fun LayoutPicker(kind: GlassWidgetKind, config: GlassWidgetConfig, onPick: (Int) -> Unit) {
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        items(kind.layoutCount) { i ->
+    // Same order as the gallery, opened at the current design.
+    val order = remember(kind) { (WidgetDesigns.of(kind).map { it.layout } + (0 until kind.layoutCount)).distinct() }
+    val list = androidx.compose.foundation.lazy.rememberLazyListState(order.indexOf(config.layout).coerceAtLeast(0))
+    LazyRow(state = list, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        items(order.size, key = { order[it] }) { index ->
+            val i = order[index]
+            // Drawn at its size on the home screen, then scaled down as one picture.
+            val natural = com.shortcutalter.app.ui.glasswidgets.previewHeight(kind, i).let { h ->
+                androidx.compose.ui.unit.DpSize(if (com.shortcutalter.app.ui.glasswidgets.wide(kind, i)) 300.dp else h, h)
+            }
+            val scale = minOf(92f / natural.height.value, 168f / natural.width.value)
             val selected = config.layout == i
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Box(
                     Modifier
-                        .size(width = 150.dp, height = 104.dp)
+                        .size(width = (natural.width * scale + 12.dp).coerceAtLeast(104.dp), height = 104.dp)
                         .clip(com.shortcutalter.app.ui.theme.SmoothCornerShape(18.dp))
                         .background(Brush.linearGradient(listOf(Color(0xFF2E4A62), Color(0xFF5B4B73), Color(0xFF9A6A55))))
                         .border(
@@ -969,8 +983,12 @@ private fun LayoutPicker(kind: GlassWidgetKind, config: GlassWidgetConfig, onPic
                         )
                         .clickable { onPick(i) }
                         .padding(6.dp),
+                    contentAlignment = Alignment.Center,
                 ) {
-                    com.shortcutalter.app.ui.glasswidgets.RemoteWidgetPreview(kind, config.copy(layout = i), Modifier.fillMaxSize())
+                    com.shortcutalter.app.ui.glasswidgets.RemoteWidgetPreview(
+                        kind, config.copy(layout = i),
+                        Modifier.requiredSize(natural).graphicsLayer { scaleX = scale; scaleY = scale },
+                    )
                     // The preview is a real widget view that would take the tap; this layer gives it to the picker.
                     Box(Modifier.fillMaxSize().clickable { onPick(i) })
                 }

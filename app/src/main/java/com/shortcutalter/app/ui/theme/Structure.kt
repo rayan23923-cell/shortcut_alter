@@ -85,7 +85,7 @@ fun TabHeader(
             Text(
                 title,
                 Modifier.align(Alignment.Center).padding(horizontal = 72.dp).semantics { heading() },
-                style = MaterialTheme.typography.titleLarge.copy(fontFamily = AppFonts.poster()),
+                style = MaterialTheme.typography.titleLarge.copy(fontFamily = AppFonts.poster(), fontWeight = FontWeight.Bold),
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

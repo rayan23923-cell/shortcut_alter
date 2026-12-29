@@ -1559,4 +1559,23 @@
     <string name="face_afternoon">Good afternoon</string>
     <string name="face_evening">Good evening</string>
     <string name="face_night">Good night</string>
+    <string-array name="glass_battery_names">
+        <item>Battery &amp; storage</item>
+        <item>Bar</item>
+        <item>Columns</item>
+        <item>Wave</item>
+        <item>Pill</item>
+        <item>Lit pill</item>
+        <item>Fill</item>
+        <item>Ring</item>
+        <item>Hundred dots</item>
+        <item>Bolt</item>
+    </string-array>
+    <string-array name="glass_toggles_names">
+        <item>Button row</item>
+        <item>Ringer</item>
+        <item>Torch</item>
+        <item>Volume</item>
+        <item>Four buttons</item>
+    </string-array>
 </resources>
