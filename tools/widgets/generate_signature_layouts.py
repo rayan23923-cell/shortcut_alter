@@ -106,7 +106,7 @@ def system():
     ], gravity="center_vertical"), padding="16dp"))
     # 5: halo bolt in a pill.
     write_layout("widget_g_system_5", glass(row([
-        halo("system_bolt", "52dp", "@drawable/sym_bolt", pad="15dp"),
+        halo("system_bolt", "44dp", "@drawable/sym_bolt", pad="13dp"),
         tv("system_battery_value", 24, font=MED, w="0dp", layout_weight="1", gravity="center"),
     ], gravity="center_vertical"), padding="10dp"))
 
@@ -173,7 +173,7 @@ def search():
             img("search_qr", "36dp", "36dp", "@drawable/sym_qr_code_2", padding="8dp"),
         ], w="0dp", layout_weight="1", h="match_parent", gravity="center_vertical", paddingStart="16dp",
             paddingEnd="8dp", background=SLOT, id="@+id/search_bar"),
-        round_button("search_mic", "44dp", "@drawable/sym_mic", pad="13dp", layout_marginStart="7dp"),
+        round_button("search_mic", "42dp", "@drawable/sym_mic", pad="13dp", layout_marginStart="7dp"),
     ], h="match_parent", gravity="center_vertical"), padding="10dp"))
     # 3: search with one labelled capsule.
     write_layout("widget_g_search_3", glass(row([
@@ -281,12 +281,12 @@ def media():
         img(None, "match_parent", "34dp", SLOT, scaleType="fitXY", layout_gravity="center_vertical"),
         row([
             img("media_prev", "0dp", "34dp", "@drawable/sym_skip_previous", layout_weight="1", padding="8dp"),
-            round_button("media_play", "46dp", "@drawable/sym_play_arrow", pad="11dp"),
+            round_button("media_play", "42dp", "@drawable/sym_play_arrow", pad="10dp"),
             img("media_next", "0dp", "34dp", "@drawable/sym_skip_next", layout_weight="1", padding="8dp"),
         ], h="match_parent", gravity="center_vertical", layoutDirection="ltr"),
     ], w="122dp", h="match_parent")
     write_layout("widget_g_media_8", glass(row([
-        img("media_cover", "44dp", "44dp"),
+        img("media_cover", "42dp", "42dp"),
         col([
             tv("media_title", 14, font=MED),
             tv("media_artist", 12, layout_marginTop="1dp"),
@@ -320,7 +320,7 @@ def faith():
     ]), padding="5dp"))
     # prayer 3: the next prayer in a pill.
     write_layout("widget_g_prayer_3", glass(row([
-        halo("prayer_halo", "52dp", "@drawable/sym_mosque", pad="14dp"),
+        halo("prayer_halo", "44dp", "@drawable/sym_mosque", pad="12dp"),
         col([
             tv("prayer_next_name", 18, font=MED),
             box("Chronometer", [], w="wrap_content", id="@+id/prayer_next_in", textSize="12sp", textColor=DIM,
