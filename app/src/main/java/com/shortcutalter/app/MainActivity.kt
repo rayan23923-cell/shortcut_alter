@@ -54,6 +54,7 @@ class MainActivity : ScaledActivity() {
         fun sayIntent(context: android.content.Context, request: String): Intent =
             Intent(context, MainActivity::class.java).putExtra(EXTRA_SAY, request).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         const val TAB_WIDGETS = "glass_widgets"
+        const val TAB_STUDIO = "studio"
         const val TAB_STORE = "store"
     }
 

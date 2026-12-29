@@ -70,7 +70,7 @@ data class TabPage(val key: String, val label: String)
 
 /**
  * The top of every tab: its name in the middle, at most a couple of actions beside it, and
- * the tab's pages as [Segments]. All four tabs use it, so they open looking the same.
+ * the tab's pages as [Segments]. All tabs use it, so they open looking the same.
  */
 @Composable
 fun TabHeader(

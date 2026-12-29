@@ -6,6 +6,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
+import com.shortcutalter.app.ui.theme.FilterChip
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -62,6 +66,9 @@ import com.shortcutalter.app.widget.glass.GlassWidgetKind
 import com.shortcutalter.app.widget.glass.GlassWidgets
 import com.shortcutalter.app.widget.glass.WidgetDesign
 import com.shortcutalter.app.widget.glass.WidgetDesigns
+import com.shortcutalter.app.widget.glass.WidgetFavorites
+import com.shortcutalter.app.widget.glass.WidgetLook
+import com.shortcutalter.app.widget.glass.WidgetStudio
 import kotlinx.coroutines.launch
 
 /** Display name of each kind (also used by the customizer). */
@@ -99,6 +106,18 @@ private val SHELF = listOf(
     GlassWidgetKind.QIBLA, GlassWidgetKind.HIJRI, GlassWidgetKind.COUNTDOWN, GlassWidgetKind.PROGRESS, GlassWidgetKind.ALARM,
     GlassWidgetKind.WORLDCLOCK, GlassWidgetKind.SOUNDFX, GlassWidgetKind.SCANNER,
 ).let { it + (GlassWidgetKind.entries - it.toSet()) }
+
+/** The chips over the gallery. A kind may be in more than one. */
+private enum class Shelf(val label: Int, vararg val kinds: GlassWidgetKind) {
+    ALL(R.string.gallery_all, *GlassWidgetKind.entries.toTypedArray()),
+    FAVORITES(R.string.gallery_favorites),
+    TIME(R.string.gallery_time, GlassWidgetKind.CLOCK, GlassWidgetKind.DATE, GlassWidgetKind.WORLDCLOCK, GlassWidgetKind.ALARM, GlassWidgetKind.COUNTDOWN, GlassWidgetKind.PROGRESS),
+    DEVICE(R.string.gallery_device, GlassWidgetKind.SYSTEM, GlassWidgetKind.TOGGLES, GlassWidgetKind.SOUNDFX, GlassWidgetKind.SCANNER),
+    LAUNCH(R.string.gallery_launch, GlassWidgetKind.APPS, GlassWidgetKind.DOCK, GlassWidgetKind.SEARCH, GlassWidgetKind.CONTACTS),
+    MEDIA(R.string.gallery_media, GlassWidgetKind.MEDIA, GlassWidgetKind.SOUNDFX, GlassWidgetKind.PHOTO),
+    FAITH(R.string.gallery_faith, GlassWidgetKind.PRAYER, GlassWidgetKind.QIBLA, GlassWidgetKind.HIJRI, GlassWidgetKind.QUOTE),
+    DAY(R.string.gallery_day, GlassWidgetKind.WEATHER, GlassWidgetKind.TODO, GlassWidgetKind.NOTE, GlassWidgetKind.QUOTE),
+}
 
 /** Wide designs take the full row in the gallery; the rest sit two per row. */
 internal fun wide(kind: GlassWidgetKind, layout: Int): Boolean = when (kind) {
@@ -172,6 +191,9 @@ fun GlassWidgetGalleryScreen(header: @Composable () -> Unit) {
     val scope = rememberCoroutineScope()
     var open by rememberSaveable { mutableStateOf<String?>(null) }
     var query by rememberSaveable { mutableStateOf("") }
+    var chip by rememberSaveable { mutableStateOf(Shelf.ALL) }
+    var favorites by remember { mutableStateOf(WidgetFavorites.get(context)) }
+    val onHeart: (WidgetDesign) -> Unit = { favorites = WidgetFavorites.toggle(context, it) }
     val pinUnsupported = stringResource(R.string.glass_gallery_pin_unsupported)
     val dockIds = shortcuts.take(GlassWidgetConfig.DOCK_SLOTS).map { it.id }
     val apps = remember { com.shortcutalter.app.widget.glass.GlassWidgetRenderer.everydayApps(context) }
@@ -186,14 +208,29 @@ fun GlassWidgetGalleryScreen(header: @Composable () -> Unit) {
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
             if (kind != null) {
-                KindDesigns(kind, dockIds, apps, onBack = { open = null })
+                KindDesigns(kind, dockIds, apps, favorites, onHeart, onBack = { open = null })
                 return@Column
             }
             SearchPill(query, { query = it }, stringResource(R.string.gallery_search), Modifier.padding(horizontal = 16.dp).padding(bottom = 12.dp))
+            LazyRow(
+                Modifier.fillMaxWidth().padding(bottom = 8.dp), contentPadding = PaddingValues(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                items(Shelf.entries) { s -> FilterChip(chip == s, { chip = s }, { Text(stringResource(s.label)) }) }
+            }
+            // Searching looks everywhere, whatever chip is on.
+            if (chip == Shelf.FAVORITES && query.isBlank()) {
+                val liked = WidgetDesigns.all.filter { WidgetFavorites.has(favorites, it) }
+                if (liked.isEmpty()) Text(
+                    stringResource(R.string.gallery_no_favorites), Modifier.fillMaxWidth().padding(32.dp),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,
+                ) else DesignGrid(liked, dockIds, apps, favorites, onHeart)
+                return@Column
+            }
             val names = SHELF.associateWith { k ->
                 (listOf(stringResource(k.nameRes())) + (0 until k.layoutCount).map { designName(k, it) }).joinToString(" ")
             }
-            val found = SHELF.filter { query.isBlank() || names.getValue(it).contains(query.trim(), ignoreCase = true) }
+            val found = SHELF.filter { if (query.isBlank()) it in chip.kinds else names.getValue(it).contains(query.trim(), ignoreCase = true) }
             val single = stringResource(R.string.glass_widget_shortcut_name)
             LazyColumn(
                 state = shelf,
@@ -207,7 +244,7 @@ fun GlassWidgetGalleryScreen(header: @Composable () -> Unit) {
                         DesignPreview(design, dockIds, apps)
                     }
                 }
-                if (query.isBlank() || single.contains(query.trim(), ignoreCase = true)) item {
+                if (if (query.isBlank()) chip == Shelf.ALL || chip == Shelf.LAUNCH else single.contains(query.trim(), ignoreCase = true)) item {
                     KindCard(single, stringResource(R.string.glass_widget_shortcut_desc), tall = false, onClick = {
                         if (!GlassWidgets.requestPinShortcutWidget(context)) scope.launch { snackbar.showSnackbar(pinUnsupported) }
                     }) { GlassWidgetPreview(null, GlassWidgetConfig(), shortcuts, Modifier.width(200.dp).height(PILL)) }
@@ -225,12 +262,18 @@ fun GlassWidgetGalleryScreen(header: @Composable () -> Unit) {
 
 /** Every design of one kind. */
 @Composable
-private fun KindDesigns(kind: GlassWidgetKind, dockIds: List<String>, apps: List<String>, onBack: () -> Unit) {
-    val context = LocalContext.current
+private fun KindDesigns(kind: GlassWidgetKind, dockIds: List<String>, apps: List<String>, favorites: Set<String>, onHeart: (WidgetDesign) -> Unit, onBack: () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp).padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.common_back)) }
         Text(stringResource(kind.nameRes()), Modifier.padding(horizontal = 4.dp).semantics { heading() }, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
     }
+    DesignGrid(WidgetDesigns.of(kind), dockIds, apps, favorites, onHeart)
+}
+
+/** Designs two to a row, wide ones alone in theirs, each with a heart. */
+@Composable
+private fun DesignGrid(designs: List<WidgetDesign>, dockIds: List<String>, apps: List<String>, favorites: Set<String>, onHeart: (WidgetDesign) -> Unit) {
+    val context = LocalContext.current
     LazyVerticalGrid(
         columns = GridCells.Fixed(2),
         modifier = Modifier.fillMaxSize(),
@@ -238,7 +281,7 @@ private fun KindDesigns(kind: GlassWidgetKind, dockIds: List<String>, apps: List
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        items(WidgetDesigns.of(kind), key = { it.id }, span = { GridItemSpan(if (wide(it.kind, it.layout)) maxLineSpan else 1) }) { design ->
+        items(designs, key = { it.id }, span = { GridItemSpan(if (wide(it.kind, it.layout)) maxLineSpan else 1) }) { design ->
             Column(
                 Modifier.fillMaxWidth().clip(GlassDefaults.Shape).background(Color.Black)
                     .clickable(role = Role.Button, onClickLabel = stringResource(R.string.glass_gallery_add)) {
@@ -249,12 +292,19 @@ private fun KindDesigns(kind: GlassWidgetKind, dockIds: List<String>, apps: List
                 Box(Modifier.fillMaxWidth().padding(14.dp).height(previewHeight(design.kind, design.layout)), contentAlignment = Alignment.Center) {
                     DesignPreview(design, dockIds, apps, fill = true)
                 }
-                Column(
-                    Modifier.fillMaxWidth().background(CAPTION).padding(horizontal = 8.dp, vertical = 9.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Text(designName(design.kind, design.layout), color = Color.White, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(cells(design.kind, design.layout), color = Color.White.copy(alpha = 0.6f), style = MaterialTheme.typography.labelMedium)
+                Row(Modifier.fillMaxWidth().background(CAPTION).padding(start = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f).padding(vertical = 9.dp)) {
+                        Text(designName(design.kind, design.layout), color = Color.White, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(cells(design.kind, design.layout), color = Color.White.copy(alpha = 0.6f), style = MaterialTheme.typography.labelMedium)
+                    }
+                    val liked = WidgetFavorites.has(favorites, design)
+                    IconButton(onClick = { onHeart(design) }) {
+                        Icon(
+                            if (liked) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                            stringResource(if (liked) R.string.gallery_unlike else R.string.gallery_like),
+                            tint = if (liked) MaterialTheme.colorScheme.primary else Color.White.copy(alpha = 0.6f),
+                        )
+                    }
                 }
             }
         }
@@ -264,7 +314,8 @@ private fun KindDesigns(kind: GlassWidgetKind, dockIds: List<String>, apps: List
 /** The real widget at about its real size; [fill] lets a wide one take the whole row. */
 @Composable
 private fun DesignPreview(design: WidgetDesign, dockIds: List<String>, apps: List<String>, fill: Boolean = false) {
-    val config = design.config().copy(dockShortcutIds = dockIds, appPackages = apps)
+    val look by WidgetStudio.state(LocalContext.current).collectAsState()
+    val config = (look ?: WidgetLook()).on(design.config()).copy(dockShortcutIds = dockIds, appPackages = apps)
     val h = previewHeight(design.kind, design.layout)
     val size = when {
         wide(design.kind, design.layout) -> if (fill) Modifier.fillMaxWidth() else Modifier.width(300.dp)

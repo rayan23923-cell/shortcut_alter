@@ -2,6 +2,8 @@ package com.shortcutalter.app.ui.nav
 
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.Wallpaper
+import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import com.shortcutalter.app.i18n.localizedLabel
@@ -17,7 +19,6 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bolt
-import androidx.compose.material.icons.filled.Home
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -59,6 +60,7 @@ import com.shortcutalter.app.ui.voice.VoiceCommandsCatalogScreen
 import com.shortcutalter.app.ui.widgets.WidgetsScreen
 import com.shortcutalter.app.ui.glasswidgets.GlassWidgetGalleryScreen
 import com.shortcutalter.app.ui.store.StoreScreen
+import com.shortcutalter.app.ui.studio.StudioScreen
 import com.shortcutalter.app.speak.SpeakScreen
 import kotlinx.coroutines.launch
 
@@ -82,28 +84,32 @@ private object Routes {
 }
 
 /**
- * [SPEAK] is where the app opens: a full screen with no tab bar. The four bottom tabs hold
+ * [SPEAK] is where the app opens: a full screen with no tab bar. The five bottom tabs hold
  * everything else, one tap away. Every other screen is reached by drilling in from one of them.
  */
 private object Tabs {
     const val SPEAK = "speak"
-    const val HOME = "home"
     const val SHORTCUTS = "shortcuts"
-    const val DESIGN = "design"
+    const val WIDGETS = "widgets"
+    const val STUDIO = "studio"
+    const val WALLPAPERS = "wallpapers"
     const val SETTINGS = "settings"
 }
 
-/** The pages of the Shortcuts and Design tabs. The names double as [MainActivity]'s "open tab" values. */
+/** The pages of the tabs that have some. The names double as [MainActivity]'s "open tab" values. */
 private object Pages {
+    const val HOME = "home"
     const val MINE = "library"
     const val READY = "store"
     const val AUTOMATIC = "automations"
     const val WIDGETS = "glass_widgets"
+    const val LOOK = "studio"
     const val WALLPAPERS = "wallpapers"
     const val LOCK = "lock_screen"
     const val THEMES = "themes"
-    val shortcuts = setOf(MINE, READY, AUTOMATIC)
-    val design = setOf(WIDGETS, WALLPAPERS, LOCK, THEMES)
+    val shortcuts = setOf(HOME, MINE, READY, AUTOMATIC)
+    val studio = setOf(LOOK, THEMES)
+    val wallpapers = setOf(WALLPAPERS, LOCK)
 }
 
 @Composable
@@ -150,8 +156,9 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
     // value, and each visited tab stays composed (see TabsHost), so going back to a tab
     // doesn't rebuild its whole screen (widget previews, store grid, shortcut list).
     var selectedTab by rememberSaveable { mutableStateOf(Tabs.SPEAK) }
-    var shortcutsPage by rememberSaveable { mutableStateOf(Pages.MINE) }
-    var designPage by rememberSaveable { mutableStateOf(Pages.WIDGETS) }
+    var shortcutsPage by rememberSaveable { mutableStateOf(Pages.HOME) }
+    var studioPage by rememberSaveable { mutableStateOf(Pages.LOOK) }
+    var wallpapersPage by rememberSaveable { mutableStateOf(Pages.WALLPAPERS) }
     val selectTab: (String) -> Unit = { route ->
         selectedTab = route
         if (navController.currentBackStackEntry?.destination?.route != Routes.TABS) {
@@ -160,7 +167,9 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
     }
     val openPage: (String) -> Unit = { page ->
         if (page in Pages.shortcuts) { shortcutsPage = page; selectTab(Tabs.SHORTCUTS) }
-        if (page in Pages.design) { designPage = page; selectTab(Tabs.DESIGN) }
+        if (page in Pages.studio) { studioPage = page; selectTab(Tabs.STUDIO) }
+        if (page in Pages.wallpapers) { wallpapersPage = page; selectTab(Tabs.WALLPAPERS) }
+        if (page == Pages.WIDGETS) selectTab(Tabs.WIDGETS)
     }
     val settingsViewModel: @Composable () -> SettingsViewModel = {
         viewModel(
@@ -194,9 +203,10 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
             if (currentRoute == Routes.TABS && selectedTab != Tabs.SPEAK) {
                 GlassNavBar(
                     items = listOf(
-                        GlassNavItem(Tabs.HOME, Icons.Default.Home, stringResource(R.string.nav_home)),
                         GlassNavItem(Tabs.SHORTCUTS, Icons.Default.Bolt, stringResource(R.string.nav_shortcuts)),
-                        GlassNavItem(Tabs.DESIGN, Icons.Default.Palette, stringResource(R.string.nav_design)),
+                        GlassNavItem(Tabs.WIDGETS, Icons.Default.Widgets, stringResource(R.string.page_widgets)),
+                        GlassNavItem(Tabs.STUDIO, Icons.Default.Palette, stringResource(R.string.nav_studio)),
+                        GlassNavItem(Tabs.WALLPAPERS, Icons.Default.Wallpaper, stringResource(R.string.page_wallpapers)),
                         GlassNavItem(Tabs.SETTINGS, Icons.Default.Settings, stringResource(R.string.settings_title)),
                     ),
                     selectedRoute = selectedTab,
@@ -236,7 +246,11 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
             composable(Routes.TABS) {
                 TabsHost(
                     selected = selectedTab,
-                    onBack = { selectedTab = if (selectedTab == Tabs.HOME) Tabs.SPEAK else Tabs.HOME },
+                    onBack = {
+                        if (selectedTab != Tabs.SHORTCUTS) selectedTab = Tabs.SHORTCUTS
+                        else if (shortcutsPage != Pages.HOME) shortcutsPage = Pages.HOME
+                        else selectedTab = Tabs.SPEAK
+                    },
                 ) { tab ->
                     when (tab) {
                         Tabs.SPEAK -> SpeakScreen(
@@ -244,17 +258,10 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
                             shown = selectedTab == Tabs.SPEAK,
                             said = said,
                             onSaidTaken = onSaidTaken,
-                            onOpenRest = { selectTab(Tabs.HOME) },
+                            onOpenRest = { openPage(Pages.HOME) },
                             onOpenAutomations = { openPage(Pages.AUTOMATIC) },
                             onOpenDetail = { id -> navController.navigate(Routes.detail(id)) },
                             onOpenAiSettings = { navController.navigate(Routes.settings(SettingsPage.AI)) },
-                        )
-
-                        Tabs.HOME -> HomeScreen(
-                            viewModel = libraryViewModel,
-                            onOpenVoice = { selectTab(Tabs.SPEAK) },
-                            onSeeAllShortcuts = { openPage(Pages.MINE) },
-                            onOpenDetail = { id -> navController.navigate(Routes.detail(id)) },
                         )
 
                         Tabs.SHORTCUTS -> {
@@ -262,6 +269,7 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
                                 TabHeader(
                                     stringResource(R.string.nav_shortcuts),
                                     listOf(
+                                        TabPage(Pages.HOME, stringResource(R.string.nav_home)),
                                         TabPage(Pages.MINE, stringResource(R.string.page_mine)),
                                         TabPage(Pages.READY, stringResource(R.string.page_ready)),
                                         TabPage(Pages.AUTOMATIC, stringResource(R.string.page_automatic)),
@@ -271,6 +279,13 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
                             }
                             KeptPage(shortcutsPage) { page ->
                                 when (page) {
+                                    Pages.HOME -> HomeScreen(
+                                        viewModel = libraryViewModel,
+                                        onOpenVoice = { selectTab(Tabs.SPEAK) },
+                                        onSeeAllShortcuts = { openPage(Pages.MINE) },
+                                        onOpenDetail = { id -> navController.navigate(Routes.detail(id)) },
+                                        header = { header {} },
+                                    )
                                     Pages.READY -> StoreScreen(
                                         repository = container.repository,
                                         registry = container.actionRegistry,
@@ -301,27 +316,32 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
                             }
                         }
 
-                        Tabs.DESIGN -> {
+                        Tabs.WIDGETS -> GlassWidgetGalleryScreen { TabHeader(stringResource(R.string.page_widgets)) }
+
+                        Tabs.STUDIO -> {
                             val header: @Composable () -> Unit = {
                                 TabHeader(
-                                    stringResource(R.string.nav_design),
+                                    stringResource(R.string.nav_studio),
                                     listOf(
-                                        TabPage(Pages.WIDGETS, stringResource(R.string.page_widgets)),
-                                        TabPage(Pages.WALLPAPERS, stringResource(R.string.page_wallpapers)),
-                                        TabPage(Pages.LOCK, stringResource(R.string.page_lock)),
+                                        TabPage(Pages.LOOK, stringResource(R.string.page_look)),
                                         TabPage(Pages.THEMES, stringResource(R.string.page_themes)),
                                     ),
-                                    designPage, { designPage = it },
+                                    studioPage, { studioPage = it },
                                 )
                             }
-                            // Wallpapers and Lock screen are one screen: a wallpaper can be handed to the other.
-                            KeptPage(if (designPage == Pages.LOCK) Pages.WALLPAPERS else designPage) { page ->
-                                when (page) {
-                                    Pages.WALLPAPERS -> WallpapersScreen(designPage == Pages.LOCK, { designPage = Pages.LOCK }, header)
-                                    Pages.THEMES -> ThemesScreen(header)
-                                    else -> GlassWidgetGalleryScreen(header)
-                                }
-                            }
+                            KeptPage(studioPage) { page -> if (page == Pages.THEMES) ThemesScreen(header) else StudioScreen(header) }
+                        }
+
+                        // Both pages are one screen: a wallpaper can be handed to the lock-screen designer.
+                        Tabs.WALLPAPERS -> WallpapersScreen(wallpapersPage == Pages.LOCK, { wallpapersPage = Pages.LOCK }) {
+                            TabHeader(
+                                stringResource(R.string.page_wallpapers),
+                                listOf(
+                                    TabPage(Pages.WALLPAPERS, stringResource(R.string.page_home_screen)),
+                                    TabPage(Pages.LOCK, stringResource(R.string.page_lock)),
+                                ),
+                                wallpapersPage, { wallpapersPage = it },
+                            )
                         }
 
                         Tabs.SETTINGS -> {
@@ -477,7 +497,7 @@ private fun TabsHost(selected: String, onBack: () -> Unit, content: @Composable 
             // fade) while the real screen is built, then the screen fades in over it.
             if (selected !in ready) {
                 androidx.compose.foundation.layout.Box(Modifier.layoutId(LOADING_ID)) {
-                    com.shortcutalter.app.ui.theme.TabSkeleton(grid = selected == Tabs.DESIGN)
+                    com.shortcutalter.app.ui.theme.TabSkeleton(grid = selected == Tabs.WIDGETS || selected == Tabs.WALLPAPERS)
                 }
             }
             visited.forEach { tab ->

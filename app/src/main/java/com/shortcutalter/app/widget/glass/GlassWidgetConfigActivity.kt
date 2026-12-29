@@ -78,10 +78,9 @@ import androidx.compose.ui.unit.dp
 import com.shortcutalter.app.R
 import com.shortcutalter.app.ShortcutAlterApp
 import com.shortcutalter.app.ui.ShortcutGlyphBadge
-import com.shortcutalter.app.ui.glasswidgets.GlassAccentSwatches
-import com.shortcutalter.app.ui.glasswidgets.GlassTintSwatches
 import com.shortcutalter.app.ui.glasswidgets.RemoteWidgetPreview
-import com.shortcutalter.app.ui.glasswidgets.finishName
+import com.shortcutalter.app.ui.studio.Section
+import com.shortcutalter.app.ui.studio.SwatchRow
 import com.shortcutalter.app.ui.glasswidgets.previewHeight
 import com.shortcutalter.app.ui.qibla.CityPickerDialog
 import com.shortcutalter.core.prayer.PrayerMethod
@@ -109,8 +108,8 @@ import com.shortcutalter.app.ui.theme.ScaledIcons
  * Customization for every glass widget kind: launched by the launcher when a widget is
  * placed (APPWIDGET_CONFIGURE), from the widget's own "Customize"/reconfigure action, or
  * by tapping a countdown/empty dock slot. Shows a live preview at the top that follows
- * every change, then the shared style controls (tint, opacity, text, accent) and the
- * kind-specific ones (countdown title/date, dock slots).
+ * every change, the kind's designs, and what is this widget's alone (countdown title/date,
+ * dock slots, city). Colours, glass and font belong to all widgets and live in the Studio tab.
  */
 class GlassWidgetConfigActivity : ScaledActivity() {
     private var widgetId = INVALID_APPWIDGET_ID
@@ -220,7 +219,8 @@ class GlassWidgetConfigActivity : ScaledActivity() {
         /** Opens the customizer for a new widget that starts out as [config]. */
         fun draftIntent(context: android.content.Context, kind: GlassWidgetKind, config: GlassWidgetConfig): Intent {
             val id = GlassWidgets.newDraftId()
-            GlassWidgetStore(context).save(id, config)
+            // Asked for in a given look, so it keeps it.
+            GlassWidgetStore(context).save(id, config.copy(ownLook = true))
             return Intent(context, GlassWidgetConfigActivity::class.java).putExtra(EXTRA_DRAFT_KIND, kind.name).putExtra(EXTRA_DRAFT_ID, id)
         }
 
@@ -248,9 +248,9 @@ private fun GlassWidgetCustomizer(
     var config by remember { mutableStateOf(initial) }
     // Bumped when an app-wide setting the preview reads (prayer corrections) changes.
     var adjustTick by remember { mutableStateOf(0) }
-    fun updateStyle(transform: (GlassWidgetStyle) -> GlassWidgetStyle) {
-        config = config.copy(style = transform(config.style))
-    }
+    // Colours and font come from the Studio, also when they change there while this is open.
+    val look by WidgetStudio.state(LocalContext.current).collectAsState()
+    val shown = (look ?: WidgetLook()).on(config)
 
     Scaffold(
         containerColor = Color.Transparent,
@@ -293,7 +293,7 @@ private fun GlassWidgetCustomizer(
                         // Square designs stay square here, as they will on the home screen.
                         val h = previewHeight(kind, config.layout)
                         val wide = com.shortcutalter.app.ui.glasswidgets.wide(kind, config.layout)
-                        RemoteWidgetPreview(kind, config, (if (wide) Modifier.fillMaxWidth() else Modifier.width(h)).height(h), revision = adjustTick)
+                        RemoteWidgetPreview(kind, shown, (if (wide) Modifier.fillMaxWidth() else Modifier.width(h)).height(h), revision = adjustTick)
                     }
                 }
             }
@@ -301,19 +301,11 @@ private fun GlassWidgetCustomizer(
             if (kind.layoutCount > 1) {
                 item {
                     Section(stringResource(R.string.glass_config_layout)) {
-                        LayoutPicker(kind, config) { config = config.copy(layout = it) }
+                        LayoutPicker(kind, shown) { config = config.copy(layout = it) }
                     }
                 }
             }
-            item {
-                Section(stringResource(R.string.glass_config_finish)) {
-                    MaterialGrid(config.style) { config = config.copy(style = it) }
-                }
-            }
-            item { ShapeSection(config) { config = it } }
-            if (kind != GlassWidgetKind.PHOTO) {
-                item { FontSection(config) { config = it } }
-            }
+            item { LookSection(config.ownLook) { config = config.copy(ownLook = false) } }
             when (kind) {
                 GlassWidgetKind.NOTE -> item { TextSection(config, R.string.glass_config_note, R.string.glass_config_note_title, R.string.glass_note_placeholder) { config = it } }
                 GlassWidgetKind.QUOTE -> item { TextSection(config, R.string.glass_config_quote, R.string.glass_config_quote_caption, R.string.glass_config_quote_hint) { config = it } }
@@ -340,8 +332,8 @@ private fun GlassWidgetCustomizer(
                         Spacer(Modifier.height(8.dp))
                         SwatchRow(
                             GlassPalette.noteColors.map { it.argb },
-                            selected = if (config.style.opacity == 100) config.style.tint else 0,
-                        ) { c -> config = config.copy(style = GlassPalette.noteStyle(c)) }
+                            selected = if (config.ownLook) config.style.tint else 0,
+                        ) { c -> config = config.copy(style = GlassPalette.noteStyle(c), ownLook = true) }
                         Spacer(Modifier.height(12.dp))
                         Button(onClick = {
                             context.startActivity(android.content.Intent(context, com.shortcutalter.app.todo.TodoActivity::class.java))
@@ -367,128 +359,6 @@ private fun GlassWidgetCustomizer(
                 item { DockSection(config, shortcuts) { config = it } }
             } else {
                 item { TapSection(config, shortcuts) { config = it } }
-            }
-
-            item {
-                Section(stringResource(R.string.glass_config_tint)) {
-                    SwatchRow(GlassTintSwatches.map { it.argb }, selected = config.style.tint) { c -> updateStyle { it.copy(tint = c) } }
-                }
-            }
-            item {
-                Section(stringResource(R.string.glass_config_opacity, config.style.opacity)) {
-                    Slider(
-                        value = config.style.opacity.toFloat(),
-                        onValueChange = { v -> updateStyle { it.copy(opacity = v.toInt()) } },
-                        valueRange = 0f..100f,
-                    )
-                }
-            }
-            item {
-                Section(stringResource(R.string.glass_config_text)) {
-                    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                        SegmentedButton(
-                            selected = config.style.lightText,
-                            onClick = { updateStyle { it.copy(lightText = true) } },
-                            shape = SegmentedButtonDefaults.itemShape(0, 2),
-                        ) { Text(stringResource(R.string.glass_config_text_light)) }
-                        SegmentedButton(
-                            selected = !config.style.lightText,
-                            onClick = { updateStyle { it.copy(lightText = false) } },
-                            shape = SegmentedButtonDefaults.itemShape(1, 2),
-                        ) { Text(stringResource(R.string.glass_config_text_dark)) }
-                    }
-                }
-            }
-            if (kind != GlassWidgetKind.DOCK && kind != GlassWidgetKind.PHOTO) {
-                item {
-                    Section(stringResource(R.string.glass_config_accent)) {
-                        SwatchRow(GlassAccentSwatches.map { it.argb }, selected = config.style.accent) { c -> updateStyle { it.copy(accent = c) } }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun Section(title: String, content: @Composable () -> Unit) {
-    GlassCard(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
-            Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.height(10.dp))
-            content()
-        }
-    }
-}
-
-@Composable
-private fun FontSection(config: GlassWidgetConfig, onChange: (GlassWidgetConfig) -> Unit) {
-    val arabic = LocalConfiguration.current.locales[0].language == "ar"
-    Section(stringResource(R.string.glass_config_font, WidgetFonts.all.size)) {
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            item(key = "default") {
-                FontChip(
-                    sample = "١٢:٣٠",
-                    family = null,
-                    name = stringResource(R.string.glass_config_font_default),
-                    selected = config.fontKey.isBlank(),
-                ) { onChange(config.copy(fontKey = "")) }
-            }
-            items(WidgetFonts.all, key = { it.key }) { font ->
-                val selected = config.fontKey.isNotBlank() && WidgetFonts.byKey(config.fontKey).key == font.key
-                val family = remember(font.key) { FontFamily(Font(font.res, FontWeight.Bold)) }
-                FontChip("الجُمُعَـــة", family, if (arabic) font.nameAr else font.nameEn, selected) {
-                    onChange(config.copy(fontKey = font.key))
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun FontChip(sample: String, family: FontFamily?, name: String, selected: Boolean, onClick: () -> Unit) {
-    Column(
-        Modifier
-            .width(104.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .background(if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.16f) else Color.White.copy(alpha = 0.05f))
-            .border(
-                if (selected) 2.dp else 1.dp,
-                if (selected) MaterialTheme.colorScheme.primary else Color.White.copy(alpha = 0.12f),
-                RoundedCornerShape(16.dp),
-            )
-            .clickable(onClick = onClick)
-            .padding(vertical = 10.dp, horizontal = 6.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text(sample, fontFamily = family, fontSize = 26.sp, maxLines = 1, softWrap = false, modifier = Modifier.height(52.dp))
-        Text(
-            name,
-            style = MaterialTheme.typography.labelSmall,
-            maxLines = 1,
-            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-}
-
-@Composable
-private fun SwatchRow(colors: List<Int>, selected: Int, onPick: (Int) -> Unit) {
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        items(colors) { argb ->
-            val isSelected = argb == selected
-            Box(
-                Modifier
-                    .size(40.dp)
-                    .clip(CircleShape)
-                    .background(Color(argb))
-                    .border(if (isSelected) 3.dp else 1.dp, if (isSelected) MaterialTheme.colorScheme.primary else Color.White.copy(alpha = 0.4f), CircleShape)
-                    .clickable { onPick(argb) },
-                contentAlignment = Alignment.Center,
-            ) {
-                if (isSelected) {
-                    val luminance = (Color(argb).red * 0.299f + Color(argb).green * 0.587f + Color(argb).blue * 0.114f)
-                    Icon(Icons.Default.Check, null, tint = if (luminance > 0.6f) Color.Black else Color.White, modifier = Modifier.size(20.dp))
-                }
             }
         }
     }
@@ -1004,76 +874,20 @@ private fun LayoutPicker(kind: GlassWidgetKind, config: GlassWidgetConfig, onPic
     }
 }
 
-/** Named glass materials in a three-column grid, each button drawn in its own material. */
+/** Where this widget's colours come from, and the way there. */
 @Composable
-private fun MaterialGrid(current: GlassWidgetStyle, onPick: (GlassWidgetStyle) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        GlassPalette.finishes.chunked(3).forEach { rowItems ->
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                rowItems.forEach { finish ->
-                    val st = finish.style
-                    val selected = current == st
-                    val shape = com.shortcutalter.app.ui.theme.SmoothCornerShape(16.dp)
-                    Box(
-                        Modifier
-                            .weight(1f)
-                            .height(48.dp)
-                            .clip(shape)
-                            .background(Brush.linearGradient(listOf(Color(0xFF3B5876), Color(0xFF6B5683))))
-                            .background(Color(st.tint).copy(alpha = st.opacity / 100f))
-                            .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.18f), Color.Transparent)))
-                            .border(if (selected) 2.dp else 1.dp, if (selected) MaterialTheme.colorScheme.primary else Color.White.copy(alpha = 0.3f), shape)
-                            .clickable { onPick(st) },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            com.shortcutalter.app.ui.glasswidgets.finishName(finish.key),
-                            color = if (st.lightText) Color.White else Color(0xFF1C1B19),
-                            style = MaterialTheme.typography.labelLarge,
-                        )
-                        if (selected) {
-                            Icon(
-                                Icons.Default.Check, null,
-                                Modifier.align(Alignment.TopEnd).padding(6.dp).size(14.dp),
-                                tint = if (st.lightText) Color.White else Color(0xFF1C1B19),
-                            )
-                        }
-                    }
-                }
-                repeat(3 - rowItems.size) { Spacer(Modifier.weight(1f)) }
-            }
-        }
+private fun LookSection(own: Boolean, onFollow: () -> Unit) {
+    val context = LocalContext.current
+    Section(stringResource(R.string.studio_look)) {
+        Text(
+            stringResource(if (own) R.string.studio_own_look else R.string.studio_shared_look),
+            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(10.dp))
+        if (own) OutlinedButton(onClick = onFollow, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.studio_follow)) }
+        else OutlinedButton(
+            onClick = { context.startActivity(Intent(context, com.shortcutalter.app.MainActivity::class.java).putExtra(com.shortcutalter.app.MainActivity.EXTRA_OPEN_TAB, com.shortcutalter.app.MainActivity.TAB_STUDIO)) },
+            modifier = Modifier.fillMaxWidth(),
+        ) { Text(stringResource(R.string.studio_open)) }
     }
 }
-
-/** Glassify-style advanced options: the pane's shape and its inner margins. */
-@Composable
-private fun ShapeSection(config: GlassWidgetConfig, onChange: (GlassWidgetConfig) -> Unit) {
-    Section(stringResource(R.string.glass_config_advanced)) {
-        Text(stringResource(R.string.glass_config_shape), style = MaterialTheme.typography.bodyMedium)
-        Spacer(Modifier.height(6.dp))
-        val names = androidx.compose.ui.res.stringArrayResource(R.array.glass_shape_names)
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            for (i in 0 until GlassShapes.COUNT) {
-                SegmentedButton(
-                    selected = config.shape == i,
-                    onClick = { onChange(config.copy(shape = i)) },
-                    shape = SegmentedButtonDefaults.itemShape(i, GlassShapes.COUNT),
-                ) { Text(names.getOrElse(i) { "" }, maxLines = 1) }
-            }
-        }
-        Spacer(Modifier.height(12.dp))
-        val pad = if (config.padding < 0) DEFAULT_PADDING else config.padding
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.glass_config_margins), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-            OutlinedButton(onClick = { onChange(config.copy(padding = (pad - 2).coerceAtLeast(0))) }) { Text("−") }
-            Text("$pad", Modifier.width(44.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-            OutlinedButton(onClick = { onChange(config.copy(padding = (pad + 2).coerceAtMost(32))) }) { Text("+") }
-        }
-        if (config.padding >= 0) {
-            TextButton(onClick = { onChange(config.copy(padding = -1)) }) { Text(stringResource(R.string.glass_config_margins_reset)) }
-        }
-    }
-}
-
-private const val DEFAULT_PADDING = 16

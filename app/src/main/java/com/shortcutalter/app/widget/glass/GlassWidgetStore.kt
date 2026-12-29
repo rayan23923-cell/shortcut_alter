@@ -8,9 +8,13 @@ import android.content.Context
  * queried, so a database would be overkill.
  */
 class GlassWidgetStore(context: Context) {
-    private val prefs = context.applicationContext.getSharedPreferences("glass_widgets", Context.MODE_PRIVATE)
+    private val app = context.applicationContext
+    private val prefs = app.getSharedPreferences("glass_widgets", Context.MODE_PRIVATE)
 
-    fun get(widgetId: Int): GlassWidgetConfig {
+    /** The widget as it should be drawn: its own content and layout, in the Studio's look. */
+    fun get(widgetId: Int): GlassWidgetConfig = WidgetStudio.look(app).on(stored(widgetId))
+
+    private fun stored(widgetId: Int): GlassWidgetConfig {
         val p = "$widgetId."
         val d = GlassWidgetConfig()
         val ds = d.style
@@ -37,8 +41,19 @@ class GlassWidgetStore(context: Context) {
             cities = prefs.getString(p + "cities", null)?.split(SEPARATOR)?.filter { it.isNotBlank() } ?: emptyList(),
             shape = prefs.getInt(p + "shape", 0),
             padding = prefs.getInt(p + "padding", -1),
+            // Coloured notes from before the Studio keep their paper.
+            ownLook = prefs.getBoolean(
+                p + "own",
+                prefs.getInt(p + "opacity", 0) == 100 && GlassPalette.noteColors.any { it.argb == prefs.getInt(p + "tint", 0) },
+            ),
         )
     }
+
+    /** The look most of the placed widgets had, or null when there are none. */
+    internal fun commonLook(): WidgetLook? = prefs.all.keys
+        .mapNotNull { it.removeSuffix(".tint").takeIf { id -> id != it }?.toIntOrNull() }
+        .filter { it > 0 }.map(::stored).filter { !it.ownLook }
+        .groupingBy { WidgetLook(it.style, it.fontKey) }.eachCount().maxByOrNull { it.value }?.key
 
     fun save(widgetId: Int, config: GlassWidgetConfig) {
         val p = "$widgetId."
@@ -63,6 +78,7 @@ class GlassWidgetStore(context: Context) {
             putString(p + "cities", config.cities.joinToString(SEPARATOR))
             putInt(p + "shape", config.shape)
             putInt(p + "padding", config.padding)
+            putBoolean(p + "own", config.ownLook)
         }.apply()
     }
 

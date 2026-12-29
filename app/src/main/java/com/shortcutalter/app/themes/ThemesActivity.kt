@@ -102,7 +102,7 @@ class ThemesActivity : ScaledActivity() {
     }
 }
 
-/** Also the Themes page of the Design tab, which passes its own [header]. */
+/** Also the Themes page of the Studio tab, which passes its own [header]. */
 @Composable
 fun ThemesScreen(header: @Composable () -> Unit) {
     val context = LocalContext.current

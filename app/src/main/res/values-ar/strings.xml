@@ -1333,7 +1333,6 @@
     <string name="mycmd_learn_title">يتعلم أوامري لحاله</string>
     <string name="mycmd_learn_desc">لما كوكل يفهم أمر وينفذ صح وما تلغيه، ريان يحفظ صوتك. بعد مرتين متشابهات يصير الأمر من أوامرك، وتكدر تحذفه من القائمة</string>
     <string name="advanced_options">خيارات متقدمة</string>
-    <string name="nav_design">التصميم</string>
     <string name="page_mine">اختصاراتي</string>
     <string name="page_ready">جاهزة</string>
     <string name="page_automatic">تلقائية</string>
@@ -1544,4 +1543,28 @@
         <item>الصوت</item>
         <item>أربعة أزرار</item>
     </string-array>
+
+    <!-- Studio and the widget gallery's chips (docs/GLASS_DESIGN.md) -->
+    <string name="nav_studio">الاستوديو</string>
+    <string name="page_look">الشكل الموحّد</string>
+    <string name="page_home_screen">الشاشة الرئيسية</string>
+    <string name="studio_hint">اختر مرة واحدة، وكل الودجات تتبع اختيارك: الموجودة على شاشتك والتي تضيفها لاحقاً.</string>
+    <string name="studio_glass">نوع الزجاج</string>
+    <string name="studio_reset">الرجوع إلى الشكل الأصلي</string>
+    <string name="studio_look">اللون والزجاج والخط</string>
+    <string name="studio_shared_look">موحّدة لكل ودجاتك، وتتغير من الاستوديو.</string>
+    <string name="studio_own_look">هذا الودجت له ألوانه الخاصة.</string>
+    <string name="studio_follow">اجعله مثل باقي الودجات</string>
+    <string name="studio_open">افتح الاستوديو</string>
+    <string name="gallery_all">الكل</string>
+    <string name="gallery_favorites">المفضلة</string>
+    <string name="gallery_time">الوقت</string>
+    <string name="gallery_device">الجهاز</string>
+    <string name="gallery_launch">التطبيقات</string>
+    <string name="gallery_media">الموسيقى والصور</string>
+    <string name="gallery_faith">الدين</string>
+    <string name="gallery_day">يومي</string>
+    <string name="gallery_no_favorites">لا توجد مفضلة بعد. اضغط القلب على أي تصميم ليظهر هنا.</string>
+    <string name="gallery_like">أضف إلى المفضلة</string>
+    <string name="gallery_unlike">أزل من المفضلة</string>
 </resources>

@@ -1,8 +1,6 @@
 package com.shortcutalter.app.themes
 
 import android.app.WallpaperManager
-import android.appwidget.AppWidgetManager
-import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -17,10 +15,9 @@ import com.shortcutalter.app.ShortcutAlterApp
 import com.shortcutalter.app.trigger.AppThemeMode
 import com.shortcutalter.app.ui.theme.AppFonts
 import com.shortcutalter.app.widget.glass.GlassPalette
-import com.shortcutalter.app.widget.glass.GlassWidgetKind
-import com.shortcutalter.app.widget.glass.GlassWidgetStore
+import com.shortcutalter.app.widget.glass.GlassWidgetStyle
 import com.shortcutalter.app.widget.glass.GlassWidgets
-import org.json.JSONArray
+import com.shortcutalter.app.widget.glass.WidgetStudio
 import org.json.JSONObject
 
 /** Which parts of a theme to apply (the apply sheet's switches). */
@@ -35,7 +32,7 @@ data class ThemeParts(
 
 /**
  * Applies a [WamidTheme]. Before changing anything it snapshots what it will change (app
- * theme and font, icon style, system text size, each glass widget's finish and font) so
+ * theme and font, icon style, system text size, the widgets' shared look) so
  * [undo] can put it back. The previous wallpaper can't be read back on modern Android, so
  * undo offers the device's default wallpaper instead ([resetWallpaper]).
  */
@@ -94,14 +91,7 @@ object ThemeApplier {
 
     private fun restyleWidgets(context: Context, theme: WamidTheme) {
         val finish = GlassPalette.finishes.firstOrNull { it.key == theme.widgetFinish } ?: return
-        val store = GlassWidgetStore(context)
-        val manager = AppWidgetManager.getInstance(context)
-        GlassWidgetKind.entries.forEach { kind ->
-            manager.getAppWidgetIds(ComponentName(context, GlassWidgets.providerClass(kind))).forEach { id ->
-                val config = store.get(id)
-                store.save(id, config.copy(style = finish.style, fontKey = theme.widgetFont))
-            }
-        }
+        WidgetStudio.set(context, WidgetStudio.look(context).copy(style = finish.style, fontKey = theme.widgetFont))
     }
 
     private fun snapshot(context: Context) {
@@ -113,19 +103,11 @@ object ThemeApplier {
         json.put("icons", p.getString("icons", "") ?: "")
         json.put("active", p.getString("active", "") ?: "")
         json.put("scale", systemFontScale(context).toDouble())
-        val widgets = JSONArray()
-        val store = GlassWidgetStore(context)
-        val manager = AppWidgetManager.getInstance(context)
-        GlassWidgetKind.entries.forEach { kind ->
-            manager.getAppWidgetIds(ComponentName(context, GlassWidgets.providerClass(kind))).forEach { id ->
-                val s = store.get(id)
-                widgets.put(JSONObject().apply {
-                    put("id", id); put("tint", s.style.tint); put("opacity", s.style.opacity)
-                    put("light", s.style.lightText); put("accent", s.style.accent); put("font", s.fontKey)
-                })
-            }
-        }
-        json.put("widgets", widgets)
+        val look = WidgetStudio.look(context)
+        json.put("look", JSONObject().apply {
+            put("tint", look.style.tint); put("opacity", look.style.opacity)
+            put("light", look.style.lightText); put("accent", look.style.accent); put("font", look.fontKey)
+        })
         p.edit().putString("undo", json.toString()).apply()
     }
 
@@ -142,14 +124,9 @@ object ThemeApplier {
         p.edit().putString("icons", json.optString("icons")).putString("active", json.optString("active")).remove("undo").apply()
         val scale = json.optDouble("scale", 1.0).toFloat()
         if (scale != systemFontScale(app)) setSystemFontScale(app, scale)
-        val store = GlassWidgetStore(app)
-        val widgets = json.optJSONArray("widgets") ?: JSONArray()
-        for (i in 0 until widgets.length()) {
-            val w = widgets.getJSONObject(i)
-            val id = w.getInt("id")
-            val c = store.get(id)
-            store.save(id, c.copy(
-                style = c.style.copy(tint = w.getInt("tint"), opacity = w.getInt("opacity"), lightText = w.getBoolean("light"), accent = w.getInt("accent")),
+        json.optJSONObject("look")?.let { w ->
+            WidgetStudio.set(app, WidgetStudio.look(app).copy(
+                style = GlassWidgetStyle(w.getInt("tint"), w.getInt("opacity"), w.getBoolean("light"), w.getInt("accent")),
                 fontKey = w.optString("font", ""),
             ))
         }

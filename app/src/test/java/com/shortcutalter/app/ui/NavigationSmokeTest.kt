@@ -15,6 +15,8 @@ import com.google.mlkit.common.MlKit
 import com.shortcutalter.app.FakeAndroidKeyStore
 import com.shortcutalter.app.MainActivity
 import com.shortcutalter.app.ShortcutAlterApp
+import com.shortcutalter.app.widget.glass.WidgetStudio
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.BeforeClass
 import org.junit.Test
@@ -96,21 +98,27 @@ class NavigationSmokeTest {
         activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
         settle()
         stop("speak", "What should I do?", "Try saying")
-        assertTrue("the tab bar stays out of the talk screen", !shows("Design"))
+        assertTrue("the tab bar stays out of the talk screen", !shows("Studio"))
         tap("Type instead"); stop("speak-type", "Write what you want")
         tap("Everything else in Wamid")
         stop("home", "Tools", "Qibla")
 
-        tap("Shortcuts")
+        tap("Mine")
         stop("mine", "New shortcut")
         tap("Ready-made"); stop("ready", "All")
         tap("Automatic"); stop("automatic", "When a notification arrives")
 
-        tap("Design"); stop("widgets", "Search widgets", "21 designs")
-        tap("21 designs"); stop("widgets-clock", "Tall", "2×2"); tap("Back")
+        tap("Widgets"); stop("widgets", "Search widgets", "Favourites", "21 designs")
+        tap("21 designs"); stop("widgets-clock", "Tall", "2×2")
+        tap("Add to favourites"); tap("Back")
+        tap("Favourites"); stop("widgets-favourites", "Remove from favourites")
+        tap("Device"); assertTrue("chips filter the kinds", !shows("21 designs")); stop("widgets-device")
+        tap("Studio"); stop("studio", "Glass style", "Accent colour")
+        tap("Smoke")
+        assertEquals("one tap restyles every widget", 58, WidgetStudio.look(activity).style.opacity)
+        tap("Themes"); stop("themes")
         tap("Wallpapers"); stop("wallpapers")
         tap("Lock"); stop("lock")
-        tap("Themes"); stop("themes")
 
         tap("Settings")
         stop("settings", "Text and element size", "Smallest", "Small", "Normal", "Large")
@@ -124,6 +132,6 @@ class NavigationSmokeTest {
         tap("Permissions"); stop("permissions"); tap("Back")
         tap("Wamid Island"); stop("island", "Advanced options"); tap("Back")
         stop("settings-again", "Text and element size")
-        tap("Home"); tap("Press and Talk"); stop("speak-again", "Try saying")
+        tap("Shortcuts"); tap("Home"); tap("Press and Talk"); stop("speak-again", "Try saying")
     }
 }

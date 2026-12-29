@@ -121,7 +121,7 @@ private sealed interface Pick {
 }
 
 /**
- * The Design tab's Wallpapers page (generated in the theme colours, Wamid's own collection
+ * The Wallpapers tab (generated in the theme colours, Wamid's own collection
  * read from GitHub through a free CDN, Wikipedia's picture of the day, or the user's own
  * photos) and, with [lock], its Lock screen page (a wallpaper with your own text drawn in,
  * and a row of lock-screen icons).

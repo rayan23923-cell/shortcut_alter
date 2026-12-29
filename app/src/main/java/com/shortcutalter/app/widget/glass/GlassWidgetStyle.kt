@@ -172,6 +172,9 @@ data class GlassWidgetConfig(
     val shape: Int = 0,
     /** Inner padding in dp; -1 keeps the design's own. */
     val padding: Int = -1,
+    /** Keeps this widget's own style, font, shape and padding instead of the Studio's ([WidgetLook]):
+     * a coloured note, or a widget Gemini was asked to design in a given colour. */
+    val ownLook: Boolean = false,
 ) {
     companion object {
         const val DOCK_SLOTS = 6

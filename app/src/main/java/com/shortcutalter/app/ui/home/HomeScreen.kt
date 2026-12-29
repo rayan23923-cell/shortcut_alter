@@ -54,7 +54,7 @@ import java.time.ZoneId
 import java.util.Date
 
 /**
- * The home tab, down to three things: talk to the assistant, run a shortcut, open a tool.
+ * The first page of the Shortcuts tab, down to three things: talk to the assistant, run a shortcut, open a tool.
  * Shortcuts are ordered by how often they run (long-press opens one's page).
  */
 @Composable
@@ -63,6 +63,7 @@ fun HomeScreen(
     onOpenVoice: () -> Unit,
     onSeeAllShortcuts: () -> Unit,
     onOpenDetail: (String) -> Unit = {},
+    header: @Composable () -> Unit = {},
 ) {
     val shortcuts by viewModel.shortcuts.collectAsStateWithLifecycle()
     val runCounts by viewModel.runCounts.collectAsStateWithLifecycle(initialValue = emptyMap())
@@ -72,6 +73,7 @@ fun HomeScreen(
         onSeeAllShortcuts = onSeeAllShortcuts,
         onRun = { viewModel.run(it) },
         onOpenDetail = onOpenDetail,
+        header = header,
     )
 
     RunOutcomes(viewModel)
@@ -104,10 +106,10 @@ internal fun HomeContent(
     onSeeAllShortcuts: () -> Unit,
     onRun: (Shortcut) -> Unit,
     onOpenDetail: (String) -> Unit,
-) {
-    Column(
-        Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
-    ) {
+    header: @Composable () -> Unit = {},
+) = Column(Modifier.fillMaxSize()) {
+    header()
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
         Greeting()
         TalkOrb(onOpenVoice)
         Section(stringResource(R.string.home_quick_shortcuts), stringResource(R.string.home_see_all), onSeeAllShortcuts)

@@ -13,7 +13,7 @@ app's files, icons, name or branding may be added.
 | `GlassBackdrop` | The theme's base colour (plain near-black in Midnight; soft pools of light in the others). Doesn't move: an idle screen draws nothing. Drawn by `ShortcutAlterTheme(backdrop = true)` behind every full-screen activity. |
 | `Modifier.glass()` / `GlassCard` | A pane: flat translucent fill + an even hairline edge. |
 | `glassBorderStroke()` | The same edge as a `BorderStroke`, for Material components with a `border` param. |
-| `GlassNavBar` | Bottom bar with the four tabs; the open one's icon sits in a violet pill and only it shows its name. |
+| `GlassNavBar` | Bottom bar with the five tabs; the open one's icon sits in a violet pill and only it shows its name. |
 | `AppFonts.poster()` | Kufam (a fixed bold cut, since Android 11 ignores a resource font's weight axis) for big titles, unless the owner chose an app font. |
 | `EchoTitle` | A poster title whose word sinks into the black below it. |
 | `SearchPill`, `FilterChip` | The search field and choice chips. Import `FilterChip` from `ui.theme`, not Material. |
@@ -30,13 +30,14 @@ Midnight is the default theme. `ThemeStore` moved everyone on "Automatic" to it 
 
 ## Where things live
 
-Four tabs, and a new feature goes into one of their pages instead of a new tab:
+Five tabs, and a new feature goes into one of their pages instead of a new tab:
 
 | Tab | Pages |
 |---|---|
-| Home | Talk to the assistant, most-used shortcuts, tools (scanner, Qibla, player, sound) |
-| Shortcuts | Mine · Ready-made (store) · Automatic (rules, and shortcuts run by a notification) |
-| Design | Widgets · Wallpapers · Lock · Themes |
+| Shortcuts | Home (talk to the assistant, most-used shortcuts, tools) · Mine · Ready-made (store) · Automatic (rules, and shortcuts run by a notification) |
+| Widgets | The gallery: search, category chips (`Shelf`), favourites (`WidgetFavorites`) |
+| Studio | One look (`StudioScreen`) · Themes |
+| Wallpapers | Home screen · Lock |
 | Settings | Size presets on top, then pages (`SettingsPage`), the island, other apps' widgets |
 
 A settings page shows the few choices that matter; the rest goes in `Advanced`. Ways to start a
@@ -97,9 +98,13 @@ by `WidgetFaces` and shown in the `widget_g_face*` layouts. `WidgetDesigns.FACES
 | Shortcut dock | Up to 6 shortcuts with their glyph/colour | Runs the shortcut (empty slot → Customize) |
 | Single shortcut | Existing widget, restyled glass | Runs the shortcut |
 
-Every glass widget has the same per-widget style (`GlassWidgetStyle`): tint, frost
-(opacity), light/dark text, accent. `GlassWidgetConfigActivity` edits it with a live
-Compose preview (`GlassWidgetPreview`, which mirrors `GlassWidgetRenderer`'s rules).
+### One look for all (`WidgetLook`, `WidgetStudio`)
+
+Glass, colours, font, corners and margins are chosen once, in the Studio tab, and
+`GlassWidgetStore.get` puts that look on every widget it returns: placed ones, new ones, the
+island's. Don't add colour or font controls to `GlassWidgetConfigActivity`; it only edits what is one
+widget's own (design, content, tap). Themes set the same look. `GlassWidgetConfig.ownLook` is the
+exception, for a coloured to-do note or a widget Gemini designed; the customizer offers the way back.
 `widgetFeatures="reconfigurable|configuration_optional"`, so widgets work with
 defaults straight away and can be re-customized from the launcher.
 

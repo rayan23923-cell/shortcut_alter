@@ -131,9 +131,7 @@ private fun SizedPreview(kind: GlassWidgetKind, config: GlassWidgetConfig, revis
 
 /** Recently rendered previews, keyed by everything that changes their look. */
 private object PreviewCache {
-    // One render at a time: the renderer's bitmap/font caches aren't built for parallel use.
-    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
-    val dispatcher = kotlinx.coroutines.Dispatchers.Default.limitedParallelism(1)
+    val dispatcher = com.shortcutalter.app.widget.glass.WidgetStudio.drawing
     private val map = object : java.util.LinkedHashMap<String, android.widget.RemoteViews>(64, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, android.widget.RemoteViews>?) = size > 80
     }

@@ -1371,7 +1371,6 @@
     <string name="mycmd_learn_title">Learn my commands by itself</string>
     <string name="mycmd_learn_desc">When Google understands a command and it runs without you undoing it, ريان keeps your voice. After two takes that sound alike it becomes one of your commands; delete it from the list any time</string>
     <string name="advanced_options">Advanced options</string>
-    <string name="nav_design">Design</string>
     <string name="page_mine">Mine</string>
     <string name="page_ready">Ready-made</string>
     <string name="page_automatic">Automatic</string>
@@ -1578,4 +1577,28 @@
         <item>Volume</item>
         <item>Four buttons</item>
     </string-array>
+
+    <!-- Studio and the widget gallery's chips (docs/GLASS_DESIGN.md) -->
+    <string name="nav_studio">Studio</string>
+    <string name="page_look">One look</string>
+    <string name="page_home_screen">Home screen</string>
+    <string name="studio_hint">Choose once, and every widget follows: the ones on your home screen and the ones you add later.</string>
+    <string name="studio_glass">Glass style</string>
+    <string name="studio_reset">Back to the original look</string>
+    <string name="studio_look">Colour, glass and font</string>
+    <string name="studio_shared_look">Shared by all your widgets, and changed in the Studio.</string>
+    <string name="studio_own_look">This widget keeps its own colours.</string>
+    <string name="studio_follow">Make it match the others</string>
+    <string name="studio_open">Open the Studio</string>
+    <string name="gallery_all">All</string>
+    <string name="gallery_favorites">Favourites</string>
+    <string name="gallery_time">Time</string>
+    <string name="gallery_device">Device</string>
+    <string name="gallery_launch">Apps</string>
+    <string name="gallery_media">Music and photos</string>
+    <string name="gallery_faith">Faith</string>
+    <string name="gallery_day">My day</string>
+    <string name="gallery_no_favorites">No favourites yet. Tap the heart on any design to keep it here.</string>
+    <string name="gallery_like">Add to favourites</string>
+    <string name="gallery_unlike">Remove from favourites</string>
 </resources>
