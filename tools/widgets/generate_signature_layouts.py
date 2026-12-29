@@ -45,7 +45,7 @@ def clocks():
         col([
             minute(0, "#33FFFFFF"), minute(1, FAINT), minute(2, TEXT, 42), minute(3, FAINT), minute(4, "#33FFFFFF"),
         ], w="wrap_content", h="212dp", gravity="center"),
-    ], w="wrap_content", h="212dp", gravity="center_vertical", layoutDirection="ltr", baselineAligned="false"), padding="0dp"))
+    ], w="wrap_content", h="212dp", gravity="center_vertical", layoutDirection="ltr", baselineAligned="false"), padding="6dp"))
     # 9: day, date, time and AM/PM as four lines of terminal type.
     write_layout("widget_g_clock_11", glass(col([
         clock("clock_day", "EEE", "EEE", 20, font="monospace", textStyle="bold", textAllCaps="true"),
@@ -74,7 +74,7 @@ def clocks():
         write_layout(f"widget_g_clock_14{s}", glass(stack([
             img("clock_dial", "match_parent", "match_parent", scaleType="fitCenter"),
             f"<AnalogClock{attrs(hands)} />",
-        ]), padding="4dp"))
+        ]), padding="9dp"))
     # 13: no pane at all; the digits themselves are the glass.
     write_layout("widget_g_clock_15", glass(col([
         clock("clock_time", "HH:mm", "h:mm", 104, font=BOLD, letterSpacing="-0.03"),
@@ -108,7 +108,7 @@ def system():
     write_layout("widget_g_system_5", glass(row([
         halo("system_bolt", "52dp", "@drawable/sym_bolt", pad="15dp"),
         tv("system_battery_value", 24, font=MED, w="0dp", layout_weight="1", gravity="center"),
-    ], gravity="center_vertical"), padding="6dp"))
+    ], gravity="center_vertical"), padding="10dp"))
 
 
 def progress():
@@ -173,15 +173,15 @@ def search():
             img("search_qr", "36dp", "36dp", "@drawable/sym_qr_code_2", padding="8dp"),
         ], w="0dp", layout_weight="1", h="match_parent", gravity="center_vertical", paddingStart="16dp",
             paddingEnd="8dp", background=SLOT, id="@+id/search_bar"),
-        round_button("search_mic", "50dp", "@drawable/sym_mic", pad="13dp", layout_marginStart="7dp"),
-    ], h="match_parent", gravity="center_vertical"), padding="7dp"))
+        round_button("search_mic", "44dp", "@drawable/sym_mic", pad="13dp", layout_marginStart="7dp"),
+    ], h="match_parent", gravity="center_vertical"), padding="10dp"))
     # 3: search with one labelled capsule.
     write_layout("widget_g_search_3", glass(row([
         row([img("search_icon", "26dp", "26dp", "@drawable/sym_search")], w="0dp", layout_weight="1", h="match_parent",
             gravity="center_vertical", paddingStart="14dp", paddingEnd="8dp", id="@+id/search_bar"),
         box("FrameLayout", [tv("search_chip", 14, font=MED, layout_gravity="center")], w="wrap_content", h="match_parent",
             paddingHorizontal="20dp", background=SLOT),
-    ], h="match_parent", gravity="center_vertical"), padding="7dp"))
+    ], h="match_parent", gravity="center_vertical"), padding="10dp"))
 
 
 # ---- Shortcuts, apps, contacts --------------------------------------------------------
@@ -197,24 +197,24 @@ def slot(i, size, glyph=20, icon="24dp", **kw):
 
 def docks():
     # 2: six discs in a pill.
-    cells = [box("FrameLayout", [slot(i, "46dp", layout_gravity="center")], w="0dp", h="match_parent", layout_weight="1")
+    cells = [box("FrameLayout", [slot(i, "42dp", layout_gravity="center")], w="0dp", h="match_parent", layout_weight="1")
              for i in range(6)]
-    write_layout("widget_g_dock_2", glass(row(cells, h="match_parent", gravity="center_vertical"), padding="6dp"))
+    write_layout("widget_g_dock_2", glass(row(cells, h="match_parent", gravity="center_vertical"), padding="10dp"))
     # 3: six discs around a circle.
     def spot(i, gravity, **m):
-        return slot(i, "42dp", 18, "21dp", layout_gravity=gravity, **m)
+        return slot(i, "38dp", 17, "20dp", layout_gravity=gravity, **m)
     write_layout("widget_g_dock_3", glass(stack([box("FrameLayout", [
-        spot(0, "top|start", layout_marginStart="25dp", layout_marginTop="2dp"),
-        spot(1, "top|end", layout_marginEnd="25dp", layout_marginTop="2dp"),
+        spot(0, "top|start", layout_marginStart="23dp", layout_marginTop="2dp"),
+        spot(1, "top|end", layout_marginEnd="23dp", layout_marginTop="2dp"),
         spot(2, "center_vertical|end"),
-        spot(3, "bottom|end", layout_marginEnd="25dp", layout_marginBottom="2dp"),
-        spot(4, "bottom|start", layout_marginStart="25dp", layout_marginBottom="2dp"),
+        spot(3, "bottom|end", layout_marginEnd="23dp", layout_marginBottom="2dp"),
+        spot(4, "bottom|start", layout_marginStart="23dp", layout_marginBottom="2dp"),
         spot(5, "center_vertical|start"),
         img("dock_center", "20dp", "20dp", "@drawable/glass_widget_quad", layout_gravity="center"),
-    ], w="142dp", h="142dp", layout_gravity="center", layoutDirection="ltr")]), padding="4dp"))
+    ], w="130dp", h="130dp", layout_gravity="center", layoutDirection="ltr")]), padding="4dp"))
     # 4: a single button that is the whole widget.
     write_layout("widget_g_dock_4", glass(box("FrameLayout", [
-        img("dock_circle_0", "match_parent", "match_parent", "@drawable/glass_widget_fill_pill", scaleType="fitXY", visibility="gone"),
+        img("dock_circle_0", "match_parent", "match_parent", "@drawable/glass_widget_fill_pill", scaleType="fitXY", visibility="gone", foreground="@drawable/glass_widget_bevel_pill"),
         tv("dock_glyph_0", 26, w="match_parent", h="match_parent", gravity="center"),
         img("dock_icon_0", "30dp", "30dp", layout_gravity="center", visibility="gone"),
     ], h="match_parent", id="@+id/dock_slot_0"), padding="0dp"))
@@ -286,13 +286,13 @@ def media():
         ], h="match_parent", gravity="center_vertical", layoutDirection="ltr"),
     ], w="122dp", h="match_parent")
     write_layout("widget_g_media_8", glass(row([
-        img("media_cover", "50dp", "50dp"),
+        img("media_cover", "44dp", "44dp"),
         col([
             tv("media_title", 14, font=MED),
             tv("media_artist", 12, layout_marginTop="1dp"),
         ], w="0dp", layout_weight="1", layout_marginHorizontal="10dp"),
         controls,
-    ], h="match_parent", gravity="center_vertical"), padding="7dp"))
+    ], h="match_parent", gravity="center_vertical"), padding="10dp"))
     # 9: the cover fills the tile.
     write_layout("widget_g_media_9", glass(stack([
         img("media_cover", "match_parent", "match_parent", scaleType="fitXY"),
@@ -327,7 +327,7 @@ def faith():
                 countDown="true"),
         ], w="0dp", layout_weight="1", layout_marginHorizontal="12dp"),
         tv("prayer_next_time", 26, font=MED, layout_marginEnd="14dp"),
-    ], h="match_parent", gravity="center_vertical"), padding="6dp"))
+    ], h="match_parent", gravity="center_vertical"), padding="10dp"))
 
 
 # ---- Quick buttons --------------------------------------------------------------------
@@ -336,10 +336,10 @@ def faith():
 def toggles():
     names = ["wifi", "bluetooth", "torch", "data", "sound", "settings"]
     icons = ["sym_wifi", "sym_bluetooth", "sym_flashlight_on", "sym_sync_alt", "sym_volume_up", "sym_settings"]
-    cells = [box("FrameLayout", [round_button(f"tg_{n}", "46dp", f"@drawable/{ic}", pad="12dp", layout_gravity="center")],
+    cells = [box("FrameLayout", [round_button(f"tg_{n}", "42dp", f"@drawable/{ic}", pad="11dp", layout_gravity="center")],
                  w="0dp", h="match_parent", layout_weight="1", id=f"@+id/tg_{n}_btn") for n, ic in zip(names, icons)]
     # 0: six buttons in a pill.
-    write_layout("widget_g_toggles_0", glass(row(cells, h="match_parent", gravity="center_vertical"), padding="6dp"))
+    write_layout("widget_g_toggles_0", glass(row(cells, h="match_parent", gravity="center_vertical"), padding="10dp"))
 
     # 1: ring / vibrate / silent as a knob that slides between three stops.
     def stop(name, icon):
@@ -353,10 +353,10 @@ def toggles():
     write_layout("widget_g_toggles_1", glass(row([
         stop("ring", "@drawable/sym_volume_up"), stop("vibrate", "@drawable/sym_vibration"),
         stop("silent", "@drawable/sym_volume_off"),
-    ], h="match_parent", gravity="center_vertical", layoutDirection="ltr"), padding="5dp"))
+    ], h="match_parent", gravity="center_vertical", layoutDirection="ltr"), padding="6dp"))
     # 2: the torch as one big button.
     write_layout("widget_g_toggles_2", glass(box("FrameLayout", [
-        img("tg_torch_bg", "match_parent", "match_parent", "@drawable/glass_widget_fill_pill", scaleType="fitXY"),
+        img("tg_torch_bg", "match_parent", "match_parent", "@drawable/glass_widget_fill_pill", scaleType="fitXY", foreground="@drawable/glass_widget_bevel_pill"),
         img("tg_torch", "30dp", "30dp", "@drawable/sym_flashlight_on", layout_gravity="center"),
     ], h="match_parent", id="@+id/tg_torch_btn"), padding="0dp"))
     # 3: volume as a thick slider.

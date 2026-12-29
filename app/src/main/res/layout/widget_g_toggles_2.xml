@@ -35,7 +35,8 @@
                 android:layout_height="match_parent"
                 android:src="@drawable/glass_widget_fill_pill"
                 android:importantForAccessibility="no"
-                android:scaleType="fitXY" />
+                android:scaleType="fitXY"
+                android:foreground="@drawable/glass_widget_bevel_pill" />
             <ImageView
                 android:id="@+id/tg_torch"
                 android:layout_width="30dp"

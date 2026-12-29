@@ -38,6 +38,9 @@
                 android:textSize="14sp"
                 android:fontFamily="sans-serif-medium"
                 android:includeFontPadding="false"
+                android:shadowColor="#4D000000"
+                android:shadowDy="2"
+                android:shadowRadius="4"
                 android:maxLines="1"
                 android:ellipsize="end" />
             <ImageView
@@ -55,6 +58,9 @@
                 android:textSize="28sp"
                 android:fontFamily="sans-serif-medium"
                 android:includeFontPadding="false"
+                android:shadowColor="#4D000000"
+                android:shadowDy="2"
+                android:shadowRadius="4"
                 android:maxLines="1"
                 android:ellipsize="end" />
         </LinearLayout>

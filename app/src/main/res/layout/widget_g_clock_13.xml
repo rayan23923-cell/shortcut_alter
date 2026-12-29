@@ -40,6 +40,9 @@
                 android:textSize="23sp"
                 android:fontFamily="cursive"
                 android:includeFontPadding="false"
+                android:shadowColor="#4D000000"
+                android:shadowDy="2"
+                android:shadowRadius="4"
                 android:maxLines="1"
                 android:textStyle="bold" />
             <TextClock
@@ -52,6 +55,9 @@
                 android:textSize="23sp"
                 android:fontFamily="cursive"
                 android:includeFontPadding="false"
+                android:shadowColor="#4D000000"
+                android:shadowDy="2"
+                android:shadowRadius="4"
                 android:maxLines="1"
                 android:textStyle="bold" />
             <TextClock
@@ -64,6 +70,9 @@
                 android:textSize="26sp"
                 android:fontFamily="cursive"
                 android:includeFontPadding="false"
+                android:shadowColor="#4D000000"
+                android:shadowDy="2"
+                android:shadowRadius="4"
                 android:maxLines="1"
                 android:textStyle="bold" />
             <TextClock
@@ -76,6 +85,9 @@
                 android:textSize="18sp"
                 android:fontFamily="cursive"
                 android:includeFontPadding="false"
+                android:shadowColor="#4D000000"
+                android:shadowDy="2"
+                android:shadowRadius="4"
                 android:maxLines="1"
                 android:textStyle="bold" />
         </LinearLayout>

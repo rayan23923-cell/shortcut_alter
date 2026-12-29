@@ -54,7 +54,7 @@ class WidgetScreenshotTest {
     private fun draw(kind: GlassWidgetKind, layout: Int, finish: String, wDp: Int, hDp: Int, preview: Boolean = false): Bitmap {
         val d = context.resources.displayMetrics.density
         val style = GlassPalette.finishes.first { it.key == finish }.style
-        val views = GlassWidgetRenderer.render(context, kind, 7, GlassWidgetConfig(style = style, layout = layout), preview = preview)
+        val views = GlassWidgetRenderer.render(context, kind, 7, GlassWidgetConfig(style = style, layout = layout), preview = preview, size = wDp to hDp)
         val v = views.apply(context, FrameLayout(context))
         return snap(v, (wDp * d).toInt(), (hDp * d).toInt())
     }
@@ -112,7 +112,7 @@ class WidgetScreenshotTest {
                 val config = WidgetDesigns.of(kind).first { it.layout == layout }.config().copy(
                     contacts = listOf("سارة", "Omar Ali", "زيد", "أمي").map { "$it\u001f0770" },
                 )
-                val v = GlassWidgetRenderer.render(context, kind, 7, config, preview = true).apply(context, FrameLayout(context))
+                val v = GlassWidgetRenderer.render(context, kind, 7, config, preview = true, size = size).apply(context, FrameLayout(context))
                 snap(v, (size.first * d).toInt(), (size.second * d).toInt())
             }
         })

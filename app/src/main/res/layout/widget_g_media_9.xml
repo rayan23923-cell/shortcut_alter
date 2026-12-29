@@ -51,6 +51,9 @@
                     android:textSize="15sp"
                     android:fontFamily="sans-serif-medium"
                     android:includeFontPadding="false"
+                    android:shadowColor="#4D000000"
+                    android:shadowDy="2"
+                    android:shadowRadius="4"
                     android:maxLines="1"
                     android:ellipsize="end"
                     android:gravity="center" />
@@ -61,6 +64,9 @@
                     android:textColor="#CCFFFFFF"
                     android:textSize="12sp"
                     android:includeFontPadding="false"
+                    android:shadowColor="#4D000000"
+                    android:shadowDy="2"
+                    android:shadowRadius="4"
                     android:maxLines="1"
                     android:ellipsize="end"
                     android:gravity="center"
@@ -81,7 +87,8 @@
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:src="@drawable/glass_widget_circle"
-                            android:importantForAccessibility="no" />
+                            android:importantForAccessibility="no"
+                            android:foreground="@drawable/glass_widget_bevel" />
                         <ImageView
                             android:id="@+id/media_prev"
                             android:layout_width="match_parent"
@@ -99,7 +106,8 @@
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:src="@drawable/glass_widget_circle"
-                            android:importantForAccessibility="no" />
+                            android:importantForAccessibility="no"
+                            android:foreground="@drawable/glass_widget_bevel" />
                         <ImageView
                             android:id="@+id/media_play"
                             android:layout_width="match_parent"
@@ -116,7 +124,8 @@
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:src="@drawable/glass_widget_circle"
-                            android:importantForAccessibility="no" />
+                            android:importantForAccessibility="no"
+                            android:foreground="@drawable/glass_widget_bevel" />
                         <ImageView
                             android:id="@+id/media_next"
                             android:layout_width="match_parent"

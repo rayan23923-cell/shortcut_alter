@@ -79,8 +79,9 @@ object WeatherArt {
                 c.drawPath(bolt, fill(BOLT))
             }
         }
-        synchronized(cache) { cache[key] = bmp }
-        return bmp
+        val lit = com.shortcutalter.app.widget.glass.GlassSlab.emboss(bmp, s * 0.035f)
+        synchronized(cache) { cache[key] = lit }
+        return lit
     }
 
     private fun fill(color: Int) = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color; style = Paint.Style.FILL }

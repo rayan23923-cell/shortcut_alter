@@ -26,6 +26,7 @@ def attrs(d):
 def tv(id, size, color=TEXT, font=None, w="wrap_content", h="wrap_content", text=None, **kw):
     a = {"id": f"@+id/{id}", "layout_width": w, "layout_height": h, "textColor": color,
          "textSize": f"{size}sp", "fontFamily": font, "includeFontPadding": "false",
+         "shadowColor": "#4D000000", "shadowDy": "2", "shadowRadius": "4", 
          "maxLines": kw.pop("maxLines", "1"), "ellipsize": kw.pop("ellipsize", "end"), "text": text}
     a.update(kw)
     return f"<TextView{attrs(a)} />"
@@ -34,7 +35,8 @@ def tv(id, size, color=TEXT, font=None, w="wrap_content", h="wrap_content", text
 def clock(id, fmt24, fmt12, size, color=TEXT, font=None, **kw):
     a = {"id": f"@+id/{id}", "layout_width": kw.pop("w", "wrap_content"), "layout_height": "wrap_content",
          "format24Hour": fmt24, "format12Hour": fmt12, "textColor": color, "textSize": f"{size}sp",
-         "fontFamily": font, "includeFontPadding": "false", "maxLines": "1"}
+         "fontFamily": font, "includeFontPadding": "false",
+         "shadowColor": "#4D000000", "shadowDy": "2", "shadowRadius": "4", "maxLines": "1"}
     a.update(kw)
     return f"<TextClock{attrs(a)} />"
 
@@ -42,6 +44,9 @@ def clock(id, fmt24, fmt12, size, color=TEXT, font=None, **kw):
 def img(id, w, h, src=None, **kw):
     a = {"id": f"@+id/{id}" if id else None, "layout_width": w, "layout_height": h, "src": src,
          "importantForAccessibility": "no"}
+    # Discs are raised beads: the light on them is a foreground, which tinting doesn't touch.
+    if src in ("@drawable/glass_widget_circle", "@drawable/todo_fab_fill") and (w == "match_parent" or int(w[:-2]) > 20):
+        a["foreground"] = "@drawable/glass_widget_bevel"
     a.update(kw)
     return f"<ImageView{attrs(a)} />"
 

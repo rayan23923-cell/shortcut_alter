@@ -53,6 +53,9 @@
                         android:textSize="12sp"
                         android:fontFamily="sans-serif-medium"
                         android:includeFontPadding="false"
+                        android:shadowColor="#4D000000"
+                        android:shadowDy="2"
+                        android:shadowRadius="4"
                         android:maxLines="1"
                         android:ellipsize="end"
                         android:layout_marginStart="4dp" />
@@ -79,6 +82,9 @@
                 android:textSize="46sp"
                 android:fontFamily="sans-serif-medium"
                 android:includeFontPadding="false"
+                android:shadowColor="#4D000000"
+                android:shadowDy="2"
+                android:shadowRadius="4"
                 android:maxLines="1"
                 android:ellipsize="end"
                 android:letterSpacing="-0.04" />
@@ -90,6 +96,9 @@
                 android:textSize="12sp"
                 android:fontFamily="sans-serif-medium"
                 android:includeFontPadding="false"
+                android:shadowColor="#4D000000"
+                android:shadowDy="2"
+                android:shadowRadius="4"
                 android:maxLines="1"
                 android:ellipsize="end" />
             <TextView
@@ -99,6 +108,9 @@
                 android:textColor="@color/glass_widget_text_dim"
                 android:textSize="11sp"
                 android:includeFontPadding="false"
+                android:shadowColor="#4D000000"
+                android:shadowDy="2"
+                android:shadowRadius="4"
                 android:maxLines="1"
                 android:ellipsize="end"
                 android:layout_marginTop="2dp" />

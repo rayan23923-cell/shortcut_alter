@@ -39,6 +39,9 @@
                 android:textSize="20sp"
                 android:fontFamily="monospace"
                 android:includeFontPadding="false"
+                android:shadowColor="#4D000000"
+                android:shadowDy="2"
+                android:shadowRadius="4"
                 android:maxLines="1"
                 android:textStyle="bold"
                 android:textAllCaps="true" />
@@ -52,6 +55,9 @@
                 android:textSize="20sp"
                 android:fontFamily="monospace"
                 android:includeFontPadding="false"
+                android:shadowColor="#4D000000"
+                android:shadowDy="2"
+                android:shadowRadius="4"
                 android:maxLines="1"
                 android:textStyle="bold"
                 android:textAllCaps="true" />
@@ -65,6 +71,9 @@
                 android:textSize="20sp"
                 android:fontFamily="monospace"
                 android:includeFontPadding="false"
+                android:shadowColor="#4D000000"
+                android:shadowDy="2"
+                android:shadowRadius="4"
                 android:maxLines="1"
                 android:textStyle="bold" />
             <TextClock
@@ -77,6 +86,9 @@
                 android:textSize="20sp"
                 android:fontFamily="monospace"
                 android:includeFontPadding="false"
+                android:shadowColor="#4D000000"
+                android:shadowDy="2"
+                android:shadowRadius="4"
                 android:maxLines="1"
                 android:textStyle="bold"
                 android:textAllCaps="true" />

@@ -45,8 +45,15 @@ opens every tab and page: add new ones to it.
 
 ## Widget language
 
-- **Pane**: white gradient running sideways, clear on the left and frosted on the right, with an
-  even thin rim. No gloss. Radius 28dp; one-row widgets are pills (`GlassShapes.PILL`), a few are circles.
+- **Pane**: a slab of glass (`GlassSlab`): bright rim, shaded far side, glow at two corners, fine
+  grain and a soft shadow, drawn to a bitmap for the widget's exact size with a 5dp margin for the
+  shadow. A widget can't blur the wallpaper, so depth is all light and shade. Where the size isn't
+  known (the island) it falls back to the flat, stretchable panes in `GlassShapes`.
+- **Outline**: the glass takes the widget's own shape, never a rectangle around it: circles, pills,
+  petals, a battery cell, the contour of the numerals (`WidgetFaces.*Outline`, joined with
+  `GlassSlab.melt`). A square drawing gets a square pane even in a wide cell.
+- **Relief**: solid parts stand on the glass. Use `GlassSlab.raised` for paths, `emboss` for
+  finished bitmaps, and `glass_widget_bevel` as the foreground of a disc (tinting leaves it alone).
 - **Type**: Readex medium by default (`WidgetFonts.SIGNATURE_KEY`). Bright words matter, dim ones connect.
 - **Accents**: one yellow for every new widget (`WidgetDesigns`); the owner can pick another from
   `GlassPalette.accents`, solid. A disc is white with black ink, or accent with `WidgetArt.on()` ink.
@@ -74,7 +81,7 @@ by `WidgetFaces` and shown in the `widget_g_face*` layouts. `WidgetDesigns.FACES
 - Fonts `face_abril` (Abril Fatface) and `face_sacramento` (Sacramento) come from Google Fonts,
   SIL Open Font License.
 
-- A round pane is inset to the middle square of its cell (`keepRound`), so it never turns oval.
+- The outline and the drawing share one square, so they always match.
 
 `RibbedGlass` draws the ribbed-glass wallpapers on the phone.
 

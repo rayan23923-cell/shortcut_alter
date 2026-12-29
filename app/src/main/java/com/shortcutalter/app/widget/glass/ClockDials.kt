@@ -51,23 +51,25 @@ object ClockDials {
         return bmp
     }
 
+    /** A twelve-lobed outline around ([cx], [cy]), [r] at the tips. */
+    fun cookiePath(cx: Float, cy: Float, r: Float): Path {
+        val path = Path()
+        for (i in 0..360) {
+            val a = Math.toRadians(i.toDouble() - 90)
+            val rr = r * (0.95f + 0.05f * cos(12 * a).toFloat())
+            val x = cx + (cos(a) * rr).toFloat()
+            val y = cy + (sin(a) * rr).toFloat()
+            if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+        }
+        path.close()
+        return path
+    }
+
     /** A scalloped badge with two big numerals and an accent dot. */
     fun cookie(size: Int, ink: Int, accent: Int, locale: Locale): Bitmap {
         val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
         val cx = size / 2f
-        val path = Path()
-        val lobes = 12
-        val steps = 360
-        for (i in 0..steps) {
-            val a = Math.toRadians(i.toDouble() * 360 / steps - 90)
-            val rr = size / 2f * (0.90f + 0.06f * cos(lobes * a).toFloat())
-            val x = cx + (cos(a) * rr).toFloat()
-            val y = cx + (sin(a) * rr).toFloat()
-            if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
-        }
-        path.close()
-        c.drawPath(path, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = alpha(ink, 0x24) })
         val t = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = ink; textSize = size * 0.17f; textAlign = Paint.Align.CENTER; typeface = Typeface.create("sans-serif-black", Typeface.NORMAL)
         }

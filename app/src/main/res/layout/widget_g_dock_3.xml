@@ -29,75 +29,83 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent">
             <FrameLayout
-                android:layout_width="142dp"
-                android:layout_height="142dp"
+                android:layout_width="130dp"
+                android:layout_height="130dp"
                 android:layout_gravity="center"
                 android:layoutDirection="ltr">
                 <FrameLayout
-                    android:layout_width="42dp"
-                    android:layout_height="42dp"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
                     android:id="@+id/dock_slot_0"
                     android:layout_gravity="top|start"
-                    android:layout_marginStart="25dp"
+                    android:layout_marginStart="23dp"
                     android:layout_marginTop="2dp">
                     <ImageView
                         android:id="@+id/dock_circle_0"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:src="@drawable/glass_widget_circle"
-                        android:importantForAccessibility="no" />
+                        android:importantForAccessibility="no"
+                        android:foreground="@drawable/glass_widget_bevel" />
                     <TextView
                         android:id="@+id/dock_glyph_0"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:textColor="@color/glass_widget_text"
-                        android:textSize="18sp"
+                        android:textSize="17sp"
                         android:includeFontPadding="false"
+                        android:shadowColor="#4D000000"
+                        android:shadowDy="2"
+                        android:shadowRadius="4"
                         android:maxLines="1"
                         android:ellipsize="end"
                         android:gravity="center" />
                     <ImageView
                         android:id="@+id/dock_icon_0"
-                        android:layout_width="21dp"
-                        android:layout_height="21dp"
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
                         android:importantForAccessibility="no"
                         android:layout_gravity="center"
                         android:visibility="gone" />
                 </FrameLayout>
                 <FrameLayout
-                    android:layout_width="42dp"
-                    android:layout_height="42dp"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
                     android:id="@+id/dock_slot_1"
                     android:layout_gravity="top|end"
-                    android:layout_marginEnd="25dp"
+                    android:layout_marginEnd="23dp"
                     android:layout_marginTop="2dp">
                     <ImageView
                         android:id="@+id/dock_circle_1"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:src="@drawable/glass_widget_circle"
-                        android:importantForAccessibility="no" />
+                        android:importantForAccessibility="no"
+                        android:foreground="@drawable/glass_widget_bevel" />
                     <TextView
                         android:id="@+id/dock_glyph_1"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:textColor="@color/glass_widget_text"
-                        android:textSize="18sp"
+                        android:textSize="17sp"
                         android:includeFontPadding="false"
+                        android:shadowColor="#4D000000"
+                        android:shadowDy="2"
+                        android:shadowRadius="4"
                         android:maxLines="1"
                         android:ellipsize="end"
                         android:gravity="center" />
                     <ImageView
                         android:id="@+id/dock_icon_1"
-                        android:layout_width="21dp"
-                        android:layout_height="21dp"
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
                         android:importantForAccessibility="no"
                         android:layout_gravity="center"
                         android:visibility="gone" />
                 </FrameLayout>
                 <FrameLayout
-                    android:layout_width="42dp"
-                    android:layout_height="42dp"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
                     android:id="@+id/dock_slot_2"
                     android:layout_gravity="center_vertical|end">
                     <ImageView
@@ -105,90 +113,102 @@
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:src="@drawable/glass_widget_circle"
-                        android:importantForAccessibility="no" />
+                        android:importantForAccessibility="no"
+                        android:foreground="@drawable/glass_widget_bevel" />
                     <TextView
                         android:id="@+id/dock_glyph_2"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:textColor="@color/glass_widget_text"
-                        android:textSize="18sp"
+                        android:textSize="17sp"
                         android:includeFontPadding="false"
+                        android:shadowColor="#4D000000"
+                        android:shadowDy="2"
+                        android:shadowRadius="4"
                         android:maxLines="1"
                         android:ellipsize="end"
                         android:gravity="center" />
                     <ImageView
                         android:id="@+id/dock_icon_2"
-                        android:layout_width="21dp"
-                        android:layout_height="21dp"
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
                         android:importantForAccessibility="no"
                         android:layout_gravity="center"
                         android:visibility="gone" />
                 </FrameLayout>
                 <FrameLayout
-                    android:layout_width="42dp"
-                    android:layout_height="42dp"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
                     android:id="@+id/dock_slot_3"
                     android:layout_gravity="bottom|end"
-                    android:layout_marginEnd="25dp"
+                    android:layout_marginEnd="23dp"
                     android:layout_marginBottom="2dp">
                     <ImageView
                         android:id="@+id/dock_circle_3"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:src="@drawable/glass_widget_circle"
-                        android:importantForAccessibility="no" />
+                        android:importantForAccessibility="no"
+                        android:foreground="@drawable/glass_widget_bevel" />
                     <TextView
                         android:id="@+id/dock_glyph_3"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:textColor="@color/glass_widget_text"
-                        android:textSize="18sp"
+                        android:textSize="17sp"
                         android:includeFontPadding="false"
+                        android:shadowColor="#4D000000"
+                        android:shadowDy="2"
+                        android:shadowRadius="4"
                         android:maxLines="1"
                         android:ellipsize="end"
                         android:gravity="center" />
                     <ImageView
                         android:id="@+id/dock_icon_3"
-                        android:layout_width="21dp"
-                        android:layout_height="21dp"
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
                         android:importantForAccessibility="no"
                         android:layout_gravity="center"
                         android:visibility="gone" />
                 </FrameLayout>
                 <FrameLayout
-                    android:layout_width="42dp"
-                    android:layout_height="42dp"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
                     android:id="@+id/dock_slot_4"
                     android:layout_gravity="bottom|start"
-                    android:layout_marginStart="25dp"
+                    android:layout_marginStart="23dp"
                     android:layout_marginBottom="2dp">
                     <ImageView
                         android:id="@+id/dock_circle_4"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:src="@drawable/glass_widget_circle"
-                        android:importantForAccessibility="no" />
+                        android:importantForAccessibility="no"
+                        android:foreground="@drawable/glass_widget_bevel" />
                     <TextView
                         android:id="@+id/dock_glyph_4"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:textColor="@color/glass_widget_text"
-                        android:textSize="18sp"
+                        android:textSize="17sp"
                         android:includeFontPadding="false"
+                        android:shadowColor="#4D000000"
+                        android:shadowDy="2"
+                        android:shadowRadius="4"
                         android:maxLines="1"
                         android:ellipsize="end"
                         android:gravity="center" />
                     <ImageView
                         android:id="@+id/dock_icon_4"
-                        android:layout_width="21dp"
-                        android:layout_height="21dp"
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
                         android:importantForAccessibility="no"
                         android:layout_gravity="center"
                         android:visibility="gone" />
                 </FrameLayout>
                 <FrameLayout
-                    android:layout_width="42dp"
-                    android:layout_height="42dp"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
                     android:id="@+id/dock_slot_5"
                     android:layout_gravity="center_vertical|start">
                     <ImageView
@@ -196,21 +216,25 @@
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:src="@drawable/glass_widget_circle"
-                        android:importantForAccessibility="no" />
+                        android:importantForAccessibility="no"
+                        android:foreground="@drawable/glass_widget_bevel" />
                     <TextView
                         android:id="@+id/dock_glyph_5"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:textColor="@color/glass_widget_text"
-                        android:textSize="18sp"
+                        android:textSize="17sp"
                         android:includeFontPadding="false"
+                        android:shadowColor="#4D000000"
+                        android:shadowDy="2"
+                        android:shadowRadius="4"
                         android:maxLines="1"
                         android:ellipsize="end"
                         android:gravity="center" />
                     <ImageView
                         android:id="@+id/dock_icon_5"
-                        android:layout_width="21dp"
-                        android:layout_height="21dp"
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
                         android:importantForAccessibility="no"
                         android:layout_gravity="center"
                         android:visibility="gone" />

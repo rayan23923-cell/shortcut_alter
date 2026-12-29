@@ -59,10 +59,11 @@ object GlassWidgetRenderer {
      * intents and no refresh alarms, just the look.
      * @param embedded true when a live widget is drawn in one of Wamid's own windows (the
      * island): taps work, but a scrolling list can't be bound there, so it gets plain rows.
+     * @param size the room it will be shown in, in dp, where no launcher can be asked.
      */
-    fun render(context: Context, kind: GlassWidgetKind, widgetId: Int, config: GlassWidgetConfig, preview: Boolean = false, embedded: Boolean = false): RemoteViews {
+    fun render(context: Context, kind: GlassWidgetKind, widgetId: Int, config: GlassWidgetConfig, preview: Boolean = false, embedded: Boolean = false, size: Pair<Int, Int>? = null): RemoteViews {
         // Never an activity's context: the app's own size setting (UiScale) must not reach widgets.
-        val r = Ctx(context.applicationContext, widgetId, if (kind == GlassWidgetKind.TODO) todoConfig(context, config) else config, preview, embedded)
+        val r = Ctx(context.applicationContext, widgetId, if (kind == GlassWidgetKind.TODO) todoConfig(context, config) else config, preview, embedded, size)
         val views = when (kind) {
             GlassWidgetKind.CLOCK -> clock(r)
             GlassWidgetKind.DATE -> date(r)
@@ -98,7 +99,7 @@ object GlassWidgetRenderer {
     }
 
     /** What every kind's draw function needs. */
-    private class Ctx(val context: Context, val widgetId: Int, val config: GlassWidgetConfig, val preview: Boolean, val embedded: Boolean) {
+    private class Ctx(val context: Context, val widgetId: Int, val config: GlassWidgetConfig, val preview: Boolean, val embedded: Boolean, private val size: Pair<Int, Int>?) {
         val style get() = config.style
         val locale: Locale = Locale.getDefault()
         private val drawnViews = mutableListOf<FontRemoteViews>()
@@ -117,8 +118,7 @@ object GlassWidgetRenderer {
             }
             return views.also {
                 val shape = if (config.shape != 0) config.shape else designShape(layoutRes)
-                applyChrome(it, style, shape)
-                keepRound(it, shape, this)
+                slab(it, this, shape)
                 if (config.padding >= 0) {
                     val px = (config.padding * context.resources.displayMetrics.density).toInt()
                     it.setViewPadding(R.id.glass_content, px, px, px, px)
@@ -140,12 +140,15 @@ object GlassWidgetRenderer {
         }
 
         /** The placed widget's size in dp, or the given one in previews and before the launcher says. */
-        fun sizeDp(w: Int, h: Int): Pair<Int, Int> {
-            if (preview || widgetId <= 0) return w to h
-            val o = AppWidgetManager.getInstance(context).getAppWidgetOptions(widgetId) ?: return w to h
-            val rw = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
-            val rh = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT)
-            return if (rw > 0 && rh > 0) rw to rh else w to h
+        fun sizeDp(w: Int, h: Int): Pair<Int, Int> = knownSize ?: (w to h)
+
+        /** The size to draw for, or null while nobody has said. */
+        val knownSize: Pair<Int, Int>? by lazy {
+            if (size != null || preview || widgetId <= 0) return@lazy size
+            val o = AppWidgetManager.getInstance(context).getAppWidgetOptions(widgetId) ?: return@lazy null
+            val w = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
+            val h = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT)
+            if (w > 0 && h > 0) w to h else null
         }
 
         fun flush() = drawnViews.forEach { it.flush() }
@@ -193,14 +196,35 @@ object GlassWidgetRenderer {
         views.setInt(R.id.glass_pane, "setImageAlpha", style.paneAlpha)
     }
 
-    /** A round pane stays round in a cell that isn't square: it is inset to the middle square. */
-    private fun keepRound(views: RemoteViews, shape: Int, r: Ctx) {
-        val (w, h) = r.sizeDp(TILE_DP, TILE_DP)
-        val density = r.context.resources.displayMetrics.density
-        val x = if (shape == GlassShapes.CIRCLE && w > h) ((w - h) / 2 * density).toInt() else 0
-        val y = if (shape == GlassShapes.CIRCLE && h > w) ((h - w) / 2 * density).toInt() else 0
-        for (id in intArrayOf(R.id.glass_pane, R.id.glass_edge)) views.setViewPadding(id, x, y, x, y)
+    /**
+     * Puts the glass behind a widget: a [GlassSlab] cut to [shape], or to [outline] where the
+     * content has a contour of its own. Without a size to draw for it falls back to the flat
+     * panes of [applyChrome], which stretch to any size.
+     */
+    private fun slab(views: RemoteViews, r: Ctx, shape: Int, key: String = "$shape", outline: ((android.graphics.RectF, Float) -> android.graphics.Path)? = null) {
+        val size = r.knownSize
+        if (size == null) {
+            applyChrome(views, r.style, shape)
+            return
+        }
+        val k = scale(r, size)
+        val w = (size.first * k).toInt()
+        val h = (size.second * k).toInt()
+        val m = GlassSlab.MARGIN_DP * k
+        val box = android.graphics.RectF(m, m, w - m, h - m)
+        views.setImageViewBitmap(R.id.glass_pane, GlassSlab.of(key, w, h, k, r.style) { outline?.invoke(box, k) ?: GlassSlab.outline(shape, box, k) })
+        // A launcher re-uses the old view: undo the tint and fade the flat pane had.
+        views.setInt(R.id.glass_pane, "setColorFilter", Color.TRANSPARENT)
+        views.setInt(R.id.glass_pane, "setImageAlpha", 255)
+        views.setImageViewResource(R.id.glass_edge, android.R.color.transparent)
     }
+
+    /** The glass of the single-shortcut widget. */
+    fun shortcutPane(context: Context, views: RemoteViews, widgetId: Int, style: GlassWidgetStyle) =
+        slab(views, Ctx(context.applicationContext, widgetId, GlassWidgetConfig(style = style), preview = false, embedded = false, size = null), GlassShapes.PILL)
+
+    /** Pixels per dp for a drawing: the screen's own, less for very large widgets. */
+    private fun scale(r: Ctx, size: Pair<Int, Int>) = minOf(r.context.resources.displayMetrics.density, FACE_MAX_PX / maxOf(size.first, size.second))
 
     /** The shape a layout is drawn for: capsules and circles, otherwise the rounded tile. */
     private fun designShape(layoutRes: Int): Int = when (layoutRes) {
@@ -216,7 +240,10 @@ object GlassWidgetRenderer {
         R.layout.widget_g_prayer_3, R.layout.widget_g_alarm_1, R.layout.widget_g_toggles_0, R.layout.widget_g_toggles_1,
         R.layout.widget_g_toggles_2, R.layout.widget_g_toggles_3,
     )
-    private val CIRCLE_LAYOUTS = setOf(R.layout.widget_g_qibla_2, R.layout.widget_g_dock_3, R.layout.widget_g_clk_ring)
+    private val CIRCLE_LAYOUTS = setOf(
+        R.layout.widget_g_qibla_2, R.layout.widget_g_dock_3, R.layout.widget_g_clk_ring,
+        R.layout.widget_g_clk_numerals, R.layout.widget_g_clk_numerals_ink,
+    )
 
     fun primaryText(style: GlassWidgetStyle) = if (style.lightText) GlassPalette.TEXT_LIGHT else GlassPalette.TEXT_DARK
     fun dimText(style: GlassWidgetStyle) = if (style.lightText) GlassPalette.TEXT_LIGHT_DIM else GlassPalette.TEXT_DARK_DIM
@@ -247,7 +274,10 @@ object GlassWidgetRenderer {
         val accent = style.accentOn() or OPAQUE
         when (r.config.layout) {
             1 -> views.setImageViewBitmap(R.id.clock_dial, ClockDials.numerals(DIAL_PX, ink, accent, r.locale))
-            2 -> views.setImageViewBitmap(R.id.clock_dial, ClockDials.cookie(DIAL_PX, ink, accent, r.locale))
+            2 -> {
+                if (r.config.shape == 0) slab(views, r, 0, "cookie") { box, _ -> ClockDials.cookiePath(box.centerX(), box.centerY(), minOf(box.width(), box.height()) / 2) }
+                views.setImageViewBitmap(R.id.clock_dial, ClockDials.cookie(DIAL_PX, ink, accent, r.locale))
+            }
             3 -> views.setImageViewBitmap(R.id.clock_dial, ClockDials.wide(DIAL_PX * 2, DIAL_PX, ink, accent))
             7 -> views.setImageViewBitmap(R.id.clock_dial, ClockDials.ring(DIAL_PX, ink, accent))
             8 -> {
@@ -289,30 +319,38 @@ object GlassWidgetRenderer {
     /** The one drawn clock whose hands are the system's own and need no redrawing. */
     const val FACE_DIAL = 19
 
-    /** One drawing on a pane. [draw] gets a square in the middle of the widget, or with [full] all of it. */
-    private fun face(r: Ctx, layoutRes: Int = R.layout.widget_g_face, shape: Int = 0, full: Boolean = false, draw: WidgetFaces.(android.graphics.Canvas, Float, Float) -> Unit): RemoteViews {
+    /**
+     * One drawing on its own glass. [draw] gets a square in the middle of the widget, or with
+     * [full] all of it, and the glass follows: a square, a [shape], or the [outline] of the
+     * drawing itself ([key] names what that outline depends on). The owner's own choice of
+     * shape in the customizer comes first.
+     */
+    private fun face(
+        r: Ctx, layoutRes: Int = R.layout.widget_g_face, shape: Int = 0, full: Boolean = false, key: String = "",
+        outline: (WidgetFaces.(Float, Float) -> android.graphics.Path)? = null,
+        draw: WidgetFaces.(android.graphics.Canvas, Float, Float) -> Unit,
+    ): RemoteViews {
         val views = r.views(layoutRes)
         val s = if (r.config.shape != 0) r.config.shape else shape
-        if (s != 0) {
-            applyChrome(views, r.style, s)
-            keepRound(views, s, r)
+        val size = r.sizeDp(TILE_DP, TILE_DP)
+        val k = scale(r, size)
+        val m = GlassSlab.MARGIN_DP * k
+        val w = (size.first * k).toInt()
+        val h = (size.second * k).toInt()
+        // The drawing's room inside the glass: hug the square unless the drawing uses it all.
+        val room = android.graphics.RectF(m, m, w - m, h - m)
+        if (!full) {
+            val side = minOf(room.width(), room.height())
+            room.set(room.centerX() - side / 2, room.centerY() - side / 2, room.centerX() + side / 2, room.centerY() + side / 2)
         }
-        val (dw, dh) = r.sizeDp(TILE_DP, TILE_DP)
-        val k = minOf(r.context.resources.displayMetrics.density, FACE_MAX_PX / maxOf(dw, dh))
-        val w = dw * k
-        val h = dh * k
-        val art = WidgetFaces(r.context, primaryText(r.style), r.style.accentOn()).draw(w.toInt(), h.toInt()) { c ->
-            // The picture is cut to the pane's own corners: an ImageView isn't clipped to them.
-            val radius = when (s) { 1 -> 14f * k; 2 -> 4f * k; GlassShapes.CIRCLE, GlassShapes.PILL -> minOf(w, h) / 2; else -> TILE_RADIUS_DP * k }
-            c.clipPath(android.graphics.Path().apply {
-                if (s == GlassShapes.CIRCLE) addCircle(w / 2, h / 2, minOf(w, h) / 2, android.graphics.Path.Direction.CW)
-                else addRoundRect(android.graphics.RectF(0f, 0f, w, h), radius, radius, android.graphics.Path.Direction.CW)
-            })
-            if (full) draw(c, w, h) else {
-                val side = minOf(w, h)
-                c.translate((w - side) / 2, (h - side) / 2)
-                draw(c, side, side)
-            }
+        val faces = WidgetFaces(r.context, primaryText(r.style), r.style.accentOn())
+        val own = if (r.config.shape == 0) outline else null
+        val cut = (own?.invoke(faces, room.width(), room.height())?.apply { offset(room.left, room.top) }) ?: GlassSlab.outline(s, room, k)
+        slab(views, r, s, "face$s$full$layoutRes${if (own != null) key else ""}") { _, _ -> cut }
+        val art = faces.draw(w, h) { c ->
+            c.clipPath(cut)
+            c.translate(room.left, room.top)
+            draw(c, room.width(), room.height())
         }
         views.setImageViewBitmap(R.id.face_art, art)
         return views
@@ -330,8 +368,8 @@ object GlassWidgetRenderer {
         val day = today.dayOfWeek.getDisplayName(TextStyle.FULL, r.locale)
         val views = when (r.config.layout) {
             14 -> face(r) { c, w, h -> tallClock(c, w, h, two(hour), two(now.minute), now.format(DateTimeFormatter.ofPattern("a", r.locale))) }
-            15 -> face(r) { c, w, h -> wheelClock(c, w, h, hour, now.minute) }
-            16 -> face(r) { c, w, h -> blockClock(c, w, h, two(hour), two(now.minute)) }
+            15 -> face(r, key = "wheel$hour", outline = { w, h -> wheelOutline(w, h, hour, now.minute) }) { c, w, h -> wheelClock(c, w, h, hour, now.minute) }
+            16 -> face(r, key = "blocks${two(hour)}${two(now.minute)}", outline = { w, h -> blockOutline(w, h, two(hour), two(now.minute)) }) { c, w, h -> blockClock(c, w, h, two(hour), two(now.minute)) }
             17 -> face(r) { c, w, h -> signedClock(c, w, h, two(hour) + two(now.minute), day, date("d MMMM")) }
             18 -> face(r, full = true) { c, w, h -> croppedClock(c, w, h, "$hour", two(now.minute), date("EEEE d MMM")) }
             FACE_DIAL -> face(r, if (r.style.lightText) R.layout.widget_g_face_dial else R.layout.widget_g_face_dial_ink, GlassShapes.CIRCLE) { c, w, h -> numeralDial(c, w, h) }
@@ -343,7 +381,7 @@ object GlassWidgetRenderer {
                     else -> R.string.face_night
                 }
                 val rtl = android.text.TextUtils.getLayoutDirectionFromLocale(r.locale) == View.LAYOUT_DIRECTION_RTL
-                face(r) { c, w, h -> greeting(c, w, h, context.getString(hello), "$hour:${two(now.minute)}", rtl, now.hour >= 22 || now.hour < 7) }
+                face(r, key = "greeting$rtl", outline = { w, h -> greetingOutline(w, h, rtl) }) { c, w, h -> greeting(c, w, h, context.getString(hello), "$hour:${two(now.minute)}", rtl, now.hour >= 22 || now.hour < 7) }
             }
         }
         views.setContentDescription(R.id.face_art, "$hour:${two(now.minute)}، $day")
@@ -555,9 +593,9 @@ object GlassWidgetRenderer {
         val ink = primaryText(style)
         val shown = level / 100f
         when (r.config.layout) {
-            2 -> views.setImageViewBitmap(R.id.system_art, WidgetArt.capsules(420, 160, 5, shown, ink, framed = true))
-            3 -> views.setImageViewBitmap(R.id.system_art, WidgetArt.bulb(180, shown, if (level <= 15 && !charging) LOW_BATTERY else style.accentOn(), ink))
-            4 -> views.setImageViewBitmap(R.id.system_art, WidgetArt.capsules(156, 102, 3, shown, ink, framed = false))
+            2 -> views.setImageViewBitmap(R.id.system_art, GlassSlab.emboss(WidgetArt.capsules(420, 160, 5, shown, ink, framed = true), 5f))
+            3 -> views.setImageViewBitmap(R.id.system_art, GlassSlab.emboss(WidgetArt.bulb(180, shown, if (level <= 15 && !charging) LOW_BATTERY else style.accentOn(), ink), 5f))
+            4 -> views.setImageViewBitmap(R.id.system_art, GlassSlab.emboss(WidgetArt.capsules(156, 102, 3, shown, ink, framed = false), 5f))
         }
         views.setTextViewText(R.id.system_battery_value, context.getString(R.string.glass_percent, level))
         views.setTextViewText(
@@ -600,10 +638,10 @@ object GlassWidgetRenderer {
         val rtl = android.text.TextUtils.getLayoutDirectionFromLocale(r.locale) == View.LAYOUT_DIRECTION_RTL
         val bolt = androidx.core.content.ContextCompat.getDrawable(context, R.drawable.sym_bolt)
         val views = when (r.config.layout) {
-            6 -> face(r, full = true) { c, w, h -> fillTile(c, w, h, shown, bolt, title, value, rtl) }
+            6 -> face(r, full = true, key = "cell", outline = { w, h -> cellOutline(w, h) }) { c, w, h -> fillTile(c, w, h, shown, bolt, title, value, rtl) }
             7 -> face(r, shape = GlassShapes.CIRCLE) { c, w, h -> ring(c, w, h, shown, value) }
             8 -> face(r) { c, w, h -> dots(c, w, h, shown) }
-            else -> face(r) { c, w, h -> bolt(c, w, h, title, value) }
+            else -> face(r, key = "bolt", outline = { w, h -> boltOutline(w, h) }) { c, w, h -> bolt(c, w, h, title, value) }
         }
         views.setContentDescription(R.id.face_art, "$title $value")
         r.click(views, R.id.glass_root, refreshIntent(context, GlassWidgetKind.SYSTEM, r.widgetId))
@@ -640,7 +678,7 @@ object GlassWidgetRenderer {
         views.setTextColor(R.id.countdown_days, style.accent or OPAQUE)
         colorTexts(views, style, primary = listOf(R.id.countdown_title), dim = listOf(R.id.countdown_caption, R.id.countdown_date))
         if (config.layout == 2) {
-            views.setImageViewBitmap(R.id.countdown_badge, WidgetArt.badge(150, style.accentOn()))
+            views.setImageViewBitmap(R.id.countdown_badge, GlassSlab.emboss(WidgetArt.badge(150, style.accentOn()), 5f))
             views.setTextColor(R.id.countdown_days, dimText(style))
             views.setTextColor(R.id.countdown_caption, primaryText(style))
         }
@@ -977,7 +1015,7 @@ object GlassWidgetRenderer {
         val place = WidgetPlace.resolve(context, r.config.cityId)
         val bearing = Qibla.bearing(place.lat, place.lon)
         val point = context.resources.getStringArray(R.array.compass_points)[Qibla.compassPoint(bearing)]
-        views.setImageViewBitmap(R.id.qibla_compass, QiblaDial.bitmap(bearing, primaryText(style), style.accentOn(), COMPASS_PX))
+        views.setImageViewBitmap(R.id.qibla_compass, GlassSlab.emboss(QiblaDial.bitmap(bearing, primaryText(style), style.accentOn(), COMPASS_PX), 4f))
         views.setTextViewText(R.id.qibla_degrees, "${WidgetContent.number(bearing.roundToInt(), r.locale)}°")
         views.setTextViewText(R.id.qibla_caption, "${place.name} · $point")
         views.setTextViewText(R.id.qibla_title, r.string(R.string.glass_qibla_title))
@@ -1061,7 +1099,7 @@ object GlassWidgetRenderer {
         val shaped = r.config.layout.coerceIn(0, 2)
         val views = r.views(if (shaped == 0) R.layout.widget_g_photo_0 else R.layout.widget_g_photo_1)
         val path = r.config.photoPath.takeIf { it.isNotBlank() }
-        val bitmap = if (shaped == 0) path?.let(WidgetPhotos::load) else (path?.let(WidgetPhotos::raw) ?: WidgetPhotos.placeholder(style.accentOn())).let { WidgetArt.shapedPhoto(it, shaped) }
+        val bitmap = if (shaped == 0) path?.let(WidgetPhotos::load) else (path?.let(WidgetPhotos::raw) ?: WidgetPhotos.placeholder(style.accentOn())).let { GlassSlab.emboss(WidgetArt.shapedPhoto(it, shaped), 8f) }
         if (bitmap != null) {
             views.setImageViewBitmap(R.id.photo_image, bitmap)
             views.setViewVisibility(R.id.photo_image, View.VISIBLE)
@@ -1141,7 +1179,7 @@ object GlassWidgetRenderer {
         }
         if (layout >= 8) {
             val note = androidx.core.content.ContextCompat.getDrawable(context, R.drawable.sym_music_note)
-            if (layout == 8) views.setImageViewBitmap(R.id.media_cover, WidgetArt.roundCover(info.art, 150, accent, note))
+            if (layout == 8) views.setImageViewBitmap(R.id.media_cover, GlassSlab.emboss(WidgetArt.roundCover(info.art, 150, accent, note), 5f))
             else {
                 val (w, h) = r.sizeDp(170, 170)
                 val k = minOf(3f, 480f / maxOf(w, h))
@@ -1190,7 +1228,7 @@ object GlassWidgetRenderer {
     private fun clickWheel(r: Ctx): RemoteViews {
         val context = r.context
         val info = NowPlaying.current(context)
-        val views = face(r, R.layout.widget_g_face_wheel) { c, w, h -> clickWheel(c, w, h, if (r.preview) 0.62f else info.fraction, info.playing) }
+        val views = face(r, R.layout.widget_g_face_wheel, GlassShapes.CIRCLE) { c, w, h -> clickWheel(c, w, h, if (r.preview) 0.62f else info.fraction, info.playing) }
         listOf(
             R.id.media_prev to MediaKeyReceiver.PREVIOUS, R.id.media_next to MediaKeyReceiver.NEXT, R.id.media_play to MediaKeyReceiver.TOGGLE,
             R.id.media_volup to MediaKeyReceiver.VOLUME_UP, R.id.media_voldown to MediaKeyReceiver.VOLUME_DOWN,
@@ -1237,7 +1275,7 @@ object GlassWidgetRenderer {
             val temp = now?.let { unit.format(it.tempC, Locale.US) } ?: "--°"
             val line = now?.let { weatherConditionName(context, it.condition) + (if (r.locale.language == "ar") "، " else ", ") + place.name } ?: r.string(R.string.weather_loading)
             val rtl = android.text.TextUtils.getLayoutDirectionFromLocale(r.locale) == View.LAYOUT_DIRECTION_RTL
-            face(r) { c, w, h -> weather(c, w, h, icon, temp, line, rtl) }.also { it.setContentDescription(R.id.face_art, "$temp $line") }
+            face(r, key = "sky$rtl", outline = { w, h -> weatherOutline(w, h, rtl) }) { c, w, h -> weather(c, w, h, icon, temp, line, rtl) }.also { it.setContentDescription(R.id.face_art, "$temp $line") }
         } else r.views(weatherLayouts[layout])
         val sky = layout == 4
         val (dpW, dpH) = r.sizeDp(330, 230)
@@ -1245,6 +1283,10 @@ object GlassWidgetRenderer {
         val skyW = (dpW * skyK).toInt()
         val skyH = (dpH * skyK).toInt()
         val skyCorner = skyK * when (r.config.shape) { 1 -> 14f; 2 -> 4f; GlassShapes.CIRCLE, GlassShapes.PILL -> 200f; else -> TILE_RADIUS_DP }
+        if (sky) {
+            val m = (GlassSlab.MARGIN_DP * context.resources.displayMetrics.density).toInt()
+            views.setViewPadding(R.id.w_sky, m, m, m, m)
+        }
         val ink = if (sky) 0xFFFFFFFF.toInt() else primaryText(style)
         val dim = if (sky) 0xCCFFFFFF.toInt() else dimText(style)
         fun t(c: Double) = unit.format(c, r.locale)
@@ -1272,7 +1314,7 @@ object GlassWidgetRenderer {
             views.setTextViewText(R.id.w_hilo, "")
             views.setTextColor(R.id.w_temp, ink)
             views.setTextColor(R.id.w_cond, ink)
-            if (sky) views.setImageViewBitmap(R.id.w_sky, com.shortcutalter.app.weather.WeatherArt.sky(skyW, skyH, com.shortcutalter.core.weather.WeatherCondition.CLOUDY, true, skyCorner))
+            if (sky) views.setImageViewBitmap(R.id.w_sky, GlassSlab.emboss(com.shortcutalter.app.weather.WeatherArt.sky(skyW, skyH, com.shortcutalter.core.weather.WeatherCondition.CLOUDY, true, skyCorner), skyK * 3))
         } else {
             val cur = report.current
             val today = report.today
@@ -1333,7 +1375,7 @@ object GlassWidgetRenderer {
                 listOf(R.id.w_feels_icon, R.id.w_hum_icon, R.id.w_wind_icon, R.id.w_uv_icon).forEach { views.setInt(it, "setColorFilter", style.accentOn()) }
             }
             if (sky) {
-                views.setImageViewBitmap(R.id.w_sky, com.shortcutalter.app.weather.WeatherArt.sky(skyW, skyH, cur.condition, cur.isDay, skyCorner))
+                views.setImageViewBitmap(R.id.w_sky, GlassSlab.emboss(com.shortcutalter.app.weather.WeatherArt.sky(skyW, skyH, cur.condition, cur.isDay, skyCorner), skyK * 3))
             }
         }
         val open = Intent(context, com.shortcutalter.app.weather.WeatherActivity::class.java)
@@ -1707,6 +1749,19 @@ object GlassWidgetRenderer {
         val style = r.style
         val layout = r.config.layout.coerceIn(0, 4)
         val views = r.views(listOf(R.layout.widget_g_toggles_0, R.layout.widget_g_toggles_1, R.layout.widget_g_toggles_2, R.layout.widget_g_toggles_3, R.layout.widget_g_toggles_4)[layout])
+        if (layout == 4 && r.config.shape == 0) {
+            // Four petals, one behind each button.
+            slab(views, r, 0, "petals") { box, _ ->
+                val rx = box.width() * 0.27f
+                val ry = box.height() * 0.27f
+                val petals = listOf(-1, 1).flatMap { x -> listOf(-1, 1).map { y ->
+                    val cx = box.centerX() + x * (box.width() / 2 - rx)
+                    val cy = box.centerY() + y * (box.height() / 2 - ry)
+                    android.graphics.Path().apply { addOval(android.graphics.RectF(cx - rx, cy - ry, cx + rx, cy + ry), android.graphics.Path.Direction.CW) }
+                } }
+                GlassSlab.melt(minOf(rx, ry) * 0.3f, *petals.toTypedArray())
+            }
+        }
         val ink = primaryText(style)
         val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         val torchOn = TorchToggleReceiver.isOn(context)
@@ -1757,7 +1812,7 @@ object GlassWidgetRenderer {
             }
             else -> {
                 val (w, _) = r.sizeDp(170, 70)
-                views.setImageViewBitmap(R.id.tg_slider, WidgetArt.slider((w - 32).coerceAtLeast(60) * 2, 60, if (r.preview) 0.7f else volumeFraction(context), ink))
+                views.setImageViewBitmap(R.id.tg_slider, WidgetArt.slider((w - 32).coerceAtLeast(60) * 2, 60, if (r.preview) 0.7f else volumeFraction(context), ink).let { GlassSlab.emboss(it, 4f) })
                 volZones.forEachIndexed { i, id -> r.click(views, id, MediaKeyReceiver.intent(context, MediaKeyReceiver.VOLUME, i)) }
             }
         }
@@ -1905,7 +1960,7 @@ object GlassWidgetRenderer {
     private val SLOT_KINDS = setOf(GlassWidgetKind.DOCK, GlassWidgetKind.APPS, GlassWidgetKind.CONTACTS, GlassWidgetKind.SCANNER, GlassWidgetKind.TOGGLES)
     private const val LOW_BATTERY = 0xFFFF2D55.toInt()
     private val SYSTEM_FONT_LAYOUTS = listOf("widget_g_note", "widget_g_todo", "widget_g_quote", "widget_glass_dock", "widget_g_dock")
-    private const val TILE_RADIUS_DP = 28f
+    internal const val TILE_RADIUS_DP = 28f
     private const val TILE_DP = 160
     /** Largest side of a drawn face: sharp on a two-cell tile, well under the binder limit. */
     private const val FACE_MAX_PX = 560f

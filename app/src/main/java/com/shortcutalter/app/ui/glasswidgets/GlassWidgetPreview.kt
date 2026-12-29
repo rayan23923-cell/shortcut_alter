@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -89,17 +90,26 @@ fun GlassWidgetPreview(
  */
 @Composable
 fun RemoteWidgetPreview(kind: GlassWidgetKind, config: GlassWidgetConfig, modifier: Modifier = Modifier, revision: Int = 0) {
+    // The glass is drawn for the exact size it will be shown in, so its edge never stretches.
+    androidx.compose.foundation.layout.BoxWithConstraints(modifier, propagateMinConstraints = true) {
+        if (constraints.hasBoundedWidth && constraints.hasBoundedHeight) SizedPreview(kind, config, revision, maxWidth.value.toInt() to maxHeight.value.toInt(), Modifier.fillMaxSize())
+        else SizedPreview(kind, config, revision, null, Modifier)
+    }
+}
+
+@Composable
+private fun SizedPreview(kind: GlassWidgetKind, config: GlassWidgetConfig, revision: Int, size: Pair<Int, Int>?, modifier: Modifier) {
     val context = LocalContext.current
     val viewContext = remember(context) { UiScale.widgetPreviewContext(context) }
     val minute = rememberNow(60_000)
     // Building the RemoteViews (fonts and dials drawn to bitmaps) is the slow part, so it
     // runs off the main thread and is cached: going back to the gallery tab re-uses the
     // last render instead of redrawing every card.
-    val key = PreviewCache.key(kind, config, "${minute.withSecond(0).withNano(0)}#$revision")
+    val key = PreviewCache.key(kind, config, "${minute.withSecond(0).withNano(0)}#$revision#$size")
     val views by androidx.compose.runtime.produceState(PreviewCache.get(key), key) {
         if (value == null) {
             value = kotlinx.coroutines.withContext(PreviewCache.dispatcher) {
-                runCatching { GlassWidgetRenderer.render(context.applicationContext, kind, PREVIEW_WIDGET_ID, config, preview = true) }
+                runCatching { GlassWidgetRenderer.render(context.applicationContext, kind, PREVIEW_WIDGET_ID, config, preview = true, size = size) }
                     .onFailure { android.util.Log.w("GlassPreview", "preview failed for $kind", it) }
                     .getOrNull()
             }?.also { PreviewCache.put(key, it) }

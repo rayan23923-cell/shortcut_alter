@@ -56,6 +56,25 @@ class WidgetFaces(private val context: Context, private val ink: Int, private va
         drawText(text, x, cy - b.exactCenterY(), p)
     }
 
+    /** Solid parts stand on the glass; [depth] is about a hundredth of the face. */
+    private fun Canvas.solid(path: Path, color: Int, depth: Float) = GlassSlab.raised(this, path, color, depth)
+    private fun Canvas.solidDisc(x: Float, y: Float, r: Float, color: Int, depth: Float) =
+        solid(Path().apply { addCircle(x, y, r, Path.Direction.CW) }, color, depth)
+    private fun Canvas.solidBar(r: RectF, radius: Float, color: Int, depth: Float) =
+        solid(Path().apply { addRoundRect(r, radius, radius, Path.Direction.CW) }, color, depth)
+
+    /** [label], but as letters with a body. */
+    private fun Canvas.solidLabel(text: String, x: Float, cy: Float, p: Paint, depth: Float, maxW: Float = Float.MAX_VALUE) {
+        val w = p.measureText(text)
+        if (w > maxW) p.textSize *= maxW / w
+        val b = android.graphics.Rect()
+        p.getTextBounds("0", 0, 1, b)
+        solid(Path().also { p.getTextPath(text, 0, text.length, x, cy - b.exactCenterY(), it) }, p.color, depth)
+    }
+
+    /** Small writing: only a soft shadow, so it stays sharp. */
+    private fun Paint.lifted() = apply { setShadowLayer(textSize * 0.10f, 0f, textSize * 0.05f, 0x66000000) }
+
     // ---- Numerals -------------------------------------------------------------------------
 
     /** "Rail" numerals: one continuous bar bent into each digit, as tall or as wide as asked. */
@@ -112,15 +131,14 @@ class WidgetFaces(private val context: Context, private val ink: Int, private va
      * [BLOCKS] each cell is F full, a b c d a quarter round at top-left, top-right,
      * bottom-right, bottom-left, O a disc (drawn in the second colour) and . empty.
      */
-    private fun blocks(c: Canvas, digit: Char, x: Float, y: Float, cell: Float, main: Paint, spot: Paint) {
+    private fun blocks(digit: Char, x: Float, y: Float, cell: Float, body: Path, spots: Path) {
         val rows = BLOCKS.getValue(digit)
-        val body = Path()
         for (row in 0 until 3) for (col in 0 until 2) {
             val l = x + col * cell; val t = y + row * cell
             val r = RectF(l, t, l + cell, t + cell)
             when (val k = rows[row][col]) {
-                'F' -> body.addRect(r, Path.Direction.CW)
-                'O' -> c.drawOval(r, spot)
+                'F' -> body.addRect(r.left, r.top, r.right + 0.5f, r.bottom + 0.5f, Path.Direction.CW)
+                'O' -> spots.addOval(r, Path.Direction.CW)
                 'a', 'b', 'c', 'd' -> {
                     // A quarter disc whose centre is the corner opposite the round one.
                     val cx = if (k == 'a' || k == 'd') r.right else r.left
@@ -137,7 +155,6 @@ class WidgetFaces(private val context: Context, private val ink: Int, private va
             val slot = RectF(x + cell * 0.72f, y + cell * 0.8f, x + cell * 1.28f, y + cell * 2.2f)
             body.op(Path().apply { addRoundRect(slot, cell * 0.28f, cell * 0.28f, Path.Direction.CW) }, Path.Op.DIFFERENCE)
         }
-        c.drawPath(body, main)
     }
 
     // ---- Clocks ---------------------------------------------------------------------------
@@ -147,12 +164,12 @@ class WidgetFaces(private val context: Context, private val ink: Int, private va
         val p = min(w, h) * 0.085f
         val split = w * 0.655f
         val t = w * 0.105f
-        c.drawPath(rails(hour, RectF(p, p, split, h - p), t, w * 0.03f), fill(ink))
+        c.solid(rails(hour, RectF(p, p, split, h - p), t, w * 0.03f), ink, w * 0.014f)
         val x = split + w * 0.045f
-        c.drawPath(rails(minute, RectF(x, p, w - p, h * 0.52f), t * 0.40f, w * 0.026f), fill(accent))
+        c.solid(rails(minute, RectF(x, p, w - p, h * 0.52f), t * 0.40f, w * 0.026f), accent, w * 0.009f)
         val chip = RectF(x, h * 0.60f, w - p, h - p)
-        c.drawRoundRect(chip, w * 0.065f, w * 0.065f, fill(soft))
-        c.label(half, chip.centerX(), chip.centerY(), type(readex, h * 0.105f, ink, 600), chip.width() * 0.8f)
+        c.solidBar(chip, w * 0.065f, soft, w * 0.012f)
+        c.label(half, chip.centerX(), chip.centerY(), type(readex, h * 0.105f, ink, 600).lifted(), chip.width() * 0.8f)
     }
 
     /** The time in the middle of a column of minutes that runs off both ends of the tile. */
@@ -163,8 +180,7 @@ class WidgetFaces(private val context: Context, private val ink: Int, private va
         fun two(m: Int) = "%02d".format(java.util.Locale.US, Math.floorMod(m, 60))
         val total = p.measureText(hh) + p.measureText("00")
         val x = (w - total) / 2 + p.measureText(hh)
-        c.label(hh, x - p.measureText(hh), h / 2, p)
-        c.label(two(minute), x, h / 2, p)
+        c.solidLabel(hh + two(minute), x - p.measureText(hh), h / 2, p, h * 0.009f)
         val q = type(abril, size * 0.92f, WidgetArt.alpha(ink, 0x66), align = Paint.Align.LEFT)
         for (i in listOf(-2, -1, 1, 2)) c.label(two(minute + i), x + size * 0.03f, h / 2 + i * h * 0.225f, q)
     }
@@ -176,18 +192,47 @@ class WidgetFaces(private val context: Context, private val ink: Int, private va
         c.label(hour, w * 0.86f, h * 0.15f, p, w * 0.80f)
         c.label(minute, w * 1.03f, h * 0.76f, type(readex, h * 0.80f, ink, 700, Paint.Align.RIGHT))
         c.restore()
-        c.label(date, w * 0.09f, h * 0.83f, type(readex, h * 0.135f, ink, 700, Paint.Align.LEFT), w * 0.82f)
+        c.label(date, w * 0.09f, h * 0.83f, type(readex, h * 0.135f, ink, 700, Paint.Align.LEFT).lifted(), w * 0.82f)
     }
+
+    /** The glass of [wheelClock]: a drum of minutes with the time as a bar across it. */
+    fun wheelOutline(w: Float, h: Float, hour: Int, minute: Int): Path {
+        val p = type(abril, h * 0.27f, ink, align = Paint.Align.LEFT)
+        val hh = p.measureText("%d:".format(java.util.Locale.US, hour)); val mm = p.measureText("00")
+        val x = (w - hh - mm) / 2 + hh
+        val pad = w * 0.075f
+        val drum = RectF(x - pad, 0f, x + mm + pad, h)
+        val bar = RectF((w - hh - mm) / 2 - pad * 1.3f, h * 0.30f, drum.right, h * 0.70f)
+        return GlassSlab.melt(w * 0.06f, rounded(drum, drum.width() / 2.4f), rounded(bar, bar.height() / 2.4f))
+    }
+
+    private fun rounded(r: RectF, radius: Float) = Path().apply { addRoundRect(r, radius, radius, Path.Direction.CW) }
 
     /** Four numerals of quarter circles, two over two; their discs carry the accent. */
     fun blockClock(c: Canvas, w: Float, h: Float, hour: String, minute: String) {
+        blockRows(w, h, hour, minute).forEachIndexed { row, (body, spots) ->
+            c.solid(body, if (row == 0) ink else WidgetArt.alpha(ink, 0x99), w * 0.012f)
+            c.solid(spots, accent, w * 0.012f)
+        }
+    }
+
+    /** The glass of [blockClock]: the numerals' own contour, a finger wider. */
+    fun blockOutline(w: Float, h: Float, hour: String, minute: String): Path =
+        blockRows(w, h, hour, minute).flatMap { listOf(it.first, it.second) }.map { GlassSlab.grow(it, w * 0.075f) }
+            .let { GlassSlab.melt(w * 0.05f, *it.toTypedArray()) }
+
+    private fun blockRows(w: Float, h: Float, hour: String, minute: String): List<Pair<Path, Path>> {
         val gapX = w * 0.075f; val gapY = h * 0.07f
-        val cell = min((w * 0.76f - gapX) / 4, (h * 0.80f - gapY) / 6)
+        val cell = min((w * 0.80f - gapX) / 4, (h * 0.84f - gapY) / 6)
         val x0 = (w - cell * 4 - gapX) / 2; val y0 = (h - cell * 6 - gapY) / 2
-        listOf(hour, minute).forEachIndexed { row, two ->
+        return listOf(hour, minute).mapIndexed { row, two ->
+            val body = Path(); val spots = Path()
             two.forEachIndexed { col, d ->
-                blocks(c, d, x0 + col * (cell * 2 + gapX), y0 + row * (cell * 3 + gapY), cell, fill(if (row == 0) ink else WidgetArt.alpha(ink, 0x8C)), fill(accent))
+                val one = Path()
+                blocks(d, x0 + col * (cell * 2 + gapX), y0 + row * (cell * 3 + gapY), cell, one, spots)
+                body.op(one, Path.Op.UNION)
             }
+            body to spots
         }
     }
 
@@ -196,11 +241,11 @@ class WidgetFaces(private val context: Context, private val ink: Int, private va
         val p = w * 0.10f
         c.drawPath(rails(time, RectF(p, p, w - p, h - p), w * 0.075f, w * 0.022f), fill(ghost))
         val arabic = day.any { it in '\u0600'..'\u06FF' }
-        c.label(day, w / 2, h * 0.47f, type(if (arabic) ruqaa else script, h * if (arabic) 0.27f else 0.33f, ink), w * 0.84f)
+        c.solidLabel(day, w / 2, h * 0.47f, type(if (arabic) ruqaa else script, h * if (arabic) 0.27f else 0.33f, ink), h * 0.007f, w * 0.84f)
         val t = type(readex, h * 0.088f, onAccent, 600)
         val cw = min(t.measureText(date) + h * 0.13f, w * 0.8f)
         val chip = RectF(w - p - cw, h - p - h * 0.155f, w - p, h - p)
-        c.drawRoundRect(chip, chip.height() / 2, chip.height() / 2, fill(accent))
+        c.solidBar(chip, chip.height() / 2, accent, w * 0.011f)
         c.label(date, chip.centerX(), chip.centerY(), t, cw * 0.86f)
     }
 
@@ -208,33 +253,48 @@ class WidgetFaces(private val context: Context, private val ink: Int, private va
     fun numeralDial(c: Canvas, w: Float, h: Float) {
         val s = min(w, h); val cx = w / 2; val cy = h / 2
         val n = type(readex, s * 0.30f, ghost, 700)
-        c.label("12", cx, cy - s * 0.30f, n); c.label("6", cx, cy + s * 0.30f, n)
-        c.label("3", cx + s * 0.33f, cy, n); c.label("9", cx - s * 0.33f, cy, n)
+        c.solidLabel("12", cx, cy - s * 0.30f, n, s * 0.008f); c.solidLabel("6", cx, cy + s * 0.30f, n, s * 0.008f)
+        c.solidLabel("3", cx + s * 0.33f, cy, n, s * 0.008f); c.solidLabel("9", cx - s * 0.33f, cy, n, s * 0.008f)
     }
 
     // ---- Levels ---------------------------------------------------------------------------
 
-    /** The tile itself is the gauge: it fills from the bottom to [level]. */
+    /** The glass of [fillTile]: a battery cell with its cap. */
+    fun cellOutline(w: Float, h: Float): Path = GlassSlab.melt(
+        w * 0.03f, rounded(RectF(0f, h * CAP, w, h), w * 0.17f), rounded(RectF(w * 0.33f, 0f, w * 0.67f, h * 0.2f), w * 0.05f),
+    )
+
+    /** The cell itself is the gauge: it fills from the bottom to [level]. */
     fun fillTile(c: Canvas, w: Float, h: Float, level: Float, icon: Drawable?, title: String, value: String, rtl: Boolean) {
-        c.drawRect(0f, h * (1 - level.coerceIn(0f, 1f)), w, h, fill(WidgetArt.alpha(ink, 0x73)))
+        val top = h * (CAP + (1 - CAP) * (1 - level.coerceIn(0f, 1f)))
+        c.drawRect(0f, top, w, h, Paint().apply {
+            shader = android.graphics.LinearGradient(0f, top, 0f, h, WidgetArt.alpha(ink, 0x94), WidgetArt.alpha(ink, 0x57), android.graphics.Shader.TileMode.CLAMP)
+        })
+        // The surface of the charge catches the light.
+        if (level < 0.99f) c.drawRect(0f, top, w, top + h * 0.012f, fill(WidgetArt.alpha(ink, 0xB3)))
         val p = w * 0.10f
-        val r = w * 0.105f
+        val r = w * 0.10f
         val x = if (rtl) w - p else p
         val dx = if (rtl) x - r else x + r
-        c.drawCircle(dx, p + r, r, fill(accent))
-        icon?.mutate()?.apply { setTint(onAccent); val i = r * 0.58f; setBounds((dx - i).toInt(), (p + r - i).toInt(), (dx + i).toInt(), (p + r + i).toInt()); draw(c) }
+        val dy = h * CAP + p * 0.9f + r
+        c.solidDisc(dx, dy, r, accent, w * 0.012f)
+        icon?.mutate()?.apply { setTint(onAccent); val i = r * 0.58f; setBounds((dx - i).toInt(), (dy - i).toInt(), (dx + i).toInt(), (dy + i).toInt()); draw(c) }
         val side = if (rtl) Paint.Align.RIGHT else Paint.Align.LEFT
-        c.label(title, x, h * 0.56f, type(readex, h * 0.105f, ink, 400, side), w * 0.8f)
-        c.label(value, x, h * 0.80f, type(readex, h * 0.27f, ink, 600, side), w * 0.8f)
+        c.label(title, x, h * 0.58f, type(readex, h * 0.105f, ink, 500, side).lifted(), w * 0.8f)
+        c.solidLabel(value, x, h * 0.80f, type(readex, h * 0.25f, ink, 600, side), h * 0.010f, w * 0.8f)
     }
 
     /** A thick ring that reaches the rim of the round pane. */
     fun ring(c: Canvas, w: Float, h: Float, level: Float, value: String) {
-        val s = min(w, h); val t = s * 0.185f
+        val s = min(w, h) * 0.95f; val t = s * 0.185f
         val r = RectF((w - s) / 2 + t / 2, (h - s) / 2 + t / 2, (w + s) / 2 - t / 2, (h + s) / 2 - t / 2)
-        c.drawOval(r, line(WidgetArt.alpha(ink, 0x66), t))
-        c.drawArc(r, -90f, 360 * level.coerceIn(0.01f, 1f), false, line(ink, t))
-        c.label(value, w / 2, h / 2, type(readex, s * 0.155f, ink, 600))
+        // A groove in the glass, and the charge lying in it.
+        c.drawOval(r, line(0x40000000, t))
+        c.drawOval(RectF(r).apply { inset(-t / 2, -t / 2) }, line(0x33000000, s * 0.01f))
+        c.drawOval(RectF(r).apply { inset(t / 2, t / 2) }, line(0x66FFFFFF, s * 0.008f))
+        val arc = if (level > 0.995f) Path().apply { addOval(r, Path.Direction.CW) } else Path().apply { addArc(r, -90f, 360 * level.coerceIn(0.01f, 1f)) }
+        c.solid(Path().also { line(ink, t * 0.80f).getFillPath(arc, it) }, ink, s * 0.014f)
+        c.solidLabel(value, w / 2, h / 2, type(readex, s * 0.165f, ink, 600), s * 0.007f)
     }
 
     /** One dot for each percent, lit from the bottom. */
@@ -243,21 +303,25 @@ class WidgetFaces(private val context: Context, private val ink: Int, private va
         val lit = Math.round(level * 100)
         for (i in 0 until 100) {
             val row = 9 - i / 10; val col = i % 10
-            c.drawCircle(p + (col + 0.5f) * cell, (h - w) / 2 + p + (row + 0.5f) * cell, cell * 0.33f, fill(if (i < lit) accent else soft))
+            c.solidDisc(p + (col + 0.5f) * cell, (h - w) / 2 + p + (row + 0.5f) * cell, cell * 0.35f, if (i < lit) accent else WidgetArt.alpha(ink, 0x38), cell * 0.10f)
         }
     }
 
+    private fun boltPath(w: Float, h: Float) = Path().apply {
+        moveTo(0.14f, -0.5f); lineTo(-0.36f, 0.10f); lineTo(-0.04f, 0.10f); lineTo(-0.14f, 0.5f); lineTo(0.36f, -0.10f); lineTo(0.04f, -0.10f); close()
+        transform(Matrix().apply { setScale(h * 0.32f, h * 0.32f); postTranslate(w / 2, h * 0.5f) })
+    }
+
+    /** The glass of [bolt]: the last of its echoes. */
+    fun boltOutline(w: Float, h: Float): Path = GlassSlab.grow(boltPath(w, h), h * 0.335f)
+
     /** A bolt and its echoes, the reading above and below. */
     fun bolt(c: Canvas, w: Float, h: Float, title: String, value: String) {
-        val path = Path().apply {
-            moveTo(0.14f, -0.5f); lineTo(-0.36f, 0.10f); lineTo(-0.04f, 0.10f); lineTo(-0.14f, 0.5f); lineTo(0.36f, -0.10f); lineTo(0.04f, -0.10f); close()
-        }
-        val s = h * 0.30f
-        path.transform(Matrix().apply { setScale(s, s); postTranslate(w / 2, h * 0.49f) })
-        for (i in 4 downTo 1) c.drawPath(path, line(WidgetArt.alpha(ink, 0x1F), i * h * 0.155f).apply { style = Paint.Style.FILL_AND_STROKE })
-        c.drawPath(path, line(ink, h * 0.03f).apply { style = Paint.Style.FILL_AND_STROKE })
-        c.label(title, w / 2, h * 0.16f, type(readex, h * 0.095f, ink, 500), w * 0.8f)
-        c.label(value, w / 2, h * 0.84f, type(readex, h * 0.17f, ink, 600))
+        val path = boltPath(w, h)
+        for (i in 3 downTo 1) c.solid(GlassSlab.grow(path, i * h * 0.082f), WidgetArt.alpha(ink, 0x1F), h * 0.010f)
+        c.solid(GlassSlab.grow(path, h * 0.015f), accent, h * 0.014f)
+        c.label(title, w * 0.52f, h * 0.17f, type(readex, h * 0.085f, ink, 500).lifted(), w * 0.46f)
+        c.solidLabel(value, w * 0.48f, h * 0.83f, type(readex, h * 0.15f, ink, 600), h * 0.008f)
     }
 
     // ---- Buttons --------------------------------------------------------------------------
@@ -265,13 +329,20 @@ class WidgetFaces(private val context: Context, private val ink: Int, private va
     /** The player as a click wheel: volume above and below, skip at the sides, progress around play. */
     fun clickWheel(c: Canvas, w: Float, h: Float, progress: Float, playing: Boolean) {
         val s = min(w, h); val cx = w / 2; val cy = h / 2
-        c.drawCircle(cx, cy, s * 0.455f, fill(0x73000000))
-        val g = line(ink, s * 0.014f, Paint.Cap.BUTT); val m = s * 0.036f
+        // A dished ring with the play button standing in its middle.
+        c.drawCircle(cx, cy, s * 0.45f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            shader = android.graphics.LinearGradient(0f, cy - s * 0.45f, 0f, cy + s * 0.45f, 0x94000000.toInt(), 0x42000000, android.graphics.Shader.TileMode.CLAMP)
+        })
+        c.drawCircle(cx, cy, s * 0.45f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE; strokeWidth = s * 0.008f
+            shader = android.graphics.LinearGradient(0f, cy - s * 0.45f, 0f, cy + s * 0.45f, 0x66000000, 0x99FFFFFF.toInt(), android.graphics.Shader.TileMode.CLAMP)
+        })
+        val g = line(ink, s * 0.016f, Paint.Cap.ROUND); val m = s * 0.036f
         c.drawLine(cx - m, cy - s * 0.33f, cx + m, cy - s * 0.33f, g); c.drawLine(cx, cy - s * 0.33f - m, cx, cy - s * 0.33f + m, g)
         c.drawLine(cx - m, cy + s * 0.33f, cx + m, cy + s * 0.33f, g)
         skip(c, cx - s * 0.33f, cy, s * 0.042f, ink, -1); skip(c, cx + s * 0.33f, cy, s * 0.042f, ink, 1)
         val r = s * 0.185f
-        c.drawCircle(cx, cy, r, fill(accent))
+        c.solidDisc(cx, cy, r, accent, s * 0.018f)
         playMark(c, cx, cy, s * 0.07f, onAccent, playing)
         val o = RectF(cx - r * 1.16f, cy - r * 1.16f, cx + r * 1.16f, cy + r * 1.16f)
         c.drawArc(o, -90f, 360 * progress, false, line(ink, s * 0.022f))
@@ -298,23 +369,37 @@ class WidgetFaces(private val context: Context, private val ink: Int, private va
     /** The sky's own glyph, large, with the temperature and the place in the opposite corner. */
     fun weather(c: Canvas, w: Float, h: Float, icon: Bitmap, temp: String, line: String, rtl: Boolean) {
         val d = w * 0.52f
-        val left = if (rtl) w * 0.93f - d else w * 0.07f
-        c.drawBitmap(icon, null, RectF(left, h * 0.07f, left + d, h * 0.07f + d), Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG))
+        val left = if (rtl) w * 0.94f - d else w * 0.06f
+        c.drawBitmap(icon, null, RectF(left, h * 0.06f, left + d, h * 0.06f + d), Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG))
         val x = if (rtl) w * 0.115f else w - w * 0.115f
         val side = if (rtl) Paint.Align.LEFT else Paint.Align.RIGHT
-        c.label(temp, x, h * 0.70f, type(readex, h * 0.18f, WidgetArt.alpha(ink, 0x99), 700, side))
-        c.label(line, x, h * 0.86f, type(readex, h * 0.092f, ink, 500, side), w * 0.77f)
+        c.solidLabel(temp, x, h * 0.70f, type(readex, h * 0.20f, ink, 700, side), h * 0.009f)
+        c.label(line, x, h * 0.87f, type(readex, h * 0.092f, ink, 500, side).lifted(), w * 0.77f)
+    }
+
+    /** The glass of [weather]: a bubble around the sky's glyph, resting on the bar with the words. */
+    fun weatherOutline(w: Float, h: Float, rtl: Boolean): Path {
+        val r = w * 0.32f
+        val cx = if (rtl) w - r else r
+        return GlassSlab.melt(w * 0.07f, Path().apply { addCircle(cx, r, r, Path.Direction.CW) }, rounded(RectF(0f, h * 0.52f, w, h), w * 0.2f))
     }
 
     /** A greeting, the time, and Wamid's spark: a drowsy little star that sits in the corner. */
     fun greeting(c: Canvas, w: Float, h: Float, hello: String, time: String, rtl: Boolean, asleep: Boolean) {
         val x = if (rtl) w - w * 0.115f else w * 0.115f
         val side = if (rtl) Paint.Align.RIGHT else Paint.Align.LEFT
-        c.label(hello, x, h * 0.155f, type(readex, h * 0.098f, ink, 500, side), w * 0.77f)
-        c.label(time, x, h * 0.31f, type(readex, h * 0.18f, WidgetArt.alpha(ink, 0x99), 700, side))
+        c.label(hello, x, h * 0.135f, type(readex, h * 0.098f, ink, 500, side).lifted(), w * 0.77f)
+        c.solidLabel(time, x, h * 0.305f, type(readex, h * 0.19f, ink, 700, side), h * 0.009f)
         val r = w * 0.235f
-        val cx = if (rtl) w * 0.10f + r else w - w * 0.10f - r
-        spark(c, cx, h * 0.90f - r, r, asleep)
+        val cx = if (rtl) w * 0.305f else w * 0.695f
+        spark(c, cx, h * 0.695f, r, asleep)
+    }
+
+    /** The glass of [greeting]: a speech bubble grown together with the spark that says it. */
+    fun greetingOutline(w: Float, h: Float, rtl: Boolean): Path {
+        val r = w * 0.305f
+        val cx = if (rtl) r else w - r
+        return GlassSlab.melt(w * 0.07f, rounded(RectF(0f, 0f, w, h * 0.46f), w * 0.2f), Path().apply { addCircle(cx, h - r, r, Path.Direction.CW) })
     }
 
     /** The character: a soft four-pointed spark with a face. */
@@ -328,7 +413,7 @@ class WidgetFaces(private val context: Context, private val ink: Int, private va
             if (i == 0) body.moveTo(px, py) else body.lineTo(px, py)
         }
         body.close()
-        c.drawPath(body, fill(accent))
+        c.solid(body, accent, r * 0.06f)
         val face = 0xFF101114.toInt()
         val e = r * 0.24f
         if (asleep) {
@@ -352,6 +437,9 @@ class WidgetFaces(private val context: Context, private val ink: Int, private va
 
         /** Numerals that sit behind something else. */
         const val GHOST = 0x52
+
+        /** How much of a battery cell's height its cap takes. */
+        private const val CAP = 0.055f
 
         private val BLOCKS = mapOf(
             '0' to listOf("ab", "FF", "dc"),

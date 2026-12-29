@@ -45,6 +45,9 @@
                     android:textSize="56sp"
                     android:fontFamily="sans-serif-medium"
                     android:includeFontPadding="false"
+                    android:shadowColor="#4D000000"
+                    android:shadowDy="2"
+                    android:shadowRadius="4"
                     android:maxLines="1" />
                 <TextClock
                     android:id="@+id/clock_minutes"
@@ -56,6 +59,9 @@
                     android:textSize="56sp"
                     android:fontFamily="sans-serif-medium"
                     android:includeFontPadding="false"
+                    android:shadowColor="#4D000000"
+                    android:shadowDy="2"
+                    android:shadowRadius="4"
                     android:maxLines="1" />
             </LinearLayout>
             <FrameLayout
@@ -75,6 +81,9 @@
                     android:textSize="16sp"
                     android:fontFamily="sans-serif-medium"
                     android:includeFontPadding="false"
+                    android:shadowColor="#4D000000"
+                    android:shadowDy="2"
+                    android:shadowRadius="4"
                     android:maxLines="1" />
                 <TextClock
                     android:id="@+id/clock_date"
@@ -85,6 +94,9 @@
                     android:textColor="@color/glass_widget_text_dim"
                     android:textSize="13sp"
                     android:includeFontPadding="false"
+                    android:shadowColor="#4D000000"
+                    android:shadowDy="2"
+                    android:shadowRadius="4"
                     android:maxLines="1"
                     android:layout_marginTop="4dp" />
                 <ImageView

@@ -1,3 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- A quiet round button inside a pane. -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval"><solid android:color="#26FFFFFF" /></shape>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><shape android:shape="oval"><gradient android:type="linear" android:angle="270" android:startColor="#59FFFFFF" android:endColor="#1AFFFFFF" /></shape></item>
+    <item><shape android:shape="oval"><solid android:color="#00FFFFFF" /><stroke android:width="0.9dp" android:color="#59FFFFFF" /></shape></item>
+</layer-list>

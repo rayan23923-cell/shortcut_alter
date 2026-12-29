@@ -40,6 +40,9 @@
                 android:textSize="58sp"
                 android:fontFamily="sans-serif-black"
                 android:includeFontPadding="false"
+                android:shadowColor="#4D000000"
+                android:shadowDy="2"
+                android:shadowRadius="4"
                 android:maxLines="1"
                 android:letterSpacing="0.02" />
             <TextClock
@@ -52,6 +55,9 @@
                 android:textSize="58sp"
                 android:fontFamily="sans-serif-black"
                 android:includeFontPadding="false"
+                android:shadowColor="#4D000000"
+                android:shadowDy="2"
+                android:shadowRadius="4"
                 android:maxLines="1"
                 android:letterSpacing="0.02"
                 android:layout_marginTop="-6dp" />
