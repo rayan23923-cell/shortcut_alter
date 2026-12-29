@@ -13,15 +13,25 @@ data class WidgetDesign(val kind: GlassWidgetKind, val layout: Int, val finish: 
 }
 
 object WidgetDesigns {
-    /** One design per layout (no repeats of the same face in other finishes: the finish,
-     * or "material", is picked in the customizer). Finishes rotate so the gallery varies. */
+    /** Layouts older than the signature ones, per kind: those come after them in the gallery. */
+    private val OLDER = mapOf(
+        GlassWidgetKind.CLOCK to 8, GlassWidgetKind.PROGRESS to 2, GlassWidgetKind.SYSTEM to 2, GlassWidgetKind.COUNTDOWN to 2,
+        GlassWidgetKind.DOCK to 2, GlassWidgetKind.NOTE to 3, GlassWidgetKind.PRAYER to 3, GlassWidgetKind.QIBLA to 2,
+        GlassWidgetKind.QUOTE to 3, GlassWidgetKind.PHOTO to 1, GlassWidgetKind.MEDIA to 8, GlassWidgetKind.APPS to 2,
+        GlassWidgetKind.CONTACTS to 2, GlassWidgetKind.WEATHER to 5, GlassWidgetKind.SEARCH to 2,
+    )
+
+    /** One design per layout, all in the same clear glass so a home screen matches; only the
+     * accent changes from one to the next. Everything is still adjustable in the customizer. */
     val all: List<WidgetDesign> = GlassWidgetKind.entries.flatMap { kind ->
-        (0 until kind.layoutCount).map { layout ->
-            WidgetDesign(kind, layout, SHOWCASE[(layout + kind.ordinal) % SHOWCASE.size])
+        val older = OLDER[kind] ?: 0
+        ((older until kind.layoutCount) + (0 until older)).map { layout ->
+            val accent = ACCENTS[(layout + kind.ordinal) % ACCENTS.size]
+            WidgetDesign(kind, layout, GlassPalette.finishes.first().let { it.copy(style = it.style.copy(accent = GlassPalette.accent(accent))) })
         }
     }
 
-    private val SHOWCASE get() = GlassPalette.finishes.filter { it.key in setOf("frost", "smoke", "night", "onyx", "mist", "ice") }
+    private val ACCENTS get() = listOf("yellow", "purple", "green", "orange", "cyan", "red", "teal", "pink", "blue")
 
     fun byId(id: String): WidgetDesign? = all.firstOrNull { it.id == id }
 

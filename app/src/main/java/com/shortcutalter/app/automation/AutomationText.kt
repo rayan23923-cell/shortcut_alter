@@ -95,18 +95,18 @@ object AutomationText {
     }
 
     fun tint(t: AutoTrigger): Color = when (t) {
-        AutoTrigger.HeadphonesIn, AutoTrigger.HeadphonesOut -> Color(0xFF8E7CC3)
-        AutoTrigger.ChargerIn, AutoTrigger.ChargerOut -> Color(0xFF6FA287)
-        AutoTrigger.BatteryLow -> Color(0xFFC08B5C)
-        is AutoTrigger.PrayerTime -> Color(0xFF5E9A8C)
-        is AutoTrigger.TimeOfDay -> Color(0xFF6F8FAF)
+        AutoTrigger.HeadphonesIn, AutoTrigger.HeadphonesOut -> Color(0xFF8F5BFF)
+        AutoTrigger.ChargerIn, AutoTrigger.ChargerOut -> Color(0xFF00B84A)
+        AutoTrigger.BatteryLow -> Color(0xFFFF8F00)
+        is AutoTrigger.PrayerTime -> Color(0xFF00BF95)
+        is AutoTrigger.TimeOfDay -> Color(0xFF1283FF)
     }
 
     fun tint(a: AutoAction): Color = when (a) {
-        AutoAction.ResumeMusic, AutoAction.PauseMusic -> Color(0xFFB0707E)
-        is AutoAction.OpenApp -> Color(0xFF6F8FAF)
-        is AutoAction.Ringer -> Color(0xFF8A8F98)
-        is AutoAction.Remind -> Color(0xFFB7A06A)
-        is AutoAction.RunShortcut -> Color(0xFF8E7CC3)
+        AutoAction.ResumeMusic, AutoAction.PauseMusic -> Color(0xFFFF2D55)
+        is AutoAction.OpenApp -> Color(0xFF1283FF)
+        is AutoAction.Ringer -> Color(0xFF5B5E66)
+        is AutoAction.Remind -> Color(0xFFE0B000)
+        is AutoAction.RunShortcut -> Color(0xFF8F5BFF)
     }
 }

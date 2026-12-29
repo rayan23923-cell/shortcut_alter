@@ -53,6 +53,8 @@ class GlassTodoWidget : GlassWidgetProvider(GlassWidgetKind.TODO)
 class GlassSearchWidget : GlassWidgetProvider(GlassWidgetKind.SEARCH)
 class GlassWorldClockWidget : GlassWidgetProvider(GlassWidgetKind.WORLDCLOCK)
 
+class GlassTogglesWidget : GlassWidgetProvider(GlassWidgetKind.TOGGLES)
+
 /** Also re-draws when the user sets or changes an alarm in any clock app. */
 class GlassAlarmWidget : GlassWidgetProvider(GlassWidgetKind.ALARM) {
     override fun onReceive(context: Context, intent: android.content.Intent) {

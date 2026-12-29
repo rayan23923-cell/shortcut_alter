@@ -56,7 +56,7 @@ class FontRemoteViews(
         specs.forEach { (id, spec) ->
             val text = texts[id] ?: spec.staticText
             val color = colors[id] ?: spec.color
-            super.setImageViewBitmap(id, renderText(context, text.toString(), typeface, spec))
+            super.setImageViewBitmap(id, renderText(context, text.toString(), typeface, spec, tight = font.key == WidgetFonts.SIGNATURE_KEY))
             super.setInt(id, "setColorFilter", color or OPAQUE)
             super.setInt(id, "setImageAlpha", Color.alpha(color))
             super.setContentDescription(id, text)
@@ -101,7 +101,7 @@ class FontRemoteViews(
             return out
         }
 
-        private fun renderText(context: Context, text: String, typeface: Typeface, spec: TextSpec): Bitmap {
+        private fun renderText(context: Context, text: String, typeface: Typeface, spec: TextSpec, tight: Boolean): Bitmap {
             val dm = context.resources.displayMetrics
             val paint = TextPaint(TextPaint.ANTI_ALIAS_FLAG).apply {
                 this.typeface = typeface
@@ -119,7 +119,8 @@ class FontRemoteViews(
             }
             val layout = StaticLayout.Builder.obtain(text, 0, text.length, paint, width)
                 .setAlignment(Layout.Alignment.ALIGN_CENTER)
-                .setIncludePad(true)
+                // Readex keeps every mark inside its own line; the calligraphy faces need the extra room.
+                .setIncludePad(!tight)
                 .setMaxLines(spec.lines.coerceAtLeast(1))
                 .setEllipsize(if (single) null else TextUtils.TruncateAt.END)
                 .build()

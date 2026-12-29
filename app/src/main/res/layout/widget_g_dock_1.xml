@@ -41,11 +41,6 @@
                     android:layout_height="match_parent"
                     android:src="@drawable/glass_widget_circle"
                     android:importantForAccessibility="no" />
-                <ImageView
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:src="@drawable/glass_widget_circle_edge"
-                    android:importantForAccessibility="no" />
                 <TextView
                     android:id="@+id/dock_glyph_0"
                     android:layout_width="match_parent"
@@ -84,11 +79,6 @@
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:src="@drawable/glass_widget_circle"
-                    android:importantForAccessibility="no" />
-                <ImageView
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:src="@drawable/glass_widget_circle_edge"
                     android:importantForAccessibility="no" />
                 <TextView
                     android:id="@+id/dock_glyph_1"
@@ -129,11 +119,6 @@
                     android:layout_height="match_parent"
                     android:src="@drawable/glass_widget_circle"
                     android:importantForAccessibility="no" />
-                <ImageView
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:src="@drawable/glass_widget_circle_edge"
-                    android:importantForAccessibility="no" />
                 <TextView
                     android:id="@+id/dock_glyph_2"
                     android:layout_width="match_parent"
@@ -172,11 +157,6 @@
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:src="@drawable/glass_widget_circle"
-                    android:importantForAccessibility="no" />
-                <ImageView
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:src="@drawable/glass_widget_circle_edge"
                     android:importantForAccessibility="no" />
                 <TextView
                     android:id="@+id/dock_glyph_3"

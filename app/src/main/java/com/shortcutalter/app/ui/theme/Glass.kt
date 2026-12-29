@@ -74,25 +74,24 @@ val LightGlass = GlassColors(
     accentSecondary = Color(0xFF1E88E5),
 )
 
-/** "Midnight": a calm, near-black neutral theme — grey frosted panes with hairline
- * edges, barely-there grey light instead of the colourful aurora, and a single blue
- * accent reserved for selected states. */
+/** "Midnight": the app's signature look. Near-black with solid charcoal cards, black posters
+ * behind widgets, and one violet for whatever is on or selected. */
 val MidnightGlass = GlassColors(
     isDark = true,
-    baseTop = Color(0xFF111113),
-    baseBottom = Color(0xFF0D0D0F),
-    orbs = listOf(Color(0xFF2C2C2E), Color(0xFF1F2733), Color(0xFF262626), Color(0xFF1E2A2E)),
-    fillTop = Color.White.copy(alpha = 0.075f),
-    fillBottom = Color.White.copy(alpha = 0.07f),
-    edge = Color.White.copy(alpha = 0.05f),
-    accent = Color(0xFF2F8CFF),
-    accentSecondary = Color(0xFF3D7BFF),
+    baseTop = Color(0xFF0D1013),
+    baseBottom = Color(0xFF0D1013),
+    orbs = listOf(Color(0xFF0D1013), Color(0xFF0D1013)),
+    fillTop = Color(0xFF17181B),
+    fillBottom = Color(0xFF17181B),
+    edge = Color.White.copy(alpha = 0.04f),
+    accent = Color(0xFF8F5BFF),
+    accentSecondary = Color(0xFFA47BFF),
 )
 
 val LocalGlass = staticCompositionLocalOf { DarkGlass }
 
 object GlassDefaults {
-    val CornerRadius: Dp = 24.dp
+    val CornerRadius: Dp = 28.dp
     val Shape: Shape = SmoothCornerShape(CornerRadius)
     val PillShape: Shape = RoundedCornerShape(50)
 }

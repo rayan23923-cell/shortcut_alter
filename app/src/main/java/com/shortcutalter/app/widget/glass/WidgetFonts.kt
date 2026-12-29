@@ -31,6 +31,9 @@ object WidgetFonts {
     /** "" = each widget's own designed font (Amiri for the calligraphy names). */
     const val DEFAULT_KEY = ""
 
+    /** The font widgets are designed in: even, geometric, Arabic and Latin together. */
+    const val SIGNATURE_KEY = "readex"
+
     val all: List<WidgetFont> = listOf(
         WidgetFont("amiri", R.font.amiri_bold, "الأميري", "Amiri", WidgetFont.Family.NASKH),
         WidgetFont("aref_ruqaa", R.font.cal_aref_ruqaa, "رقعة عارف", "Aref Ruqaa", WidgetFont.Family.RUQAA),
@@ -57,6 +60,7 @@ object WidgetFonts {
         WidgetFont("tajawal", R.font.cal_tajawal, "تجوال", "Tajawal", WidgetFont.Family.MODERN),
         WidgetFont("almarai", R.font.cal_almarai, "المراعي", "Almarai", WidgetFont.Family.MODERN),
         WidgetFont("plex_arabic", R.font.cal_plex_arabic, "بلكس عربي", "Plex Arabic", WidgetFont.Family.MODERN),
+        WidgetFont(SIGNATURE_KEY, R.font.readex_pro, "ريدكس", "Readex", WidgetFont.Family.MODERN),
         WidgetFont("baloo", R.font.cal_baloo_bhaijaan, "بالو", "Baloo", WidgetFont.Family.MODERN),
     )
 

@@ -35,15 +35,15 @@ object ActionStyle {
     }
 
     fun tint(category: ActionCategory): Color = when (category) {
-        ActionCategory.SCRIPTING -> Color(0xFF8A8F98)
-        ActionCategory.VARIABLES -> Color(0xFFB7A06A)
-        ActionCategory.DATA -> Color(0xFFC08B5C)
-        ActionCategory.TEXT -> Color(0xFF6F8FAF)
-        ActionCategory.MATH -> Color(0xFF5E9A8C)
-        ActionCategory.INTERACTION -> Color(0xFF8E7CC3)
-        ActionCategory.WEB -> Color(0xFF5B8DB8)
-        ActionCategory.APPS -> Color(0xFF6FA287)
-        ActionCategory.DEVICE -> Color(0xFF7D8AA6)
-        ActionCategory.COMMUNICATION -> Color(0xFFB0707E)
+        ActionCategory.SCRIPTING -> Color(0xFF5B5E66)
+        ActionCategory.VARIABLES -> Color(0xFFE0B000)
+        ActionCategory.DATA -> Color(0xFFFF8F00)
+        ActionCategory.TEXT -> Color(0xFF1283FF)
+        ActionCategory.MATH -> Color(0xFF00BF95)
+        ActionCategory.INTERACTION -> Color(0xFF8F5BFF)
+        ActionCategory.WEB -> Color(0xFF00AEFF)
+        ActionCategory.APPS -> Color(0xFF00B84A)
+        ActionCategory.DEVICE -> Color(0xFF4F6BFF)
+        ActionCategory.COMMUNICATION -> Color(0xFFFF2D55)
     }
 }

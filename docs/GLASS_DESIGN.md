@@ -1,22 +1,31 @@
 # Glass design + glass widgets
 
-The app's visual language is **calm frosted panes over a still backdrop**, and it ships a
-set of home-screen widgets in the same style. Both are original to Shortcut Alter.
+The look (2026-12-29) is **black glass**: a near-black app with charcoal cards, black posters
+behind widgets, one violet for whatever is on, and vivid solid discs for icons. The home-screen
+widgets are clear glass panes with the same discs. The style follows a store app the owner
+chose as a reference; every drawing, layout and line of code here is our own, and none of that
+app's files, icons, name or branding may be added.
 
 ## Design system (`ui/theme/`)
 
 | Piece | What it is |
 |---|---|
-| `GlassBackdrop` | The theme's base colour with two large soft pools of light. Doesn't move: an idle screen draws nothing. Drawn by `ShortcutAlterTheme(backdrop = true)` behind every full-screen activity. |
+| `GlassBackdrop` | The theme's base colour (plain near-black in Midnight; soft pools of light in the others). Doesn't move: an idle screen draws nothing. Drawn by `ShortcutAlterTheme(backdrop = true)` behind every full-screen activity. |
 | `Modifier.glass()` / `GlassCard` | A pane: flat translucent fill + an even hairline edge. |
 | `glassBorderStroke()` | The same edge as a `BorderStroke`, for Material components with a `border` param. |
-| `GlassNavBar` | Floating bottom bar with the four tabs. |
-| `TabHeader` / `Segments` | The top of every tab: large title, at most a couple of actions, and the tab's pages as a segmented control. |
+| `GlassNavBar` | Bottom bar with the four tabs; the open one's icon sits in a violet pill. |
+| `EchoTitle` | A poster title whose word sinks into the black below it. |
+| `SearchPill`, `FilterChip` | The search field and choice chips. Import `FilterChip` from `ui.theme`, not Material. |
+| `IconTile`, `GlyphBadge` | Icons on solid vivid discs; `onDisc()` picks white or black ink. |
+| `TabHeader` / `Segments` | The top of every tab: centred title, at most a couple of actions, and the tab's pages as a segmented control. |
 | `Advanced` | A closed "Advanced options" section for settings most people never touch. |
 | Colour scheme | `background`/`surface` transparent, `surfaceContainerHighest` translucent (so every stock `Card` is glass). Dialog/menu/sheet containers stay opaque for legibility. |
 
 No real-time blur (RenderEffect is API 31+ and costs a render pass per pane); the
 backdrop is already soft, so a translucent fill reads as frosted on every API level.
+
+Midnight is the default theme. `ThemeStore` moved everyone on "Automatic" to it once
+(`black_glass`); choosing "Automatic" afterwards is respected.
 
 ## Where things live
 
@@ -33,6 +42,26 @@ A settings page shows the few choices that matter; the rest goes in `Advanced`. 
 shortcut (phrase, time, phone events) are in one sheet, `TriggersSheet`. `NavigationSmokeTest`
 opens every tab and page: add new ones to it.
 
+## Widget language
+
+- **Pane**: white gradient, brightest at the top-right, fading to the bottom-left, with an even
+  thin rim. No gloss. Radius 28dp; one-row widgets are pills (`GlassShapes.PILL`), a few are circles.
+- **Type**: Readex medium by default (`WidgetFonts.SIGNATURE_KEY`). Bright words matter, dim ones connect.
+- **Accents**: `GlassPalette.accents`, solid. A disc is white with black ink, or accent with `WidgetArt.on()` ink.
+- **Halo**: the one highlighted disc of a pill has rings of light (`glass_widget_halo`).
+- **Slots**: anything sunk into the glass is a dark capsule (`glass_widget_slot`).
+- Shapes RemoteViews can't express (battery capsules, bulb, year dots, clover, posters, dials) are
+  drawn to bitmaps in `WidgetArt`. Signature layouts come from
+  `tools/widgets/generate_signature_layouts.py` and are appended after a kind's older layouts, so a
+  placed widget keeps its design. `WidgetDesigns` shows them first.
+- Media controls always run left to right; labels follow the reading direction.
+- Android 11 has no `clipToOutline` in layouts and no `setColorStateList` in RemoteViews.
+  `GlassWidgetRenderTest` inflates every design on API 30 and 34.
+- To see the designs: `./gradlew :app:testDebugUnitTest --tests '*WidgetScreenshotTest.signature*'`
+  writes `app/build/widget-shots/glass-*.png`.
+
+`RibbedGlass` draws the ribbed-glass wallpapers on the phone.
+
 ## Glass widgets (`widget/glass/`)
 
 | Widget | Shows | Tap |
@@ -41,7 +70,8 @@ opens every tab and page: add new ones to it.
 | Time progress | % of day / week / month / year (week start follows locale) | Refresh |
 | Battery & storage | Level, charging state, free storage | Refresh (also refreshed on plug/unplug) |
 | Countdown | Days to a chosen date, custom title | Customize |
-| Shortcut dock | 4 shortcuts with their glyph/colour | Runs the shortcut (empty slot → Customize) |
+| Quick buttons | Wi-Fi, Bluetooth, torch, data, sound, settings; ringer knob; torch; volume | Acts, or opens the system panel where Android allows no more |
+| Shortcut dock | Up to 6 shortcuts with their glyph/colour | Runs the shortcut (empty slot → Customize) |
 | Single shortcut | Existing widget, restyled glass | Runs the shortcut |
 
 Every glass widget has the same per-widget style (`GlassWidgetStyle`): tint, frost
@@ -52,9 +82,9 @@ defaults straight away and can be re-customized from the launcher.
 
 RemoteViews can't blur or draw arbitrarily, so each widget layout stacks: a white
 rounded pane (`glass_widget_fill`, tinted with `setColorFilter` + `setImageAlpha`), an
-untinted sheen/edge layer (`glass_widget_edge`), then the content.
+untinted edge layer (`glass_widget_edge`), then the content.
 
-The Widgets tab (`GlassWidgetGalleryScreen`) previews them all and pins them with
+The Widgets page (`GlassWidgetGalleryScreen`) has one card per kind, opening its designs, and pins them with
 `AppWidgetManager.requestPinAppWidget`.
 
 Pure logic (period progress, countdown days) is in `GlassWidgetMath`, unit-tested in

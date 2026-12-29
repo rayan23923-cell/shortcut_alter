@@ -8,7 +8,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.text.style.TextOverflow
-import com.shortcutalter.app.ui.theme.SmoothCornerShape
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
@@ -33,19 +35,17 @@ import com.shortcutalter.app.ui.theme.glass
 data class GlassNavItem(val route: String, val icon: ImageVector, val label: String)
 
 /**
- * The bottom tabs: a calm bar of four, each an icon over its name, the open one in the
- * accent colour inside a soft capsule.
+ * The bottom tabs: a charcoal bar rising from the screen's edge, each tab an icon over its
+ * name; the open one's icon sits in a solid accent pill.
  */
 @Composable
 fun GlassNavBar(items: List<GlassNavItem>, selectedRoute: String?, onSelect: (String) -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .glass(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
             .windowInsetsPadding(WindowInsets.navigationBars)
-            .padding(horizontal = 16.dp, vertical = 8.dp)
-            .glass(SmoothCornerShape(26.dp))
-            .padding(6.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+            .padding(horizontal = 8.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         items.forEach { item ->
@@ -56,28 +56,26 @@ fun GlassNavBar(items: List<GlassNavItem>, selectedRoute: String?, onSelect: (St
 
 @Composable
 private fun GlassNavTab(item: GlassNavItem, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val accent = MaterialTheme.colorScheme.primary
-    val tint by animateColorAsState(if (selected) accent else MaterialTheme.colorScheme.onSurfaceVariant, label = "navTint")
-    val capsule by animateColorAsState(accent.copy(alpha = if (selected) 0.13f else 0f), label = "navCapsule")
+    val scheme = MaterialTheme.colorScheme
+    val pill by animateColorAsState(if (selected) scheme.primary else scheme.primary.copy(alpha = 0f), label = "navPill")
     Column(
         modifier = modifier
-            .clip(SmoothCornerShape(20.dp))
-            .background(capsule)
             .selectable(
                 selected = selected,
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
                 role = Role.Tab,
                 onClick = onClick,
-            )
-            .padding(vertical = 8.dp),
+            ),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(3.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Icon(item.icon, contentDescription = null, tint = tint, modifier = Modifier.size(24.dp))
+        Box(Modifier.clip(CircleShape).background(pill).padding(horizontal = 18.dp, vertical = 5.dp)) {
+            Icon(item.icon, contentDescription = null, tint = if (selected) scheme.onPrimary else scheme.onSurface, modifier = Modifier.size(22.dp))
+        }
         Text(
             item.label,
-            color = tint,
+            color = scheme.onSurface,
             style = MaterialTheme.typography.labelSmall,
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
             maxLines = 1,

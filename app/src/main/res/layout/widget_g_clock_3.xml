@@ -33,7 +33,7 @@
             android:format12Hour="h:mm"
             android:textColor="@color/glass_widget_text"
             android:textSize="72sp"
-            android:fontFamily="sans-serif-thin"
+            android:fontFamily="sans-serif-medium"
             android:includeFontPadding="false"
             android:maxLines="1"
             android:letterSpacing="-0.02" />

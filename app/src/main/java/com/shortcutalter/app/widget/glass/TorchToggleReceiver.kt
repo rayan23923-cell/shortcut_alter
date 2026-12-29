@@ -17,6 +17,7 @@ class TorchToggleReceiver : BroadcastReceiver() {
             prefs(context).edit().putBoolean(KEY, on).apply()
         }
         GlassWidgets.refreshKind(context, GlassWidgetKind.SCANNER)
+        GlassWidgets.refreshKind(context, GlassWidgetKind.TOGGLES)
     }
 
     companion object {

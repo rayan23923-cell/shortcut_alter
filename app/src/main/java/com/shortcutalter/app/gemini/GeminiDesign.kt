@@ -95,8 +95,8 @@ SHORTCUTS
 WIDGETS
 - kind and its layouts: $widgets
 - finish: ${GlassPalette.finishes.joinToString(" ") { it.key }}
-- Optional: "accent" (${GlassPalette.accents.joinToString(" ") { it.key }}), "opacity" 0-100, "shape" 0 rounded 1 soft 2 square 3 circle, "tap" a shortcut name to run on tap.
-- COUNTDOWN: "title", "date" yyyy-MM-dd. NOTE and QUOTE: "text", "title". TODO: "title". DOCK: "dock", up to 4 shortcut names. APPS: "apps", up to 4 app names.
+- Optional: "accent" (${GlassPalette.accents.joinToString(" ") { it.key }}), "opacity" 0-100, "shape" 0 the design's own 1 soft 2 square 3 circle 4 capsule, "tap" a shortcut name to run on tap.
+- COUNTDOWN: "title", "date" yyyy-MM-dd. NOTE and QUOTE: "text", "title". TODO: "title". DOCK: "dock", up to 6 shortcut names. APPS: "apps", up to 6 app names.
 - PRAYER, QIBLA, WEATHER: "city" one of ${WidgetCities.all.joinToString(" ") { it.id }}
 
 Today is $today.

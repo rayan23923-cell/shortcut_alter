@@ -20,15 +20,15 @@ import kotlin.math.sin
  * condition/day/size since a forecast widget shows the same few many times.
  */
 object WeatherArt {
-    private const val SUN = 0xFFFFC94A.toInt()
-    private const val SUN_CORE = 0xFFFFB020.toInt()
-    private const val MOON = 0xFFE9E4D4.toInt()
-    private const val CLOUD = 0xFFF4F6F9.toInt()
-    private const val CLOUD_SHADE = 0xFFC9D2DD.toInt()
-    private const val CLOUD_DARK = 0xFF8C97A6.toInt()
-    private const val RAIN = 0xFF5AB0FF.toInt()
+    private const val SUN = 0xFFF7CB00.toInt()
+    private const val SUN_CORE = 0xFFF7CB00.toInt()
+    private const val MOON = 0xFF00AEFF.toInt()
+    private const val CLOUD = 0xFFFFFFFF.toInt()
+    private const val CLOUD_SHADE = 0xFFFFFFFF.toInt()
+    private const val CLOUD_DARK = 0xFF9AA0A8.toInt()
+    private const val RAIN = 0xFF00AEFF.toInt()
     private const val SNOW = 0xFFFFFFFF.toInt()
-    private const val BOLT = 0xFFFFD23F.toInt()
+    private const val BOLT = 0xFFF7CB00.toInt()
     // A shader paint still multiplies by the paint colour's alpha, so it must be opaque.
     private const val OPAQUE = 0xFF000000.toInt()
 
@@ -41,13 +41,13 @@ object WeatherArt {
         val c = Canvas(bmp)
         val s = px.toFloat()
         when (condition) {
-            WeatherCondition.CLEAR -> if (isDay) sun(c, s * .5f, s * .5f, s * .2f, rays = true) else moon(c, s * .5f, s * .5f, s * .3f)
+            WeatherCondition.CLEAR -> if (isDay) sun(c, s * .5f, s * .5f, s * .4f) else moon(c, s * .5f, s * .5f, s * .4f)
             WeatherCondition.PARTLY_CLOUDY -> {
-                if (isDay) sun(c, s * .36f, s * .36f, s * .15f, rays = true) else moon(c, s * .36f, s * .36f, s * .2f)
-                cloud(c, s * .56f, s * .64f, s * .72f, CLOUD, CLOUD_SHADE)
+                if (isDay) sun(c, s * .42f, s * .44f, s * .36f) else moon(c, s * .42f, s * .44f, s * .36f)
+                cloud(c, s * .66f, s * .66f, s * .62f, CLOUD, CLOUD_SHADE)
             }
             WeatherCondition.CLOUDY -> {
-                cloud(c, s * .38f, s * .44f, s * .56f, CLOUD_SHADE, CLOUD_DARK)
+                cloud(c, s * .40f, s * .42f, s * .62f, CLOUD_DARK, CLOUD_DARK)
                 cloud(c, s * .56f, s * .62f, s * .74f, CLOUD, CLOUD_SHADE)
             }
             WeatherCondition.FOG -> {
@@ -71,7 +71,7 @@ object WeatherArt {
                 }
             }
             WeatherCondition.STORM -> {
-                cloud(c, s * .5f, s * .4f, s * .78f, CLOUD_SHADE, CLOUD_DARK)
+                cloud(c, s * .5f, s * .4f, s * .78f, CLOUD_DARK, CLOUD_DARK)
                 val bolt = Path().apply {
                     moveTo(s * .55f, s * .52f); lineTo(s * .4f, s * .74f); lineTo(s * .5f, s * .74f)
                     lineTo(s * .44f, s * .93f); lineTo(s * .63f, s * .68f); lineTo(s * .53f, s * .68f); close()
@@ -87,20 +87,7 @@ object WeatherArt {
     private fun stroke(color: Int, w: Float) =
         Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color; style = Paint.Style.STROKE; strokeWidth = w; strokeCap = Paint.Cap.ROUND }
 
-    private fun sun(c: Canvas, cx: Float, cy: Float, r: Float, rays: Boolean) {
-        if (rays) {
-            val p = stroke(SUN, r * .28f)
-            for (i in 0 until 8) {
-                val a = Math.toRadians(i * 45.0)
-                c.drawLine(
-                    cx + (r * 1.4f * cos(a)).toFloat(), cy + (r * 1.4f * sin(a)).toFloat(),
-                    cx + (r * 1.9f * cos(a)).toFloat(), cy + (r * 1.9f * sin(a)).toFloat(), p,
-                )
-            }
-        }
-        val p = fill(SUN).apply { shader = RadialGradient(cx - r * .3f, cy - r * .3f, r * 1.3f, SUN, SUN_CORE, Shader.TileMode.CLAMP) }
-        c.drawCircle(cx, cy, r, p)
-    }
+    private fun sun(c: Canvas, cx: Float, cy: Float, r: Float) = c.drawCircle(cx, cy, r, fill(SUN))
 
     private fun moon(c: Canvas, cx: Float, cy: Float, r: Float) {
         val layer = c.saveLayer(null, null)
@@ -110,19 +97,17 @@ object WeatherArt {
         c.restoreToCount(layer)
     }
 
-    /** A cumulus: three puffs on a flat base, lit from the top. */
+    /** A flat cloud: a round-ended body with one puff on it. */
     private fun cloud(c: Canvas, cx: Float, cy: Float, w: Float, top: Int, bottom: Int) {
-        val h = w * .5f
+        val h = w * .62f
+        val body = h * .62f
         val left = cx - w / 2
-        val base = cy + h * .45f
-        val p = fill(top).apply { shader = LinearGradient(0f, cy - h, 0f, base, top, bottom, Shader.TileMode.CLAMP) }
-        val path = Path().apply {
-            addRoundRect(RectF(left, base - h * .5f, left + w, base), h * .25f, h * .25f, Path.Direction.CW)
-            addCircle(left + w * .3f, base - h * .45f, h * .38f, Path.Direction.CW)
-            addCircle(left + w * .58f, base - h * .6f, h * .5f, Path.Direction.CW)
-            addCircle(left + w * .8f, base - h * .38f, h * .3f, Path.Direction.CW)
-        }
-        c.drawPath(path, p)
+        val base = cy + h / 2
+        val p = fill(top).apply { shader = LinearGradient(0f, cy - h / 2, 0f, base, top, bottom, Shader.TileMode.CLAMP) }
+        c.drawPath(Path().apply {
+            addRoundRect(RectF(left, base - body, left + w, base), body / 2, body / 2, Path.Direction.CW)
+            addCircle(left + w * .6f, base - h * .62f, h * .38f, Path.Direction.CW)
+        }, p)
     }
 
     /** iOS-style temperature range: a faint track for the week's spread, the day's span in

@@ -1,6 +1,21 @@
 package com.shortcutalter.app.ui.theme
 
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -54,7 +69,7 @@ import com.shortcutalter.app.R
 data class TabPage(val key: String, val label: String)
 
 /**
- * The top of every tab: its name in large type, at most a couple of actions beside it, and
+ * The top of every tab: its name in the middle, at most a couple of actions beside it, and
  * the tab's pages as [Segments]. All four tabs use it, so they open looking the same.
  */
 @Composable
@@ -66,17 +81,16 @@ fun TabHeader(
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     Column(Modifier.fillMaxWidth().statusBarsPadding().padding(bottom = 8.dp)) {
-        Row(
-            Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(start = 20.dp, end = 8.dp, top = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+        Box(Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(horizontal = 8.dp).padding(top = 8.dp)) {
             Text(
                 title,
-                Modifier.weight(1f).semantics { heading() },
-                style = MaterialTheme.typography.headlineMedium,
+                Modifier.align(Alignment.Center).padding(horizontal = 72.dp).semantics { heading() },
+                style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
-            actions()
+            Row(Modifier.align(Alignment.CenterEnd), verticalAlignment = Alignment.CenterVertically, content = actions)
         }
         if (pages.isNotEmpty()) {
             Segments(pages, selected, onSelect, Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
@@ -84,24 +98,24 @@ fun TabHeader(
     }
 }
 
-/** A Mac-style segmented control: one soft capsule slides under the chosen label. */
+/** A segmented control: one accent capsule slides under the chosen label. */
 @Composable
 fun Segments(pages: List<TabPage>, selected: String?, onSelect: (String) -> Unit, modifier: Modifier = Modifier) {
     val glass = LocalGlass.current
     val ink = MaterialTheme.colorScheme.onSurface
     BoxWithConstraints(
-        modifier.fillMaxWidth().clip(SmoothCornerShape(14.dp)).background(ink.copy(alpha = 0.06f)).padding(3.dp),
+        modifier.fillMaxWidth().clip(GlassDefaults.PillShape).background(if (glass.isDark) glass.fillTop else ink.copy(alpha = 0.06f)).padding(4.dp),
     ) {
         val width = maxWidth / pages.size
         val index = pages.indexOfFirst { it.key == selected }
         val x by animateDpAsState(width * index.coerceAtLeast(0), spring(stiffness = Spring.StiffnessMediumLow), label = "segment")
         if (index >= 0) Box(
-            Modifier.offset(x = x).width(width).height(36.dp).clip(SmoothCornerShape(11.dp))
-                .background(if (glass.isDark) ink.copy(alpha = 0.14f) else MaterialTheme.colorScheme.surfaceContainerLowest),
+            Modifier.offset(x = x).width(width).height(36.dp).clip(GlassDefaults.PillShape)
+                .background(glass.accent),
         )
         Row(Modifier.fillMaxWidth()) {
             pages.forEachIndexed { i, page ->
-                val color by animateColorAsState(if (i == index) ink else MaterialTheme.colorScheme.onSurfaceVariant, label = "segmentInk")
+                val color by animateColorAsState(if (i == index) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant, label = "segmentInk")
                 Box(
                     Modifier.weight(1f).height(36.dp).selectable(
                         selected = i == index,
@@ -123,6 +137,62 @@ fun Segments(pages: List<TabPage>, selected: String?, onSelect: (String) -> Unit
             }
         }
     }
+}
+
+/** A poster title: the word, then the same word sinking into the black below it. */
+@Composable
+fun EchoTitle(text: String, modifier: Modifier = Modifier, color: Color = Color.White) {
+    val style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
+    val measurer = rememberTextMeasurer()
+    val step = with(LocalDensity.current) { (style.fontSize * 0.42f).toDp() }
+    Text(
+        text.uppercase(), maxLines = 1, overflow = TextOverflow.Ellipsis, style = style, color = color,
+        modifier = modifier.semantics { heading() }.padding(bottom = step * ECHOES.size).drawWithContent {
+            val echo = measurer.measure(text.uppercase(), style, TextOverflow.Ellipsis, maxLines = 1, constraints = Constraints(maxWidth = size.width.toInt().coerceAtLeast(1)))
+            val x = if (layoutDirection == LayoutDirection.Rtl) size.width - echo.size.width else 0f
+            // Bottom up, each one hidden by the next except for the strip that sticks out.
+            for (i in ECHOES.indices.reversed()) {
+                val y = step.toPx() * (i + 1)
+                clipRect(left = -size.width, right = size.width * 2, top = y + size.height * 0.45f, bottom = y + size.height) {
+                    drawText(echo, color.copy(alpha = ECHOES[i]), Offset(x, y))
+                }
+            }
+            drawContent()
+        },
+    )
+}
+
+private val ECHOES = listOf(0.34f, 0.22f, 0.13f, 0.07f, 0.03f)
+
+/** The search field at the top of a page. */
+@Composable
+fun SearchPill(value: String, onChange: (String) -> Unit, hint: String, modifier: Modifier = Modifier) {
+    val glass = LocalGlass.current
+    val ink = MaterialTheme.colorScheme.onSurface
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    BasicTextField(
+        value, onChange,
+        modifier = modifier.fillMaxWidth(),
+        singleLine = true,
+        textStyle = MaterialTheme.typography.bodyLarge.copy(color = ink),
+        cursorBrush = SolidColor(glass.accent),
+        decorationBox = { field ->
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(GlassDefaults.PillShape).background(ink.copy(alpha = 0.09f)).padding(horizontal = 18.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(Icons.Default.Search, null, tint = ink, modifier = Modifier.size(22.dp))
+                Box(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+                    if (value.isEmpty()) Text(hint, style = MaterialTheme.typography.bodyLarge, color = muted)
+                    field()
+                }
+                if (value.isNotEmpty()) Icon(
+                    Icons.Default.Close, stringResource(R.string.common_clear), tint = muted,
+                    modifier = Modifier.clip(GlassDefaults.PillShape).clickable(role = Role.Button) { onChange("") }.padding(8.dp).size(20.dp),
+                )
+            }
+        },
+    )
 }
 
 /**
@@ -159,6 +229,21 @@ fun Advanced(
             }
         }
     }
+}
+
+/** Material's choice chip in the app's look: a quiet pill, solid accent when on. */
+@Composable
+fun FilterChip(selected: Boolean, onClick: () -> Unit, label: @Composable () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
+    val scheme = MaterialTheme.colorScheme
+    androidx.compose.material3.FilterChip(
+        selected = selected, onClick = onClick, label = label, modifier = modifier, enabled = enabled,
+        shape = GlassDefaults.PillShape,
+        border = null,
+        colors = FilterChipDefaults.filterChipColors(
+            containerColor = scheme.onSurface.copy(alpha = 0.08f), labelColor = scheme.onSurface,
+            selectedContainerColor = scheme.primary, selectedLabelColor = scheme.onPrimary,
+        ),
+    )
 }
 
 /** macOS-style grouped-list separator: a hairline inset to line up with the row text. */

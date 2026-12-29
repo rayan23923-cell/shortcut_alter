@@ -15,15 +15,14 @@ import org.robolectric.annotation.Config
  * the wrong view type, fails here instead of showing "Can't load widget" on a phone.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], application = Application::class)
+// Android 11 too: some calls that restyle a widget only exist, or are only allowed, later.
+@Config(sdk = [30, 34], application = Application::class)
 class GlassWidgetRenderTest {
     private val context get() = ApplicationProvider.getApplicationContext<Application>()
 
     private fun check(preview: Boolean): List<String> {
         val failures = mutableListOf<String>()
-        // The dock reads the app's shortcut repository (needs the real Application), so
-        // only its layouts are covered here, through the design-independent inflate below.
-        WidgetDesigns.all.filter { it.kind != GlassWidgetKind.DOCK }.forEach { design ->
+        WidgetDesigns.all.forEach { design ->
             for (lightText in listOf(true, false)) {
                 val config = design.config().let { it.copy(style = it.style.copy(lightText = lightText)) }
                 runCatching {
@@ -62,5 +61,20 @@ class GlassWidgetRenderTest {
             if (id == 0) failures += "missing generated layouts for ${font.key}"
         }
         assertTrue("${failures.size} failures:\n" + failures.distinct().take(40).joinToString("\n"), failures.isEmpty())
+    }
+
+    @Test fun `the wheel clock's neighbours are whole minutes away`() {
+        listOf(180 to "GMT+03:00", 181 to "GMT+03:01", 178 to "GMT+02:58", -1 to "GMT-00:01", 0 to "GMT+00:00").forEach { (minutes, id) ->
+            org.junit.Assert.assertEquals(id, GlassWidgetRenderer.wheelZone(minutes))
+            org.junit.Assert.assertEquals(minutes * 60_000, java.util.TimeZone.getTimeZone(id).rawOffset)
+        }
+    }
+
+    @Test fun `a poster keeps every word in order`() {
+        listOf("ومن يتوكل على الله فهو حسبه", "Go", "one two three", "a b c d e f g h i j k", "  spaced   out  ").forEach { text ->
+            val lines = WidgetArt.posterLines(text)
+            org.junit.Assert.assertEquals(text.trim().split(Regex("\\s+")), lines.flatMap { it.split(" ") })
+            assertTrue(lines.size <= 5 && lines.none { it.isBlank() })
+        }
     }
 }

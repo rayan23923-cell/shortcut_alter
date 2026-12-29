@@ -585,15 +585,15 @@
     <string name="glass_countdown_today">It\'s today!</string>
     <string name="glass_countdown_days_ago">days ago</string>
     <string name="glass_dock_empty">Add</string>
-    <string name="glass_widget_clock_name">Glass Clock</string>
+    <string name="glass_widget_clock_name">Clock</string>
     <string name="glass_widget_clock_desc">Large clock and date on a frosted pane. Tap to open your alarms.</string>
-    <string name="glass_widget_progress_name">Glass Time Progress</string>
+    <string name="glass_widget_progress_name">Time Progress</string>
     <string name="glass_widget_progress_desc">How much of today, this week, month and year has passed.</string>
-    <string name="glass_widget_system_name">Glass Battery &amp; Storage</string>
+    <string name="glass_widget_system_name">Battery</string>
     <string name="glass_widget_system_desc">Battery level, charging state and free storage. Tap to refresh.</string>
-    <string name="glass_widget_countdown_name">Glass Countdown</string>
+    <string name="glass_widget_countdown_name">Countdown</string>
     <string name="glass_widget_countdown_desc">Days left until a date you choose, with your own title.</string>
-    <string name="glass_widget_dock_name">Glass Shortcut Dock</string>
+    <string name="glass_widget_dock_name">Shortcut Dock</string>
     <string name="glass_widget_dock_desc">Four of your shortcuts in a glass dock, each one a single tap away.</string>
     <string name="glass_widget_shortcut_name">Single Shortcut</string>
     <string name="glass_widget_shortcut_desc">One shortcut as a compact glass button.</string>
@@ -706,13 +706,13 @@
     <string name="glass_place_my_location">My location</string>
     <string name="glass_prayer_in">in %s</string>
     <string name="glass_qibla_title">Qibla</string>
-    <string name="glass_widget_date_name">Glass Date</string>
+    <string name="glass_widget_date_name">Date</string>
     <string name="glass_widget_date_desc">Today\'s date, a month calendar or a week strip.</string>
     <string name="glass_widget_hijri_name">Hijri Date</string>
     <string name="glass_widget_hijri_desc">Today\'s Hijri (Umm al-Qura) date with the Gregorian date.</string>
     <string name="glass_widget_media_name">Media Controls</string>
     <string name="glass_widget_media_desc">Play, pause and skip for Wamid\'s player or any app that is playing.</string>
-    <string name="glass_widget_note_name">Glass Note</string>
+    <string name="glass_widget_note_name">Note</string>
     <string name="glass_widget_note_desc">A note on your home screen. Tap to edit it.</string>
     <string name="glass_widget_photo_name">Photo Frame</string>
     <string name="glass_widget_photo_desc">One of your photos in a rounded glass frame.</string>
@@ -852,9 +852,9 @@
     <string name="app_picker_pick">Choose app</string>
     <string name="qr_scan_prompt">Point the camera at a QR code or barcode</string>
     <string name="messages_app_label">App (optional)</string>
-    <string name="glass_widget_apps_name">Glass Apps</string>
+    <string name="glass_widget_apps_name">Apps</string>
     <string name="glass_widget_apps_desc">Four apps you choose, each one tap away.</string>
-    <string name="glass_widget_contacts_name">Glass Contacts</string>
+    <string name="glass_widget_contacts_name">Contacts</string>
     <string name="glass_widget_contacts_desc">Four people you choose: tap to call.</string>
     <string name="glass_config_apps">Apps</string>
     <string name="glass_config_contacts">Contacts</string>
@@ -865,7 +865,7 @@
     <string name="glass_config_font_default">Default</string>
     <string name="prayer_adjust_title">Correct prayer times</string>
     <string name="prayer_adjust_desc">Move a prayer earlier or later by minutes to match your local mosque. Applies to every prayer widget and voice answers.</string>
-    <string name="glass_widget_scanner_name">Glass QR Scanner</string>
+    <string name="glass_widget_scanner_name">QR Scanner</string>
     <string name="glass_widget_scanner_desc">Scan a QR code in one tap, with a flashlight button.</string>
     <string name="glass_scan">Scan</string>
     <string name="glass_torch">Flashlight</string>
@@ -899,7 +899,7 @@
     <string name="fx_preset_quran">Recitation</string>
     <string name="fx_preset_electronic">Electronic</string>
     <string name="fx_preset_treble">Treble</string>
-    <string name="glass_widget_soundfx_name">Glass Sound Effects</string>
+    <string name="glass_widget_soundfx_name">Sound Effects</string>
     <string name="glass_widget_soundfx_desc">Equalizer presets, bass, 3D and a volume booster on your home screen.</string>
     <string name="glass_media_section">Song info and seeking</string>
     <string name="glass_media_access_desc">To show the song playing in other apps and seek with the bar, allow notification access for Wamid. Without it the buttons still work.</string>
@@ -925,6 +925,12 @@
         <item>With date</item>
         <item>Thin</item>
         <item>Ring</item>
+        <item>Wheel</item>
+        <item>Terminal</item>
+        <item>Blocks</item>
+        <item>Handwritten</item>
+        <item>Square dial</item>
+        <item>Glass digits</item>
     </string-array>
     <string-array name="glass_media_names">
         <item>Player</item>
@@ -935,18 +941,21 @@
         <item>Pill</item>
         <item>Volume</item>
         <item>Studio</item>
+        <item>Cover pill</item>
+        <item>Full cover</item>
     </string-array>
     <string-array name="glass_shape_names">
         <item>Rounded</item>
         <item>Soft</item>
         <item>Square</item>
         <item>Circle</item>
+        <item>Capsule</item>
     </string-array>
     <string name="player_up_next">Up next</string>
     <string name="player_empty_hint">Tap to add songs from your phone</string>
     <string name="glass_config_add_home">Add to home screen</string>
     <string name="glass_config_add_hint">Confirm on the launcher\'s prompt; the widget appears with your settings.</string>
-    <string name="glass_widget_weather_name">Glass Weather</string>
+    <string name="glass_widget_weather_name">Weather</string>
     <string name="glass_widget_weather_desc">Current weather, the next hours and the week for your city or location.</string>
     <string-array name="glass_weather_names">
         <item>Simple</item>
@@ -954,6 +963,9 @@
         <item>Week</item>
         <item>Details</item>
         <item>Sky</item>
+        <item>Pill</item>
+        <item>Line</item>
+        <item>Sentence</item>
     </string-array>
     <string-array name="weather_conditions">
         <item>Clear</item>
@@ -983,7 +995,7 @@
     <string name="weather_section">Weather</string>
     <string name="weather_fahrenheit">Show °F instead of °C</string>
     <string name="weather_attribution">Weather data by Open-Meteo.com (CC BY 4.0)</string>
-    <string name="glass_widget_todo_name">Glass To-do</string>
+    <string name="glass_widget_todo_name">To-do list</string>
     <string name="glass_widget_todo_desc">Your to-do list on the home screen: tap a task to tick it, + to add one.</string>
     <string-array name="glass_todo_names">
         <item>Checklist</item>
@@ -1007,11 +1019,11 @@
     <string name="todo_widget_empty">No tasks. Tap + to add one.</string>
     <string name="todo_done_label">done</string>
     <string name="todo_open_list">Open the list</string>
-    <string name="glass_widget_search_name">Glass Search</string>
+    <string name="glass_widget_search_name">Search</string>
     <string name="glass_widget_search_desc">One bar for apps, your shortcuts, Wamid commands and the web, with voice and QR.</string>
-    <string name="glass_widget_worldclock_name">Glass World Clock</string>
+    <string name="glass_widget_worldclock_name">World Clock</string>
     <string name="glass_widget_worldclock_desc">Your time next to up to three cities, with the difference in hours.</string>
-    <string name="glass_widget_alarm_name">Glass Next Alarm</string>
+    <string name="glass_widget_alarm_name">Next Alarm</string>
     <string name="glass_widget_alarm_desc">Your next alarm from any clock app and how long until it rings.</string>
     <string name="search_widget_hint">Search apps, shortcuts and the web</string>
     <string name="search_hint">Search or type a command</string>
@@ -1515,4 +1527,23 @@
     <string name="step_show">Show the result</string>
     <string name="step_notify">Notify you: %1$s</string>
     <string name="step_speak">Say: %1$s</string>
+    <string name="glass_widget_toggles_name">Quick buttons</string>
+    <string name="glass_widget_toggles_desc">Wi-Fi, Bluetooth, torch and sound, plus a ring and vibrate switch.</string>
+    <string name="weather_word_now">now</string>
+    <string name="weather_word_in">in</string>
+    <string name="weather_word_feels">feels like</string>
+    <string name="weather_line">%1$s, feels like %2$s</string>
+    <string name="gallery_search">Search widgets</string>
+    <string name="gallery_none">No widget with that name</string>
+    <plurals name="gallery_designs">
+        <item quantity="one">%d design</item>
+        <item quantity="other">%d designs</item>
+    </plurals>
+    <string name="wall_ribbed">Ribbed glass</string>
+    <string name="ribbed_ember">Ember</string>
+    <string name="ribbed_violet">Violet</string>
+    <string name="ribbed_citrus">Citrus</string>
+    <string name="ribbed_copper">Copper</string>
+    <string name="ribbed_tide">Tide</string>
+    <string name="ribbed_smoke">Smoke</string>
 </resources>

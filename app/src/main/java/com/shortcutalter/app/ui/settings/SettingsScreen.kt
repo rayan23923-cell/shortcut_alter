@@ -56,7 +56,7 @@ import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.filled.Vibration
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
+import com.shortcutalter.app.ui.theme.FilterChip
 import com.shortcutalter.app.ui.theme.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -302,16 +302,16 @@ internal fun <T> ChoiceChips(options: List<T>, isSelected: (T) -> Boolean, label
     }
 }
 
-// Calm tile colours, shared with the rest of the app's muted palette.
-internal val TileBlue = Color(0xFF6F8FAF)
-internal val TileSage = Color(0xFF7E9F86)
-internal val TileClay = Color(0xFFB98A6E)
-internal val TileOchre = Color(0xFFB7A06A)
-internal val TileMauve = Color(0xFF8F7F9F)
-internal val TileTeal = Color(0xFF5F9A9A)
-internal val TileRose = Color(0xFFB07C86)
-internal val TileGray = Color(0xFF8A8F98)
-internal val TileRed = Color(0xFFC0615A)
+// The vivid disc colours, the same family the widgets use.
+internal val TileBlue = Color(0xFF1283FF)
+internal val TileSage = Color(0xFF00B84A)
+internal val TileClay = Color(0xFFFF8F00)
+internal val TileOchre = Color(0xFFE0B000)
+internal val TileMauve = Color(0xFF8F5BFF)
+internal val TileTeal = Color(0xFF00BF95)
+internal val TileRose = Color(0xFFFF4A9E)
+internal val TileGray = Color(0xFF5B5E66)
+internal val TileRed = Color(0xFFFF2D55)
 
 // ---- Tabs ---------------------------------------------------------------------------------
 

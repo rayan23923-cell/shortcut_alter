@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A white button with two rings of light around it. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><shape android:shape="oval"><solid android:color="#40FFFFFF" /></shape></item>
+    <item android:bottom="3.5dp" android:left="3.5dp" android:right="3.5dp" android:top="3.5dp"><shape android:shape="oval"><solid android:color="#73FFFFFF" /></shape></item>
+    <item android:bottom="7dp" android:left="7dp" android:right="7dp" android:top="7dp"><shape android:shape="oval"><solid android:color="#FFFFFFFF" /></shape></item>
+</layer-list>

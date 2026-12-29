@@ -54,7 +54,7 @@
                     android:format12Hour="mm"
                     android:textColor="@color/glass_widget_text_dim"
                     android:textSize="56sp"
-                    android:fontFamily="sans-serif-light"
+                    android:fontFamily="sans-serif-medium"
                     android:includeFontPadding="false"
                     android:maxLines="1" />
             </LinearLayout>

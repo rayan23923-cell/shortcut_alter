@@ -88,7 +88,7 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.FilterChip
+import com.shortcutalter.app.ui.theme.FilterChip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -145,8 +145,8 @@ class GlassWidgetConfigActivity : ScaledActivity() {
         val store = GlassWidgetStore(this)
         val container = (application as ShortcutAlterApp).container
         val initial = if (draft && savedInstanceState == null && !intent.hasExtra(EXTRA_DRAFT_ID)) {
-            val finish = GlassPalette.finishes.firstOrNull { it.key == intent.getStringExtra(EXTRA_DRAFT_FINISH) }
-            var c = GlassWidgetConfig(style = finish?.style ?: GlassWidgetStyle(), layout = intent.getIntExtra(EXTRA_DRAFT_LAYOUT, 0))
+            val finish = GlassPalette.finishes.firstOrNull { it.key == intent.getStringExtra(EXTRA_DRAFT_FINISH) }?.style ?: GlassWidgetStyle()
+            var c = GlassWidgetConfig(style = finish.copy(accent = intent.getIntExtra(EXTRA_DRAFT_ACCENT, finish.accent)), layout = intent.getIntExtra(EXTRA_DRAFT_LAYOUT, 0))
             if (kind == GlassWidgetKind.DOCK) {
                 c = c.copy(dockShortcutIds = container.repository.shortcuts.value.take(GlassWidgetConfig.DOCK_SLOTS).map { it.id })
             }
@@ -205,6 +205,7 @@ class GlassWidgetConfigActivity : ScaledActivity() {
         const val EXTRA_DRAFT_KIND = "glass_draft_kind"
         const val EXTRA_DRAFT_LAYOUT = "glass_draft_layout"
         const val EXTRA_DRAFT_FINISH = "glass_draft_finish"
+        const val EXTRA_DRAFT_ACCENT = "glass_draft_accent"
         /** A draft whose settings are already in [GlassWidgetStore] (one designed by Gemini). */
         private const val EXTRA_DRAFT_ID = "glass_draft_id"
         const val EXTRA_FOR_ISLAND = "for_island"
@@ -227,6 +228,7 @@ class GlassWidgetConfigActivity : ScaledActivity() {
                 .putExtra(EXTRA_DRAFT_KIND, design.kind.name)
                 .putExtra(EXTRA_DRAFT_LAYOUT, design.layout)
                 .putExtra(EXTRA_DRAFT_FINISH, design.finish.key)
+                .putExtra(EXTRA_DRAFT_ACCENT, design.finish.style.accent)
     }
 }
 

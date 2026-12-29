@@ -38,13 +38,13 @@ import com.shortcutalter.app.ui.icons.ShortcutIcons
  * fixed (not system-emoji-picker-backed) glyph set since there's no equivalent API to
  * hook into on Android.
  */
-/** Icons are bundled Material Symbols (see [ShortcutIcons]); colours are a muted,
- * hand-tuned set that reads well on both light and dark glass. */
+/** Icons are bundled Material Symbols (see [ShortcutIcons]); colours are the
+ * widgets' own vivid discs. */
 private val GLYPHS = ShortcutIcons.pickerNames.map(ShortcutIcons::glyph)
 
 private val COLORS = listOf(
-    0xFF6F8FAF, 0xFF5F9A9A, 0xFF7E9F86, 0xFFB7A06A, 0xFFB98A6E,
-    0xFFB07C86, 0xFF8F7F9F, 0xFF4F6D8F, 0xFFC26B5A, 0xFF8A8F98,
+    0xFFF7CB00, 0xFFFF8F00, 0xFFFF2D55, 0xFFFF4A9E, 0xFF8F5BFF,
+    0xFF1283FF, 0xFF00AEFF, 0xFF00BF95, 0xFF00C52E, 0xFFFFFFFF,
 )
 
 @Composable

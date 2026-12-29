@@ -50,7 +50,7 @@ import androidx.compose.material.icons.filled.FormatItalic
 import androidx.compose.material.icons.filled.FormatUnderlined
 import androidx.compose.material.icons.filled.TextFields
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
+import com.shortcutalter.app.ui.theme.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import com.shortcutalter.app.ui.theme.Icon
 import androidx.compose.material3.IconButton

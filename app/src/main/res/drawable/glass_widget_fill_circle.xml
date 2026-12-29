@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Circle-shaped glass pane (tinted at render time like glass_widget_fill). -->
+<!-- The pane's body for solid finishes. Pure white on purpose: the renderer tints it per
+     widget (setColorFilter, SRC_ATOP) and fades it (setImageAlpha). -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
     <solid android:color="#FFFFFFFF" />
 </shape>

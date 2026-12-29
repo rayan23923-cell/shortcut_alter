@@ -55,7 +55,7 @@
                         android:layout_height="wrap_content"
                         android:textColor="@color/glass_widget_text"
                         android:textSize="26sp"
-                        android:fontFamily="sans-serif-light"
+                        android:fontFamily="sans-serif-medium"
                         android:includeFontPadding="false"
                         android:maxLines="1"
                         android:ellipsize="end" />
@@ -90,7 +90,7 @@
                         android:layout_height="wrap_content"
                         android:textColor="@color/glass_widget_text"
                         android:textSize="26sp"
-                        android:fontFamily="sans-serif-light"
+                        android:fontFamily="sans-serif-medium"
                         android:includeFontPadding="false"
                         android:maxLines="1"
                         android:ellipsize="end" />
@@ -131,7 +131,7 @@
                         android:layout_height="wrap_content"
                         android:textColor="@color/glass_widget_text"
                         android:textSize="26sp"
-                        android:fontFamily="sans-serif-light"
+                        android:fontFamily="sans-serif-medium"
                         android:includeFontPadding="false"
                         android:maxLines="1"
                         android:ellipsize="end" />
@@ -166,7 +166,7 @@
                         android:layout_height="wrap_content"
                         android:textColor="@color/glass_widget_text"
                         android:textSize="26sp"
-                        android:fontFamily="sans-serif-light"
+                        android:fontFamily="sans-serif-medium"
                         android:includeFontPadding="false"
                         android:maxLines="1"
                         android:ellipsize="end" />

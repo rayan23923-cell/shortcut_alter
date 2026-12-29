@@ -83,7 +83,7 @@ private fun Color.darken(f: Float) = Color(red * (1 - f), green * (1 - f), blue 
 private val PaperScheme = schemeFor(PaperGlass, Color(0xFF1C1B19), Color(0xFF6B6760), Color(0xFFFBFAF7))
 private val SandScheme = schemeFor(SandGlass, Color(0xFF2A2218), Color(0xFF7A6A55), Color(0xFFF7F0E5))
 private val RoseScheme = schemeFor(RoseGlass, Color(0xFF2B1D21), Color(0xFF7D6066), Color(0xFFFBF5F5))
-private val MidnightScheme = schemeFor(MidnightGlass, Color(0xFFEDEDED), Color(0xFF9A9A9F), Color(0xFF1A1A1A))
+private val MidnightScheme = schemeFor(MidnightGlass, Color(0xFFF5F5F7), Color(0xFF9B9CA3), Color(0xFF1C1D21))
 private val GraphiteScheme = schemeFor(GraphiteGlass, Color(0xFFECEAE6), Color(0xFFA3A09A), Color(0xFF222326), onAccent = Color(0xFF1C1D20))
 private val ForestScheme = schemeFor(ForestGlass, Color(0xFFE6EEE8), Color(0xFF94A89A), Color(0xFF16221B), onAccent = Color(0xFF0E1A13))
 private val OceanScheme = schemeFor(OceanGlass, Color(0xFFE4EEF4), Color(0xFF8FA5B4), Color(0xFF132030), onAccent = Color(0xFF07131C))

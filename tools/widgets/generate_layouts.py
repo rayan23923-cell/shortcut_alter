@@ -97,6 +97,23 @@ def write_layout(name, root):
         f.write(text)
 
 
+def round_button(id, size, icon, pad="8dp", **kw):
+    """A solid disc (tinted through <id>_bg) with its icon on top."""
+    return box("FrameLayout", [
+        img(f"{id}_bg", "match_parent", "match_parent", "@drawable/glass_widget_circle"),
+        img(id, "match_parent", "match_parent", icon, padding=pad),
+    ], w=size, h=size, **kw)
+
+
+def media_controls(play="52dp", side="36dp", margin="10dp"):
+    """Previous / play / next: two white discs around the accent one."""
+    return [
+        round_button("media_prev", side, "@drawable/sym_skip_previous"),
+        round_button("media_play", play, "@drawable/sym_play_arrow", pad="11dp", layout_marginHorizontal=margin),
+        round_button("media_next", side, "@drawable/sym_skip_next"),
+    ]
+
+
 DATE_FMT = "@string/glass_clock_date_format"
 
 # ---- Clocks ---------------------------------------------------------------------------
@@ -117,7 +134,7 @@ def clocks():
     L[2] = glass(row([
         col([
             clock("clock_time", "HH", "hh", 56, font="sans-serif-medium"),
-            clock("clock_minutes", "mm", "mm", 56, DIM, font="sans-serif-light"),
+            clock("clock_minutes", "mm", "mm", 56, DIM, font="sans-serif-medium"),
         ], w="wrap_content", gravity="center"),
         space(w="16dp"),
         col([
@@ -126,13 +143,13 @@ def clocks():
             accent_line("clock_bar", layout_marginTop="10dp"),
         ], w="wrap_content"),
     ], w="wrap_content", gravity="center_vertical"))
-    L[3] = glass(clock("clock_time", "HH:mm", "h:mm", 72, font="sans-serif-thin", letterSpacing="-0.02"))
+    L[3] = glass(clock("clock_time", "HH:mm", "h:mm", 72, font="sans-serif-medium", letterSpacing="-0.02"))
     L[4] = glass(row([
         col([
             clock("clock_day", "EEEE", "EEEE", 18, font="sans-serif-medium"),
             clock("clock_date", "d MMMM", "d MMMM", 13, DIM, layout_marginTop="4dp"),
         ], w="0dp", layout_weight="1"),
-        clock("clock_time", "HH:mm", "h:mm", 46, font="sans-serif-light"),
+        clock("clock_time", "HH:mm", "h:mm", 46, font="sans-serif-medium"),
     ], gravity="center_vertical"), padding="20dp")
     L[5] = glass(col([
         row([
@@ -176,25 +193,25 @@ def clocks():
 def dates():
     write_layout("widget_g_date_0", glass(col([
         tv("date_weekday", 15, font="sans-serif-medium", textAllCaps="true", letterSpacing="0.08"),
-        tv("date_day", 64, font="sans-serif-light"),
+        tv("date_day", 64, font="sans-serif-medium"),
         tv("date_month", 14, DIM),
     ], gravity="center")))
     write_layout("widget_g_date_1", glass(row([
         col([
-            tv("date_weekday", 20, font="sans-serif-medium"),
-            tv("date_month", 14, DIM, layout_marginTop="4dp"),
+            tv("date_weekday", 18, font="sans-serif-medium"),
+            tv("date_month", 12, DIM, layout_marginTop="4dp"),
         ], w="0dp", layout_weight="1"),
-        tv("date_day", 58, font="sans-serif-light"),
-    ], gravity="center_vertical"), padding="20dp"))
+        tv("date_day", 46, font="sans-serif-medium"),
+    ], gravity="center_vertical"), padding="16dp"))
     rows = []
-    rows.append(row([tv(f"cal_h{i}", 10, DIM, w="0dp", layout_weight="1", gravity="center") for i in range(7)],
+    rows.append(row([tv(f"cal_h{i}", 12, DIM, w="0dp", layout_weight="1", gravity="center") for i in range(7)],
                     layout_marginTop="8dp"))
     for r in range(6):
-        rows.append(row([tv(f"cal_{r * 7 + c}", 12, w="0dp", layout_weight="1", gravity="center",
+        rows.append(row([tv(f"cal_{r * 7 + c}", 15, w="0dp", layout_weight="1", gravity="center",
                             layout_marginTop="3dp") for c in range(7)]))
     write_layout("widget_g_date_2", glass(col([
-        row([tv("date_month", 14, font="sans-serif-medium", w="0dp", layout_weight="1"),
-             tv("date_weekday", 12, DIM)], gravity="center_vertical"),
+        row([tv("date_month", 16, font="sans-serif-medium", w="0dp", layout_weight="1"),
+             tv("date_weekday", 13, DIM)], gravity="center_vertical"),
         *rows,
     ]), padding="14dp"))
     strip = []
@@ -274,7 +291,7 @@ def originals():
     cells = []
     for k in ("day", "week", "month", "year"):
         cells.append(col([
-            tv(f"{k}_percent", 26, font="sans-serif-light"),
+            tv(f"{k}_percent", 26, font="sans-serif-medium"),
             tv(f"{k}_label", 11, DIM, layout_marginTop="2dp"),
             bar(f"{k}_bar", h="4dp", layout_marginTop="6dp"),
         ], w="0dp", layout_weight="1", layout_marginHorizontal="6dp"))
@@ -285,7 +302,7 @@ def originals():
     ]), padding="14dp"))
     write_layout("widget_g_system_1", glass(row([
         col([
-            tv("system_battery_value", 40, font="sans-serif-light"),
+            tv("system_battery_value", 40, font="sans-serif-medium"),
             tv("system_battery_state", 12, DIM, layout_marginTop="2dp"),
             bar("battery_bar", h="4dp", layout_marginTop="8dp"),
             tv("battery_label", 1, DIM, visibility="gone"),
@@ -299,7 +316,7 @@ def originals():
         ], w="0dp", layout_weight="1"),
     ], gravity="center_vertical"), padding="18dp"))
     write_layout("widget_g_countdown_1", glass(row([
-        tv("countdown_days", 56, font="sans-serif-light"),
+        tv("countdown_days", 56, font="sans-serif-medium"),
         space(w="16dp"),
         col([
             tv("countdown_title", 16, font="sans-serif-medium"),
@@ -311,7 +328,6 @@ def originals():
     for i in range(4):
         slots.append(box("FrameLayout", [
             img(f"dock_circle_{i}", "match_parent", "match_parent", "@drawable/glass_widget_circle"),
-            img(None, "match_parent", "match_parent", "@drawable/glass_widget_circle_edge"),
             tv(f"dock_glyph_{i}", 22, w="match_parent", h="match_parent", gravity="center"),
             img(f"dock_icon_{i}", "24dp", "24dp", layout_gravity="center", visibility="gone"),
             tv(f"dock_label_{i}", 1, visibility="gone"),
@@ -351,8 +367,8 @@ def prayers():
     rows = []
     for i in range(6):
         rows.append(row([
-            tv(f"pr_name_{i}", 14, w="0dp", layout_weight="1"),
-            tv(f"pr_time_{i}", 14, font="sans-serif-medium"),
+            tv(f"pr_name_{i}", 16, w="0dp", layout_weight="1"),
+            tv(f"pr_time_{i}", 16, font="sans-serif-medium"),
         ], gravity="center_vertical", layout_marginTop="6dp"))
     write_layout("widget_g_prayer_0", glass(col([
         row([
@@ -403,7 +419,7 @@ def others():
         space(w="14dp"),
         col([
             tv("qibla_title", 12, DIM),
-            tv("qibla_degrees", 26, font="sans-serif-light", layout_marginTop="2dp"),
+            tv("qibla_degrees", 26, font="sans-serif-medium", layout_marginTop="2dp"),
             tv("qibla_caption", 12, DIM, layout_marginTop="2dp"),
         ], w="0dp", layout_weight="1"),
     ], gravity="center_vertical"), padding="16dp"))
@@ -428,13 +444,13 @@ def others():
 
     write_layout("widget_g_hijri_0", glass(col([
         tv("hijri_month", 15, font="sans-serif-medium"),
-        tv("hijri_day", 58, font="sans-serif-light", layout_marginTop="2dp"),
+        tv("hijri_day", 58, font="sans-serif-medium", layout_marginTop="2dp"),
         tv("hijri_year", 13, DIM),
         accent_line("hijri_bar", layout_marginTop="8dp"),
         tv("hijri_greg", 11, DIM, layout_marginTop="8dp"),
     ], gravity="center")))
     write_layout("widget_g_hijri_1", glass(row([
-        tv("hijri_day", 54, font="sans-serif-light"),
+        tv("hijri_day", 54, font="sans-serif-medium"),
         space(w="16dp"),
         col([
             tv("hijri_month", 18, font="sans-serif-medium"),
@@ -455,12 +471,7 @@ def others():
            shadowColor="#80000000", shadowRadius="6"),
     ], w="match_parent", h="match_parent", id="@+id/glass_root"))
 
-    controls = [
-        img("media_prev", "40dp", "40dp", "@drawable/sym_skip_previous", padding="8dp"),
-        img("media_play", "52dp", "52dp", "@drawable/sym_play_arrow", padding="10dp",
-            layout_marginHorizontal="10dp", background="@drawable/glass_widget_circle_edge"),
-        img("media_next", "40dp", "40dp", "@drawable/sym_skip_next", padding="8dp"),
-    ]
+    controls = media_controls("50dp", "36dp", "10dp")
     write_layout("widget_g_media_0", glass(col([
         row([
             img("media_icon", "18dp", "18dp", "@drawable/sym_music_note"),
@@ -469,14 +480,14 @@ def others():
                 tv("media_artist", 12, DIM, layout_marginTop="2dp"),
             ], w="0dp", layout_weight="1", layout_marginStart="10dp"),
         ], gravity="center_vertical"),
-        row(controls, w="wrap_content", gravity="center", layout_marginTop="12dp"),
+        row(controls, layoutDirection="ltr", w="wrap_content", gravity="center", layout_marginTop="12dp"),
     ], gravity="center_horizontal"), padding="16dp"))
     write_layout("widget_g_media_1", glass(row([
         col([
             tv("media_title", 14, font="sans-serif-medium"),
             tv("media_artist", 11, DIM, layout_marginTop="2dp"),
         ], w="0dp", layout_weight="1"),
-        *controls,
+        row(controls, layoutDirection="ltr", w="wrap_content", gravity="center_vertical"),
     ], gravity="center_vertical"), padding="12dp"))
 
 

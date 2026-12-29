@@ -7,19 +7,10 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
-from generate_layouts import (DIM, XML, NS, box, col, glass, img, row, tv, write_layout, bar)  # noqa: E402
+from generate_layouts import (DIM, XML, NS, box, col, glass, img, row, tv, write_layout, bar, media_controls as controls, round_button)  # noqa: E402
 
 CIRCLE = "@drawable/glass_widget_circle_edge"
 CHIP = "@drawable/glass_widget_chip"
-
-
-def controls(play="52dp", side="40dp", margin="10dp"):
-    return [
-        img("media_prev", side, side, "@drawable/sym_skip_previous", padding="8dp"),
-        img("media_play", play, play, "@drawable/sym_play_arrow", padding="10dp",
-            layout_marginHorizontal=margin, background=CIRCLE),
-        img("media_next", side, side, "@drawable/sym_skip_next", padding="8dp"),
-    ]
 
 
 def tap_bar(bar_id, zone_prefix, h="22dp", bar_h="5dp", **kw):
@@ -53,16 +44,15 @@ def media():
              titles(layout_marginStart="10dp")], gravity="center_vertical"),
         tap_bar("media_progress", "media_seek", layout_marginTop="8dp"),
         times(),
-        row(controls(), w="wrap_content", gravity="center", layout_marginTop="4dp"),
+        row(controls(), layoutDirection="ltr", w="wrap_content", gravity="center", layout_marginTop="4dp"),
     ], gravity="center_horizontal"), padding="14dp"))
     # 3: visualizer
     write_layout("widget_g_media_3", glass(col([
         img("media_viz", "match_parent", "0dp", layout_weight="1", scaleType="fitXY"),
         row([
             titles(),
-            img("media_play", "44dp", "44dp", "@drawable/sym_play_arrow", padding="9dp", background=CIRCLE,
-                layout_marginHorizontal="6dp"),
-            img("media_next", "36dp", "36dp", "@drawable/sym_skip_next", padding="7dp"),
+            round_button("media_play", "46dp", "@drawable/sym_play_arrow", pad="10dp", layout_marginHorizontal="8dp"),
+            round_button("media_next", "34dp", "@drawable/sym_skip_next"),
         ], gravity="center_vertical", layout_marginTop="8dp"),
     ], h="match_parent"), padding="14dp"))
     # 4: disc
@@ -72,19 +62,21 @@ def media():
             tv("media_title", 14, font="sans-serif-medium"),
             tv("media_artist", 11, DIM, layout_marginTop="2dp"),
             tap_bar("media_progress", "media_seek", h="18dp", bar_h="4dp", layout_marginTop="6dp"),
-            row(controls("44dp", "34dp", "6dp"), w="wrap_content", gravity="center"),
+            row(controls("44dp", "34dp", "6dp"), layoutDirection="ltr", w="wrap_content", gravity="center"),
         ], w="0dp", layout_weight="1", layout_marginStart="14dp"),
     ], gravity="center_vertical"), padding="12dp"))
     # 5: pill
     write_layout("widget_g_media_5", glass(row([
-        img("media_play", "44dp", "44dp", "@drawable/sym_play_arrow", padding="9dp", background=CIRCLE),
+        round_button("media_play", "46dp", "@drawable/sym_play_arrow", pad="10dp"),
         titles(13, 11, layout_marginStart="10dp"),
-        img("media_prev", "36dp", "36dp", "@drawable/sym_skip_previous", padding="7dp"),
-        img("media_next", "36dp", "36dp", "@drawable/sym_skip_next", padding="7dp"),
+        row([
+            round_button("media_prev", "34dp", "@drawable/sym_skip_previous"),
+            round_button("media_next", "34dp", "@drawable/sym_skip_next", layout_marginStart="8dp"),
+        ], layoutDirection="ltr", w="wrap_content"),
     ], gravity="center_vertical"), padding="10dp"))
     # 6: volume
     write_layout("widget_g_media_6", glass(col([
-        row([titles(), *controls("44dp", "34dp", "4dp")], gravity="center_vertical"),
+        row([titles(), row(controls("44dp", "34dp", "4dp"), layoutDirection="ltr", w="wrap_content", gravity="center_vertical")], gravity="center_vertical"),
         row([
             img("media_vol_icon", "20dp", "20dp", "@drawable/sym_volume_up"),
             tap_bar("media_volume", "media_vol", w="0dp", layout_weight="1", layout_marginHorizontal="8dp", bar_h="6dp"),
@@ -100,7 +92,7 @@ def media():
         row([
             img("media_fx", "34dp", "34dp", "@drawable/sym_graphic_eq", padding="7dp", background=CHIP),
             box("FrameLayout", [], w="0dp", h="1dp", layout_weight="1"),
-            *controls("50dp", "38dp", "8dp"),
+            row(controls("50dp", "38dp", "8dp"), layoutDirection="ltr", w="wrap_content", gravity="center_vertical"),
             box("FrameLayout", [], w="0dp", h="1dp", layout_weight="1"),
             img("media_volup", "34dp", "34dp", "@drawable/sym_volume_up", padding="7dp", background=CHIP),
         ], gravity="center_vertical", layout_marginTop="4dp"),

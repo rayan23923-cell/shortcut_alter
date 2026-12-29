@@ -61,17 +61,18 @@ import androidx.lifecycle.LifecycleEventObserver
 import com.shortcutalter.app.R
 import com.shortcutalter.app.automation.AutomationNeed
 import com.shortcutalter.app.automation.AutomationPermissions
+import com.shortcutalter.app.ui.onDisc
 import com.shortcutalter.app.ui.theme.LocalGlass
 import com.shortcutalter.app.ui.theme.SmoothCornerShape
 import com.shortcutalter.app.ui.theme.ScaledIcons
 
-/** A small rounded-square icon chip with a quiet tint — the settings-list idiom. */
+/** A solid disc in the given colour with its icon in white (black on light colours). */
 @Composable
 fun IconTile(icon: ImageVector, tint: Color, size: Dp = 32.dp) = ScaledIcons {
     Box(
-        Modifier.size(size).clip(SmoothCornerShape(size * 0.3f)).background(tint.copy(alpha = 0.2f)),
+        Modifier.size(size).clip(RoundedCornerShape(50)).background(tint),
         contentAlignment = Alignment.Center,
-    ) { Icon(icon, null, tint = tint, modifier = Modifier.size(size * 0.56f)) }
+    ) { Icon(icon, null, tint = onDisc(tint), modifier = Modifier.size(size * 0.52f)) }
 }
 
 /** Grouped-list section caption, set small and a little tracked, like a Mac sidebar. */

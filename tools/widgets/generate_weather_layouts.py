@@ -53,7 +53,7 @@ def main():
     write_layout("widget_g_weather_0", glass(col([
         row([place(), space(weight="1"), img("w_icon", "34dp", "34dp")], gravity="center_vertical"),
         space(h="0dp", weight="1"),
-        tv("w_temp", 46, font="sans-serif-light", letterSpacing="-0.04"),
+        tv("w_temp", 46, font="sans-serif-medium", letterSpacing="-0.04"),
         tv("w_cond", 12, font="sans-serif-medium"),
         tv("w_hilo", 11, DIM, layout_marginTop="2dp"),
     ], h="match_parent"), padding="14dp"))
@@ -62,7 +62,7 @@ def main():
         row([
             col([
                 place(),
-                tv("w_temp", 38, font="sans-serif-light", letterSpacing="-0.03", layout_marginTop="2dp"),
+                tv("w_temp", 38, font="sans-serif-medium", letterSpacing="-0.03", layout_marginTop="2dp"),
             ], w="0dp", layout_weight="1"),
             col([
                 img("w_icon", "30dp", "30dp"),
@@ -77,7 +77,7 @@ def main():
     write_layout("widget_g_weather_2", glass(col([
         row([
             img("w_icon", "30dp", "30dp"),
-            tv("w_temp", 30, font="sans-serif-light", layout_marginStart="8dp"),
+            tv("w_temp", 30, font="sans-serif-medium", layout_marginStart="8dp"),
             col([
                 place(),
                 tv("w_cond", 11, DIM, layout_marginTop="2dp"),
@@ -91,7 +91,7 @@ def main():
         row([
             col([
                 place(),
-                tv("w_temp", 44, font="sans-serif-light", letterSpacing="-0.04", layout_marginTop="2dp"),
+                tv("w_temp", 44, font="sans-serif-medium", letterSpacing="-0.04", layout_marginTop="2dp"),
                 tv("w_cond", 12, font="sans-serif-medium"),
             ], w="0dp", layout_weight="1"),
             img("w_icon", "56dp", "56dp"),
@@ -105,7 +105,7 @@ def main():
     # 4: sky (a drawn backdrop under the content; text is always light here)
     sky = col([
         row([place(13), space(weight="1"), img("w_icon", "34dp", "34dp")], gravity="center_vertical"),
-        tv("w_temp", 54, "#FFFFFFFF", font="sans-serif-thin", letterSpacing="-0.04"),
+        tv("w_temp", 46, "#FFFFFFFF", font="sans-serif-medium", letterSpacing="-0.04"),
         tv("w_cond", 13, "#FFFFFFFF", font="sans-serif-medium"),
         tv("w_hilo", 11, "#CCFFFFFF", layout_marginTop="2dp"),
         space(h="0dp", weight="1"),

@@ -546,15 +546,15 @@
     <string name="glass_countdown_today">إنه اليوم!</string>
     <string name="glass_countdown_days_ago">يوم مضى</string>
     <string name="glass_dock_empty">إضافة</string>
-    <string name="glass_widget_clock_name">ساعة زجاجية</string>
+    <string name="glass_widget_clock_name">الساعة</string>
     <string name="glass_widget_clock_desc">ساعة كبيرة وتاريخ على لوح زجاجي. اضغط لفتح المنبّهات.</string>
-    <string name="glass_widget_progress_name">تقدّم الوقت الزجاجي</string>
+    <string name="glass_widget_progress_name">تقدّم الوقت</string>
     <string name="glass_widget_progress_desc">كم مضى من اليوم والأسبوع والشهر والسنة.</string>
-    <string name="glass_widget_system_name">البطارية والتخزين</string>
+    <string name="glass_widget_system_name">البطارية</string>
     <string name="glass_widget_system_desc">مستوى البطارية وحالة الشحن والمساحة المتاحة. اضغط للتحديث.</string>
-    <string name="glass_widget_countdown_name">عدّ تنازلي زجاجي</string>
+    <string name="glass_widget_countdown_name">العد التنازلي</string>
     <string name="glass_widget_countdown_desc">الأيام المتبقية حتى تاريخ تختاره، بعنوان من اختيارك.</string>
-    <string name="glass_widget_dock_name">Dock الاختصارات</string>
+    <string name="glass_widget_dock_name">شريط الاختصارات</string>
     <string name="glass_widget_dock_desc">أربعة من اختصاراتك في شريط زجاجي، كلٌّ منها بضغطة واحدة.</string>
     <string name="glass_widget_shortcut_name">اختصار واحد</string>
     <string name="glass_widget_shortcut_desc">اختصار واحد كزر زجاجي صغير.</string>
@@ -810,9 +810,9 @@
     <string name="app_picker_pick">اختيار التطبيق</string>
     <string name="qr_scan_prompt">وجّه الكاميرا نحو رمز الكيوار أو الباركود</string>
     <string name="messages_app_label">التطبيق (اختياري)</string>
-    <string name="glass_widget_apps_name">تطبيقات زجاجية</string>
+    <string name="glass_widget_apps_name">التطبيقات</string>
     <string name="glass_widget_apps_desc">أربعة تطبيقات تختارها، كل واحد بضغطة.</string>
-    <string name="glass_widget_contacts_name">جهات اتصال زجاجية</string>
+    <string name="glass_widget_contacts_name">جهات الاتصال</string>
     <string name="glass_widget_contacts_desc">أربعة أشخاص تختارهم: اضغط للاتصال.</string>
     <string name="glass_config_apps">التطبيقات</string>
     <string name="glass_config_contacts">جهات الاتصال</string>
@@ -823,7 +823,7 @@
     <string name="glass_config_font_default">الافتراضي</string>
     <string name="prayer_adjust_title">تصحيح أوقات الصلاة</string>
     <string name="prayer_adjust_desc">قدّم أو أخّر أي صلاة بالدقائق لتطابق مسجد منطقتك. يطبَّق على كل ودجتات الصلاة والأوامر الصوتية.</string>
-    <string name="glass_widget_scanner_name">ماسح كيوار زجاجي</string>
+    <string name="glass_widget_scanner_name">ماسح الرموز</string>
     <string name="glass_widget_scanner_desc">امسح رمز كيوار بضغطة، مع زر للفلاش.</string>
     <string name="glass_scan">مسح</string>
     <string name="glass_torch">الفلاش</string>
@@ -857,7 +857,7 @@
     <string name="fx_preset_quran">تلاوة</string>
     <string name="fx_preset_electronic">إلكتروني</string>
     <string name="fx_preset_treble">حدّة</string>
-    <string name="glass_widget_soundfx_name">مؤثرات صوتية زجاجية</string>
+    <string name="glass_widget_soundfx_name">المؤثرات الصوتية</string>
     <string name="glass_widget_soundfx_desc">إعدادات المعادل والباس والصوت المحيطي وتعلية الصوت على الشاشة الرئيسية.</string>
     <string name="glass_media_section">معلومات الأغنية والتقديم</string>
     <string name="glass_media_access_desc">لعرض الأغنية التي تعمل في التطبيقات الأخرى والتقديم بالشريط، اسمح لوميض بالوصول للإشعارات. بدونه تبقى الأزرار تعمل.</string>
@@ -883,6 +883,12 @@
         <item>مع التاريخ</item>
         <item>رفيعة</item>
         <item>حلقة</item>
+        <item>عجلة</item>
+        <item>طرفية</item>
+        <item>كتل</item>
+        <item>بخط اليد</item>
+        <item>مربعة</item>
+        <item>أرقام زجاجية</item>
     </string-array>
     <string-array name="glass_media_names">
         <item>مشغّل</item>
@@ -893,18 +899,21 @@
         <item>كبسولة</item>
         <item>مستوى الصوت</item>
         <item>استوديو</item>
+        <item>كبسولة الغلاف</item>
+        <item>غلاف كامل</item>
     </string-array>
     <string-array name="glass_shape_names">
         <item>دائري الزوايا</item>
         <item>ناعم</item>
         <item>مربع</item>
         <item>دائرة</item>
+        <item>كبسولة</item>
     </string-array>
     <string name="player_up_next">التالي</string>
     <string name="player_empty_hint">اضغط لإضافة أغاني من هاتفك</string>
     <string name="glass_config_add_home">أضف إلى الشاشة الرئيسية</string>
     <string name="glass_config_add_hint">أكّد من نافذة الشاشة الرئيسية، وسيظهر الويدجت بإعداداتك.</string>
-    <string name="glass_widget_weather_name">طقس زجاجي</string>
+    <string name="glass_widget_weather_name">الطقس</string>
     <string name="glass_widget_weather_desc">الطقس الآن والساعات القادمة والأسبوع لمدينتك أو موقعك.</string>
     <string-array name="glass_weather_names">
         <item>بسيط</item>
@@ -912,6 +921,9 @@
         <item>الأسبوع</item>
         <item>تفاصيل</item>
         <item>سماء</item>
+        <item>كبسولة</item>
+        <item>سطر</item>
+        <item>جملة</item>
     </string-array>
     <string-array name="weather_conditions">
         <item>صافٍ</item>
@@ -941,7 +953,7 @@
     <string name="weather_section">الطقس</string>
     <string name="weather_fahrenheit">عرض فهرنهايت بدل مئوي</string>
     <string name="weather_attribution">بيانات الطقس من Open-Meteo.com ‏(CC BY 4.0)</string>
-    <string name="glass_widget_todo_name">مهام زجاجية</string>
+    <string name="glass_widget_todo_name">المهام</string>
     <string name="glass_widget_todo_desc">قائمة مهامك على الشاشة الرئيسية: اضغط على المهمة لإنجازها و+ لإضافة مهمة.</string>
     <string-array name="glass_todo_names">
         <item>قائمة تحقق</item>
@@ -965,9 +977,9 @@
     <string name="todo_widget_empty">لا توجد مهام. اضغط + لإضافة مهمة.</string>
     <string name="todo_done_label">منجزة</string>
     <string name="todo_open_list">افتح القائمة</string>
-    <string name="glass_widget_search_name">بحث زجاجي</string>
+    <string name="glass_widget_search_name">البحث</string>
     <string name="glass_widget_search_desc">شريط واحد للتطبيقات واختصاراتك وأوامر وميض والويب، مع الصوت وكيو آر.</string>
-    <string name="glass_widget_worldclock_name">ساعة عالمية زجاجية</string>
+    <string name="glass_widget_worldclock_name">الساعة العالمية</string>
     <string name="glass_widget_worldclock_desc">وقتك بجانب حتى ثلاث مدن، مع فرق الساعات.</string>
     <string name="glass_widget_alarm_name">المنبه القادم</string>
     <string name="glass_widget_alarm_desc">منبهك القادم من أي تطبيق ساعة وكم باقي عليه.</string>
@@ -1477,4 +1489,27 @@
     <string name="step_show">يعرض لك النتيجة</string>
     <string name="step_notify">ينبهك: %1$s</string>
     <string name="step_speak">يگول: %1$s</string>
+    <string name="glass_widget_toggles_name">أزرار سريعة</string>
+    <string name="glass_widget_toggles_desc">واي فاي وبلوتوث وفلاش وصوت، ومفتاح الرنين والاهتزاز.</string>
+    <string name="weather_word_now">الآن</string>
+    <string name="weather_word_in">في</string>
+    <string name="weather_word_feels">الإحساس</string>
+    <string name="weather_line">%1$s، الإحساس %2$s</string>
+    <string name="gallery_search">ابحث عن ودجت</string>
+    <string name="gallery_none">لا يوجد ودجت بهذا الاسم</string>
+    <plurals name="gallery_designs">
+        <item quantity="zero">بلا تصاميم</item>
+        <item quantity="one">تصميم واحد</item>
+        <item quantity="two">تصميمان</item>
+        <item quantity="few">%d تصاميم</item>
+        <item quantity="many">%d تصميماً</item>
+        <item quantity="other">%d تصميم</item>
+    </plurals>
+    <string name="wall_ribbed">زجاج مضلع</string>
+    <string name="ribbed_ember">جمر</string>
+    <string name="ribbed_violet">بنفسج</string>
+    <string name="ribbed_citrus">حمضيات</string>
+    <string name="ribbed_copper">نحاس</string>
+    <string name="ribbed_tide">موج</string>
+    <string name="ribbed_smoke">دخان</string>
 </resources>

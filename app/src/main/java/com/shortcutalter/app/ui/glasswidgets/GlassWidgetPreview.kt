@@ -38,6 +38,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
@@ -133,15 +134,19 @@ private object PreviewCache {
 
 private const val PREVIEW_WIDGET_ID = 0
 
-/** The pane itself: tint at the chosen opacity, a top-lit sheen, and the bright edge. */
+/** The pane itself: the tint fading from the lit top corner, and an even rim. */
 @Composable
 fun GlassPane(style: GlassWidgetStyle, modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
-    val shape = SmoothCornerShape(24.dp)
+    val shape = SmoothCornerShape(28.dp)
     Box(
         modifier
             .clip(shape)
-            .background(Color(style.tint).copy(alpha = style.opacity / 100f), shape)
-            .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.20f), Color.White.copy(alpha = 0.03f), Color.Transparent)), shape)
+            .background(
+                Color(style.tint).copy(alpha = style.opacity / 100f).let { c ->
+                    Brush.linearGradient(listOf(c.copy(alpha = (c.alpha * 1.3f).coerceAtMost(1f)), c.copy(alpha = c.alpha * 0.45f)), Offset(Float.POSITIVE_INFINITY, 0f), Offset(0f, Float.POSITIVE_INFINITY))
+                },
+                shape,
+            )
             .border(1.dp, Color.White.copy(alpha = 0.35f), shape)
             .padding(16.dp),
         content = content,
@@ -203,9 +208,7 @@ fun GlyphBubble(glyph: String, color: Color, textColor: Color = Color.White, siz
         Modifier
             .size(size.dp)
             .clip(CircleShape)
-            .background(color.copy(alpha = color.alpha * 0.9f))
-            .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.33f), Color.Transparent)))
-            .border(1.dp, Color.White.copy(alpha = 0.4f), CircleShape),
+            .background(color),
         contentAlignment = Alignment.Center,
     ) {
         GlyphIcon(glyph, textColor, (size * 0.5f).dp)

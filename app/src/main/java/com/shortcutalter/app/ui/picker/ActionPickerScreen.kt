@@ -57,6 +57,7 @@ import com.shortcutalter.app.i18n.localizedTitle
 import com.shortcutalter.app.ui.automation.IconTile
 import com.shortcutalter.app.ui.automation.SectionCaption
 import com.shortcutalter.app.ui.theme.GlassCard
+import com.shortcutalter.app.ui.theme.GlassDefaults
 import com.shortcutalter.app.ui.theme.LocalGlass
 import com.shortcutalter.app.ui.theme.SmoothCornerShape
 import com.shortcutalter.app.ui.theme.glass
@@ -180,25 +181,24 @@ fun GlassSearchField(value: String, placeholder: String, onChange: (String) -> U
     )
 }
 
-/** The automation editor's choice chip: quiet when off, accent-tinted and outlined when on. */
+/** A choice chip: a quiet pill, solid accent when on. */
 @Composable
 fun CategoryChip(label: String, icon: ImageVector?, tint: Color, selected: Boolean, onClick: () -> Unit) {
     val glass = LocalGlass.current
-    val shape = SmoothCornerShape(12.dp)
+    val shape = GlassDefaults.PillShape
     Row(
         Modifier
             .clip(shape)
-            .background(if (selected) glass.accent.copy(alpha = 0.16f) else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.04f))
-            .border(if (selected) 1.2.dp else 0.6.dp, if (selected) glass.accent.copy(alpha = 0.7f) else MaterialTheme.colorScheme.outlineVariant, shape)
+            .background(if (selected) glass.accent else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f))
             .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 9.dp),
+            .padding(horizontal = 15.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) {
-            Icon(icon, null, tint = if (selected) glass.accent else tint, modifier = Modifier.size(18.dp))
+            Icon(icon, null, tint = if (selected) MaterialTheme.colorScheme.onPrimary else tint, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(7.dp))
         }
-        Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal)
+        Text(label, color = if (selected) MaterialTheme.colorScheme.onPrimary else Color.Unspecified, style = MaterialTheme.typography.labelLarge, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal)
     }
 }
 

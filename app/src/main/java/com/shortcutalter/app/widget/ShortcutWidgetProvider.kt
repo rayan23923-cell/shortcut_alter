@@ -46,12 +46,13 @@ class ShortcutWidgetProvider : AppWidgetProvider() {
 
             val style = GlassWidgetStore(context).get(widgetId).style
             val views = RemoteViews(context.packageName, R.layout.widget_shortcut)
-            GlassWidgetRenderer.applyChrome(views, style)
-            GlassWidgetRenderer.bindGlyph(views, R.id.widget_glyph, R.id.widget_glyph_icon, shortcut?.glyph ?: ShortcutIcons.DEFAULT, android.graphics.Color.WHITE)
+            GlassWidgetRenderer.applyChrome(views, style, com.shortcutalter.app.widget.glass.GlassShapes.PILL)
+            val disc = com.shortcutalter.app.widget.glass.WidgetPalette.vivid((shortcut?.color ?: 0xFF1283FF).toInt())
+            GlassWidgetRenderer.bindGlyph(views, R.id.widget_glyph, R.id.widget_glyph_icon, shortcut?.glyph ?: ShortcutIcons.DEFAULT, com.shortcutalter.app.widget.glass.WidgetArt.on(disc))
             views.setTextViewText(R.id.widget_label, shortcut?.name ?: context.getString(R.string.widget_tap_to_set_up))
             views.setTextColor(R.id.widget_label, GlassWidgetRenderer.primaryText(style))
-            views.setInt(R.id.widget_circle, "setColorFilter", (shortcut?.color ?: 0xFF6F8FAF).toInt() or 0xFF000000.toInt())
-            views.setInt(R.id.widget_circle, "setImageAlpha", 230)
+            views.setInt(R.id.widget_circle, "setColorFilter", disc)
+            views.setInt(R.id.widget_circle, "setImageAlpha", 255)
 
             if (shortcutId != null) {
                 val runIntent = Intent(context, RunShortcutActivity::class.java).apply {

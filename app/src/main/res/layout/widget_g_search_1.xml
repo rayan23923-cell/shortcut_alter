@@ -34,8 +34,9 @@
                 android:layout_height="48dp"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
-                android:padding="8dp"
-                android:background="@drawable/glass_widget_chip"
+                android:paddingStart="14dp"
+                android:paddingEnd="8dp"
+                android:background="@drawable/glass_widget_slot"
                 android:id="@+id/search_bar">
                 <ImageView
                     android:id="@+id/search_icon"
