@@ -55,6 +55,8 @@ private fun schemeFor(g: GlassColors, ink: Color, muted: Color, dialog: Color, o
             surfaceContainer = dialog, surfaceContainerHigh = dialog.lighten(0.04f),
             surfaceContainerHighest = Color.White.copy(alpha = 0.07f),
             outline = Color.White.copy(alpha = 0.40f), outlineVariant = Color.White.copy(alpha = 0.10f),
+            // The message bar at the bottom, with its undo.
+            inverseSurface = dialog.lighten(0.13f), inverseOnSurface = ink, inversePrimary = g.accent,
         )
     } else {
         lightColorScheme(
@@ -69,6 +71,7 @@ private fun schemeFor(g: GlassColors, ink: Color, muted: Color, dialog: Color, o
             surfaceContainer = dialog, surfaceContainerHigh = dialog.darken(0.03f),
             surfaceContainerHighest = Color.White.copy(alpha = 0.62f),
             outline = ink.copy(alpha = 0.55f), outlineVariant = ink.copy(alpha = 0.10f),
+            inverseSurface = ink, inverseOnSurface = dialog, inversePrimary = Color.White,
         )
     }
 
