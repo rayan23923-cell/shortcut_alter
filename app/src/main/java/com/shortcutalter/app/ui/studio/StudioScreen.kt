@@ -60,7 +60,7 @@ fun StudioScreen(header: @Composable () -> Unit) {
             Stage(look, Modifier.padding(horizontal = 16.dp))
             LazyColumn(
                 Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(16.dp),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp + com.shortcutalter.app.ui.theme.LocalBarRoom.current),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 item {
@@ -127,17 +127,18 @@ private fun Stage(look: WidgetLook, modifier: Modifier) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            shown(GlassWidgetKind.CLOCK, CLOCK_TALL, Modifier.width(136.dp).height(136.dp))
-            shown(GlassWidgetKind.SYSTEM, BATTERY_CELLS, Modifier.width(136.dp).height(136.dp))
+            shown(GlassWidgetKind.CLOCK, GlassWidgetKind.CLOCK.molded + CLOCK_TILES, Modifier.width(136.dp).height(136.dp))
+            shown(GlassWidgetKind.SYSTEM, GlassWidgetKind.SYSTEM.molded + BATTERY_SMILE, Modifier.width(136.dp).height(136.dp))
         }
         Spacer(Modifier.height(6.dp))
-        shown(GlassWidgetKind.MEDIA, MEDIA_PILL, Modifier.width(280.dp).height(64.dp))
+        shown(GlassWidgetKind.MEDIA, GlassWidgetKind.MEDIA.molded + MEDIA_WIDE, Modifier.width(280.dp).height(131.dp))
     }
 }
 
-private const val CLOCK_TALL = 14
-private const val BATTERY_CELLS = 2
-private const val MEDIA_PILL = 8
+// Places in the drawn designs (`Molds`) of each kind.
+private const val CLOCK_TILES = 4
+private const val BATTERY_SMILE = 2
+private const val MEDIA_WIDE = 1
 
 /** Any colour at all, for whoever finds none among the swatches. */
 @Composable

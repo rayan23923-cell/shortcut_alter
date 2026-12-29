@@ -391,7 +391,7 @@ private fun CheckDot(checked: Boolean, modifier: Modifier = Modifier) {
     ) {
         AnimatedVisibility(checked, enter = scaleIn(spring(dampingRatio = 0.5f, stiffness = 700f)) + fadeIn(), exit = scaleOut() + fadeOut()) {
             Box(Modifier.size(22.dp).clip(CircleShape).background(glass.accent), contentAlignment = Alignment.Center) {
-                Icon(Icons.Default.Check, null, tint = Color.White, modifier = Modifier.size(14.dp))
+                Icon(Icons.Default.Check, null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(14.dp))
             }
         }
     }
@@ -480,7 +480,7 @@ internal fun ReadyPage(selected: List<SetupItem>, onDone: () -> Unit) {
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                 Reveal(shown, scaleIn(spring(dampingRatio = 0.55f, stiffness = 380f), initialScale = 0.6f) + fadeIn()) {
                     Box(Modifier.size(64.dp).clip(CircleShape).background(LocalGlass.current.accent), contentAlignment = Alignment.Center) {
-                        Icon(Icons.Default.Check, null, tint = Color.White, modifier = Modifier.size(34.dp))
+                        Icon(Icons.Default.Check, null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(34.dp))
                     }
                 }
             }

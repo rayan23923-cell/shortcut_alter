@@ -12,6 +12,7 @@ import com.shortcutalter.app.ui.automation.AutomationsScreen
 import com.shortcutalter.app.ui.settings.SettingsHome
 import com.shortcutalter.app.ui.settings.SettingsPage
 import com.shortcutalter.app.ui.settings.SettingsPageScreen
+import com.shortcutalter.app.ui.theme.LocalBarRoom
 import com.shortcutalter.app.ui.theme.TabHeader
 import com.shortcutalter.app.ui.theme.TabPage
 import com.shortcutalter.app.ui.wallpapers.WallpapersScreen
@@ -205,12 +206,13 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
                     items = listOf(
                         GlassNavItem(Tabs.SHORTCUTS, Icons.Default.Bolt, stringResource(R.string.nav_shortcuts)),
                         GlassNavItem(Tabs.WIDGETS, Icons.Default.Widgets, stringResource(R.string.page_widgets)),
-                        GlassNavItem(Tabs.STUDIO, Icons.Default.Palette, stringResource(R.string.nav_studio)),
                         GlassNavItem(Tabs.WALLPAPERS, Icons.Default.Wallpaper, stringResource(R.string.page_wallpapers)),
                         GlassNavItem(Tabs.SETTINGS, Icons.Default.Settings, stringResource(R.string.settings_title)),
+                        GlassNavItem(Tabs.STUDIO, Icons.Default.Palette, stringResource(R.string.nav_studio)),
                     ),
                     selectedRoute = selectedTab,
                     onSelect = selectTab,
+                    aside = Tabs.STUDIO,
                 )
             }
         },
@@ -222,10 +224,13 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
         androidx.compose.runtime.LaunchedEffect(said) {
             if (said != null && container.onboardingStore.completed) selectTab(Tabs.SPEAK)
         }
-        NavHost(
+        // The tabs run on under the floating bar and leave room for it at their own end.
+        val under = currentRoute == Routes.TABS && selectedTab != Tabs.SPEAK
+        val room = if (under) bottomPadding.calculateBottomPadding() else 0.dp
+        androidx.compose.runtime.CompositionLocalProvider(LocalBarRoom provides room) { NavHost(
             navController,
             startDestination = startDestination,
-            modifier = Modifier.padding(bottomPadding).consumeWindowInsets(bottomPadding),
+            modifier = Modifier.padding(top = bottomPadding.calculateTopPadding(), bottom = bottomPadding.calculateBottomPadding() - room).consumeWindowInsets(bottomPadding),
             // Tab switches don't go through the NavHost at all; drill-in screens use a
             // short fade instead of the default 700 ms one.
             enterTransition = { androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(160)) },
@@ -316,7 +321,7 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
                             }
                         }
 
-                        Tabs.WIDGETS -> GlassWidgetGalleryScreen { TabHeader(stringResource(R.string.page_widgets)) }
+                        Tabs.WIDGETS -> GlassWidgetGalleryScreen { actions -> TabHeader(stringResource(R.string.page_widgets), actions = actions) }
 
                         Tabs.STUDIO -> {
                             val header: @Composable () -> Unit = {
@@ -333,16 +338,7 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
                         }
 
                         // Both pages are one screen: a wallpaper can be handed to the lock-screen designer.
-                        Tabs.WALLPAPERS -> WallpapersScreen(wallpapersPage == Pages.LOCK, { wallpapersPage = Pages.LOCK }) {
-                            TabHeader(
-                                stringResource(R.string.page_wallpapers),
-                                listOf(
-                                    TabPage(Pages.WALLPAPERS, stringResource(R.string.page_home_screen)),
-                                    TabPage(Pages.LOCK, stringResource(R.string.page_lock)),
-                                ),
-                                wallpapersPage, { wallpapersPage = it },
-                            )
-                        }
+                        Tabs.WALLPAPERS -> WallpapersScreen(wallpapersPage == Pages.LOCK, { wallpapersPage = if (it) Pages.LOCK else Pages.WALLPAPERS })
 
                         Tabs.SETTINGS -> {
                             val themeMode by container.themeStore.mode.collectAsStateWithLifecycle()
@@ -455,7 +451,7 @@ fun ShortcutAlterNavGraph(container: AppContainer, navController: NavHostControl
                     onBack = { navController.popBackStack() },
                 )
             }
-        }
+        } }
     }
 }
 

@@ -35,6 +35,13 @@ object GlassWidgets {
         GlassWidgetKind.WORLDCLOCK -> GlassWorldClockWidget::class.java
         GlassWidgetKind.ALARM -> GlassAlarmWidget::class.java
         GlassWidgetKind.TOGGLES -> GlassTogglesWidget::class.java
+        GlassWidgetKind.DIGITS -> GlassDigitsWidget::class.java
+        GlassWidgetKind.DIAL -> GlassDialWidget::class.java
+        GlassWidgetKind.CALENDAR -> GlassCalendarWidget::class.java
+        GlassWidgetKind.SWITCH -> GlassSwitchWidget::class.java
+        GlassWidgetKind.LEVEL -> GlassLevelWidget::class.java
+        GlassWidgetKind.DEVICE -> GlassDeviceWidget::class.java
+        GlassWidgetKind.LAUNCHER -> GlassLauncherWidget::class.java
     }
 
     /** Which kind a placed widget id belongs to, or null if it isn't one of ours. */

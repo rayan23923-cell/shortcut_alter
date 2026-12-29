@@ -10,6 +10,17 @@ import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import android.widget.Toast
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.graphics.Brush
+import com.shortcutalter.app.ui.theme.HeaderButton
+import com.shortcutalter.app.ui.theme.LocalBarRoom
+import com.shortcutalter.app.ui.theme.TabHeader
+import com.shortcutalter.app.ui.theme.TabPage
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -120,138 +131,109 @@ private sealed interface Pick {
     data class Photo(val uri: Uri) : Pick
 }
 
+/** The words under the tab's title that aren't one of the collection's own categories. */
+private object Wall { const val ALL = "#all"; const val RIBBED = "#ribbed"; const val THEMES = "#themes"; const val DAILY = "#daily"; const val LOCK = "#lock" }
+
 /**
- * The Wallpapers tab (generated in the theme colours, Wamid's own collection
+ * The Wallpapers tab: Wamid's own ribbed glass and theme colours, its collection
  * read from GitHub through a free CDN, Wikipedia's picture of the day, or the user's own
- * photos) and, with [lock], its Lock screen page (a wallpaper with your own text drawn in,
- * and a row of lock-screen icons).
+ * photos, each a word under the title; and, with [lock], the Lock screen designer (a
+ * wallpaper with your own text drawn in, and a row of lock-screen icons).
  */
 @Composable
-fun WallpapersScreen(lock: Boolean, onOpenLock: () -> Unit, header: @Composable () -> Unit) {
+fun WallpapersScreen(lock: Boolean, onLock: (Boolean) -> Unit) {
+    val context = LocalContext.current
+    val arabic = Locale.getDefault().language == "ar"
     // A wallpaper sent from the gallery to the lock-screen designer.
     var lockBase by remember { mutableStateOf<Pick?>(null) }
-    Scaffold(containerColor = Color.Transparent, topBar = header) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding)) {
-            if (lock) {
-                LockPane(lockBase, onBaseChange = { lockBase = it })
-            } else {
-                WallpapersPane(onDesignLock = { lockBase = it; onOpenLock() })
+    var shelf by rememberSaveable { mutableStateOf(Wall.ALL) }
+    var preview by remember { mutableStateOf<Pick?>(null) }
+    var reload by remember { mutableIntStateOf(0) }
+    val collection by produceState<List<OnlineWallpaper>?>(null, reload) {
+        value = WamidCollection.load(context, arabic, force = reload > 0)
+    }
+    val pages = listOf(
+        TabPage(Wall.ALL, stringResource(R.string.wall_all)),
+        TabPage(Wall.LOCK, stringResource(R.string.page_lock)),
+        TabPage(Wall.RIBBED, stringResource(R.string.wall_ribbed), RibbedGlass.entries.size),
+        TabPage(Wall.THEMES, stringResource(R.string.wall_generated), WamidThemes.all.size),
+    ) + collection.orEmpty().groupBy { it.category }.map { (c, all) -> TabPage(c, c, all.size) } + TabPage(Wall.DAILY, stringResource(R.string.wall_daily))
+    Scaffold(
+        containerColor = Color.Transparent,
+        topBar = {
+            TabHeader(stringResource(R.string.page_wallpapers), pages, if (lock) Wall.LOCK else shelf, { if (it == Wall.LOCK) onLock(true) else { shelf = it; onLock(false) } }) {
+                HeaderButton(Icons.Default.Refresh, stringResource(R.string.wall_refresh)) { reload++ }
             }
+        },
+    ) { padding ->
+        Column(Modifier.fillMaxSize().padding(padding)) {
+            if (lock) LockPane(lockBase, onBaseChange = { lockBase = it })
+            else WallpapersPane(shelf, collection) { preview = it }
         }
+    }
+    preview?.let { pick ->
+        PreviewDialog(pick, onDismiss = { preview = null }, onDesignLock = { preview = null; lockBase = pick; onLock(true) })
     }
 }
 
 // ---------------------------------------------------------------- wallpapers
 
 @Composable
-private fun WallpapersPane(onDesignLock: (Pick) -> Unit) {
+private fun WallpapersPane(shelf: String, collection: List<OnlineWallpaper>?, onPick: (Pick) -> Unit) {
     val context = LocalContext.current
     val arabic = Locale.getDefault().language == "ar"
-    var preview by remember { mutableStateOf<Pick?>(null) }
-    var reload by remember { mutableIntStateOf(0) }
-    val collection by produceState<List<OnlineWallpaper>?>(null, reload) {
-        value = WamidCollection.load(context, arabic, force = reload > 0)
-    }
+    val scope = rememberCoroutineScope()
     val daily by produceState<List<OnlineWallpaper>?>(null) { value = PictureOfTheDay.recent(context) }
-    var category by remember { mutableStateOf<String?>(null) }
     val pickPhoto = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri != null) preview = Pick.Photo(uri)
+        if (uri != null) onPick(Pick.Photo(uri))
     }
-
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
+    val online = if (shelf == Wall.DAILY) daily else if (shelf == Wall.RIBBED || shelf == Wall.THEMES) emptyList() else collection?.filter { shelf == Wall.ALL || it.category == shelf }
+    LazyVerticalGrid(
+        columns = GridCells.Fixed(2),
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp + LocalBarRoom.current),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Button(onClick = { pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }) {
-                Icon(Icons.Default.PhotoLibrary, null, Modifier.size(18.dp))
-                Spacer(Modifier.width(6.dp))
-                Text(stringResource(R.string.wall_from_photos))
-            }
-            val scope = rememberCoroutineScope()
-            OutlinedButton(onClick = {
-                scope.launch {
-                    val ok = withContext(Dispatchers.IO) { ThemeApplier.resetWallpaper(context) }
-                    Toast.makeText(context, if (ok) R.string.themes_wallpaper_reset else R.string.themes_failed, Toast.LENGTH_SHORT).show()
+        if (shelf == Wall.ALL) item(span = { GridItemSpan(maxLineSpan) }) {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Button(onClick = { pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }) {
+                    Icon(Icons.Default.PhotoLibrary, null, Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(R.string.wall_from_photos))
                 }
-            }) { Text(stringResource(R.string.themes_default_wallpaper)) }
-        }
-
-        SectionTitle(stringResource(R.string.wall_ribbed), stringResource(R.string.wall_generated_desc))
-        RibbedGlass.entries.chunked(2).forEach { pair ->
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                pair.forEach { glass ->
-                    val art by produceState<ImageBitmap?>(null, glass) {
-                        value = withContext(Dispatchers.Default) { glass.draw(360, 520).asImageBitmap() }
+                OutlinedButton(onClick = {
+                    scope.launch {
+                        val ok = withContext(Dispatchers.IO) { ThemeApplier.resetWallpaper(context) }
+                        Toast.makeText(context, if (ok) R.string.themes_wallpaper_reset else R.string.themes_failed, Toast.LENGTH_SHORT).show()
                     }
-                    val name = stringResource(glass.label)
-                    Box(
-                        Modifier.weight(1f).aspectRatio(9f / 13f).clip(SmoothCornerShape(28.dp)).background(Color(glass.base))
-                            .clickable(onClickLabel = name) { preview = Pick.Ribbed(glass) },
-                    ) {
-                        art?.let { Image(it, name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
-                    }
-                }
+                }) { Text(stringResource(R.string.themes_default_wallpaper)) }
             }
         }
-
-        SectionTitle(stringResource(R.string.wall_generated), stringResource(R.string.wall_generated_desc))
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            WamidThemes.all.forEach { theme ->
-                val art by produceState<ImageBitmap?>(null, theme.key) {
-                    value = withContext(Dispatchers.Default) { ThemeArt.wallpaper(theme, 216, 468).asImageBitmap() }
-                }
-                Thumb(Modifier.width(96.dp), if (arabic) theme.nameAr else theme.nameEn, onClick = { preview = Pick.Generated(theme) }) {
-                    art?.let { Image(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
-                }
+        if (shelf == Wall.ALL || shelf == Wall.RIBBED) items(RibbedGlass.entries, key = { it.name }) { glass ->
+            val art by produceState<ImageBitmap?>(null, glass) {
+                value = withContext(Dispatchers.Default) { glass.draw(360, 720).asImageBitmap() }
+            }
+            val name = stringResource(glass.label)
+            Thumb(name, Color(glass.base), { onPick(Pick.Ribbed(glass)) }) {
+                art?.let { Image(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
             }
         }
-
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.weight(1f)) { SectionTitle(stringResource(R.string.wall_collection), stringResource(R.string.wall_collection_desc)) }
-            IconButton(onClick = { reload++ }) { Icon(Icons.Default.Refresh, stringResource(R.string.wall_refresh)) }
-        }
-        val items = collection
-        when {
-            items == null -> Loading()
-            items.isEmpty() -> Text(stringResource(R.string.wall_offline), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            else -> {
-                val categories = items.map { it.category }.distinct()
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(selected = category == null, onClick = { category = null }, label = { Text(stringResource(R.string.wall_all)) })
-                    categories.forEach { c -> FilterChip(selected = category == c, onClick = { category = c }, label = { Text(c) }) }
-                }
-                items.filter { category == null || it.category == category }.chunked(3).forEach { row ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        row.forEach { w ->
-                            Thumb(Modifier.weight(1f), null, background = Color(w.color), onClick = { preview = Pick.Online(w) }) {
-                                NetImage(w.thumbUrl)
-                            }
-                        }
-                        repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
-                    }
-                }
+        if (shelf == Wall.THEMES) items(WamidThemes.all, key = { it.key }) { theme ->
+            val art by produceState<ImageBitmap?>(null, theme.key) {
+                value = withContext(Dispatchers.Default) { ThemeArt.wallpaper(theme, 360, 720).asImageBitmap() }
+            }
+            Thumb(if (arabic) theme.nameAr else theme.nameEn, onClick = { onPick(Pick.Generated(theme)) }) {
+                art?.let { Image(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
             }
         }
-
-        SectionTitle(stringResource(R.string.wall_daily), stringResource(R.string.wall_daily_desc))
-        val days = daily
-        when {
-            days == null -> Loading()
-            days.isEmpty() -> Text(stringResource(R.string.wall_offline), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            else -> Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                days.forEach { w ->
-                    Thumb(Modifier.width(110.dp), w.category, onClick = { preview = Pick.Online(w) }) {
-                        NetImage(w.thumbUrl)
-                    }
-                }
-            }
+        if (online == null) item(span = { GridItemSpan(maxLineSpan) }) { Loading() }
+        else if (online.isEmpty() && shelf != Wall.RIBBED && shelf != Wall.THEMES) item(span = { GridItemSpan(maxLineSpan) }) {
+            Text(stringResource(R.string.wall_offline), Modifier.padding(vertical = 16.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Spacer(Modifier.height(24.dp))
-    }
-
-    preview?.let { pick ->
-        PreviewDialog(pick, onDismiss = { preview = null }, onDesignLock = { preview = null; onDesignLock(pick) })
+        else items(online) { w ->
+            Thumb(if (shelf == Wall.DAILY) w.category else null, Color(w.color), { onPick(Pick.Online(w)) }) { NetImage(w.thumbUrl) }
+        }
     }
 }
 
@@ -278,23 +260,20 @@ private fun Loading() {
     com.shortcutalter.app.ui.theme.SkeletonGrid(rows = 2)
 }
 
+/** A wallpaper as a tall card, its name over its foot. */
 @Composable
-private fun Thumb(
-    modifier: Modifier,
-    label: String?,
-    background: Color = Color(0x22000000),
-    onClick: () -> Unit,
-    content: @Composable () -> Unit,
-) {
-    val shape = SmoothCornerShape(16.dp)
-    Column(modifier) {
-        Box(
-            Modifier.fillMaxWidth().aspectRatio(9f / 19.5f).clip(shape).background(background)
-                .border(1.dp, Color.White.copy(alpha = 0.18f), shape).clickable(onClick = onClick),
-        ) { content() }
-        if (label != null) {
-            Text(label, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
-        }
+private fun Thumb(label: String?, background: Color = Color(0xFF1B1C22), onClick: () -> Unit, content: @Composable () -> Unit) {
+    val shape = SmoothCornerShape(26.dp)
+    Box(
+        Modifier.fillMaxWidth().aspectRatio(1f / 2f).clip(shape).background(background)
+            .border(0.8.dp, Color.White.copy(alpha = 0.12f), shape).clickable(onClickLabel = label, onClick = onClick),
+    ) {
+        content()
+        if (label != null) Text(
+            label, Modifier.align(Alignment.BottomStart).fillMaxWidth()
+                .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.55f)))).padding(start = 14.dp, end = 14.dp, top = 28.dp, bottom = 12.dp),
+            color = Color.White, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
@@ -395,7 +374,7 @@ private fun LockPane(base: Pick?, onBaseChange: (Pick) -> Unit) {
         LockTextCard(base, onBaseChange)
         LockIconsCard()
         SystemLockCard()
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(24.dp + LocalBarRoom.current))
     }
 }
 

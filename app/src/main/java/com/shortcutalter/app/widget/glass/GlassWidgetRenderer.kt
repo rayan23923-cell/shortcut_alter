@@ -64,7 +64,9 @@ object GlassWidgetRenderer {
     fun render(context: Context, kind: GlassWidgetKind, widgetId: Int, config: GlassWidgetConfig, preview: Boolean = false, embedded: Boolean = false, size: Pair<Int, Int>? = null): RemoteViews {
         // Never an activity's context: the app's own size setting (UiScale) must not reach widgets.
         val r = Ctx(context.applicationContext, widgetId, if (kind == GlassWidgetKind.TODO) todoConfig(context, config) else config, preview, embedded, size)
-        val views = when (kind) {
+        val molds = com.shortcutalter.app.widget.glass.mold.Molds
+        val mold = molds.of(kind, config.layout) ?: if (kind.molded == 0) molds.of(kind).first() else null
+        val views = if (mold != null) mold(r, kind, mold) else when (kind) {
             GlassWidgetKind.CLOCK -> clock(r)
             GlassWidgetKind.DATE -> date(r)
             GlassWidgetKind.PROGRESS -> progress(r)
@@ -88,6 +90,7 @@ object GlassWidgetRenderer {
             GlassWidgetKind.WORLDCLOCK -> worldClock(r)
             GlassWidgetKind.ALARM -> nextAlarm(r)
             GlassWidgetKind.TOGGLES -> toggles(r)
+            else -> error("$kind is only drawn")
         }
         // Any widget (except the dock, whose slots are shortcuts already) can run a
         // shortcut when tapped instead of its default action.
@@ -354,6 +357,110 @@ object GlassWidgetRenderer {
         }
         views.setImageViewBitmap(R.id.face_art, art)
         return views
+    }
+
+    private val zoneBoxes = intArrayOf(
+        R.id.face_zone_0, R.id.face_zone_1, R.id.face_zone_2, R.id.face_zone_3, R.id.face_zone_4, R.id.face_zone_5,
+        R.id.face_zone_6, R.id.face_zone_7, R.id.face_zone_8, R.id.face_zone_9, R.id.face_zone_10, R.id.face_zone_11,
+    )
+    private val zoneHits = intArrayOf(
+        R.id.face_hit_0, R.id.face_hit_1, R.id.face_hit_2, R.id.face_hit_3, R.id.face_hit_4, R.id.face_hit_5,
+        R.id.face_hit_6, R.id.face_hit_7, R.id.face_hit_8, R.id.face_hit_9, R.id.face_hit_10, R.id.face_hit_11,
+    )
+
+    /**
+     * One of the drawn designs: as large as the widget lets it be in its own proportions, on
+     * glass cut to its outline, with an invisible button over each of its zones.
+     */
+    private fun mold(r: Ctx, kind: GlassWidgetKind, m: com.shortcutalter.app.widget.glass.mold.Mold): RemoteViews {
+        val context = r.context
+        val views = r.views(if (m.zones.isEmpty()) R.layout.widget_g_mold else R.layout.widget_g_mold_zones)
+        val short = minOf(m.w, m.h)
+        val size = r.sizeDp((m.w / short * TILE_DP).toInt().coerceAtMost(330), (m.h / short * TILE_DP).toInt().coerceAtMost(330))
+        val k = scale(r, size)
+        val w = (size.first * k).toInt().coerceAtLeast(8)
+        val h = (size.second * k).toInt().coerceAtLeast(8)
+        val margin = GlassSlab.MARGIN_DP * k
+        val unit = minOf((w - 2 * margin) / m.w, (h - 2 * margin) / m.h).coerceAtLeast(0.05f)
+        val left = (w - m.w * unit) / 2
+        val top = (h - m.h * unit) / 2
+        val shape = r.config.shape
+        val cut = m.cut?.let { c ->
+            val room = android.graphics.RectF(left, top, left + m.w * unit, top + m.h * unit)
+            // The owner's own shape comes first, except where the shape is the design.
+            if (shape != 0 && kind != GlassWidgetKind.PHOTO && kind != GlassWidgetKind.LAUNCHER) GlassSlab.outline(shape, room, k)
+            else c(room.width(), room.height()).apply { offset(room.left, room.top) }
+        }
+        if (cut != null) {
+            views.setImageViewBitmap(R.id.glass_pane, GlassSlab.of("mold$kind${r.config.layout}s$shape", w, h, k, r.style) { cut })
+            views.setInt(R.id.glass_pane, "setColorFilter", Color.TRANSPARENT)
+            views.setInt(R.id.glass_pane, "setImageAlpha", 255)
+        } else views.setImageViewResource(R.id.glass_pane, android.R.color.transparent)
+        views.setImageViewResource(R.id.glass_edge, android.R.color.transparent)
+
+        val data = com.shortcutalter.app.widget.glass.mold.MoldData(context, r.config, r.widgetId, r.preview)
+        val art = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
+        val c = android.graphics.Canvas(art)
+        val pen = com.shortcutalter.app.widget.glass.mold.Pen(c, data, primaryText(r.style), r.style.accentOn() or OPAQUE, m.w, m.h)
+        c.save()
+        c.translate(left, top)
+        c.scale(unit, unit)
+        m.draw(pen)
+        c.restore()
+        if (cut != null) {
+            // Cut last and with a soft edge: a clipped canvas would leave stairs on every curve.
+            c.drawPath(android.graphics.Path(cut).apply { toggleInverseFillType() }, android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.DST_OUT)
+            })
+            if (m.flood) GlassSlab.rim(c, cut, k)
+        }
+        views.setImageViewBitmap(R.id.face_art, art)
+        val said = when (kind) {
+            GlassWidgetKind.CLOCK, GlassWidgetKind.DIGITS, GlassWidgetKind.DIAL -> "${data.time} ${data.day()}"
+            else -> data.said.distinct().take(12).joinToString("، ")
+        }
+        views.setContentDescription(R.id.face_art, said)
+
+        val px = context.resources.displayMetrics.density / k
+        m.zones.take(zoneBoxes.size).forEachIndexed { i, z ->
+            views.setViewVisibility(zoneBoxes[i], View.VISIBLE)
+            fun x(u: Float) = ((left + u.coerceIn(0f, m.w) * unit) * px).toInt()
+            fun y(u: Float) = ((top + u.coerceIn(0f, m.h) * unit) * px).toInt()
+            views.setViewPadding(zoneBoxes[i], x(z.l), y(z.t), (w * px).toInt() - x(z.r), (h * px).toInt() - y(z.b))
+            if (!r.preview) (runCatching { z.action(data, MOLD_REQUEST + r.widgetId * DOCK_REQUEST_STRIDE + i) }.getOrNull())?.let { r.click(views, zoneHits[i], it) }
+        }
+        if (!r.preview) {
+            r.click(views, R.id.glass_root, moldTap(r, kind))
+            when (kind) {
+                GlassWidgetKind.WEATHER -> {
+                    if (com.shortcutalter.app.weather.WeatherStore.isStale(data.report)) com.shortcutalter.app.weather.WeatherStore.refreshWidgetsAsync(context)
+                    GlassWidgetAlarms.scheduleAt(context, GlassWidgetKind.WEATHER, System.currentTimeMillis() + com.shortcutalter.app.weather.WeatherStore.FRESH_MS + 60_000)
+                }
+                GlassWidgetKind.DATE, GlassWidgetKind.COUNTDOWN, GlassWidgetKind.QUOTE, GlassWidgetKind.PROGRESS -> GlassWidgetAlarms.scheduleMidnight(context)
+                else -> WidgetTicker.schedule(context)
+            }
+        }
+        return views
+    }
+
+    /** What a tap beside a design's own buttons does: open what the widget is about. */
+    private fun moldTap(r: Ctx, kind: GlassWidgetKind): PendingIntent {
+        val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        fun page(intent: Intent) = PendingIntent.getActivity(r.context, r.widgetId, intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), flags)
+        return when (kind) {
+            GlassWidgetKind.CLOCK, GlassWidgetKind.DIGITS, GlassWidgetKind.DIAL -> alarmsIntent(r)
+            GlassWidgetKind.DATE, GlassWidgetKind.CALENDAR ->
+                Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_CALENDAR).takeIf { it.resolveActivity(r.context.packageManager) != null }?.let(::page)
+                    ?: refreshIntent(r.context, kind, r.widgetId)
+            GlassWidgetKind.WEATHER -> page(
+                Intent(r.context, com.shortcutalter.app.weather.WeatherActivity::class.java)
+                    .putExtra(com.shortcutalter.app.weather.WeatherActivity.EXTRA_CITY, r.config.cityId).setData(Uri.parse("shortcutalter://weather/${r.widgetId}")),
+            )
+            GlassWidgetKind.MEDIA -> page(Intent(r.context, PlayerActivity::class.java))
+            GlassWidgetKind.SYSTEM -> page(Intent(Intent.ACTION_POWER_USAGE_SUMMARY))
+            GlassWidgetKind.DEVICE -> page(Intent(android.provider.Settings.ACTION_DEVICE_INFO_SETTINGS))
+            else -> configureIntent(r.context, r.widgetId)
+        }
     }
 
     private fun clockFace(r: Ctx): RemoteViews {
@@ -801,7 +908,7 @@ object GlassWidgetRenderer {
     }
 
     /** Phone, messages, browser, camera, photos and maps on this phone, then whatever else it has. */
-    fun everydayApps(context: Context): List<String> = runCatching {
+    fun everydayApps(context: Context, count: Int = GlassWidgetConfig.DOCK_SLOTS): List<String> = runCatching {
         val pm = context.packageManager
         val wanted = listOf(
             Intent(Intent.ACTION_DIAL), Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:")), Intent(Intent.ACTION_VIEW, Uri.parse("https://example.com")),
@@ -811,7 +918,7 @@ object GlassWidgetRenderer {
             .map { it.activityInfo }.filter { it.packageName != context.packageName }
         val rest = launchable.sortedBy { it.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_SYSTEM }.map { it.packageName }
         val names = rest.toSet()
-        (wanted.filter { it in names } + rest).distinct().take(GlassWidgetConfig.DOCK_SLOTS)
+        (wanted.filter { it in names } + rest).distinct().take(count)
     }.getOrDefault(emptyList())
 
     private fun contacts(r: Ctx): RemoteViews {
@@ -958,7 +1065,7 @@ object GlassWidgetRenderer {
         },
     )
 
-    private fun prayerTimesFor(place: WidgetPlace, date: LocalDate, methodName: String, adjustments: Map<Prayer, Int> = emptyMap()): PrayerTimes {
+    internal fun prayerTimesFor(place: WidgetPlace, date: LocalDate, methodName: String, adjustments: Map<Prayer, Int> = emptyMap()): PrayerTimes {
         val method = runCatching { PrayerMethod.valueOf(methodName) }.getOrDefault(PrayerMethod.MWL)
         val offsetHours = place.zone.rules.getOffset(date.atTime(12, 0)).totalSeconds / 3600.0
         return PrayerCalculator.compute(date, place.lat, place.lon, offsetHours, method).adjusted(adjustments)
@@ -1957,7 +2064,7 @@ object GlassWidgetRenderer {
     private val CALLIGRAPHY_LAYOUTS = setOf(
         "widget_g_date_4", "widget_g_date_5", "widget_g_date_6", "widget_g_date_7", "widget_g_hijri_2", "widget_g_hijri_3",
     )
-    private val SLOT_KINDS = setOf(GlassWidgetKind.DOCK, GlassWidgetKind.APPS, GlassWidgetKind.CONTACTS, GlassWidgetKind.SCANNER, GlassWidgetKind.TOGGLES)
+    private val SLOT_KINDS = setOf(GlassWidgetKind.DOCK, GlassWidgetKind.APPS, GlassWidgetKind.CONTACTS, GlassWidgetKind.SCANNER, GlassWidgetKind.TOGGLES, GlassWidgetKind.SWITCH, GlassWidgetKind.LEVEL, GlassWidgetKind.LAUNCHER)
     private const val LOW_BATTERY = 0xFFFF2D55.toInt()
     private val SYSTEM_FONT_LAYOUTS = listOf("widget_g_note", "widget_g_todo", "widget_g_quote", "widget_glass_dock", "widget_g_dock")
     internal const val TILE_RADIUS_DP = 28f
@@ -1967,6 +2074,7 @@ object GlassWidgetRenderer {
     private const val PROGRESS_MAX = 1000
     private const val DOCK_REQUEST_STRIDE = 16
     private const val TAP_SLOT = 15
+    private const val MOLD_REQUEST = 900_000
     private const val COMPASS_PX = 360
     private const val DIAL_PX = 420
     private const val TODO_WRAP_DP = 260

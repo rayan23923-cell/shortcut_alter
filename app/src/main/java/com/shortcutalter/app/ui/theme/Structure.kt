@@ -1,21 +1,24 @@
 package com.shortcutalter.app.ui.theme
 
 import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Size
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.drawscope.clipRect
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.drawText
-import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.unit.Constraints
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -65,12 +68,16 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shortcutalter.app.R
 
-/** One page inside a tab, picked from the segments under its title. */
-data class TabPage(val key: String, val label: String)
+/** One page inside a tab, picked from the words under its title; [count] is how much it holds. */
+data class TabPage(val key: String, val label: String, val count: Int? = null)
+
+/** How much of the screen's bottom the floating tab bar covers. Lists run on under it and end
+ * with this much room, so their last item can always be scrolled clear of it. */
+val LocalBarRoom = compositionLocalOf { 0.dp }
 
 /**
- * The top of every tab: its name in the middle, at most a couple of actions beside it, and
- * the tab's pages as [Segments]. All tabs use it, so they open looking the same.
+ * The top of every tab: its name, large, at the start; its actions at the end; and the tab's
+ * pages as [TextTabs]. All tabs use it, so they open looking the same.
  */
 @Composable
 fun TabHeader(
@@ -81,19 +88,63 @@ fun TabHeader(
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     Column(Modifier.fillMaxWidth().statusBarsPadding().padding(bottom = 8.dp)) {
-        Box(Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(horizontal = 8.dp).padding(top = 8.dp)) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(start = 20.dp, end = 12.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(
                 title,
-                Modifier.align(Alignment.Center).padding(horizontal = 72.dp).semantics { heading() },
-                style = MaterialTheme.typography.titleLarge.copy(fontFamily = AppFonts.poster(), fontWeight = FontWeight.Bold),
-                fontWeight = FontWeight.Bold,
+                Modifier.weight(1f).semantics { heading() },
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            Row(Modifier.align(Alignment.CenterEnd), verticalAlignment = Alignment.CenterVertically, content = actions)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp), content = actions)
         }
-        if (pages.isNotEmpty()) {
-            Segments(pages, selected, onSelect, Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
+        if (pages.isNotEmpty()) TextTabs(pages, selected, onSelect)
+    }
+}
+
+/** A round button for a [TabHeader]. */
+@Composable
+fun HeaderButton(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) {
+    Box(
+        Modifier.size(42.dp).glass(GlassDefaults.PillShape, onClick),
+        contentAlignment = Alignment.Center,
+    ) { Icon(icon, label, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurface) }
+}
+
+/** Pages as plain words in a row that slides: the open one is bright, with its [TabPage.count]
+ * beside it and an accent line under it, and is brought to the middle. */
+@Composable
+fun TextTabs(pages: List<TabPage>, selected: String?, onSelect: (String) -> Unit, modifier: Modifier = Modifier) {
+    val scheme = MaterialTheme.colorScheme
+    val state = rememberLazyListState()
+    val index = pages.indexOfFirst { it.key == selected }
+    LaunchedEffect(index) {
+        if (index < 0) return@LaunchedEffect
+        val there = state.layoutInfo.visibleItemsInfo.find { it.index == index }
+        if (there == null) state.scrollToItem(index)
+        val info = state.layoutInfo
+        val item = info.visibleItemsInfo.find { it.index == index } ?: return@LaunchedEffect
+        state.animateScrollBy(item.offset + item.size / 2f - (info.viewportStartOffset + info.viewportEndOffset) / 2f)
+    }
+    LazyRow(modifier.fillMaxWidth(), state, contentPadding = PaddingValues(horizontal = 12.dp)) {
+        itemsIndexed(pages, key = { _, p -> p.key }) { i, page ->
+            val on = i == index
+            val ink by animateColorAsState(if (on) scheme.onSurface else scheme.onSurfaceVariant, label = "tabInk")
+            val line by animateFloatAsState(if (on) 1f else 0f, label = "tabLine")
+            Row(
+                Modifier.height(44.dp).selectable(on, remember { MutableInteractionSource() }, null, role = Role.Tab) { onSelect(page.key) }
+                    .padding(horizontal = 12.dp)
+                    .drawBehind {
+                        val h = 3.dp.toPx(); val w = size.width * line
+                        drawRoundRect(scheme.primary, Offset((size.width - w) / 2, size.height - h - 3.dp.toPx()), Size(w, h), CornerRadius(h), alpha = line)
+                    },
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(5.dp),
+            ) {
+                if (on && page.count != null) Text("${page.count}", color = scheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
+                Text(page.label, color = ink, style = MaterialTheme.typography.titleSmall, fontWeight = if (on) FontWeight.Bold else FontWeight.Medium, maxLines = 1)
+            }
         }
     }
 }
@@ -138,31 +189,6 @@ fun Segments(pages: List<TabPage>, selected: String?, onSelect: (String) -> Unit
         }
     }
 }
-
-/** A poster title: the word, then the same word sinking into the black below it. */
-@Composable
-fun EchoTitle(text: String, modifier: Modifier = Modifier, color: Color = Color.White) {
-    val style = MaterialTheme.typography.titleLarge.copy(fontFamily = AppFonts.poster(), fontWeight = FontWeight.Bold)
-    val measurer = rememberTextMeasurer()
-    val step = with(LocalDensity.current) { (style.fontSize * 0.42f).toDp() }
-    Text(
-        text.uppercase(), maxLines = 1, overflow = TextOverflow.Ellipsis, style = style, color = color,
-        modifier = modifier.semantics { heading() }.padding(bottom = step * ECHOES.size).drawWithContent {
-            val echo = measurer.measure(text.uppercase(), style, TextOverflow.Ellipsis, maxLines = 1, constraints = Constraints(maxWidth = size.width.toInt().coerceAtLeast(1)))
-            val x = if (layoutDirection == LayoutDirection.Rtl) size.width - echo.size.width else 0f
-            // Bottom up, each one hidden by the next except for the strip that sticks out.
-            for (i in ECHOES.indices.reversed()) {
-                val y = step.toPx() * (i + 1)
-                clipRect(left = -size.width, right = size.width * 2, top = y + size.height * 0.45f, bottom = y + size.height) {
-                    drawText(echo, color.copy(alpha = ECHOES[i]), Offset(x, y))
-                }
-            }
-            drawContent()
-        },
-    )
-}
-
-private val ECHOES = listOf(0.34f, 0.22f, 0.13f, 0.07f, 0.03f)
 
 /** The search field at the top of a page. */
 @Composable

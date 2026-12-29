@@ -137,7 +137,7 @@ fun SettingsHome(
         topBar = { TabHeader(stringResource(R.string.settings_title)) },
     ) { padding ->
         Column(
-            Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
+            Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = com.shortcutalter.app.ui.theme.LocalBarRoom.current),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             QuickSizeCard(onMore = { onOpenPage(SettingsPage.SIZE) })
@@ -269,10 +269,10 @@ fun SettingsRow(
             .padding(horizontal = 16.dp, vertical = 11.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            // Quiet icons; only the one that matters in a hurry keeps its colour.
+            // One accent for every icon; only the one that matters in a hurry keeps its own colour.
             val scheme = MaterialTheme.colorScheme
             Box(Modifier.size(34.dp), contentAlignment = Alignment.Center) {
-                Icon(icon, null, Modifier.size(24.dp), tint = if (color == TileRed) color else androidx.compose.ui.graphics.lerp(scheme.onSurfaceVariant, scheme.primary, 0.45f))
+                Icon(icon, null, Modifier.size(24.dp), tint = if (color == TileRed) color else scheme.primary)
             }
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
@@ -420,7 +420,7 @@ private fun ThemeCard(mode: AppThemeMode, label: String, selected: Boolean, modi
                 Box(
                     Modifier.align(Alignment.TopEnd).size(18.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary),
                     contentAlignment = Alignment.Center,
-                ) { Icon(Icons.Default.Check, null, tint = Color.White, modifier = Modifier.size(12.dp)) }
+                ) { Icon(Icons.Default.Check, null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(12.dp)) }
             }
         }
         Spacer(Modifier.height(6.dp))

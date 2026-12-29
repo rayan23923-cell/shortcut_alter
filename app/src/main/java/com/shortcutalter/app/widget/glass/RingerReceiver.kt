@@ -18,7 +18,7 @@ class RingerReceiver : BroadcastReceiver() {
         val mode = intent.getIntExtra(EXTRA_MODE, AudioManager.RINGER_MODE_NORMAL)
         val audio = context.getSystemService(AudioManager::class.java) ?: return
         runCatching { audio.ringerMode = mode }
-        GlassWidgets.refreshKind(context, GlassWidgetKind.TOGGLES)
+        WidgetActions.refresh(context)
     }
 
     companion object {

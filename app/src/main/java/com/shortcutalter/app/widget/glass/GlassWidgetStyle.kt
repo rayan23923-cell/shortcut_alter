@@ -9,7 +9,10 @@ import com.shortcutalter.app.R
  * [layoutCount] layouts; with the shared finishes they make up the design library
  * ([WidgetDesigns]).
  */
-enum class GlassWidgetKind(val layoutCount: Int) {
+enum class GlassWidgetKind(
+    /** How many layouts came before the drawn designs ([com.shortcutalter.app.widget.glass.mold.Molds]), which follow them. */
+    val molded: Int,
+) {
     CLOCK(21),
     DATE(8),
     PROGRESS(3),
@@ -33,6 +36,23 @@ enum class GlassWidgetKind(val layoutCount: Int) {
     WORLDCLOCK(2),
     ALARM(2),
     TOGGLES(5),
+
+    /** The time alone, wide. */
+    DIGITS(0),
+    /** Clocks with hands. */
+    DIAL(0),
+    /** The month, the week and the year, wide. */
+    CALENDAR(0),
+    /** One setting of the phone per widget. */
+    SWITCH(0),
+    /** Volume, brightness and the ringer. */
+    LEVEL(0),
+    /** What the phone says about itself. */
+    DEVICE(0),
+    /** One app. */
+    LAUNCHER(0);
+
+    val layoutCount: Int get() = molded + com.shortcutalter.app.widget.glass.mold.Molds.of(this).size
 }
 
 /**
@@ -46,7 +66,7 @@ enum class GlassWidgetKind(val layoutCount: Int) {
  */
 data class GlassWidgetStyle(
     val tint: Int = GlassPalette.tints.first().argb,
-    val opacity: Int = GlassPalette.SIGNATURE_OPACITY,
+    val opacity: Int = GlassPalette.OBSIDIAN_OPACITY,
     val lightText: Boolean = true,
     val accent: Int = GlassPalette.accents[1].argb,
 ) {
@@ -62,6 +82,7 @@ data class GlassFinish(val key: String, val style: GlassWidgetStyle)
 object GlassPalette {
     // Neutral panes; the accents are few, solid and vivid.
     val tints = listOf(
+        NamedColor("obsidian", 0xFF1D1B1E.toInt()),
         NamedColor("frost", 0xFFFFFFFF.toInt()),
         NamedColor("smoke", 0xFF101114.toInt()),
         NamedColor("paper", 0xFFF6F4EF.toInt()),
@@ -74,6 +95,7 @@ object GlassPalette {
 
     val accents = listOf(
         NamedColor("white", 0xFFFFFFFF.toInt()),
+        NamedColor("lime", 0xFFC6FF00.toInt()),
         NamedColor("yellow", 0xFFF7CB00.toInt()),
         NamedColor("orange", 0xFFFF8F00.toInt()),
         NamedColor("red", 0xFFFF2D55.toInt()),
@@ -88,12 +110,16 @@ object GlassPalette {
 
     fun accent(key: String): Int = accents.first { it.key == key }.argb
 
-    /** The finish every design starts in: glass that is clear on one side and frosted on the other. */
+    /** How solid clear frosted glass is. */
     const val SIGNATURE_OPACITY = 36
+
+    /** How solid the dark glass every design starts in is: see-through, and still dark enough to read on. */
+    const val OBSIDIAN_OPACITY = 59
 
     /** The finishes every widget design comes in. The first [CLOCK_FINISHES] are also
      * used for clocks. */
     val finishes = listOf(
+        GlassFinish("obsidian", GlassWidgetStyle(0xFF1D1B1E.toInt(), OBSIDIAN_OPACITY, true, 0xFFC6FF00.toInt())),
         GlassFinish("frost", GlassWidgetStyle(0xFFFFFFFF.toInt(), SIGNATURE_OPACITY, true, 0xFFF7CB00.toInt())),
         GlassFinish("smoke", GlassWidgetStyle(0xFF101114.toInt(), 58, true, 0xFF1283FF.toInt())),
         GlassFinish("paper", GlassWidgetStyle(0xFFF6F4EF.toInt(), 94, false, 0xFF1283FF.toInt())),
@@ -107,7 +133,7 @@ object GlassPalette {
         GlassFinish("ice", GlassWidgetStyle(0xFF2C3440.toInt(), 38, true, 0xFFFF4A9E.toInt())),
         GlassFinish("clay", GlassWidgetStyle(0xFF3A2620.toInt(), 82, true, 0xFFFF8F00.toInt())),
     )
-    const val CLOCK_FINISHES = 4
+    const val CLOCK_FINISHES = 5
 
     /** Solid paper colours for the checklist note (to-do widget): soft pastels and two
      * darks. Picking one makes the pane opaque, with ink or white text to suit. */

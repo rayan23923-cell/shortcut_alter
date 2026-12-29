@@ -107,10 +107,10 @@ fun PrimaryCapsule(text: String, modifier: Modifier = Modifier, enabled: Boolean
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (leading != null) {
-            Icon(leading, null, tint = Color.White, modifier = Modifier.size(18.dp))
+            Icon(leading, null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
         }
-        Text(text, color = Color.White, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall)
+        Text(text, color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall)
     }
 }
 

@@ -38,6 +38,8 @@ data class CurrentWeather(
     val windKmh: Double,
     val condition: WeatherCondition,
     val isDay: Boolean,
+    /** Where the wind comes from, in degrees from the north. */
+    val windDeg: Double? = null,
 )
 
 data class HourWeather(val time: LocalDateTime, val tempC: Double, val condition: WeatherCondition, val isDay: Boolean)
@@ -85,11 +87,17 @@ object OpenMeteo {
         append(String.format(Locale.ROOT, "%.2f", lat))
         append("&longitude=")
         append(String.format(Locale.ROOT, "%.2f", lon))
-        append("&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,is_day,wind_speed_10m")
+        append("&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,is_day,wind_speed_10m,wind_direction_10m")
         append("&hourly=temperature_2m,weather_code,is_day")
         append("&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max,uv_index_max")
         append("&timezone=auto&forecast_days=7&forecast_hours=30")
     }
+
+    /** Open-Meteo's air quality API: the US index, for the same places. */
+    fun airUrl(lat: Double, lon: Double): String =
+        String.format(Locale.ROOT, "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=%.2f&longitude=%.2f&current=us_aqi", lat, lon)
+
+    fun parseAir(body: String): Int? = runCatching { json.parseToJsonElement(body).jsonObject.obj("current").num("us_aqi")?.roundToInt() }.getOrNull()
 
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -104,6 +112,7 @@ object OpenMeteo {
             windKmh = cur.num("wind_speed_10m") ?: 0.0,
             condition = WeatherCondition.fromWmo(cur.num("weather_code")?.toInt() ?: 3),
             isDay = (cur.num("is_day") ?: 1.0) > 0.5,
+            windDeg = cur.num("wind_direction_10m"),
         )
         val hourly = root["hourly"] as? JsonObject
         val hours = if (hourly == null) emptyList() else {
@@ -165,7 +174,7 @@ object OpenMeteo {
                 date.atTime(6, 40), date.atTime(17, 5))
         }
         return WeatherReport(
-            CurrentWeather(21.0, 20.0, 40, 12.0, WeatherCondition.CLEAR, now.hour in 6..17),
+            CurrentWeather(21.0, 20.0, 40, 12.0, WeatherCondition.CLEAR, now.hour in 6..17, 315.0),
             now, hours, days, 0L,
         )
     }

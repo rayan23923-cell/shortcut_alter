@@ -74,18 +74,18 @@ val LightGlass = GlassColors(
     accentSecondary = Color(0xFF1E88E5),
 )
 
-/** "Midnight": the app's signature look. Near-black with solid charcoal cards, black posters
- * behind widgets, and one violet for whatever is on or selected. */
+/** "Midnight": the app's signature look. Black, with charcoal cards lit from above and one
+ * lime, the same as the drawn widgets' own, for whatever is on or selected. */
 val MidnightGlass = GlassColors(
     isDark = true,
-    baseTop = Color(0xFF0D1013),
-    baseBottom = Color(0xFF0D1013),
-    orbs = listOf(Color(0xFF0D1013), Color(0xFF0D1013)),
-    fillTop = Color(0xFF17181B),
-    fillBottom = Color(0xFF17181B),
-    edge = Color.White.copy(alpha = 0.04f),
-    accent = Color(0xFF8F5BFF),
-    accentSecondary = Color(0xFFA47BFF),
+    baseTop = Color.Black,
+    baseBottom = Color.Black,
+    orbs = listOf(Color.Black, Color.Black),
+    fillTop = Color(0xFF1B1C22),
+    fillBottom = Color(0xFF111215),
+    edge = Color.White.copy(alpha = 0.06f),
+    accent = Color(0xFFC6FF00),
+    accentSecondary = Color(0xFFDCFF5C),
 )
 
 val LocalGlass = staticCompositionLocalOf { DarkGlass }

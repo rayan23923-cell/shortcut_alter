@@ -39,9 +39,26 @@ object WidgetTicker {
     }
 
     private fun clocks(context: Context) =
-        ids(context, GlassWidgetKind.CLOCK) { it >= GlassWidgetRenderer.FACE_CLOCKS && it != GlassWidgetRenderer.FACE_DIAL }
+        ids(context, GlassWidgetKind.CLOCK) { it >= GlassWidgetRenderer.FACE_CLOCKS && it != GlassWidgetRenderer.FACE_DIAL } +
+            ids(context, GlassWidgetKind.WORLDCLOCK) { it >= GlassWidgetKind.WORLDCLOCK.molded } +
+            listOf(GlassWidgetKind.DIGITS, GlassWidgetKind.DIAL, GlassWidgetKind.CALENDAR).flatMap { ids(context, it) { true } }
 
-    private fun batteries(context: Context) = ids(context, GlassWidgetKind.SYSTEM) { true }
+    private fun batteries(context: Context) = listOf(GlassWidgetKind.SYSTEM, GlassWidgetKind.DEVICE).flatMap { ids(context, it) { true } }
+
+    /** Buttons that show a setting, which can be changed behind their back. */
+    private fun switches(context: Context) = listOf(GlassWidgetKind.SWITCH, GlassWidgetKind.LEVEL).flatMap { ids(context, it) { true } }
+
+    @Volatile private var lastSettings = ""
+
+    /** Redraws the buttons if any setting is no longer what they show. */
+    private fun settings(context: Context) {
+        val placed = switches(context)
+        if (placed.isEmpty()) return
+        val now = com.shortcutalter.app.widget.glass.mold.SwitchMolds.signature(com.shortcutalter.app.widget.glass.mold.MoldData(context, GlassWidgetConfig(), 0, false))
+        if (now == lastSettings) return
+        lastSettings = now
+        placed.forEach { runCatching { GlassWidgets.redraw(context, it) } }
+    }
 
     /** Registered once with the application, for as long as the process lives. */
     fun register(context: Context) {
@@ -49,6 +66,17 @@ object WidgetTicker {
         ContextCompat.registerReceiver(context, object : BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) = tick(context)
         }, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+        // While Wamid is alive a button follows its setting at once; otherwise at the next tick.
+        val changes = IntentFilter().apply {
+            listOf(
+                "android.net.wifi.WIFI_STATE_CHANGED", "android.bluetooth.adapter.action.STATE_CHANGED", Intent.ACTION_AIRPLANE_MODE_CHANGED,
+                "android.media.RINGER_MODE_CHANGED", "android.media.VOLUME_CHANGED_ACTION", "android.location.MODE_CHANGED",
+                "android.app.action.INTERRUPTION_FILTER_CHANGED", AlarmManager.ACTION_NEXT_ALARM_CLOCK_CHANGED, Intent.ACTION_CONFIGURATION_CHANGED,
+            ).forEach(::addAction)
+        }
+        ContextCompat.registerReceiver(context, object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) = settings(context)
+        }, changes, ContextCompat.RECEIVER_NOT_EXPORTED)
     }
 
     fun tick(context: Context, force: Boolean = false) {
@@ -62,6 +90,7 @@ object WidgetTicker {
             lastLevel = level
             batteries(context).forEach { runCatching { GlassWidgets.redraw(context, it) } }
         }
+        settings(context)
         schedule(context)
     }
 
@@ -69,7 +98,7 @@ object WidgetTicker {
         val now = System.currentTimeMillis()
         val every = when {
             clocks(context).isNotEmpty() -> MINUTE
-            batteries(context).isNotEmpty() -> BATTERY_EVERY
+            batteries(context).isNotEmpty() || switches(context).isNotEmpty() -> BATTERY_EVERY
             else -> return
         }
         val at = (now / every + 1) * every

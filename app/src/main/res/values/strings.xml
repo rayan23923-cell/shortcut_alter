@@ -1070,7 +1070,7 @@
     <string name="settings_size_sample_title">Notifications</string>
     <string name="settings_size_sample_desc">This is how lists will look in the app</string>
     <string name="settings_font_title">App font</string>
-    <string name="settings_font_desc">The typeface for every screen in Wamid. Home-screen widgets have their own font in each widget\'s customizer.</string>
+    <string name="settings_font_desc">The typeface for every screen in Wamid. The Studio tab has the widgets\' own.</string>
     <string name="settings_font_sample">Wamid وميض</string>
     <string name="quickrun_running">Running: %1$s…</string>
     <string name="quickrun_done">Done: %1$s</string>
@@ -1543,10 +1543,6 @@
     <string name="weather_line">%1$s, feels like %2$s</string>
     <string name="gallery_search">Search widgets</string>
     <string name="gallery_none">No widget with that name</string>
-    <plurals name="gallery_designs">
-        <item quantity="one">%d design</item>
-        <item quantity="other">%d designs</item>
-    </plurals>
     <string name="wall_ribbed">Ribbed glass</string>
     <string name="ribbed_ember">Ember</string>
     <string name="ribbed_violet">Violet</string>
@@ -1581,7 +1577,6 @@
     <!-- Studio and the widget gallery's chips (docs/GLASS_DESIGN.md) -->
     <string name="nav_studio">Studio</string>
     <string name="page_look">One look</string>
-    <string name="page_home_screen">Home screen</string>
     <string name="studio_hint">Choose once, and every widget follows: the ones on your home screen and the ones you add later.</string>
     <string name="studio_glass">Glass style</string>
     <string name="studio_reset">Back to the original look</string>
@@ -1590,15 +1585,146 @@
     <string name="studio_own_look">This widget keeps its own colours.</string>
     <string name="studio_follow">Make it match the others</string>
     <string name="studio_open">Open the Studio</string>
-    <string name="gallery_all">All</string>
     <string name="gallery_favorites">Favourites</string>
-    <string name="gallery_time">Time</string>
-    <string name="gallery_device">Device</string>
-    <string name="gallery_launch">Apps</string>
-    <string name="gallery_media">Music and photos</string>
-    <string name="gallery_faith">Faith</string>
-    <string name="gallery_day">My day</string>
     <string name="gallery_no_favorites">No favourites yet. Tap the heart on any design to keep it here.</string>
     <string name="gallery_like">Add to favourites</string>
     <string name="gallery_unlike">Remove from favourites</string>
+    <!-- The drawn designs (widget/glass/mold). -->
+    <string name="glass_finish_obsidian">Obsidian</string>
+    <string name="glass_widget_digits_name">Digital Clock</string>
+    <string name="glass_widget_digits_desc">The time alone, large, in twenty-eight faces.</string>
+    <string name="glass_widget_dial_name">Analog Clock</string>
+    <string name="glass_widget_dial_desc">Dials with hands, each marked in its own way.</string>
+    <string name="glass_widget_calendar_name">Calendar</string>
+    <string name="glass_widget_calendar_desc">The week, the month and the year at a glance.</string>
+    <string name="glass_widget_switch_name">Setting Button</string>
+    <string name="glass_widget_switch_desc">One setting per button: Wi-Fi, Bluetooth, torch, sound and more.</string>
+    <string name="glass_widget_level_name">Volume and Brightness</string>
+    <string name="glass_widget_level_desc">Turn the volume or brightness up and down, or change the ringer.</string>
+    <string name="glass_widget_device_name">Device Info</string>
+    <string name="glass_widget_device_desc">Memory, storage, temperature, network and more.</string>
+    <string name="glass_widget_launcher_name">App Button</string>
+    <string name="glass_widget_launcher_desc">One app in the shape you like.</string>
+    <string name="mold_on">on</string>
+    <string name="mold_off">off</string>
+    <string name="mold_set_wifi">Wi-Fi</string>
+    <string name="mold_set_bluetooth">Bluetooth</string>
+    <string name="mold_set_torch">Torch</string>
+    <string name="mold_set_data">Mobile data</string>
+    <string name="mold_set_hotspot">Hotspot</string>
+    <string name="mold_set_location">Location</string>
+    <string name="mold_set_sound">Sound</string>
+    <string name="mold_set_vibrate">Vibrate</string>
+    <string name="mold_set_dnd">Do Not Disturb</string>
+    <string name="mold_set_airplane">Airplane mode</string>
+    <string name="mold_set_rotate">Auto-rotate</string>
+    <string name="mold_set_dark">Dark theme</string>
+    <string name="mold_set_alarm">Alarm</string>
+    <string name="mold_silent">Silent</string>
+    <string name="mold_ring">Ring</string>
+    <string name="mold_ringer">Ringer</string>
+    <string name="mold_volume">Volume</string>
+    <string name="mold_brightness">Brightness</string>
+    <string name="mold_ram">RAM</string>
+    <string name="mold_storage">Storage</string>
+    <string name="mold_heat">Temp</string>
+    <string name="mold_i_heat">Battery temperature</string>
+    <string name="mold_i_volt">Battery voltage</string>
+    <string name="mold_i_chip">Processor</string>
+    <string name="mold_i_power">Power source</string>
+    <string name="mold_i_data">Data used</string>
+    <string name="mold_i_ip">IP address</string>
+    <string name="mold_i_boot">Last restart</string>
+    <string name="mold_i_name">Device name</string>
+    <string name="mold_i_net">Network</string>
+    <string name="mold_i_os">Android version</string>
+    <string name="mold_i_hz">Refresh rate</string>
+    <string name="mold_i_px">Resolution</string>
+    <string name="mold_i_free">Free storage</string>
+    <string name="mold_i_full">Time to full</string>
+    <string name="mold_i_up">Uptime</string>
+    <string name="mold_wireless">Wireless charging</string>
+    <string name="mold_mobile">%1$s mobile</string>
+    <string name="mold_offline">Offline</string>
+    <string name="mold_online">Online</string>
+    <string name="mold_h">" h"</string>
+    <string name="mold_d_h">%1$dd %2$dh</string>
+    <string name="mold_h_m">%1$dh %2$dm</string>
+    <string name="mold_m">%1$dm</string>
+    <string name="mold_to_full">%1$s to full</string>
+    <string name="mold_uptime">%1$s uptime</string>
+    <string name="mold_daytime">Daytime</string>
+    <string name="mold_nighttime">Nighttime</string>
+    <string name="mold_days_left">%1$d days left</string>
+    <string name="mold_year_progress">%1$s progress</string>
+    <string name="mold_day_of">Day %1$d / %2$d</string>
+    <string name="mold_days">%1$d days</string>
+    <string name="mold_years">%1$s years</string>
+    <string name="mold_in">in %1$s</string>
+    <string name="mold_kmh">%1$s km/h</string>
+    <string name="mold_humidity">Humidity</string>
+    <string name="mold_wind">Wind</string>
+    <string name="mold_air_title">AIR QUALITY</string>
+    <string name="mold_uv_title">UV INDEX</string>
+    <string name="mold_sunrise_in">Sunrise in %1$s</string>
+    <string name="mold_sunset_in">Sunset in %1$s</string>
+    <string name="mold_my_apps">My apps</string>
+    <string name="mold_my_apps_line">All in one place.</string>
+    <string name="mold_thought">Today\'s thought</string>
+    <string-array name="mold_air">
+        <item>Good</item>
+        <item>Moderate</item>
+        <item>Unhealthy for some</item>
+        <item>Unhealthy</item>
+        <item>Very unhealthy</item>
+        <item>Hazardous</item>
+    </string-array>
+    <string-array name="mold_air_advice">
+        <item>Enjoy the outdoors</item>
+        <item>Acceptable air</item>
+        <item>Take it easy outside</item>
+        <item>Stay indoors if you can</item>
+        <item>Avoid going out</item>
+        <item>Stay inside</item>
+    </string-array>
+    <string-array name="mold_uv">
+        <item>Low</item>
+        <item>Moderate</item>
+        <item>High</item>
+        <item>Very high</item>
+        <item>Extreme</item>
+    </string-array>
+    <string-array name="mold_uv_advice">
+        <item>No protection needed</item>
+        <item>Seek shade at noon</item>
+        <item>Cover up</item>
+        <item>Avoid the noon sun</item>
+        <item>Stay in the shade</item>
+    </string-array>
+    <string-array name="mold_compass">
+        <item>N</item>
+        <item>NE</item>
+        <item>E</item>
+        <item>SE</item>
+        <item>S</item>
+        <item>SW</item>
+        <item>W</item>
+        <item>NW</item>
+    </string-array>
+    <string-array name="mold_moon">
+        <item>New moon</item>
+        <item>Waxing crescent</item>
+        <item>First quarter</item>
+        <item>Waxing gibbous</item>
+        <item>Full moon</item>
+        <item>Waning gibbous</item>
+        <item>Last quarter</item>
+        <item>Waning crescent</item>
+    </string-array>
+    <string-array name="mold_people">
+        <item>Sara</item>
+        <item>Omar</item>
+        <item>Zaid</item>
+        <item>Mum</item>
+    </string-array>
 </resources>

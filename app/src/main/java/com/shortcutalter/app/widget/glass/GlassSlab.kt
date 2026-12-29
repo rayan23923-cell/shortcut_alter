@@ -54,18 +54,28 @@ object GlassSlab {
         c.restore()
 
         c.saveLayer(null, null)
+        val dark = isDark(style)
         val solid = style.opacity >= SOLID_FROM
         val a = style.paneAlpha
         fun tint(part: Float) = (style.tint and 0xFFFFFF) or ((a * part).toInt().coerceIn(0, 255) shl 24)
         c.drawPath(path, Paint(Paint.ANTI_ALIAS_FLAG).apply {
             shader = LinearGradient(box.left, box.top, box.right, box.bottom,
-                if (solid) intArrayOf(tint(1f), tint(1f), tint(1f)) else intArrayOf(tint(0.62f), tint(0.30f), tint(1f)),
+                if (solid) intArrayOf(tint(1f), tint(1f), tint(1f)) else if (dark) intArrayOf(tint(1.18f), tint(1f), tint(0.72f)) else intArrayOf(tint(0.62f), tint(0.30f), tint(1f)),
                 floatArrayOf(0f, 0.42f, 1f), Shader.TileMode.CLAMP)
         })
         // Light gathers where it enters and where it leaves.
-        glow(c, box.left + box.width() * 0.18f, box.top, max(box.width(), box.height()) * 0.55f, 0x4D)
-        glow(c, box.right - box.width() * 0.12f, box.bottom, max(box.width(), box.height()) * 0.45f, 0x40)
-        c.drawPath(path, Paint().apply { shader = grain; alpha = 0x10 })
+        glow(c, box.left + box.width() * 0.18f, box.top, max(box.width(), box.height()) * 0.55f, if (dark) 0x26 else 0x4D)
+        glow(c, box.right - box.width() * 0.12f, box.bottom, max(box.width(), box.height()) * 0.45f, if (dark) 0x1C else 0x40)
+        c.drawPath(path, Paint().apply { shader = grain; alpha = if (dark) 0x0A else 0x10 })
+        if (dark) {
+            // Dark glass is thin and polished: a breath of light inside its edge and a hair of a rim.
+            inner(c, outside, 0f, 1.4f * k, 2.6f * k, 0x4DFFFFFF)
+            inner(c, outside, 0f, -2f * k, 3.5f * k, 0x47000000)
+            rim(c, path, k)
+            c.drawPath(outside, cut)
+            c.restore()
+            return out
+        }
 
         // Thickness: the near edge catches light on its inner side, the far edge falls into shade.
         inner(c, outside, 0f, 3.5f * k, 4.5f * k, 0x80FFFFFF.toInt())
@@ -84,6 +94,20 @@ object GlassSlab {
         c.drawPath(outside, cut)
         c.restore()
         return out
+    }
+
+    private fun isDark(style: GlassWidgetStyle) = androidx.core.graphics.ColorUtils.calculateLuminance(style.tint or 0xFF000000.toInt()) < 0.12
+
+    /** The polished edge of dark glass: white at the two corners that face the light, gone between them. */
+    fun rim(c: Canvas, path: Path, k: Float) {
+        val b = RectF().also { path.computeBounds(it, true) }
+        c.save(); c.clipPath(path)
+        c.drawPath(path, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            this.style = Paint.Style.STROKE; strokeWidth = 2f * k
+            shader = LinearGradient(b.left, b.top, b.right, b.bottom,
+                intArrayOf(0xF2FFFFFF.toInt(), 0x73FFFFFF, 0x1FFFFFFF, 0x73FFFFFF, 0xF2FFFFFF.toInt()), floatArrayOf(0f, .25f, .5f, .75f, 1f), Shader.TileMode.CLAMP)
+        })
+        c.restore()
     }
 
     private fun blurred(color: Int, radius: Float) = Paint(Paint.ANTI_ALIAS_FLAG).apply {

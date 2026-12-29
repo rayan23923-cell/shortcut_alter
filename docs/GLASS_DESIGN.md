@@ -1,8 +1,8 @@
 # Glass design + glass widgets
 
-The look (2026-12-29) is **black glass**: a near-black app with charcoal cards, black posters
-behind widgets, one violet for whatever is on, and vivid solid discs for icons. The home-screen
-widgets are clear glass panes with the same discs. The style follows a store app the owner
+The look (2026-12-29) is **black glass**: a black app with charcoal cards lit from above and one
+lime for whatever is on. The home-screen widgets are dark, thin-rimmed glass with the same lime.
+The style follows a store app the owner
 chose as a reference; every drawing, layout and line of code here is our own, and none of that
 app's files, icons, name or branding may be added.
 
@@ -13,12 +13,11 @@ app's files, icons, name or branding may be added.
 | `GlassBackdrop` | The theme's base colour (plain near-black in Midnight; soft pools of light in the others). Doesn't move: an idle screen draws nothing. Drawn by `ShortcutAlterTheme(backdrop = true)` behind every full-screen activity. |
 | `Modifier.glass()` / `GlassCard` | A pane: flat translucent fill + an even hairline edge. |
 | `glassBorderStroke()` | The same edge as a `BorderStroke`, for Material components with a `border` param. |
-| `GlassNavBar` | Bottom bar with the five tabs; the open one's icon sits in a violet pill and only it shows its name. |
+| `GlassNavBar` | A bar floating over the page: icons only, the open tab in a lime disc, the Studio in a disc of its own beside it. Pages run on under it; end every tab's list with `LocalBarRoom.current` of room. |
 | `AppFonts.poster()` | Kufam (a fixed bold cut, since Android 11 ignores a resource font's weight axis) for big titles, unless the owner chose an app font. |
-| `EchoTitle` | A poster title whose word sinks into the black below it. |
 | `SearchPill`, `FilterChip` | The search field and choice chips. Import `FilterChip` from `ui.theme`, not Material. |
 | `IconTile`, `GlyphBadge` | Icons on solid vivid discs; `onDisc()` picks white or black ink. |
-| `TabHeader` / `Segments` | The top of every tab: centred title, at most a couple of actions, and the tab's pages as a segmented control. |
+| `TabHeader` / `TextTabs` | The top of every tab: large title at the start, round `HeaderButton`s at the end, and the tab's pages as words that slide, the open one underlined with its count. `Segments` is for a choice inside a page. |
 | `Advanced` | A closed "Advanced options" section for settings most people never touch. |
 | Colour scheme | `background`/`surface` transparent, `surfaceContainerHighest` translucent (so every stock `Card` is glass). Dialog/menu/sheet containers stay opaque for legibility. |
 
@@ -35,9 +34,9 @@ Five tabs, and a new feature goes into one of their pages instead of a new tab:
 | Tab | Pages |
 |---|---|
 | Shortcuts | Home (talk to the assistant, most-used shortcuts, tools) · Mine · Ready-made (store) · Automatic (rules, and shortcuts run by a notification) |
-| Widgets | The gallery: search, category chips (`Shelf`), favourites (`WidgetFavorites`) |
+| Widgets | The gallery: one page a kind (`SHELF`), swiped or picked from the words on top; favourites (`WidgetFavorites`) first; search behind the button |
 | Studio | One look (`StudioScreen`) · Themes |
-| Wallpapers | Home screen · Lock |
+| Wallpapers | All · Lock · ribbed, theme colours, the collection's categories, picture of the day |
 | Settings | Size presets on top, then pages (`SettingsPage`), the island, other apps' widgets |
 
 A settings page shows the few choices that matter; the rest goes in `Advanced`. Ways to start a
@@ -56,7 +55,7 @@ opens every tab and page: add new ones to it.
 - **Relief**: solid parts stand on the glass. Use `GlassSlab.raised` for paths, `emboss` for
   finished bitmaps, and `glass_widget_bevel` as the foreground of a disc (tinting leaves it alone).
 - **Type**: Readex medium by default (`WidgetFonts.SIGNATURE_KEY`). Bright words matter, dim ones connect.
-- **Accents**: one yellow for every new widget (`WidgetDesigns`); the owner can pick another from
+- **Accents**: one lime for every widget by default; the owner can pick another from
   `GlassPalette.accents`, solid. A disc is white with black ink, or accent with `WidgetArt.on()` ink.
 - **Halo**: the one highlighted disc of a pill has rings of light (`glass_widget_halo`).
 - **Slots**: anything sunk into the glass is a dark capsule (`glass_widget_slot`); an empty or off disc is light glass.
@@ -69,6 +68,23 @@ opens every tab and page: add new ones to it.
   `GlassWidgetRenderTest` inflates every design on API 30 and 34.
 - To see the designs: `./gradlew :app:testDebugUnitTest --tests '*WidgetScreenshotTest.signature*'`
   writes `app/build/widget-shots/glass-*.png`.
+
+### Molds (`widget/glass/mold/`)
+
+About 300 designs drawn from data. A `Mold` is a size in its own units (152 = the side of a 2×2),
+an outline (`Cuts`), tap `Zone`s and a `Pen.() -> Unit`; `Molds` lists them by kind.
+
+- A kind's molds are numbered after its older layouts (`GlassWidgetKind.molded`) and only ever
+  appended to: a placed widget remembers its number.
+- `Pen` colours (`ink`, `dim`, `acc`, `well`…) come from the Studio's look, so never write a colour.
+- Whatever is drawn must be in `d.said` for screen readers; `Pen.text` adds it by itself.
+- Zones are real buttons (`widget_g_mold_zones`, at most `Molds.ZONES`); `WidgetActions` does volume,
+  brightness, Do Not Disturb and rotation, and opens the phone's own page where Android allows no more.
+- Numbers are always Western digits (`MoldData.plain`).
+- Fonts `digits_*` (digits only) and `face_sans` are renamed subsets of OFL fonts; licences are in
+  `docs/licenses/digits-OFL.txt`. Icons `symf_*` are Google's Material Symbols (Apache 2.0).
+- No company logos and no characters from the reference app.
+- `MoldShotTest` with `WAMID_SHOTS=1` writes every one to `app/build/widget-shots/molds-{en,ar}/`.
 
 ### Drawn faces (`WidgetFaces`, `WidgetTicker`)
 
@@ -112,7 +128,7 @@ RemoteViews can't blur or draw arbitrarily, so each widget layout stacks: a whit
 rounded pane (`glass_widget_fill`, tinted with `setColorFilter` + `setImageAlpha`), an
 untinted edge layer (`glass_widget_edge`), then the content.
 
-The Widgets page (`GlassWidgetGalleryScreen`) has one card per kind, opening its designs, and pins them with
+The Widgets page (`GlassWidgetGalleryScreen`) has one card per design and pins them with
 `AppWidgetManager.requestPinAppWidget`.
 
 Pure logic (period progress, countdown days) is in `GlassWidgetMath`, unit-tested in

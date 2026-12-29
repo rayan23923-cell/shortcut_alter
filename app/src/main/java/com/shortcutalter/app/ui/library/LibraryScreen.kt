@@ -130,7 +130,7 @@ fun LibraryScreen(
         // by hand, and a round glass button beside it to describe one instead (AI).
         bottomBar = {
             Row(
-                Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp),
+                Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp).padding(bottom = com.shortcutalter.app.ui.theme.LocalBarRoom.current),
                 verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
             ) {
                 PrimaryCapsule(stringResource(R.string.lib_new_shortcut), Modifier.weight(1f), leading = Icons.Default.Add) { onCreate(viewModel.createBlank()) }

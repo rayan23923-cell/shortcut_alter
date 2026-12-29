@@ -1028,7 +1028,7 @@
     <string name="settings_size_sample_title">الإشعارات</string>
     <string name="settings_size_sample_desc">هكذا راح تظهر القوائم بالتطبيق</string>
     <string name="settings_font_title">خط التطبيق</string>
-    <string name="settings_font_desc">الخط المستخدم بكل شاشات وميض. لودجتات الشاشة الرئيسية خط خاص يُختار من تخصيص كل ودجت.</string>
+    <string name="settings_font_desc">خط كل شاشات وميض. خط الودجات تختاره من تبويب الاستوديو.</string>
     <string name="settings_font_sample">وميض ٠١٢٣</string>
     <string name="quickrun_running">جارٍ التنفيذ: %1$s…</string>
     <string name="quickrun_done">تم: %1$s</string>
@@ -1505,14 +1505,6 @@
     <string name="weather_line">%1$s، الإحساس %2$s</string>
     <string name="gallery_search">ابحث عن ودجت</string>
     <string name="gallery_none">لا يوجد ودجت بهذا الاسم</string>
-    <plurals name="gallery_designs">
-        <item quantity="zero">بلا تصاميم</item>
-        <item quantity="one">تصميم واحد</item>
-        <item quantity="two">تصميمان</item>
-        <item quantity="few">%d تصاميم</item>
-        <item quantity="many">%d تصميماً</item>
-        <item quantity="other">%d تصميم</item>
-    </plurals>
     <string name="wall_ribbed">زجاج مضلع</string>
     <string name="ribbed_ember">جمر</string>
     <string name="ribbed_violet">بنفسج</string>
@@ -1547,7 +1539,6 @@
     <!-- Studio and the widget gallery's chips (docs/GLASS_DESIGN.md) -->
     <string name="nav_studio">الاستوديو</string>
     <string name="page_look">الشكل الموحّد</string>
-    <string name="page_home_screen">الشاشة الرئيسية</string>
     <string name="studio_hint">اختر مرة واحدة، وكل الودجات تتبع اختيارك: الموجودة على شاشتك والتي تضيفها لاحقاً.</string>
     <string name="studio_glass">نوع الزجاج</string>
     <string name="studio_reset">الرجوع إلى الشكل الأصلي</string>
@@ -1556,15 +1547,146 @@
     <string name="studio_own_look">هذا الودجت له ألوانه الخاصة.</string>
     <string name="studio_follow">اجعله مثل باقي الودجات</string>
     <string name="studio_open">افتح الاستوديو</string>
-    <string name="gallery_all">الكل</string>
     <string name="gallery_favorites">المفضلة</string>
-    <string name="gallery_time">الوقت</string>
-    <string name="gallery_device">الجهاز</string>
-    <string name="gallery_launch">التطبيقات</string>
-    <string name="gallery_media">الموسيقى والصور</string>
-    <string name="gallery_faith">الدين</string>
-    <string name="gallery_day">يومي</string>
     <string name="gallery_no_favorites">لا توجد مفضلة بعد. اضغط القلب على أي تصميم ليظهر هنا.</string>
     <string name="gallery_like">أضف إلى المفضلة</string>
     <string name="gallery_unlike">أزل من المفضلة</string>
+    <!-- The drawn designs (widget/glass/mold). -->
+    <string name="glass_finish_obsidian">سبج</string>
+    <string name="glass_widget_digits_name">ساعة رقمية</string>
+    <string name="glass_widget_digits_desc">الوقت وحده كبيراً، بثمانية وعشرين شكلاً.</string>
+    <string name="glass_widget_dial_name">ساعة عقارب</string>
+    <string name="glass_widget_dial_desc">أقراص بعقارب، لكل واحد علاماته.</string>
+    <string name="glass_widget_calendar_name">تقويم</string>
+    <string name="glass_widget_calendar_desc">الأسبوع والشهر والسنة بنظرة واحدة.</string>
+    <string name="glass_widget_switch_name">زر إعداد</string>
+    <string name="glass_widget_switch_desc">إعداد واحد لكل زر: واي فاي وبلوتوث وفلاش وصوت وغيرها.</string>
+    <string name="glass_widget_level_name">الصوت والسطوع</string>
+    <string name="glass_widget_level_desc">ارفع الصوت أو السطوع واخفضهما، أو غيّر وضع الرنين.</string>
+    <string name="glass_widget_device_name">معلومات الجهاز</string>
+    <string name="glass_widget_device_desc">الذاكرة والتخزين والحرارة والشبكة وغيرها.</string>
+    <string name="glass_widget_launcher_name">زر تطبيق</string>
+    <string name="glass_widget_launcher_desc">تطبيق واحد بالشكل الذي تحبه.</string>
+    <string name="mold_on">مفعّل</string>
+    <string name="mold_off">متوقف</string>
+    <string name="mold_set_wifi">واي فاي</string>
+    <string name="mold_set_bluetooth">بلوتوث</string>
+    <string name="mold_set_torch">الفلاش</string>
+    <string name="mold_set_data">بيانات الهاتف</string>
+    <string name="mold_set_hotspot">نقطة الاتصال</string>
+    <string name="mold_set_location">الموقع</string>
+    <string name="mold_set_sound">الصوت</string>
+    <string name="mold_set_vibrate">الاهتزاز</string>
+    <string name="mold_set_dnd">عدم الإزعاج</string>
+    <string name="mold_set_airplane">وضع الطيران</string>
+    <string name="mold_set_rotate">التدوير التلقائي</string>
+    <string name="mold_set_dark">الوضع الداكن</string>
+    <string name="mold_set_alarm">المنبه</string>
+    <string name="mold_silent">صامت</string>
+    <string name="mold_ring">رنين</string>
+    <string name="mold_ringer">وضع الرنين</string>
+    <string name="mold_volume">الصوت</string>
+    <string name="mold_brightness">السطوع</string>
+    <string name="mold_ram">الذاكرة</string>
+    <string name="mold_storage">التخزين</string>
+    <string name="mold_heat">الحرارة</string>
+    <string name="mold_i_heat">حرارة البطارية</string>
+    <string name="mold_i_volt">فولتية البطارية</string>
+    <string name="mold_i_chip">المعالج</string>
+    <string name="mold_i_power">مصدر الطاقة</string>
+    <string name="mold_i_data">البيانات المستهلكة</string>
+    <string name="mold_i_ip">عنوان IP</string>
+    <string name="mold_i_boot">آخر تشغيل</string>
+    <string name="mold_i_name">اسم الجهاز</string>
+    <string name="mold_i_net">الشبكة</string>
+    <string name="mold_i_os">إصدار أندرويد</string>
+    <string name="mold_i_hz">معدل التحديث</string>
+    <string name="mold_i_px">دقة الشاشة</string>
+    <string name="mold_i_free">التخزين المتبقي</string>
+    <string name="mold_i_full">وقت اكتمال الشحن</string>
+    <string name="mold_i_up">مدة التشغيل</string>
+    <string name="mold_wireless">شحن لاسلكي</string>
+    <string name="mold_mobile">%1$s للهاتف</string>
+    <string name="mold_offline">غير متصل</string>
+    <string name="mold_online">متصل</string>
+    <string name="mold_h">" س"</string>
+    <string name="mold_d_h">%1$dي %2$dس</string>
+    <string name="mold_h_m">%1$dس %2$dد</string>
+    <string name="mold_m">%1$dد</string>
+    <string name="mold_to_full">يكتمل بعد %1$s</string>
+    <string name="mold_uptime">يعمل منذ %1$s</string>
+    <string name="mold_daytime">نهار</string>
+    <string name="mold_nighttime">ليل</string>
+    <string name="mold_days_left">باقي %1$d يوم</string>
+    <string name="mold_year_progress">تقدّم %1$s</string>
+    <string name="mold_day_of">اليوم %1$d / %2$d</string>
+    <string name="mold_days">%1$d يوم</string>
+    <string name="mold_years">%1$s سنة</string>
+    <string name="mold_in">في %1$s</string>
+    <string name="mold_kmh">%1$s كم/س</string>
+    <string name="mold_humidity">الرطوبة</string>
+    <string name="mold_wind">الرياح</string>
+    <string name="mold_air_title">جودة الهواء</string>
+    <string name="mold_uv_title">الأشعة فوق البنفسجية</string>
+    <string name="mold_sunrise_in">الشروق في %1$s</string>
+    <string name="mold_sunset_in">الغروب في %1$s</string>
+    <string name="mold_my_apps">تطبيقاتي</string>
+    <string name="mold_my_apps_line">كلها في مكان واحد.</string>
+    <string name="mold_thought">ذكر اليوم</string>
+    <string-array name="mold_air">
+        <item>جيد</item>
+        <item>متوسط</item>
+        <item>ضار للحساسين</item>
+        <item>ضار</item>
+        <item>ضار جداً</item>
+        <item>خطر</item>
+    </string-array>
+    <string-array name="mold_air_advice">
+        <item>استمتع بالخارج</item>
+        <item>هواء مقبول</item>
+        <item>خفّف نشاطك خارجاً</item>
+        <item>ابقَ في الداخل إن أمكن</item>
+        <item>تجنّب الخروج</item>
+        <item>لا تخرج</item>
+    </string-array>
+    <string-array name="mold_uv">
+        <item>منخفض</item>
+        <item>متوسط</item>
+        <item>عالٍ</item>
+        <item>عالٍ جداً</item>
+        <item>شديد</item>
+    </string-array>
+    <string-array name="mold_uv_advice">
+        <item>لا حاجة للوقاية</item>
+        <item>احتمِ بالظل ظهراً</item>
+        <item>غطّ رأسك وبشرتك</item>
+        <item>تجنّب شمس الظهيرة</item>
+        <item>ابقَ في الظل</item>
+    </string-array>
+    <string-array name="mold_compass">
+        <item>شمالية</item>
+        <item>شمالية شرقية</item>
+        <item>شرقية</item>
+        <item>جنوبية شرقية</item>
+        <item>جنوبية</item>
+        <item>جنوبية غربية</item>
+        <item>غربية</item>
+        <item>شمالية غربية</item>
+    </string-array>
+    <string-array name="mold_moon">
+        <item>محاق</item>
+        <item>هلال متزايد</item>
+        <item>تربيع أول</item>
+        <item>أحدب متزايد</item>
+        <item>بدر</item>
+        <item>أحدب متناقص</item>
+        <item>تربيع أخير</item>
+        <item>هلال متناقص</item>
+    </string-array>
+    <string-array name="mold_people">
+        <item>سارة</item>
+        <item>عمر</item>
+        <item>زيد</item>
+        <item>أمي</item>
+    </string-array>
 </resources>

@@ -72,9 +72,25 @@ object WeatherStore {
             val report = OpenMeteo.parse(body, now)
             p.edit().putString("body.$key", body).putLong("at.$key", now).apply()
             synchronized(memory) { memory[key] = report }
+            fetchAir(place, key, p)
             report
         }.getOrNull().also { connection.disconnect() }
     }
+
+    /** The air index is a second service; the forecast never waits for it or fails with it. */
+    private fun fetchAir(place: WidgetPlace, key: String, p: android.content.SharedPreferences) {
+        val connection = URL(OpenMeteo.airUrl(place.lat, place.lon)).openConnection() as HttpURLConnection
+        runCatching {
+            connection.connectTimeout = 8_000
+            connection.readTimeout = 8_000
+            connection.setRequestProperty("User-Agent", "Wamid-Android")
+            if (connection.responseCode in 200..299) OpenMeteo.parseAir(connection.inputStream.bufferedReader().use { it.readText() })?.let { p.edit().putInt("air.$key", it).apply() }
+        }
+        connection.disconnect()
+    }
+
+    fun airQuality(context: Context, place: WidgetPlace): Int? =
+        prefs(context).getInt("air.${key(place.lat, place.lon)}", -1).takeIf { it >= 0 }
 
     /** Fetches, in the background, every placed weather widget's place whose forecast is
      * stale (and not tried in the last 10 minutes), then re-draws the weather widgets. */

@@ -25,8 +25,8 @@ object WidgetDesigns {
      * screen matches. Everything is still adjustable in the customizer. */
     val all: List<WidgetDesign> = GlassWidgetKind.entries.flatMap { kind ->
         val older = OLDER[kind] ?: 0
-        val faces = FACES[kind] ?: kind.layoutCount
-        ((faces until kind.layoutCount) + (older until faces) + (0 until older)).map { layout ->
+        val faces = FACES[kind] ?: kind.molded
+        ((kind.molded until kind.layoutCount) + (faces until kind.molded) + (older until faces) + (0 until older)).map { layout ->
             WidgetDesign(kind, layout, GlassPalette.finishes.first())
         }
     }

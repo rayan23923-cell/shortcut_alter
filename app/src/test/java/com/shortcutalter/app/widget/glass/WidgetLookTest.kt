@@ -38,6 +38,18 @@ class WidgetLookTest {
         assertEquals(WidgetLook(night), store.commonLook())
     }
 
+    @Test fun `the old default look becomes dark glass, a chosen one stays`() {
+        val frost = GlassPalette.finishes.first { it.key == "frost" }.style
+        val prefs = app.getSharedPreferences("widget_studio", 0)
+        prefs.edit().clear().putInt("tint", frost.tint).putInt("opacity", frost.opacity).putBoolean("light", true)
+            .putInt("accent", frost.accent).putString("font", "cairo").commit()
+        assertEquals(WidgetLook().copy(fontKey = "cairo"), WidgetStudio.read(app))
+        prefs.edit().putInt("accent", red).commit()
+        assertEquals(red, WidgetStudio.read(app).style.accent)
+        prefs.edit().putInt("accent", frost.accent).putBoolean("dark_glass", true).commit()
+        assertEquals(frost, WidgetStudio.read(app).style)
+    }
+
     @Test fun `a heart keeps a design and a second one drops it`() {
         val design = WidgetDesigns.of(GlassWidgetKind.CLOCK).first()
         assertEquals(true, WidgetFavorites.has(WidgetFavorites.toggle(app, design), design))

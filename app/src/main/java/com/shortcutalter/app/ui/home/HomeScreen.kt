@@ -109,7 +109,7 @@ internal fun HomeContent(
     header: @Composable () -> Unit = {},
 ) = Column(Modifier.fillMaxSize()) {
     header()
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = com.shortcutalter.app.ui.theme.LocalBarRoom.current)) {
         Greeting()
         TalkOrb(onOpenVoice)
         Section(stringResource(R.string.home_quick_shortcuts), stringResource(R.string.home_see_all), onSeeAllShortcuts)

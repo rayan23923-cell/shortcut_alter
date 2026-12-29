@@ -133,7 +133,7 @@ fun StoreScreen(
 
     Scaffold(
         containerColor = Color.Transparent,
-        snackbarHost = { SnackbarHost(snackbar) },
+        snackbarHost = { SnackbarHost(snackbar, Modifier.padding(bottom = com.shortcutalter.app.ui.theme.LocalBarRoom.current)) },
         topBar = header,
     ) { padding ->
         val data = catalog
@@ -196,7 +196,7 @@ private fun StoreGrid(
         columns = GridCells.Adaptive(160.dp),
         state = gridState,
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 120.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp + com.shortcutalter.app.ui.theme.LocalBarRoom.current),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {

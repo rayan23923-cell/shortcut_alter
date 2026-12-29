@@ -351,8 +351,8 @@ private fun GlassWidgetCustomizer(
             if (kind == GlassWidgetKind.COUNTDOWN) {
                 item { CountdownSection(config) { config = it } }
             }
-            if (kind == GlassWidgetKind.APPS) {
-                item { AppsSection(config) { config = it } }
+            if (kind == GlassWidgetKind.APPS || kind == GlassWidgetKind.LAUNCHER) {
+                item { AppsSection(config, if (kind == GlassWidgetKind.LAUNCHER) 1 else GlassWidgetConfig.DOCK_SLOTS) { config = it } }
             } else if (kind == GlassWidgetKind.CONTACTS) {
                 item { ContactsSection(config) { config = it } }
             } else if (kind == GlassWidgetKind.DOCK) {
@@ -474,13 +474,13 @@ private fun SlotRow(index: Int, title: String?, leading: @Composable () -> Unit,
 
 /** APPS: pick up to four launchable apps (icon + name list, no package typing). */
 @Composable
-private fun AppsSection(config: GlassWidgetConfig, onChange: (GlassWidgetConfig) -> Unit) {
+private fun AppsSection(config: GlassWidgetConfig, count: Int, onChange: (GlassWidgetConfig) -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
     var pickingSlot by remember { mutableStateOf<Int?>(null) }
     val slots = List(GlassWidgetConfig.DOCK_SLOTS) { config.appPackages.getOrNull(it).orEmpty() }
     fun set(slot: Int, value: String) = onChange(config.copy(appPackages = slots.toMutableList().also { it[slot] = value }))
     Section(stringResource(R.string.glass_config_apps)) {
-        slots.forEachIndexed { index, pkg ->
+        slots.take(count).forEachIndexed { index, pkg ->
             val pm = context.packageManager
             val label = remember(pkg) {
                 if (pkg.isBlank()) null else runCatching { pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString() }.getOrNull()

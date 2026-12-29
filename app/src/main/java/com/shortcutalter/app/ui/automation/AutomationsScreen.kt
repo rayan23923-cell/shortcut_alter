@@ -89,7 +89,7 @@ fun AutomationsScreen(onOpenMessages: () -> Unit, header: @Composable () -> Unit
         topBar = header,
         bottomBar = {
             Row(
-                Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp),
+                Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp).padding(bottom = com.shortcutalter.app.ui.theme.LocalBarRoom.current),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 PrimaryCapsule(stringResource(R.string.auto_new_rule), Modifier.weight(1f), leading = Icons.Default.Add) { sheet = Sheet.Edit(null) }

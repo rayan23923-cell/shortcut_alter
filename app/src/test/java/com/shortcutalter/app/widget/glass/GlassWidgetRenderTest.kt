@@ -17,6 +17,7 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 // Android 11 too: some calls that restyle a widget only exist, or are only allowed, later.
 @Config(sdk = [30, 34], application = Application::class)
+@org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE) // The drawn designs use more of Path than the legacy shadow knows.
 class GlassWidgetRenderTest {
     private val context get() = ApplicationProvider.getApplicationContext<Application>()
 
@@ -48,8 +49,9 @@ class GlassWidgetRenderTest {
     fun `every design inflates in every Arabic font`() {
         val failures = mutableListOf<String>()
         val res = context.resources
-        WidgetFonts.all.forEach { font ->
-            WidgetDesigns.all.filter { it.kind != GlassWidgetKind.DOCK && it.finish == GlassPalette.finishes.first() }.forEach { design ->
+        WidgetFonts.all.forEachIndexed { i, font ->
+            // The drawn designs share one layout whatever the font, so one font covers them all.
+            WidgetDesigns.all.filter { it.kind != GlassWidgetKind.DOCK && it.finish == GlassPalette.finishes.first() && (i == 1 || it.layout < it.kind.molded) }.forEach { design ->
                 val config = design.config().copy(fontKey = font.key)
                 runCatching {
                     GlassWidgetRenderer.render(context, design.kind, 42, config, preview = true).apply(context, FrameLayout(context))

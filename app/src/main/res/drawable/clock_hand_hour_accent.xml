@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- A thick hour hand in the signature accent (a dial's hands can't be tinted before Android 12). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="200dp" android:height="200dp" android:viewportWidth="200" android:viewportHeight="200">
-    <path android:strokeColor="#FFF7CB00" android:strokeWidth="14" android:strokeLineCap="round" android:pathData="M100,100 L100,54" />
+    <path android:strokeColor="#FFC6FF00" android:strokeWidth="14" android:strokeLineCap="round" android:pathData="M100,100 L100,54" />
 </vector>

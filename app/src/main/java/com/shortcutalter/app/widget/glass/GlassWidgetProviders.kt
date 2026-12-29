@@ -63,6 +63,13 @@ class GlassSearchWidget : GlassWidgetProvider(GlassWidgetKind.SEARCH)
 class GlassWorldClockWidget : GlassWidgetProvider(GlassWidgetKind.WORLDCLOCK)
 
 class GlassTogglesWidget : GlassWidgetProvider(GlassWidgetKind.TOGGLES)
+class GlassDigitsWidget : GlassWidgetProvider(GlassWidgetKind.DIGITS)
+class GlassDialWidget : GlassWidgetProvider(GlassWidgetKind.DIAL)
+class GlassCalendarWidget : GlassWidgetProvider(GlassWidgetKind.CALENDAR)
+class GlassSwitchWidget : GlassWidgetProvider(GlassWidgetKind.SWITCH)
+class GlassLevelWidget : GlassWidgetProvider(GlassWidgetKind.LEVEL)
+class GlassDeviceWidget : GlassWidgetProvider(GlassWidgetKind.DEVICE)
+class GlassLauncherWidget : GlassWidgetProvider(GlassWidgetKind.LAUNCHER)
 
 /** Also re-draws when the user sets or changes an alarm in any clock app. */
 class GlassAlarmWidget : GlassWidgetProvider(GlassWidgetKind.ALARM) {
