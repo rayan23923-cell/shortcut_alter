@@ -112,8 +112,8 @@ private fun wide(kind: GlassWidgetKind, layout: Int): Boolean = when (kind) {
     GlassWidgetKind.HIJRI -> layout >= 1
     GlassWidgetKind.CLOCK -> layout in 3..5 || layout == 13
     GlassWidgetKind.SYSTEM, GlassWidgetKind.COUNTDOWN, GlassWidgetKind.QIBLA -> layout == 1
-    GlassWidgetKind.MEDIA -> layout != 4 && layout != 9
-    GlassWidgetKind.WEATHER -> layout != 0 && layout != 5 && layout != 7
+    GlassWidgetKind.MEDIA -> layout != 4 && layout != 9 && layout != 10
+    GlassWidgetKind.WEATHER -> layout != 0 && layout != 5 && layout != 7 && layout != 8
     GlassWidgetKind.ALARM -> layout == 1
     GlassWidgetKind.TOGGLES -> layout == 0
     GlassWidgetKind.PHOTO, GlassWidgetKind.SCANNER -> false
@@ -135,14 +135,24 @@ fun previewHeight(kind: GlassWidgetKind, layout: Int): Dp = when (kind) {
     GlassWidgetKind.HIJRI -> when (layout) { 0 -> 190.dp; 1 -> 120.dp; else -> 160.dp }
     GlassWidgetKind.PHOTO -> TILE
     GlassWidgetKind.SCANNER -> 150.dp
-    GlassWidgetKind.MEDIA -> when (layout) { 0, 4 -> 140.dp; 1, 5 -> 90.dp; 2 -> 170.dp; 3 -> 150.dp; 6 -> 130.dp; 8 -> PILL; 9 -> TILE; else -> 230.dp }
+    GlassWidgetKind.MEDIA -> when (layout) { 0, 4 -> 140.dp; 1, 5 -> 90.dp; 2 -> 170.dp; 3 -> 150.dp; 6 -> 130.dp; 8 -> PILL; 9, 10 -> TILE; else -> 230.dp }
     GlassWidgetKind.SOUNDFX -> if (layout == 0) 210.dp else 220.dp
-    GlassWidgetKind.WEATHER -> when (layout) { 0, 7 -> TILE; 1 -> 175.dp; 2 -> 250.dp; 3 -> 235.dp; 5, 6 -> 70.dp; else -> 230.dp }
+    GlassWidgetKind.WEATHER -> when (layout) { 0, 7, 8 -> TILE; 1 -> 175.dp; 2 -> 250.dp; 3 -> 235.dp; 5, 6 -> 70.dp; else -> 230.dp }
     GlassWidgetKind.TODO -> 230.dp
     GlassWidgetKind.SEARCH -> if (layout == 1) 140.dp else PILL
     GlassWidgetKind.WORLDCLOCK -> if (layout == 0) 230.dp else 140.dp
     GlassWidgetKind.ALARM -> if (layout == 0) 150.dp else 100.dp
-    GlassWidgetKind.TOGGLES -> PILL
+    GlassWidgetKind.TOGGLES -> if (layout == 4) TILE else PILL
+}
+
+/** The strip under a design's black stage that carries its name. */
+private val CAPTION = Color(0xFF17181B)
+
+/** The room a design takes on a home screen, in cells: "2×2". */
+private fun cells(kind: GlassWidgetKind, layout: Int): String {
+    val h = previewHeight(kind, layout)
+    val rows = when { h <= 100.dp -> 1; h <= 190.dp -> 2; else -> 3 }
+    return "${if (wide(kind, layout)) 4 else 2}×$rows"
 }
 
 private val TILE = 158.dp
@@ -164,7 +174,7 @@ fun GlassWidgetGalleryScreen(header: @Composable () -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
     val pinUnsupported = stringResource(R.string.glass_gallery_pin_unsupported)
     val dockIds = shortcuts.take(GlassWidgetConfig.DOCK_SLOTS).map { it.id }
-    val apps = remember { sampleApps(context) }
+    val apps = remember { com.shortcutalter.app.widget.glass.GlassWidgetRenderer.everydayApps(context) }
     val shelf = rememberLazyListState()
     val kind = GlassWidgetKind.entries.find { it.name == open }
     BackHandler(kind != null) { open = null }
@@ -233,30 +243,23 @@ private fun KindDesigns(kind: GlassWidgetKind, dockIds: List<String>, apps: List
                 Modifier.fillMaxWidth().clip(GlassDefaults.Shape).background(Color.Black)
                     .clickable(role = Role.Button, onClickLabel = stringResource(R.string.glass_gallery_add)) {
                         context.startActivity(com.shortcutalter.app.widget.glass.GlassWidgetConfigActivity.draftIntent(context, design))
-                    }
-                    .padding(12.dp),
+                    },
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Box(Modifier.fillMaxWidth().height(previewHeight(design.kind, design.layout)), contentAlignment = Alignment.Center) {
+                Box(Modifier.fillMaxWidth().padding(14.dp).height(previewHeight(design.kind, design.layout)), contentAlignment = Alignment.Center) {
                     DesignPreview(design, dockIds, apps, fill = true)
                 }
-                Spacer(Modifier.height(10.dp))
-                Text(
-                    designName(design.kind, design.layout), color = Color.White.copy(alpha = 0.72f),
-                    style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                )
+                Column(
+                    Modifier.fillMaxWidth().background(CAPTION).padding(horizontal = 8.dp, vertical = 9.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Text(designName(design.kind, design.layout), color = Color.White, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(cells(design.kind, design.layout), color = Color.White.copy(alpha = 0.6f), style = MaterialTheme.typography.labelMedium)
+                }
             }
         }
     }
 }
-
-/** Six apps from this phone, so the app designs show real icons instead of empty places. */
-private fun sampleApps(context: android.content.Context): List<String> = runCatching {
-    val main = android.content.Intent(android.content.Intent.ACTION_MAIN).addCategory(android.content.Intent.CATEGORY_LAUNCHER)
-    val found = context.packageManager.queryIntentActivities(main, 0).map { it.activityInfo }.filter { it.packageName != context.packageName }
-    // Apps the owner installed say more than the phone's own tools.
-    found.sortedBy { it.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_SYSTEM }.map { it.packageName }.distinct().take(GlassWidgetConfig.DOCK_SLOTS)
-}.getOrDefault(emptyList())
 
 /** The real widget at about its real size; [fill] lets a wide one take the whole row. */
 @Composable

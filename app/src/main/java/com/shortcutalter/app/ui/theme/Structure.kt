@@ -85,7 +85,7 @@ fun TabHeader(
             Text(
                 title,
                 Modifier.align(Alignment.Center).padding(horizontal = 72.dp).semantics { heading() },
-                style = MaterialTheme.typography.titleLarge,
+                style = MaterialTheme.typography.titleLarge.copy(fontFamily = AppFonts.poster()),
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -142,7 +142,7 @@ fun Segments(pages: List<TabPage>, selected: String?, onSelect: (String) -> Unit
 /** A poster title: the word, then the same word sinking into the black below it. */
 @Composable
 fun EchoTitle(text: String, modifier: Modifier = Modifier, color: Color = Color.White) {
-    val style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
+    val style = MaterialTheme.typography.titleLarge.copy(fontFamily = AppFonts.poster(), fontWeight = FontWeight.Bold)
     val measurer = rememberTextMeasurer()
     val step = with(LocalDensity.current) { (style.fontSize * 0.42f).toDp() }
     Text(

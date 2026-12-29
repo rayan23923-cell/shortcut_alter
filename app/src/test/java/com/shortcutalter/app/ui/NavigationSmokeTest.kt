@@ -106,8 +106,8 @@ class NavigationSmokeTest {
         tap("Ready-made"); stop("ready", "All")
         tap("Automatic"); stop("automatic", "When a notification arrives")
 
-        tap("Design"); stop("widgets", "Search widgets", "14 designs")
-        tap("14 designs"); stop("widgets-clock", "Wheel"); tap("Back")
+        tap("Design"); stop("widgets", "Search widgets", "21 designs")
+        tap("21 designs"); stop("widgets-clock", "Tall", "2×2"); tap("Back")
         tap("Wallpapers"); stop("wallpapers")
         tap("Lock"); stop("lock")
         tap("Themes"); stop("themes")

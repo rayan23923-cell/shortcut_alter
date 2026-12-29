@@ -931,6 +931,13 @@
         <item>Handwritten</item>
         <item>Square dial</item>
         <item>Glass digits</item>
+        <item>Tall</item>
+        <item>Fine wheel</item>
+        <item>Discs</item>
+        <item>Signed day</item>
+        <item>Giant</item>
+        <item>Big numerals</item>
+        <item>Greeting</item>
     </string-array>
     <string-array name="glass_media_names">
         <item>Player</item>
@@ -943,6 +950,7 @@
         <item>Studio</item>
         <item>Cover pill</item>
         <item>Full cover</item>
+        <item>Click wheel</item>
     </string-array>
     <string-array name="glass_shape_names">
         <item>Rounded</item>
@@ -966,6 +974,7 @@
         <item>Pill</item>
         <item>Line</item>
         <item>Sentence</item>
+        <item>Big sky</item>
     </string-array>
     <string-array name="weather_conditions">
         <item>Clear</item>
@@ -1546,4 +1555,8 @@
     <string name="ribbed_copper">Copper</string>
     <string name="ribbed_tide">Tide</string>
     <string name="ribbed_smoke">Smoke</string>
+    <string name="face_morning">Good morning</string>
+    <string name="face_afternoon">Good afternoon</string>
+    <string name="face_evening">Good evening</string>
+    <string name="face_night">Good night</string>
 </resources>

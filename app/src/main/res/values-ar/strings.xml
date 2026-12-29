@@ -889,6 +889,13 @@
         <item>بخط اليد</item>
         <item>مربعة</item>
         <item>أرقام زجاجية</item>
+        <item>طويلة</item>
+        <item>عجلة فاخرة</item>
+        <item>أقراص</item>
+        <item>بتوقيع اليوم</item>
+        <item>عملاقة</item>
+        <item>عقارب كبيرة</item>
+        <item>تحية</item>
     </string-array>
     <string-array name="glass_media_names">
         <item>مشغّل</item>
@@ -901,6 +908,7 @@
         <item>استوديو</item>
         <item>كبسولة الغلاف</item>
         <item>غلاف كامل</item>
+        <item>عجلة تحكم</item>
     </string-array>
     <string-array name="glass_shape_names">
         <item>دائري الزوايا</item>
@@ -924,6 +932,7 @@
         <item>كبسولة</item>
         <item>سطر</item>
         <item>جملة</item>
+        <item>شمس كبيرة</item>
     </string-array>
     <string-array name="weather_conditions">
         <item>صافٍ</item>
@@ -1512,4 +1521,8 @@
     <string name="ribbed_copper">نحاس</string>
     <string name="ribbed_tide">موج</string>
     <string name="ribbed_smoke">دخان</string>
+    <string name="face_morning">صباح الخير</string>
+    <string name="face_afternoon">مساء الخير</string>
+    <string name="face_evening">مساء النور</string>
+    <string name="face_night">تصبح على خير</string>
 </resources>

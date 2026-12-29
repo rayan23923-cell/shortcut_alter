@@ -312,10 +312,4 @@ object WidgetPalette {
             abs(o[0] - hsv[0]).let { minOf(it, 360 - it) }
         }
     }
-
-    /** A second vivid colour that sits well beside [accent] in a poster. */
-    fun partner(accent: Int): Int {
-        val i = discs.indexOf(accent)
-        return if (i < 0) discs.first() else discs[(i + 2) % discs.size]
-    }
 }

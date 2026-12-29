@@ -35,8 +35,8 @@ import com.shortcutalter.app.ui.theme.glass
 data class GlassNavItem(val route: String, val icon: ImageVector, val label: String)
 
 /**
- * The bottom tabs: a charcoal bar rising from the screen's edge, each tab an icon over its
- * name; the open one's icon sits in a solid accent pill.
+ * The bottom tabs: a charcoal bar rising from the screen's edge, one icon a tab; the open
+ * one sits in a solid accent pill with its name under it.
  */
 @Composable
 fun GlassNavBar(items: List<GlassNavItem>, selectedRoute: String?, onSelect: (String) -> Unit) {
@@ -68,16 +68,17 @@ private fun GlassNavTab(item: GlassNavItem, selected: Boolean, onClick: () -> Un
                 onClick = onClick,
             ),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        // The icons keep one line whether or not a name follows.
+        verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
     ) {
         Box(Modifier.clip(CircleShape).background(pill).padding(horizontal = 18.dp, vertical = 5.dp)) {
-            Icon(item.icon, contentDescription = null, tint = if (selected) scheme.onPrimary else scheme.onSurface, modifier = Modifier.size(22.dp))
+            Icon(item.icon, contentDescription = item.label.takeUnless { selected }, tint = if (selected) scheme.onPrimary else scheme.onSurface, modifier = Modifier.size(22.dp))
         }
-        Text(
+        if (selected) Text(
             item.label,
             color = scheme.onSurface,
             style = MaterialTheme.typography.labelSmall,
-            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+            fontWeight = FontWeight.SemiBold,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )

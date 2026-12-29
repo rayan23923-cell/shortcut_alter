@@ -56,15 +56,19 @@ object AppFonts {
         currentKey = key
     }
 
+    /** Titles set like posters: an angular kufi, unless the owner chose a font of their own. */
+    fun poster(): FontFamily = family(if (currentKey == DEFAULT) "kufam" else currentKey)
+
     fun family(key: String): FontFamily {
         if (key == DEFAULT) return ReadexPro
         val font = all.firstOrNull { it.key == key } ?: return ReadexPro
         val res = font.res ?: return FontFamily.Default
-        // One static file per family: register it for the common weights so Compose
-        // doesn't fall back to the system font for Medium/Bold text.
+        // One file per family, registered for the common weights so Compose doesn't fall back
+        // to the system font for Medium/Bold text. Variable files take the weight itself.
+        @OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
         return FontFamily(
             listOf(FontWeight.Light, FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold)
-                .map { Font(res, it) },
+                .map { Font(res, it, variationSettings = androidx.compose.ui.text.font.FontVariation.Settings(androidx.compose.ui.text.font.FontVariation.weight(it.weight))) },
         )
     }
 }

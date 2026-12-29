@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The pane's body for see-through finishes: light falls from the top right and fades
-     towards the bottom left. Tinted and faded at render time like glass_widget_fill. -->
+<!-- The pane's body for see-through finishes: almost clear on the left, frosted on the right. Tinted and faded at render time like glass_widget_fill. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
-    <gradient android:type="linear" android:angle="225" android:startColor="#FFFFFFFF" android:centerColor="#94FFFFFF" android:endColor="#4DFFFFFF" />
+    <gradient android:type="linear" android:angle="0" android:startColor="#38FFFFFF" android:endColor="#FFFFFFFF" />
 </shape>

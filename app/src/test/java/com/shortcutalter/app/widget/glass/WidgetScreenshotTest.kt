@@ -152,6 +152,14 @@ class WidgetScreenshotTest {
         ),
     )
 
+    @Test fun `signature faces`() = signature(
+        "glass-faces.png",
+        (14..17).map { Triple(GlassWidgetKind.CLOCK, it, tile) },
+        (18..20).map { Triple(GlassWidgetKind.CLOCK, it, tile) } + Triple(GlassWidgetKind.WEATHER, 8, tile),
+        (6..9).map { Triple(GlassWidgetKind.SYSTEM, it, tile) },
+        listOf(Triple(GlassWidgetKind.TOGGLES, 4, tile), Triple(GlassWidgetKind.MEDIA, 10, tile), Triple(GlassWidgetKind.DOCK, 3, tile), Triple(GlassWidgetKind.QIBLA, 2, tile)),
+    )
+
     @Test fun `signature classics`() = signature(
         "glass-classics.png",
         (0..7).map { Triple(GlassWidgetKind.CLOCK, it, if (it in 3..5) 330 to 150 else tile) },

@@ -31,7 +31,16 @@ abstract class GlassWidgetProvider(private val kind: GlassWidgetKind) : AppWidge
     }
 }
 
-class GlassClockWidget : GlassWidgetProvider(GlassWidgetKind.CLOCK)
+/** Also receives [WidgetTicker]'s minute, for the clocks that are drawings. */
+class GlassClockWidget : GlassWidgetProvider(GlassWidgetKind.CLOCK) {
+    override fun onReceive(context: Context, intent: android.content.Intent) {
+        when (intent.action) {
+            WidgetTicker.ACTION_TICK -> WidgetTicker.tick(context)
+            android.content.Intent.ACTION_TIME_CHANGED, android.content.Intent.ACTION_TIMEZONE_CHANGED -> WidgetTicker.tick(context, force = true)
+            else -> super.onReceive(context, intent)
+        }
+    }
+}
 class GlassProgressWidget : GlassWidgetProvider(GlassWidgetKind.PROGRESS)
 class GlassSystemWidget : GlassWidgetProvider(GlassWidgetKind.SYSTEM)
 class GlassCountdownWidget : GlassWidgetProvider(GlassWidgetKind.COUNTDOWN)

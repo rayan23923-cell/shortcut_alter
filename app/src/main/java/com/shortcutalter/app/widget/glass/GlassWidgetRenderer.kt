@@ -228,6 +228,7 @@ object GlassWidgetRenderer {
 
     private fun clock(r: Ctx): RemoteViews {
         val style = r.style
+        if (r.config.layout >= FACE_CLOCKS) return clockFace(r)
         val views = r.views(clockLayout(r.config.layout, style.lightText))
         colorTexts(views, style, listOf(R.id.clock_time, R.id.clock_day), listOf(R.id.clock_date, R.id.clock_minutes))
         tintAccent(views, style, R.id.clock_bar)
@@ -256,13 +257,84 @@ object GlassWidgetRenderer {
                 views.setTextColor(R.id.clock_date, ink)
             }
         }
+        r.click(views, R.id.glass_root, alarmsIntent(r))
+        return views
+    }
+
+    /** The tap of every clock: the phone's own alarms, or the customizer where there are none. */
+    private fun alarmsIntent(r: Ctx): PendingIntent {
         val alarms = Intent(AlarmClock.ACTION_SHOW_ALARMS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        val tap = if (alarms.resolveActivity(r.context.packageManager) != null) {
+        return if (alarms.resolveActivity(r.context.packageManager) != null) {
             PendingIntent.getActivity(r.context, r.widgetId, alarms, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         } else {
             configureIntent(r.context, r.widgetId)
         }
-        r.click(views, R.id.glass_root, tap)
+    }
+
+    // ---- Drawn faces -------------------------------------------------------------------
+
+    /** From this layout on, clocks are drawn ([WidgetFaces]) and redrawn by [WidgetTicker]. */
+    const val FACE_CLOCKS = 14
+    /** The one drawn clock whose hands are the system's own and need no redrawing. */
+    const val FACE_DIAL = 19
+
+    /** One drawing on a pane. [draw] gets a square in the middle of the widget, or with [full] all of it. */
+    private fun face(r: Ctx, layoutRes: Int = R.layout.widget_g_face, shape: Int = 0, full: Boolean = false, draw: WidgetFaces.(android.graphics.Canvas, Float, Float) -> Unit): RemoteViews {
+        val views = r.views(layoutRes)
+        val s = if (r.config.shape != 0) r.config.shape else shape
+        if (s != 0) applyChrome(views, r.style, s)
+        val (dw, dh) = r.sizeDp(TILE_DP, TILE_DP)
+        val k = minOf(r.context.resources.displayMetrics.density, FACE_MAX_PX / maxOf(dw, dh))
+        val w = dw * k
+        val h = dh * k
+        val art = WidgetFaces(r.context, primaryText(r.style), r.style.accentOn()).draw(w.toInt(), h.toInt()) { c ->
+            // The picture is cut to the pane's own corners: an ImageView isn't clipped to them.
+            val radius = when (s) { 1 -> 14f * k; 2 -> 4f * k; GlassShapes.CIRCLE, GlassShapes.PILL -> minOf(w, h) / 2; else -> TILE_RADIUS_DP * k }
+            c.clipPath(android.graphics.Path().apply {
+                if (s == GlassShapes.CIRCLE) addOval(android.graphics.RectF(0f, 0f, w, h), android.graphics.Path.Direction.CW)
+                else addRoundRect(android.graphics.RectF(0f, 0f, w, h), radius, radius, android.graphics.Path.Direction.CW)
+            })
+            if (full) draw(c, w, h) else {
+                val side = minOf(w, h)
+                c.translate((w - side) / 2, (h - side) / 2)
+                draw(c, side, side)
+            }
+        }
+        views.setImageViewBitmap(R.id.face_art, art)
+        return views
+    }
+
+    private fun clockFace(r: Ctx): RemoteViews {
+        val context = r.context
+        val now = java.time.LocalTime.now().let { if (r.preview) java.time.LocalTime.of(if (it.hour < 12) 10 else 22, 28) else it }
+        val today = LocalDate.now()
+        val full24 = DateFormat.is24HourFormat(context)
+        val hour = if (full24) now.hour else (now.hour + 11) % 12 + 1
+        fun two(n: Int) = String.format(Locale.US, "%02d", n)
+        // The faces are cut in Western digits; dates beside them use the same ones.
+        fun date(pattern: String) = today.format(DateTimeFormatter.ofPattern(pattern, r.locale).withDecimalStyle(java.time.format.DecimalStyle.STANDARD))
+        val day = today.dayOfWeek.getDisplayName(TextStyle.FULL, r.locale)
+        val views = when (r.config.layout) {
+            14 -> face(r) { c, w, h -> tallClock(c, w, h, two(hour), two(now.minute), now.format(DateTimeFormatter.ofPattern("a", r.locale))) }
+            15 -> face(r) { c, w, h -> wheelClock(c, w, h, hour, now.minute) }
+            16 -> face(r) { c, w, h -> blockClock(c, w, h, two(hour), two(now.minute)) }
+            17 -> face(r) { c, w, h -> signedClock(c, w, h, two(hour) + two(now.minute), day, date("d MMMM")) }
+            18 -> face(r, full = true) { c, w, h -> croppedClock(c, w, h, "$hour", two(now.minute), date("EEEE d MMM")) }
+            FACE_DIAL -> face(r, if (r.style.lightText) R.layout.widget_g_face_dial else R.layout.widget_g_face_dial_ink, GlassShapes.CIRCLE) { c, w, h -> numeralDial(c, w, h) }
+            else -> {
+                val hello = when (now.hour) {
+                    in 4..11 -> R.string.face_morning
+                    in 12..16 -> R.string.face_afternoon
+                    in 17..21 -> R.string.face_evening
+                    else -> R.string.face_night
+                }
+                val rtl = android.text.TextUtils.getLayoutDirectionFromLocale(r.locale) == View.LAYOUT_DIRECTION_RTL
+                face(r) { c, w, h -> greeting(c, w, h, context.getString(hello), "$hour:${two(now.minute)}", rtl, now.hour >= 22 || now.hour < 7) }
+            }
+        }
+        views.setContentDescription(R.id.face_art, "$hour:${two(now.minute)}، $day")
+        r.click(views, R.id.glass_root, alarmsIntent(r))
+        if (!r.preview && r.config.layout != FACE_DIAL) WidgetTicker.schedule(context)
         return views
     }
 
@@ -460,6 +532,7 @@ object GlassWidgetRenderer {
     private fun system(r: Ctx): RemoteViews {
         val context = r.context
         val style = r.style
+        if (r.config.layout >= 6) return batteryFace(r)
         val views = r.views(pick(listOf(R.layout.widget_glass_system, R.layout.widget_g_system_1, R.layout.widget_g_system_2, R.layout.widget_g_system_3, R.layout.widget_g_system_4, R.layout.widget_g_system_5), r.config.layout))
 
         val battery = context.getSystemService(BatteryManager::class.java)
@@ -499,6 +572,28 @@ object GlassWidgetRenderer {
         )
         views.setTextColor(R.id.system_battery_state, if (r.config.layout >= 2) ink else dimText(style))
         r.click(views, R.id.glass_root, refreshIntent(context, GlassWidgetKind.SYSTEM, r.widgetId))
+        return views
+    }
+
+    /** The battery as a full tile, a ring, a hundred dots or a bolt. */
+    private fun batteryFace(r: Ctx): RemoteViews {
+        val context = r.context
+        val battery = context.getSystemService(BatteryManager::class.java)
+        val level = battery?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)?.takeIf { it in 0..100 } ?: 0
+        val shown = level / 100f
+        val value = "$level%"
+        val title = context.getString(if (battery?.isCharging == true) R.string.glass_system_charging else R.string.glass_system_battery)
+        val rtl = android.text.TextUtils.getLayoutDirectionFromLocale(r.locale) == View.LAYOUT_DIRECTION_RTL
+        val bolt = androidx.core.content.ContextCompat.getDrawable(context, R.drawable.sym_bolt)
+        val views = when (r.config.layout) {
+            6 -> face(r, full = true) { c, w, h -> fillTile(c, w, h, shown, bolt, title, value, rtl) }
+            7 -> face(r, shape = GlassShapes.CIRCLE) { c, w, h -> ring(c, w, h, shown, value) }
+            8 -> face(r) { c, w, h -> dots(c, w, h, shown) }
+            else -> face(r) { c, w, h -> bolt(c, w, h, title, value) }
+        }
+        views.setContentDescription(R.id.face_art, "$title $value")
+        r.click(views, R.id.glass_root, refreshIntent(context, GlassWidgetKind.SYSTEM, r.widgetId))
+        if (!r.preview) WidgetTicker.schedule(context)
         return views
     }
 
@@ -595,12 +690,13 @@ object GlassWidgetRenderer {
         dockSlots.take(slotsIn(layoutRes)).forEachIndexed { index, slot ->
             val shortcut = config.dockShortcutIds.getOrNull(index)?.takeIf { it.isNotBlank() }?.let { repository.get(it) }
             if (shortcut != null) {
-                val disc = WidgetPalette.vivid(shortcut.color.toInt())
-                bindGlyph(views, slot.glyph, slot.icon, shortcut.glyph, WidgetArt.on(disc))
+                val glass = config.layout >= 2
+                val disc = if (glass) primaryText(style) else WidgetPalette.vivid(shortcut.color.toInt())
+                bindGlyph(views, slot.glyph, slot.icon, shortcut.glyph, if (glass) primaryText(style) else WidgetArt.on(disc))
                 views.setViewVisibility(slot.circle, View.VISIBLE)
                 views.setTextViewText(slot.label, shortcut.name)
                 views.setInt(slot.circle, "setColorFilter", disc)
-                views.setInt(slot.circle, "setImageAlpha", 255)
+                views.setInt(slot.circle, "setImageAlpha", if (glass) WidgetFaces.SOFT else 255)
                 r.click(views, slot.root, runIntent(context, widgetId * DOCK_REQUEST_STRIDE + index, shortcut.id))
             } else {
                 emptySlot(r, views, slot, R.string.glass_dock_empty)
@@ -619,8 +715,10 @@ object GlassWidgetRenderer {
         val views = r.views(layoutRes)
         tintIcon(views, style, R.id.dock_center)
         val pm = context.packageManager
+        // Until its owner picks apps, a folder opens with the phone's own everyday ones.
+        val packages = r.config.appPackages.takeIf { list -> list.any { it.isNotBlank() } } ?: everydayApps(context)
         dockSlots.take(slotsIn(layoutRes)).forEachIndexed { index, slot ->
-            val pkg = r.config.appPackages.getOrNull(index)?.takeIf { it.isNotBlank() }
+            val pkg = packages.getOrNull(index)?.takeIf { it.isNotBlank() }
             val launch = pkg?.let { runCatching { pm.getLaunchIntentForPackage(it) }.getOrNull() }
             if (pkg != null && launch != null) {
                 val label = runCatching { pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString() }.getOrDefault(pkg)
@@ -650,6 +748,20 @@ object GlassWidgetRenderer {
         return views
     }
 
+    /** Phone, messages, browser, camera, photos and maps on this phone, then whatever else it has. */
+    fun everydayApps(context: Context): List<String> = runCatching {
+        val pm = context.packageManager
+        val wanted = listOf(
+            Intent(Intent.ACTION_DIAL), Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:")), Intent(Intent.ACTION_VIEW, Uri.parse("https://example.com")),
+            Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE), Intent(Intent.ACTION_VIEW).setType("image/*"), Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0")),
+        ).mapNotNull { pm.resolveActivity(it, android.content.pm.PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName }
+        val launchable = pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)
+            .map { it.activityInfo }.filter { it.packageName != context.packageName }
+        val rest = launchable.sortedBy { it.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_SYSTEM }.map { it.packageName }
+        val names = rest.toSet()
+        (wanted.filter { it in names } + rest).distinct().take(GlassWidgetConfig.DOCK_SLOTS)
+    }.getOrDefault(emptyList())
+
     private fun contacts(r: Ctx): RemoteViews {
         val context = r.context
         val style = r.style
@@ -664,10 +776,11 @@ object GlassWidgetRenderer {
             val number = entry?.substringAfter(CONTACT_SEP, "").orEmpty()
             if (number.isNotBlank()) {
                 val shown = name.ifBlank { number }
-                val disc = WidgetPalette.discs[index % WidgetPalette.discs.size]
-                bindGlyph(views, slot.glyph, slot.icon, initials(shown), WidgetArt.on(disc))
-                views.setInt(slot.circle, "setColorFilter", disc)
-                views.setInt(slot.circle, "setImageAlpha", 255)
+                // One person in the accent, the rest on glass.
+                val lit = index == 0
+                bindGlyph(views, slot.glyph, slot.icon, initials(shown), if (lit) WidgetArt.on(style.accentOn()) else primaryText(style))
+                views.setInt(slot.circle, "setColorFilter", if (lit) style.accentOn() else primaryText(style))
+                views.setInt(slot.circle, "setImageAlpha", if (lit) 255 else WidgetFaces.SOFT)
                 views.setTextViewText(slot.label, if (r.config.layout == 2) shown else shown.substringBefore(' '))
                 // Direct call when the phone permission is granted, otherwise the dialer.
                 val call = Intent(if (canCall) Intent.ACTION_CALL else Intent.ACTION_DIAL, Uri.parse("tel:" + Uri.encode(number)))
@@ -700,8 +813,8 @@ object GlassWidgetRenderer {
             val on = TorchToggleReceiver.isOn(context)
             views.setTextViewText(R.id.torch_label, r.string(R.string.glass_torch))
             views.setTextColor(R.id.torch_label, primaryText(style))
-            views.setInt(R.id.torch_circle, "setColorFilter", (if (on) 0xF7CB00 else 0) or OPAQUE)
-            views.setInt(R.id.torch_circle, "setImageAlpha", if (on) 255 else 0x4D)
+            views.setInt(R.id.torch_circle, "setColorFilter", (if (on) 0xF7CB00 else primaryText(style)) or OPAQUE)
+            views.setInt(R.id.torch_circle, "setImageAlpha", if (on) 255 else WidgetFaces.SOFT)
             views.setInt(R.id.torch_icon, "setColorFilter", if (on) 0xFF2B2B2B.toInt() else primaryText(style))
             val toggle = Intent(context, TorchToggleReceiver::class.java)
             r.click(views, R.id.torch_btn, PendingIntent.getBroadcast(context, r.widgetId * DOCK_REQUEST_STRIDE + 1, toggle, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
@@ -712,8 +825,8 @@ object GlassWidgetRenderer {
     private fun emptySlot(r: Ctx, views: RemoteViews, slot: DockSlot, label: Int) {
         bindGlyph(views, slot.glyph, slot.icon, "ic:add", primaryText(r.style))
         views.setTextViewText(slot.label, r.context.getString(label))
-        views.setInt(slot.circle, "setColorFilter", Color.BLACK)
-        views.setInt(slot.circle, "setImageAlpha", 0x4D)
+        views.setInt(slot.circle, "setColorFilter", primaryText(r.style))
+        views.setInt(slot.circle, "setImageAlpha", WidgetFaces.SOFT)
         r.click(views, slot.root, configureIntent(r.context, r.widgetId))
     }
 
@@ -878,7 +991,7 @@ object GlassWidgetRenderer {
             val k = minOf(3f, 520f / maxOf(w, h))
             views.setImageViewBitmap(
                 R.id.quote_poster,
-                WidgetArt.poster(r.context, text, r.config.fontKey, ((w - 24) * k).toInt(), ((h - 24) * k).toInt(), primaryText(style), style.accentOn(), WidgetPalette.partner(style.accentOn())),
+                WidgetArt.poster(r.context, text, r.config.fontKey, ((w - 24) * k).toInt(), ((h - 24) * k).toInt(), primaryText(style), style.accentOn(), primaryText(style)),
             )
             views.setContentDescription(R.id.quote_poster, text)
         }
@@ -982,6 +1095,7 @@ object GlassWidgetRenderer {
     private fun media(r: Ctx): RemoteViews {
         val context = r.context
         val style = r.style
+        if (r.config.layout >= mediaLayouts.size) return clickWheel(r)
         val layout = r.config.layout.coerceIn(0, mediaLayouts.lastIndex)
         val views = r.views(mediaLayouts[layout])
         val info = NowPlaying.current(context)
@@ -1058,6 +1172,20 @@ object GlassWidgetRenderer {
         return views
     }
 
+    /** The player as a click wheel; its five places are invisible buttons over the drawing. */
+    private fun clickWheel(r: Ctx): RemoteViews {
+        val context = r.context
+        val info = NowPlaying.current(context)
+        val views = face(r, R.layout.widget_g_face_wheel) { c, w, h -> clickWheel(c, w, h, if (r.preview) 0.62f else info.fraction, info.playing) }
+        listOf(
+            R.id.media_prev to MediaKeyReceiver.PREVIOUS, R.id.media_next to MediaKeyReceiver.NEXT, R.id.media_play to MediaKeyReceiver.TOGGLE,
+            R.id.media_volup to MediaKeyReceiver.VOLUME_UP, R.id.media_voldown to MediaKeyReceiver.VOLUME_DOWN,
+        ).forEach { (id, action) -> r.click(views, id, MediaKeyReceiver.intent(context, action)) }
+        val open = Intent(context, PlayerActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        r.click(views, R.id.glass_root, PendingIntent.getActivity(context, r.widgetId, open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+        return views
+    }
+
     // ---- Weather -----------------------------------------------------------------------
 
     private val weatherLayouts = listOf(
@@ -1080,8 +1208,8 @@ object GlassWidgetRenderer {
     private fun weather(r: Ctx): RemoteViews {
         val context = r.context
         val style = r.style
-        val layout = r.config.layout.coerceIn(0, weatherLayouts.lastIndex)
-        val views = r.views(weatherLayouts[layout])
+        val layout = r.config.layout.coerceIn(0, weatherLayouts.size)
+        val face = layout == weatherLayouts.size
         val place = WidgetPlace.resolve(context, r.config.cityId)
         val cached = com.shortcutalter.app.weather.WeatherStore.cached(context, place)
         if (!r.preview && com.shortcutalter.app.weather.WeatherStore.isStale(cached)) {
@@ -1089,6 +1217,14 @@ object GlassWidgetRenderer {
         }
         val report = cached ?: if (r.preview) com.shortcutalter.core.weather.OpenMeteo.sample() else null
         val unit = com.shortcutalter.app.weather.WeatherStore.unit(context)
+        val views = if (face) {
+            val now = report?.current
+            val icon = com.shortcutalter.app.weather.WeatherArt.icon(now?.condition ?: com.shortcutalter.core.weather.WeatherCondition.CLOUDY, now?.isDay ?: true, 260)
+            val temp = now?.let { unit.format(it.tempC, Locale.US) } ?: "--°"
+            val line = now?.let { weatherConditionName(context, it.condition) + (if (r.locale.language == "ar") "، " else ", ") + place.name } ?: r.string(R.string.weather_loading)
+            val rtl = android.text.TextUtils.getLayoutDirectionFromLocale(r.locale) == View.LAYOUT_DIRECTION_RTL
+            face(r) { c, w, h -> weather(c, w, h, icon, temp, line, rtl) }.also { it.setContentDescription(R.id.face_art, "$temp $line") }
+        } else r.views(weatherLayouts[layout])
         val sky = layout == 4
         val (dpW, dpH) = r.sizeDp(330, 230)
         val skyK = minOf(2f, 600f / maxOf(dpW, dpH))
@@ -1555,14 +1691,14 @@ object GlassWidgetRenderer {
     private fun toggles(r: Ctx): RemoteViews {
         val context = r.context
         val style = r.style
-        val layout = r.config.layout.coerceIn(0, 3)
-        val views = r.views(listOf(R.layout.widget_g_toggles_0, R.layout.widget_g_toggles_1, R.layout.widget_g_toggles_2, R.layout.widget_g_toggles_3)[layout])
+        val layout = r.config.layout.coerceIn(0, 4)
+        val views = r.views(listOf(R.layout.widget_g_toggles_0, R.layout.widget_g_toggles_1, R.layout.widget_g_toggles_2, R.layout.widget_g_toggles_3, R.layout.widget_g_toggles_4)[layout])
         val ink = primaryText(style)
         val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         val torchOn = TorchToggleReceiver.isOn(context)
         val torch = PendingIntent.getBroadcast(context, r.widgetId * DOCK_REQUEST_STRIDE + 1, Intent(context, TorchToggleReceiver::class.java), flags)
         when (layout) {
-            0 -> {
+            0, 4 -> {
                 // Apps may not switch these radios themselves: each opens the system's own panel.
                 fun panel(slot: Int, action: String) = PendingIntent.getActivity(
                     context, r.widgetId * DOCK_REQUEST_STRIDE + slot, Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), flags,
@@ -1576,10 +1712,10 @@ object GlassWidgetRenderer {
                     ToggleButton(R.id.tg_sound_btn, R.id.tg_sound, R.id.tg_sound_bg, false, panel(5, if (panels) Settings.Panel.ACTION_VOLUME else Settings.ACTION_SOUND_SETTINGS)),
                     ToggleButton(R.id.tg_settings_btn, R.id.tg_settings, R.id.tg_settings_bg, false, panel(6, Settings.ACTION_SETTINGS)),
                 )
-                buttons.forEach { b ->
+                buttons.filter { layout == 0 || it.root in FOUR_TOGGLES }.forEach { b ->
                     if (b.on) solidButton(views, b.icon, b.disc, style.accentOn()) else {
-                        views.setInt(b.disc, "setColorFilter", Color.BLACK)
-                        views.setInt(b.disc, "setImageAlpha", 0x4D)
+                        views.setInt(b.disc, "setColorFilter", ink)
+                        views.setInt(b.disc, "setImageAlpha", WidgetFaces.SOFT)
                         views.setInt(b.icon, "setColorFilter", ink)
                     }
                     r.click(views, b.root, b.tap)
@@ -1614,6 +1750,7 @@ object GlassWidgetRenderer {
         return views
     }
 
+    private val FOUR_TOGGLES = setOf(R.id.tg_wifi_btn, R.id.tg_bluetooth_btn, R.id.tg_sound_btn, R.id.tg_torch_btn)
     private data class ToggleButton(val root: Int, val icon: Int, val disc: Int, val on: Boolean, val tap: PendingIntent)
 
     // ---- Sound effects -----------------------------------------------------------------
@@ -1755,6 +1892,9 @@ object GlassWidgetRenderer {
     private const val LOW_BATTERY = 0xFFFF2D55.toInt()
     private val SYSTEM_FONT_LAYOUTS = listOf("widget_g_note", "widget_g_todo", "widget_g_quote", "widget_glass_dock", "widget_g_dock")
     private const val TILE_RADIUS_DP = 28f
+    private const val TILE_DP = 160
+    /** Largest side of a drawn face: sharp on a two-cell tile, well under the binder limit. */
+    private const val FACE_MAX_PX = 560f
     private const val PROGRESS_MAX = 1000
     private const val DOCK_REQUEST_STRIDE = 16
     private const val TAP_SLOT = 15

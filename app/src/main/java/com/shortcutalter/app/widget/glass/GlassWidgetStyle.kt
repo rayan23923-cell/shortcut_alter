@@ -10,10 +10,10 @@ import com.shortcutalter.app.R
  * ([WidgetDesigns]).
  */
 enum class GlassWidgetKind(val layoutCount: Int) {
-    CLOCK(14),
+    CLOCK(21),
     DATE(8),
     PROGRESS(3),
-    SYSTEM(6),
+    SYSTEM(10),
     COUNTDOWN(3),
     DOCK(5),
     NOTE(4),
@@ -22,17 +22,17 @@ enum class GlassWidgetKind(val layoutCount: Int) {
     QUOTE(4),
     HIJRI(4),
     PHOTO(3),
-    MEDIA(10),
+    MEDIA(11),
     APPS(5),
     CONTACTS(4),
     SCANNER(2),
     SOUNDFX(2),
-    WEATHER(8),
+    WEATHER(9),
     TODO(3),
     SEARCH(4),
     WORLDCLOCK(2),
     ALARM(2),
-    TOGGLES(4),
+    TOGGLES(5),
 }
 
 /**
@@ -88,8 +88,8 @@ object GlassPalette {
 
     fun accent(key: String): Int = accents.first { it.key == key }.argb
 
-    /** The finish every design starts in: clear glass lit from the top. */
-    const val SIGNATURE_OPACITY = 30
+    /** The finish every design starts in: glass that is clear on one side and frosted on the other. */
+    const val SIGNATURE_OPACITY = 36
 
     /** The finishes every widget design comes in. The first [CLOCK_FINISHES] are also
      * used for clocks. */

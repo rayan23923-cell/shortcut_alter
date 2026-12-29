@@ -386,7 +386,43 @@ def toggles():
 ''')
 
 
+# ---- Drawn faces (WidgetFaces.kt) -------------------------------------------------------
+
+
+def faces():
+    def art(*over, id="face_art"):
+        return stack([img(id, "match_parent", "match_parent", scaleType="fitXY", importantForAccessibility="yes"), *over])
+
+    # The whole widget is one drawing.
+    write_layout("widget_g_face", glass(art(), padding="0dp"))
+    # Giant numerals under the system's own live hands.
+    for ink in (False, True):
+        s = "_ink" if ink else ""
+        hands = {"id": "@+id/clock_analog", "layout_width": "match_parent", "layout_height": "match_parent",
+                 "dial": "@drawable/clock_dial_none", "hand_hour": "@drawable/clock_hand_hour_accent",
+                 "hand_minute": f"@drawable/clock_hand_minute_round{s}"}
+        write_layout(f"widget_g_face_dial{s}", glass(art(f"<AnalogClock{attrs(hands)} />"), padding="0dp"))
+
+    # Click wheel: five invisible buttons over the drawing.
+    def zone(id, w="0dp", h="match_parent"):
+        return box("FrameLayout", [], w=w, h=h, layout_weight="1", id=f"@+id/{id}")
+    write_layout("widget_g_face_wheel", glass(art(col([
+        zone("media_volup", "match_parent", "0dp"),
+        row([zone("media_prev"), zone("media_play"), zone("media_next")], h="0dp", layout_weight="1", layoutDirection="ltr"),
+        zone("media_voldown", "match_parent", "0dp"),
+    ], h="match_parent")), padding="0dp"))
+
+    # Four discs of glass, two by two.
+    def disc(name, icon):
+        return box("FrameLayout", [round_button(f"tg_{name}", "56dp", f"@drawable/{icon}", pad="15dp", layout_gravity="center")],
+                   w="0dp", h="match_parent", layout_weight="1", id=f"@+id/tg_{name}_btn")
+    write_layout("widget_g_toggles_4", glass(col([
+        row([disc("wifi", "sym_wifi"), disc("bluetooth", "sym_bluetooth")], h="0dp", layout_weight="1"),
+        row([disc("sound", "sym_volume_up"), disc("torch", "sym_flashlight_on")], h="0dp", layout_weight="1"),
+    ], h="match_parent"), padding="8dp"))
+
+
 if __name__ == "__main__":
-    for make in (clocks, system, progress, countdown, weather, search, docks, words, media, faith, toggles):
+    for make in (clocks, system, progress, countdown, weather, search, docks, words, media, faith, toggles, faces):
         make()
     print("ok")

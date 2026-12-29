@@ -13,7 +13,8 @@ app's files, icons, name or branding may be added.
 | `GlassBackdrop` | The theme's base colour (plain near-black in Midnight; soft pools of light in the others). Doesn't move: an idle screen draws nothing. Drawn by `ShortcutAlterTheme(backdrop = true)` behind every full-screen activity. |
 | `Modifier.glass()` / `GlassCard` | A pane: flat translucent fill + an even hairline edge. |
 | `glassBorderStroke()` | The same edge as a `BorderStroke`, for Material components with a `border` param. |
-| `GlassNavBar` | Bottom bar with the four tabs; the open one's icon sits in a violet pill. |
+| `GlassNavBar` | Bottom bar with the four tabs; the open one's icon sits in a violet pill and only it shows its name. |
+| `AppFonts.poster()` | Kufam for big titles, unless the owner chose an app font. |
 | `EchoTitle` | A poster title whose word sinks into the black below it. |
 | `SearchPill`, `FilterChip` | The search field and choice chips. Import `FilterChip` from `ui.theme`, not Material. |
 | `IconTile`, `GlyphBadge` | Icons on solid vivid discs; `onDisc()` picks white or black ink. |
@@ -44,12 +45,13 @@ opens every tab and page: add new ones to it.
 
 ## Widget language
 
-- **Pane**: white gradient, brightest at the top-right, fading to the bottom-left, with an even
-  thin rim. No gloss. Radius 28dp; one-row widgets are pills (`GlassShapes.PILL`), a few are circles.
+- **Pane**: white gradient running sideways, clear on the left and frosted on the right, with an
+  even thin rim. No gloss. Radius 28dp; one-row widgets are pills (`GlassShapes.PILL`), a few are circles.
 - **Type**: Readex medium by default (`WidgetFonts.SIGNATURE_KEY`). Bright words matter, dim ones connect.
-- **Accents**: `GlassPalette.accents`, solid. A disc is white with black ink, or accent with `WidgetArt.on()` ink.
+- **Accents**: one yellow for every new widget (`WidgetDesigns`); the owner can pick another from
+  `GlassPalette.accents`, solid. A disc is white with black ink, or accent with `WidgetArt.on()` ink.
 - **Halo**: the one highlighted disc of a pill has rings of light (`glass_widget_halo`).
-- **Slots**: anything sunk into the glass is a dark capsule (`glass_widget_slot`).
+- **Slots**: anything sunk into the glass is a dark capsule (`glass_widget_slot`); an empty or off disc is light glass.
 - Shapes RemoteViews can't express (battery capsules, bulb, year dots, clover, posters, dials) are
   drawn to bitmaps in `WidgetArt`. Signature layouts come from
   `tools/widgets/generate_signature_layouts.py` and are appended after a kind's older layouts, so a
@@ -59,6 +61,18 @@ opens every tab and page: add new ones to it.
   `GlassWidgetRenderTest` inflates every design on API 30 and 34.
 - To see the designs: `./gradlew :app:testDebugUnitTest --tests '*WidgetScreenshotTest.signature*'`
   writes `app/build/widget-shots/glass-*.png`.
+
+### Drawn faces (`WidgetFaces`, `WidgetTicker`)
+
+The poster clocks, battery faces, weather poster, greeting and click wheel are drawn on a Canvas
+by `WidgetFaces` and shown in the `widget_g_face*` layouts. `WidgetDesigns.FACES` lists them first.
+
+- A drawn clock can't tick by itself. `WidgetTicker` redraws it each minute with an alarm that
+  doesn't wake the phone, plus the system's minute tick while the app is running. On Android 12+
+  the alarm is exact only if the owner allowed exact alarms.
+- Digits on drawn clocks are Western in every language, because the display fonts have no others.
+- Fonts `face_abril` (Abril Fatface) and `face_sacramento` (Sacramento) come from Google Fonts,
+  SIL Open Font License.
 
 `RibbedGlass` draws the ribbed-glass wallpapers on the phone.
 

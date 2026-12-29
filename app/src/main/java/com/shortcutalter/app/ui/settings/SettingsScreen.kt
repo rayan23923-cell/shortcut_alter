@@ -269,7 +269,11 @@ fun SettingsRow(
             .padding(horizontal = 16.dp, vertical = 11.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconTile(icon, color, 34.dp)
+            // Quiet icons; only the one that matters in a hurry keeps its colour.
+            val scheme = MaterialTheme.colorScheme
+            Box(Modifier.size(34.dp), contentAlignment = Alignment.Center) {
+                Icon(icon, null, Modifier.size(24.dp), tint = if (color == TileRed) color else androidx.compose.ui.graphics.lerp(scheme.onSurfaceVariant, scheme.primary, 0.45f))
+            }
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Text(title, style = MaterialTheme.typography.bodyLarge)

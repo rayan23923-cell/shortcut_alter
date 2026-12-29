@@ -21,17 +21,21 @@ object WidgetDesigns {
         GlassWidgetKind.CONTACTS to 2, GlassWidgetKind.WEATHER to 5, GlassWidgetKind.SEARCH to 2,
     )
 
-    /** One design per layout, all in the same clear glass so a home screen matches; only the
-     * accent changes from one to the next. Everything is still adjustable in the customizer. */
+    /** One design per layout, all in the same glass with the same single accent, so a home
+     * screen matches. Everything is still adjustable in the customizer. */
     val all: List<WidgetDesign> = GlassWidgetKind.entries.flatMap { kind ->
         val older = OLDER[kind] ?: 0
-        ((older until kind.layoutCount) + (0 until older)).map { layout ->
-            val accent = ACCENTS[(layout + kind.ordinal) % ACCENTS.size]
-            WidgetDesign(kind, layout, GlassPalette.finishes.first().let { it.copy(style = it.style.copy(accent = GlassPalette.accent(accent))) })
+        val faces = FACES[kind] ?: kind.layoutCount
+        ((faces until kind.layoutCount) + (older until faces) + (0 until older)).map { layout ->
+            WidgetDesign(kind, layout, GlassPalette.finishes.first())
         }
     }
 
-    private val ACCENTS get() = listOf("yellow", "purple", "green", "orange", "cyan", "red", "teal", "pink", "blue")
+    /** From here on a kind's layouts are the drawn faces ([WidgetFaces]); they open the gallery. */
+    private val FACES get() = mapOf(
+        GlassWidgetKind.CLOCK to 14, GlassWidgetKind.SYSTEM to 6, GlassWidgetKind.WEATHER to 8,
+        GlassWidgetKind.MEDIA to 10, GlassWidgetKind.TOGGLES to 4,
+    )
 
     fun byId(id: String): WidgetDesign? = all.firstOrNull { it.id == id }
 
