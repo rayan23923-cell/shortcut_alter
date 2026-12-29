@@ -131,7 +131,7 @@ private fun Stage(look: WidgetLook, modifier: Modifier) {
             shown(GlassWidgetKind.SYSTEM, BATTERY_CELLS, Modifier.width(136.dp).height(136.dp))
         }
         Spacer(Modifier.height(6.dp))
-        shown(GlassWidgetKind.MEDIA, MEDIA_PILL, Modifier.width(280.dp).height(60.dp))
+        shown(GlassWidgetKind.MEDIA, MEDIA_PILL, Modifier.width(280.dp).height(64.dp))
     }
 }
 

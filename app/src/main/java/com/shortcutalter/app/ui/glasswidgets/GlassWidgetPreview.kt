@@ -107,13 +107,13 @@ private fun SizedPreview(kind: GlassWidgetKind, config: GlassWidgetConfig, revis
     // last render instead of redrawing every card.
     val key = PreviewCache.key(kind, config, "${minute.withSecond(0).withNano(0)}#$revision#$size")
     val views by androidx.compose.runtime.produceState(PreviewCache.get(key), key) {
-        if (value == null) {
-            value = kotlinx.coroutines.withContext(PreviewCache.dispatcher) {
-                runCatching { GlassWidgetRenderer.render(context.applicationContext, kind, PREVIEW_WIDGET_ID, config, preview = true, size = size) }
-                    .onFailure { android.util.Log.w("GlassPreview", "preview failed for $kind", it) }
-                    .getOrNull()
-            }?.also { PreviewCache.put(key, it) }
-        }
+        // The last picture stays until the new one is drawn, so a change doesn't blink.
+        val ready = PreviewCache.get(key) ?: kotlinx.coroutines.withContext(PreviewCache.dispatcher) {
+            runCatching { GlassWidgetRenderer.render(context.applicationContext, kind, PREVIEW_WIDGET_ID, config, preview = true, size = size) }
+                .onFailure { android.util.Log.w("GlassPreview", "preview failed for $kind", it) }
+                .getOrNull()
+        }?.also { PreviewCache.put(key, it) }
+        if (ready != null) value = ready
     }
     AndroidView(
         factory = { FrameLayout(it) },

@@ -17,6 +17,7 @@ import com.shortcutalter.app.MainActivity
 import com.shortcutalter.app.ShortcutAlterApp
 import com.shortcutalter.app.widget.glass.WidgetStudio
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.BeforeClass
 import org.junit.Test
@@ -87,6 +88,11 @@ class NavigationSmokeTest {
         settle()
     }
 
+    /** The Studio's sample widgets, as a fingerprint of their pixels. */
+    private fun stage(): Int = picture().let { p ->
+        (p.height / 7 until p.height / 3 step 9).sumOf { y -> (p.width / 5 until p.width * 4 / 5 step 9).sumOf { x -> p.getPixel(x, y) * 31 + x } }
+    }
+
     private fun stop(name: String, vararg expected: String) {
         expected.forEach { assertTrue("$name doesn't show \"$it\"; it shows ${nodes().flatMap(::texts).take(60)}", shows(it)) }
         if (System.getenv("WAMID_SHOTS") == null) return
@@ -114,8 +120,12 @@ class NavigationSmokeTest {
         tap("Favourites"); stop("widgets-favourites", "Remove from favourites")
         tap("Device"); assertTrue("chips filter the kinds", !shows("21 designs")); stop("widgets-device")
         tap("Studio"); stop("studio", "Glass style", "Accent colour")
-        tap("Smoke")
-        assertEquals("one tap restyles every widget", 58, WidgetStudio.look(activity).style.opacity)
+        val before = stage()
+        tap("Paper")
+        assertEquals("one tap restyles every widget", 94, WidgetStudio.look(activity).style.opacity)
+        repeat(20) { if (stage() == before) { Thread.sleep(100); settle() } }
+        assertNotEquals("the widgets on the page are redrawn too", before, stage())
+        stop("studio-paper")
         tap("Themes"); stop("themes")
         tap("Wallpapers"); stop("wallpapers")
         tap("Lock"); stop("lock")
