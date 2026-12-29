@@ -671,10 +671,10 @@
     <string name="disclosure_camera_body">The camera is used only to turn the flashlight on or off, or to take a photo when a shortcut step asks for one. Photos stay on your phone.</string>
     <string name="disclosure_phone_title">Make phone calls</string>
     <string name="disclosure_phone_body">Wamid places a call only when a shortcut step or Emergency SOS asks it to, to the number you chose.</string>
-    <string name="disclosure_overlay_title">Show the floating button</string>
-    <string name="disclosure_overlay_body">To show the floating shortcut button over other apps, Android needs you to allow \"Display over other apps\" on the next screen. The button only shows what you place on it and reads nothing from other apps.</string>
-    <string name="disclosure_notification_access_title">Read notifications to run shortcuts</string>
-    <string name="disclosure_notification_access_body">The \"Messages\" trigger runs a shortcut when a notification matching your rule arrives. To do that, Android needs you to grant Notification access on the next screen. Notifications are checked on your phone only against your rules; their content is never stored or sent anywhere.</string>
+    <string name="disclosure_overlay_title">Display over other apps</string>
+    <string name="disclosure_overlay_body">To show the floating shortcut button or Wamid Island over other apps, Android needs you to allow \"Display over other apps\" on the next screen. This is for display only and reads nothing from other apps\' screens.</string>
+    <string name="disclosure_notification_access_title">Read notifications</string>
+    <string name="disclosure_notification_access_body">The \"Messages\" trigger runs a shortcut when a notification matching your rule arrives, and Wamid Island shows your notifications, calls and music around the camera and lets you answer them. To do that, Android needs you to grant Notification access on the next screen. Notifications are read on your phone only; their content is never stored or sent anywhere.</string>
     <string name="ai_review_title">Created with AI — review before saving</string>
     <string name="ai_review_body">Check every step: AI can make mistakes, and steps can call, message or change settings.</string>
     <string name="ai_report_action">Report</string>

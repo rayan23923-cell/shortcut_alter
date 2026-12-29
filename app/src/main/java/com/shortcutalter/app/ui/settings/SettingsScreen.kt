@@ -45,6 +45,7 @@ import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.LineWeight
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.MenuBook
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.NotificationsOff
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.RecordVoiceOver
@@ -94,6 +95,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shortcutalter.app.R
 import com.shortcutalter.app.i18n.localizedLabel
 import com.shortcutalter.app.trigger.AiProvider
@@ -127,7 +129,7 @@ private enum class SettingsTab(val title: Int, val icon: ImageVector) {
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit, onOpenVoiceCommandsCatalog: () -> Unit) {
+fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit, onOpenVoiceCommandsCatalog: () -> Unit, onOpenIsland: () -> Unit) {
     var tab by rememberSaveable { mutableStateOf(SettingsTab.APPEARANCE) }
     Scaffold(
         containerColor = Color.Transparent,
@@ -144,6 +146,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit, onOpenVoice
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             AppHeaderCard()
+            IslandEntry(onOpenIsland)
             SegmentedTabs(SettingsTab.entries, tab) { tab = it }
             AnimatedContent(
                 targetState = tab,
@@ -198,6 +201,19 @@ private fun AppHeaderCard() {
                 )
             }
         }
+    }
+}
+
+/** The way into the Wamid Island page, above the tabs so it's always in sight. */
+@Composable
+private fun IslandEntry(onOpen: () -> Unit) {
+    val config by com.shortcutalter.app.island.IslandStore.get(LocalContext.current).config.collectAsStateWithLifecycle()
+    SettingsGroup {
+        SettingsRow(
+            Icons.Default.Notifications, TileMauve, stringResource(R.string.island_title),
+            stringResource(if (config.enabled) R.string.island_entry_on else R.string.island_entry_off),
+            onClick = onOpen,
+        )
     }
 }
 
@@ -326,10 +342,10 @@ fun SettingsRow(
 }
 
 @Composable
-private fun RowDivider() = HairlineDivider(inset = 60.dp)
+internal fun RowDivider() = HairlineDivider(inset = 60.dp)
 
 @Composable
-private fun <T> ChoiceChips(options: List<T>, isSelected: (T) -> Boolean, label: @Composable (T) -> String, onPick: (T) -> Unit) {
+internal fun <T> ChoiceChips(options: List<T>, isSelected: (T) -> Boolean, label: @Composable (T) -> String, onPick: (T) -> Unit) {
     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         options.forEach { option ->
             FilterChip(selected = isSelected(option), onClick = { onPick(option) }, label = { Text(label(option)) })
@@ -338,15 +354,15 @@ private fun <T> ChoiceChips(options: List<T>, isSelected: (T) -> Boolean, label:
 }
 
 // Calm tile colours, shared with the rest of the app's muted palette.
-private val TileBlue = Color(0xFF6F8FAF)
-private val TileSage = Color(0xFF7E9F86)
-private val TileClay = Color(0xFFB98A6E)
-private val TileOchre = Color(0xFFB7A06A)
-private val TileMauve = Color(0xFF8F7F9F)
-private val TileTeal = Color(0xFF5F9A9A)
-private val TileRose = Color(0xFFB07C86)
-private val TileGray = Color(0xFF8A8F98)
-private val TileRed = Color(0xFFC0615A)
+internal val TileBlue = Color(0xFF6F8FAF)
+internal val TileSage = Color(0xFF7E9F86)
+internal val TileClay = Color(0xFFB98A6E)
+internal val TileOchre = Color(0xFFB7A06A)
+internal val TileMauve = Color(0xFF8F7F9F)
+internal val TileTeal = Color(0xFF5F9A9A)
+internal val TileRose = Color(0xFFB07C86)
+internal val TileGray = Color(0xFF8A8F98)
+internal val TileRed = Color(0xFFC0615A)
 
 // ---- Tabs ---------------------------------------------------------------------------------
 

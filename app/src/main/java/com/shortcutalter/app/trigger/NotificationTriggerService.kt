@@ -35,14 +35,26 @@ class NotificationTriggerService : NotificationListenerService() {
     override fun onListenerConnected() {
         super.onListenerConnected()
         com.shortcutalter.app.player.NowPlaying.startWatching(this)
+        com.shortcutalter.app.island.IslandController.start(this)
     }
 
     override fun onListenerDisconnected() {
+        com.shortcutalter.app.island.IslandController.stop()
         com.shortcutalter.app.player.NowPlaying.stopWatching(this)
         super.onListenerDisconnected()
     }
 
+    override fun onDestroy() {
+        com.shortcutalter.app.island.IslandController.stop()
+        super.onDestroy()
+    }
+
+    override fun onNotificationRemoved(sbn: StatusBarNotification, rankingMap: RankingMap, reason: Int) {
+        com.shortcutalter.app.island.IslandController.onRemoved(sbn, reason)
+    }
+
     override fun onNotificationPosted(sbn: StatusBarNotification) {
+        com.shortcutalter.app.island.IslandController.onPosted(sbn)
         val container = (application as ShortcutAlterApp).container
         val rules = container.notificationRuleRepository.rules.value
         if (rules.isEmpty()) return

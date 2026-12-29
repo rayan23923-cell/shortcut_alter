@@ -46,6 +46,8 @@ Before each upload raise `versionCode` in `app/build.gradle.kts`.
   uses it, so declare "Location › Approximate" as *shared* for "App functionality", not stored.
   Text typed to the optional AI helper goes to the provider of the user's own key: declare
   "Messages / other user content" shared for "App functionality", optional.
+- **Wamid Island's accessibility service** (`app/src/islandTop`) is in debug and beta builds only and
+  can't reach the release; the Play version opens the island from its small button instead.
 - **Notification access** and **Do Not Disturb access**: special settings the user turns on
   themselves after the in-app explanation (`PermissionDisclosure`). Mention both in the
   listing description and in the review notes.

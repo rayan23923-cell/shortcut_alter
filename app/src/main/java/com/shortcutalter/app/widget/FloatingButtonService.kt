@@ -519,9 +519,9 @@ class FloatingButtonService : Service() {
         })
     }
 
-    private companion object {
-        const val CHANNEL_ID = "floating_button"
-        const val NOTIFICATION_ID = 4822
+    companion object {
+        private const val CHANNEL_ID = "floating_button"
+        private const val NOTIFICATION_ID = 4822
         const val ORB_DP = 58
         const val DISMISS_DP = 64
         const val EDGE_MARGIN_DP = 6
