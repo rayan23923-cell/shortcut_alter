@@ -28,6 +28,9 @@ open class ShortcutAlterApp : Application() {
             com.shortcutalter.app.automation.AutomationScheduler.rescheduleAll(this)
         }
         com.shortcutalter.app.widget.glass.WidgetTicker.register(this)
+        // Wamid hears with TinyASR, on the phone: on Wi-Fi at first start, its model for the
+        // user's language comes down by itself, once (a delete in Settings is respected).
+        runCatching { com.shortcutalter.app.speech.TinyAsrModel.autoDownload(this) }
         // Warm the store catalog off the main thread so the Store tab opens instantly.
         kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
             runCatching { com.shortcutalter.app.ui.store.StoreCatalogLoader.load(this@ShortcutAlterApp) }

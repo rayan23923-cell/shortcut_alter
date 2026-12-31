@@ -13,9 +13,9 @@ internal data class TinyAsrUpdate(val ended: Boolean, val settled: String, val o
 }
 
 internal object TinyAsrText {
-    private val marks = Regex("[.…،,؛;؟?!]+(?=\\s|$)")
+    private val marks = Regex("[.…،,؛;:؟?!]+(?=\\s|$)")
 
-    /** A command as Google would write it: no sentence marks ("7:30" and "2.5" stay). */
+    /** A command as Google would write it: no sentence marks ("7:30" and "2.5" stay, "قول له:" loses its colon). */
     fun command(text: String): String = text.replace(marks, "").replace(Regex("\\s+"), " ").trim()
 }
 

@@ -24,17 +24,14 @@ import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import com.shortcutalter.app.R
 import com.shortcutalter.app.widget.VoiceRunActivity
-import com.shortcutalter.core.wake.Mfcc
-import com.shortcutalter.core.wake.NameEmbeddings
-import com.shortcutalter.core.wake.WakeWordDetector
-import com.shortcutalter.core.wake.WakeWordModel
+import com.shortcutalter.app.speech.TinyAsrModel
 
 /**
  * Listens for the assistant's name ("ريان"), Hey-Siri style, and opens the voice assistant.
  *
  * Privacy and battery by design: the microphone audio never leaves this process and is never
- * stored. Only a 10 ms loudness check runs continuously; the name check ([WakeWordDetector])
- * runs once per burst of speech. While the assistant itself listens (Google's recogniser
+ * stored. Only a loudness check runs continuously; TinyASR ([NameEar]) hears only bursts of
+ * speech and wakes on the name as a word, so nothing is recorded to teach it. While the assistant itself listens (Google's recogniser
  * needs the mic), this pauses. A visible notification says it is listening, with Stop.
  *
  * A foreground service of type microphone: it must be started while Wamid is on screen
@@ -45,20 +42,22 @@ class WakeWordService : Service() {
     @Volatile private var paused = false
     /** True while this service holds the microphone. */
     @Volatile private var micOpen = false
-    @Volatile private var detector: WakeWordDetector? = null
+    @Volatile private var ear: NameEar? = null
     /** Set to drop the current recording and open the mic again (see [ensureRunning]). */
     @Volatile private var reopenMic = false
 
     /** Times in a row the mic was reopened and still gave pure silence. */
     @Volatile private var silentReopens = 0
     private var thread: Thread? = null
+    /** The words heard right after the name ("" for the name alone). */
+    @Volatile private var said = ""
 
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onCreate() {
         super.onCreate()
         WakeLog.init(this)
-        WakeLog.add("service created (build ${com.shortcutalter.app.BuildConfig.VERSION_CODE}, ${com.shortcutalter.app.BuildConfig.BUILD_TYPE}, ear 2026-12-26b)")
+        WakeLog.add("service created (build ${com.shortcutalter.app.BuildConfig.VERSION_CODE}, ${com.shortcutalter.app.BuildConfig.BUILD_TYPE}, ear tinyasr 2026-12-31)")
         instance = this
     }
 
@@ -68,8 +67,7 @@ class WakeWordService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
-        val model = WakeWordStore(this).model()
-        if (model == null || ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+        if (!TinyAsrModel.isReady(this) || ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             stopSelf()
             return START_NOT_STICKY
         }
@@ -104,22 +102,11 @@ class WakeWordService : Service() {
         running = true
         thread = Thread({
             val store = WakeWordStore(this)
-            val model = store.model() ?: return@Thread
-            val embedder = TfliteSpeechEmbedder.create(this)
-            var names = store.names()
-            if (names == null && embedder != null) {
-                // Saved takes from before the neural matcher: learn from them, no new recording needed.
-                val takes = store.takes()
-                if (takes.size >= 2) {
-                    (NameEmbeddings.enroll(takes.map { embedder.takeWindows(it) }) as? NameEmbeddings.Companion.Enrollment.Ready)?.let {
-                        store.saveNames(it.model)
-                        names = it.model
-                    }
-                }
-            }
-            val detector = WakeWordDetector(model, store.sensitivity, names = names, embedder = embedder, minNameDb = store.quietestNameDb())
-            this.detector = detector
-            val rate = Mfcc.SAMPLE_RATE
+            val ear = NameEar(this, store.assistantName)
+            this.ear = ear
+            var reportAt = android.os.SystemClock.elapsedRealtime()
+            val startedAt = reportAt
+            val rate = NameEar.RATE
             val minBuf = AudioRecord.getMinBufferSize(rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
             val buf = ShortArray(1024)
             var failedReads = 0
@@ -132,7 +119,7 @@ class WakeWordService : Service() {
                         record?.run { runCatching { stop() }; release() }
                         record = null
                         micOpen = false
-                        detector.reset()
+                        ear.reset()
                         Thread.sleep(250)
                         continue
                     }
@@ -189,11 +176,16 @@ class WakeWordService : Service() {
                         }
                         silentReopens = 0
                     }
-                    val before = detector.checks
-                    val woke = detector.feed(buf, n)
-                    if (detector.checks != before) {
-                        WakeLog.add("sound: score=${"%.2f".format(java.util.Locale.US, detector.lastScore)} other=${"%.2f".format(java.util.Locale.US, detector.lastCohort)} level=${"%.0f".format(java.util.Locale.US, detector.lastLevelDb)}/${"%.0f".format(java.util.Locale.US, detector.minNameDb)}dB took=${detector.lastCheckMs}ms ${if (woke) "WAKE" else "no"}")
+                    val heard = ear.feed(buf, n)
+                    val now = android.os.SystemClock.elapsedRealtime()
+                    if (heard != null || now - reportAt >= REPORT_MS) {
+                        // The battery question, in numbers: how much speech the model heard and
+                        // how long it worked, since the listener started.
+                        WakeLog.add("ear: ${(now - startedAt) / 60_000} min on, ${ear.takes} bursts, ${ear.speechMs / 1000} s of speech, model ${ear.cpuMs / 1000} s${if (heard != null) ", NAME (${heard.split(' ').count { it.isNotBlank() }} words after it)" else ""}")
+                        reportAt = now
                     }
+                    val woke = heard != null
+                    if (woke) said = heard.orEmpty()
                     if (woke) {
                         paused = true
                         record.run { runCatching { stop() }; release() }
@@ -206,9 +198,7 @@ class WakeWordService : Service() {
             } finally {
                 record?.run { runCatching { stop() }; release() }
                 micOpen = false
-                // Keep what it learned about the room.
-                detector.names?.let { runCatching { store.saveNames(it) } }
-                embedder?.close()
+                ear.reset()
             }
         }, "wake-word").apply { isDaemon = true; start() }
     }
@@ -226,6 +216,7 @@ class WakeWordService : Service() {
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
             .putExtra(VoiceRunActivity.EXTRA_SOURCE, SOURCE)
             .putExtra(VoiceRunActivity.EXTRA_OVER_LOCK, true)
+            .apply { if (said.isNotBlank()) putExtra(VoiceRunActivity.EXTRA_SAID, said) }
         // Locked or screen off: a full-screen notification is the way Android opens a screen
         // at once over the lock screen (an alarm or a call does the same); a plain background
         // start is held back or dropped there, which made the assistant late or missing.
@@ -328,8 +319,8 @@ class WakeWordService : Service() {
         private const val NOTIFICATION_ID = 4931
         const val HEARD_ID = 4932
         private const val BLOCKED_ID = 4933
-        /** Under this share of the threshold a wake is a clear match of the name. */
-        private const val STRONG_MATCH = 0.7f
+        /** How often the log notes what listening cost. */
+        private const val REPORT_MS = 10 * 60_000L
         private const val ACTION_STOP = "com.shortcutalter.app.wake.STOP"
 
         @Volatile private var instance: WakeWordService? = null
@@ -356,7 +347,7 @@ class WakeWordService : Service() {
          */
         fun ensureRunning(context: Context, fromForeground: Boolean) {
             val store = WakeWordStore(context)
-            if (!store.enabled || !store.hasModel) return
+            if (!store.enabled || !TinyAsrModel.isReady(context)) return
             if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) return
             val running = instance
             if (running != null && running.running) {
@@ -370,42 +361,6 @@ class WakeWordService : Service() {
                 return
             }
             runCatching { start(context) }
-        }
-
-        /**
-         * What the user did after the last wake teaches the detector (Siri-like, on the phone
-         * only): they spoke to the assistant, so it was a real call, kept as one more example;
-         * they said nothing, so it was probably a sound that woke it by mistake, kept as one to
-         * refuse. A wake that matched the name strongly is never taken as a mistake, so one
-         * silent real call can't teach it to ignore the name.
-         */
-        fun learnFromWake(context: Context, userSpoke: Boolean) {
-            WakeLog.add("after the wake the user ${if (userSpoke) "spoke" else "said nothing"}")
-            val s = instance ?: return
-            val d = s.detector ?: return
-            val names = d.names
-            if (names != null) {
-                val heard = d.lastHeardEmbedding ?: return
-                // Silence after a wake is not proof of a false wake: the owner often calls the
-                // name just to check it answers. Learning those as "not the name" taught it to
-                // refuse the owner's own voice (diagnostics 2026-12-26), so only real calls teach.
-                // Speech after a wake is not proof either: a TV or people talking far away
-                // woke it, the recognizer heard them, and each such wake was learned as the
-                // name, so it woke more and more (diagnostics 2026-12-26). The six takes the
-                // owner recorded are the only examples of the name.
-                return
-            }
-            val heard = d.lastHeard ?: return
-            val strong = d.lastScore <= WakeWordModel.thresholdFor(d.sensitivity) * STRONG_MATCH
-            if (!userSpoke && strong) return
-            val app = context.applicationContext
-            Thread {
-                val store = WakeWordStore(app)
-                val current = store.model() ?: return@Thread
-                val next = if (userSpoke) current.withConfirmed(heard) else current.withRejected(heard)
-                store.save(next)
-                d.model = next
-            }.start()
         }
 
         fun stop(context: Context) {

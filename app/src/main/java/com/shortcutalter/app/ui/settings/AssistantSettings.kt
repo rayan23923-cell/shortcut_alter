@@ -53,15 +53,11 @@ internal fun AssistantBasics() {
     SettingsRow(
         Icons.Default.AutoAwesome, TileBlue,
         stringResource(R.string.wake_settings_title, name),
-        stringResource(if (wake.enabled && wake.hasModel) R.string.wake_settings_on else R.string.wake_settings_off, name),
+        stringResource(if (wake.enabled) R.string.wake_settings_on else R.string.wake_settings_off, name),
         onClick = { context.startActivity(Intent(context, com.shortcutalter.app.wake.WakeWordSetupActivity::class.java)) },
     )
     RowDivider()
-    SettingsRow(
-        Icons.Default.Mic, TileMauve,
-        stringResource(R.string.mycmd_settings_title), stringResource(R.string.mycmd_settings_desc),
-        onClick = { context.startActivity(Intent(context, com.shortcutalter.app.wake.PersonalCommandsActivity::class.java)) },
-    )
+    SpeechRow()
     RowDivider()
     SettingsRow(
         Icons.Default.PowerSettingsNew, TileSage,
@@ -149,7 +145,6 @@ internal fun AssistantAdvanced() {
     }
     ConversationGroup()
     AiBrainGroup()
-    OfflineSpeechGroup()
 }
 
 /** Siri-style back-and-forth: confirm sensitive requests, cancel or correct after running. */
@@ -198,113 +193,25 @@ private fun AiBrainGroup() {
     }
 }
 
-/** Arabic voice commands without internet: the phone's own offline Arabic speech pack. */
+/** Speech recognition: TinyASR on the phone, its language and models (SpeechLanguagesActivity). */
 @Composable
-private fun OfflineSpeechGroup() {
+private fun SpeechRow() {
     val context = LocalContext.current
-    var preferOffline by remember { mutableStateOf(OfflineSpeech.preferOffline(context)) }
-    var status by remember { mutableStateOf<OfflineSpeech.Status?>(null) }
-    var refresh by remember { mutableIntStateOf(0) }
-    LaunchedEffect(refresh) { status = OfflineSpeech.arabicStatus(context) }
-
-    SettingsGroup(stringResource(R.string.offline_group), footer = stringResource(R.string.offline_footer)) {
-        val s = status
-        val subtitle = when (s?.state) {
-            null -> stringResource(R.string.offline_checking)
-            OfflineSpeech.State.INSTALLED -> stringResource(R.string.offline_installed, s.languageTag.orEmpty())
-            OfflineSpeech.State.DOWNLOADING -> stringResource(R.string.offline_downloading)
-            OfflineSpeech.State.DOWNLOADABLE -> stringResource(R.string.offline_downloadable, s.languageTag.orEmpty())
-            OfflineSpeech.State.UNSUPPORTED, OfflineSpeech.State.UNKNOWN -> stringResource(R.string.offline_unsupported)
-        }
-        SettingsRow(
-            Icons.Default.Download, Color(0xFF6F9F8F),
-            stringResource(R.string.offline_arabic_title), subtitle,
-            trailing = {
-                when (s?.state) {
-                    OfflineSpeech.State.DOWNLOADABLE -> TextButton(onClick = {
-                        OfflineSpeech.download(context, s.languageTag ?: "ar")
-                        refresh++
-                    }) { Text(stringResource(R.string.offline_download_action)) }
-                    OfflineSpeech.State.DOWNLOADING -> TextButton(onClick = { refresh++ }) { Text(stringResource(R.string.offline_refresh_action)) }
-                    OfflineSpeech.State.UNSUPPORTED, OfflineSpeech.State.UNKNOWN -> TextButton(onClick = { openAssistantSettings(context, voiceFirst = true) }) {
-                        Text(stringResource(R.string.offline_open_settings))
-                    }
-                    else -> Unit
-                }
-            },
-        )
-        RowDivider()
-        TinyAsrRow()
-        RowDivider()
-        MlKitRow()
-        RowDivider()
-        SettingsRow(
-            Icons.Default.CloudOff, Color(0xFF7F8FAF),
-            stringResource(R.string.offline_prefer_title), stringResource(R.string.offline_prefer_desc),
-            trailing = { Switch(checked = preferOffline, onCheckedChange = { OfflineSpeech.setPreferOffline(context, it); preferOffline = it }) },
-        )
-    }
-}
-
-/** The offline Arabic model with an Iraqi dialect (Telegram's TinyASR): any arm64 phone, one download. */
-@Composable
-private fun TinyAsrRow() {
-    val context = LocalContext.current
-    val state by remember { TinyAsrModel.state(context) }.collectAsState()
-    val s = state
+    val states by remember { TinyAsrModel.states(context) }.collectAsState()
+    val downloading = states.values.filterIsInstance<TinyAsrModel.State.Downloading>().firstOrNull()
+    val language = TinyAsrModel.language(context)
+    val pack = TinyAsrModel.packFor(language)
     SettingsRow(
-        Icons.Default.Mic, Color(0xFF5F8FAF),
-        stringResource(R.string.tinyasr_title),
-        when (s) {
-            is TinyAsrModel.State.Downloading -> stringResource(R.string.tinyasr_downloading, s.percent)
-            TinyAsrModel.State.Ready -> stringResource(R.string.tinyasr_ready)
-            TinyAsrModel.State.Failed -> stringResource(R.string.tinyasr_failed)
-            TinyAsrModel.State.Unsupported -> stringResource(R.string.tinyasr_unsupported)
-            TinyAsrModel.State.Missing, null -> stringResource(R.string.tinyasr_missing, TinyAsrModel.DOWNLOAD_MB)
+        Icons.Default.Mic, TileMauve,
+        stringResource(R.string.speech_title),
+        when {
+            states.values.any { it == TinyAsrModel.State.Unsupported } -> stringResource(R.string.tinyasr_unsupported)
+            downloading != null -> stringResource(R.string.tinyasr_downloading, downloading.percent)
+            com.shortcutalter.app.speech.SpeechEngines.useOnline(context) -> stringResource(R.string.speech_row_online)
+            TinyAsrModel.isReady(context) -> stringResource(R.string.speech_row_ready, TinyAsrModel.displayName(language))
+            else -> stringResource(R.string.speech_row_missing, TinyAsrModel.displayName(language), pack?.megabytes ?: 32)
         },
-        trailing = {
-            when (s) {
-                TinyAsrModel.State.Missing, TinyAsrModel.State.Failed ->
-                    TextButton(onClick = { TinyAsrModel.download(context) }) { Text(stringResource(R.string.offline_download_action)) }
-                TinyAsrModel.State.Ready ->
-                    TextButton(onClick = { TinyAsrModel.delete(context) }) { Text(stringResource(R.string.tinyasr_delete_action)) }
-                else -> Unit
-            }
-        },
-    )
-}
-
-/** Google's on-device Arabic model (ML Kit GenAI, Gemini Nano phones only). */
-@Composable
-private fun MlKitRow() {
-    var status by remember { mutableStateOf<Int?>(null) }
-    var downloading by remember { mutableStateOf(false) }
-    var refresh by remember { mutableIntStateOf(0) }
-    val scope = androidx.compose.runtime.rememberCoroutineScope()
-    LaunchedEffect(refresh) { status = MlKitSpeech.status() }
-    val subtitle = when {
-        downloading -> stringResource(R.string.offline_downloading)
-        status == null -> stringResource(R.string.offline_checking)
-        status == FeatureStatus.AVAILABLE -> stringResource(R.string.mlkit_ready)
-        status == FeatureStatus.DOWNLOADABLE -> stringResource(R.string.mlkit_downloadable)
-        status == FeatureStatus.DOWNLOADING -> stringResource(R.string.offline_downloading)
-        else -> stringResource(R.string.mlkit_unavailable)
-    }
-    SettingsRow(
-        Icons.Default.AutoAwesome, Color(0xFF8F7FAF),
-        stringResource(R.string.mlkit_title), subtitle,
-        trailing = {
-            if (status == FeatureStatus.DOWNLOADABLE && !downloading) {
-                TextButton(onClick = {
-                    downloading = true
-                    scope.launch {
-                        MlKitSpeech.download()
-                        downloading = false
-                        refresh++
-                    }
-                }) { Text(stringResource(R.string.offline_download_action)) }
-            }
-        },
+        onClick = { context.startActivity(Intent(context, com.shortcutalter.app.speech.SpeechLanguagesActivity::class.java)) },
     )
 }
 

@@ -57,7 +57,7 @@ object WakeLog {
             "Phone: ${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE} (SDK ${Build.VERSION.SDK_INT})",
             "Battery optimisation lifted: ${pm?.isIgnoringBatteryOptimizations(context.packageName)}",
             "Overlay allowed: ${Build.VERSION.SDK_INT < 23 || android.provider.Settings.canDrawOverlays(context)}",
-            "Enabled: ${store.enabled}, neural: ${store.hasNames}, sensitivity: ${store.sensitivity}, running: ${WakeWordService.isRunning}",
+            "Enabled: ${store.enabled}, ear: TinyASR ${com.shortcutalter.app.speech.TinyAsrModel.language(context)} ready=${com.shortcutalter.app.speech.TinyAsrModel.isReady(context)}, running: ${WakeWordService.isRunning}",
             "----",
         )
         // Newest last, and only the latest stretch: a long diary pasted into a chat gets cut at

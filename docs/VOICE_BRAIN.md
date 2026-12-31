@@ -175,62 +175,53 @@ contacts no one. `LockScreenPolicyTest` holds the examples.
 
 ## Wake word ("ريان")
 
-The assistant answers to its name, Hey-Siri style, fully on the phone:
+The assistant answers to its name, Hey-Siri style, fully on the phone, and since 2026-12-31
+(owner's choice) with nothing to teach: TinyASR hears the name as a word.
 
-* `core/wake/` (pure Kotlin, `WakeWordTest`): `Mfcc` features, `Dtw` matching, `WakeWordModel`
-  (learned from 3 recordings of the user saying the name, `enroll` rejects an odd take),
-  and `WakeWordDetector` (a streaming 10 ms loudness gate; MFCC + DTW run once per burst of
-  speech, also on the start of a longer sentence such as "ريان شغل الفلاش").
-* `app/wake/`: `WakeWordSetupActivity` (record, try live, sensitivity, always-listen switch,
-  forget), `WakeWordStore` (settings, assistant name, model file), and `WakeWordService` (a
-  microphone foreground service with a visible notification). It pauses while any
-  `VoiceRunActivity` is open, because Google's recogniser needs the mic.
-* No audio leaves the phone. The enrollment takes are kept on the phone only. Opening the assistant from the background needs "display over other apps". Without
-  it, a heads-up notification is shown instead.
-* False wakes are stopped by two gates besides the distance. The **cohort** gate compares the
-  sound with the recordings and with the same recordings reversed: noise is equally close to
-  both, the real name is much closer forwards. The **length** gate rejects knocks and long sounds.
-  Enrollment refuses a take that is noise.
-* Two more gates learn on the phone. **Background**: the detector keeps the last ~20 bursts of
-  everyday talk that were clearly not the name, and a burst must be much closer to the name
-  than to that talk (`BACKGROUND_MAX`), which stops ordinary conversation from waking it.
-  **Mistakes**: after each wake, `VoiceRunActivity` tells `WakeWordService.learnFromWake`
-  whether the user then spoke. If they did, the sound is kept as one more example of the name
-  (`learned`, max 6). If they stayed silent, it is kept as a sound to refuse (`negatives`,
-  max 12), unless it matched the name strongly. Model file v3; v1/v2 files still load.
-* **Neural ear (main matcher).** `core/wake/NameEmbeddings` compares speech embeddings from
-  Google's pre-trained `speech_embedding` network (Apache-2.0, TFLite via LiteRT in
-  `app/wake/TfliteSpeechEmbedder`, files in `assets/wake`, notice in docs/licenses). Each 80 ms
-  gives a 96-value vector of the last 775 ms of sound; the windows that end on the name are
-  compared, after taking away the average of everyday sound (`mean`, refined as it listens),
-  by cosine similarity with the user's takes. Measured on recorded speech
-  (`NameEmbeddingsTest`, fixture from `tools/wake/`): own name about 0.94, other words about
-  0.1, closest look-alikes about 0.55, threshold 0.76 at the default sensitivity. It learns
-  from wakes the same way (`learned`, `negatives`). The takes' audio is kept on the phone
-  (`WakeWordStore.saveTakes`), so a better matcher later never needs a new recording. If the
-  network can't load, the MFCC/DTW matcher below is used.
-* Limits of the MFCC matcher: personal (one speaker), DTW (not a neural model). Tune the score scale in
-  `WakeWordModel.thresholdFor` and keep `WakeWordTest` passing.
+* `app/wake/NameEar`: a loudness gate against the room's own noise floor opens a take only
+  while someone speaks (with 0.4 s before it); 1.2 s of quiet closes it, a long stretch is cut
+  at 10 s. Inside a take TinyASR's text is checked after every 64 ms of sound. Once the name is
+  there, the end of the sentence or a 0.6 s pause wakes the assistant, with any words said
+  after the name (`VoiceRunActivity.EXTRA_SAID`): "ريان شغل الفلاش" runs at once.
+* `app/wake/NameSpotter` finds the name in the text: folded spelling, "يا"/"و" in front, one
+  letter added ("رايان"), never one swapped ("ريال"). `NameSpotterTest` holds the cases.
+  The name is not passed to TinyASR as an expected phrase: on the owner's recording that made
+  it write the name where there was side talk.
+* `app/wake/WakeWordService`: a microphone foreground service with a visible notification. It
+  pauses while any `VoiceRunActivity` is open. Every 10 minutes it logs what listening cost
+  ("ear: N min on, bursts, s of speech, model s"): the battery numbers come from there.
+* `app/wake/WakeWordSetupActivity`: the name, "try it", always-listen, the power-button way.
+  It needs the TinyASR model of the user's language; otherwise it sends the user to download it.
+* No audio is recorded or kept. Builds before 2026-12-31 kept six takes of the name and the
+  «أوامري بصوتي» recordings; `WakeWordStore` deletes them once. The old ear (MFCC/DTW and
+  Google's speech_embedding via LiteRT, `core/wake`) is gone with them.
+* Measured: TinyASR wrote "ريان" for every call on the owner's recording of 2026-12-25 and "ما
+  أقول" for one stretch of side talk. On a 4-core server, one thread, low-CPU mode, speech costs
+  about 0.13 s of CPU per second heard; silence never reaches the model.
 
 ## Speech input
 
-`speech/SpeechEngines` picks the recogniser for every screen. Online it is Google's (the system's,
-`speech/SystemSpeechSession`). It provides 5
-alternatives with confidences, unstable partials drawn dimmer, and biasing toward shortcut
-names (Android 13+). `VoiceInterpreter.pickBest` takes the alternative that *means*
-something. The offline options are the system's offline pack (`speech/OfflineSpeech`) and
-ML Kit GenAI on supported phones (`speech/MlKitSpeechSession`). Whisper and Vosk were removed
-by the owner's decision.
+`speech/SpeechEngines` picks the recogniser for every screen. Since 2026-12-31 (owner's choice)
+it is **TinyASR, on the phone, always**: Telegram's models (Apache-2.0), one per language or
+family, downloaded once from Settings > Voice > Speech recognition (`speech/SpeechLanguagesActivity`,
+`speech/TinyAsrModel`: all 38 packs of the pinned commit, pinned addresses, SHA-256 checked, one
+at a time or all at once). Arabic comes down by itself on Wi-Fi at first start (`autoDownload`,
+once). The user listens in one language at a time (`TinyAsrModel.language`, default `ar-IQ`);
+a screen with a language of its own (dictation) uses TinyASR when that language is downloaded.
+`speech/TinyAsrSession` runs it; it gives one guess, not five; shortcut names go in as
+expected phrases. The native library is `tools/tinyasr` (Rust, arm64 only; the built `.so` is
+committed, `build.sh` rebuilds it).
 
-**TinyASR (offline, added 2026-12-31 at the owner's request).** Telegram's Arabic model, with a
-dialect of its own for Iraqi (`ar-IQ`), about 32 MB, downloaded once from Settings > Voice
-(`speech/TinyAsrModel`: pinned addresses, SHA-256 checked) and run by `speech/TinyAsrSession`. Used
-when there is no internet, when "prefer offline" is on, or when the phone has no recogniser. It
-gives one guess, not five; shortcut names go in as expected phrases. The native library is
-`tools/tinyasr` (Rust, arm64 only; the built `.so` is committed, `build.sh` rebuilds it).
-Measured on 130 sentences of an open Iraqi set (hnaalbhadly6/iraqi_arabic_speech_youssef, one clean
-voice, possibly synthetic): 8.8% of words wrong with `ar-IQ`, 9.3% with plain `ar`. Not measured on
-the owner's voice, where the earlier open models got one command in three wrong.
+Google's recogniser (`speech/SystemSpeechSession`, 5 alternatives, biasing on Android 13+) is
+used only when the user turns "Use Google online" on, or while the language isn't downloaded
+yet. ML Kit GenAI (`speech/MlKitSpeechSession`) stays as the offline path on those phones when
+Google is chosen and there is no internet.
+
+Measured on the owner's own recording (32 sentences, 2026-12-26, `ar-IQ`): almost every word right
+("شغل الفلاش", "اتصل بأمي", "نزل الإضاءة شوية", "شغل أغنية كاظم الساهر" word for word); the slips
+were small ("شقد" for "شكد", "صحين" for "صحيني"). The earlier open models (Moonshine tiny-ar,
+Whisper) got about one command in three wrong. The brain on TinyASR's text: the corpus block
+"TinyASR (ar-IQ) on the owner's own recording". About 0.35 s per sentence on a server.
 
 ## Conversation, answers and the command log
 
@@ -246,37 +237,3 @@ the owner's voice, where the earlier open models got one command in three wrong.
   verb ("شغل") pays more for each unexplained noun, so "شغل الواتساب" opens the app.
 - The ten everyday commands (call, message, alarm, timer, reminder, open app, flashlight,
   volume/brightness, music, weather/prayer) have their own corpus block. Keep it green.
-
-## My commands in my voice ("أوامري بصوتي")
-
-Open speech-to-text for Iraqi Arabic is weak everywhere (measured 2026-12-26 on the owner's
-voice: Moonshine tiny-ar, an Iraqi-tuned Whisper small and a dialect Whisper large all got
-about one command in three wrong once the sentences were not in the candidate list). What
-held up is the Nokia idea: compare sound with sound.
-
-- `core/wake/CommandTemplates`: each command is a phrase plus two takes as speech
-  embeddings (the wake word's network). DTW, cost 1 − cosine after removing each
-  utterance's own average frame (steady noise cancels), normalised by path length. Accept
-  below `ACCEPT` (0.26), `MARGIN` ahead of the next command and, with 3+ commands, under
-  `RATIO` × the others' median. Quiet room: right command 0.11–0.25, others ≥ 0.28. In
-  noise every distance shrinks (first phone test 2026-12-27: every new command was refused
-  as "too close"), hence the ratio, and a new command clashes only when an existing one is
-  as close as its own second take (`clash`). Takes are cut with 80 ms either side
-  (`PersonalCommands.trimPadded`): more padding means more noise in noisy rooms.
-- `app/wake/PersonalCommands` (store in private files, recorder, embedding) and
-  `PersonalCommandsActivity` (Settings > Voice). Adding a command refuses two takes that
-  disagree, and a command that sounds too much like one already recorded.
-- `VoiceRunActivity.tryMyCommands`: when commands exist, the assistant first records one
-  sentence itself. A match runs its phrase through the normal brain (as if Google had heard
-  it). No match: "عيدها" and Google listens as before. The recording can't be handed to
-  Google on Android 12 (EXTRA_AUDIO_SOURCE is Android 13+), hence the repeat.
-- Every match is logged with its distances in the wake diagnostics log: retune `ACCEPT` from
-  those, never from one sentence.
-- Learning by itself (owner's idea): while Google listens, Wamid records the same sentence
-  on the side (`PersonalCommands.recordUntil`), started 150 ms before Google so Google is the
-  newest listener. Android 12 may give one of them silence: Wamid getting zeros sets the side
-  recording to "silent", Google hearing nothing while Wamid heard speech sets "breaks"; both
-  turn it off for good (logged). A take is offered only when the first request ran and was not
-  undone or corrected; two agreeing takes of the same text become a command
-  (`offerTake`), unless it sounds like one already recorded. When a recorded-command attempt
-  misses, that recording is the take instead (the user then says it again for Google).

@@ -268,8 +268,11 @@ class IntentEngine(
             // A pattern that is only a verb ("شغل", "وقف") explains nothing about a noun said
             // after it: "شغل الواتساب" is opening an app, not "play".
             val bareVerb = pattern.toks.all { it.concept in VERBS }
+            // "دز رسالة لعلي قول له هاني جاي": what comes after a word of saying is the
+            // message itself, said in the user's own words, not more of the command.
+            val quote = content.firstOrNull { !used[it] && it > first && it < lastIndex && query[it].fold in SAYING } ?: Int.MAX_VALUE
             val unexplained = content.filter { !used[it] }.sumOf {
-                if (query[it].fold in LIGHT || query[it].concept in ASKING) 0.1 else if (bareVerb) 0.6 else 0.3
+                if (it >= quote) 0.02 else if (query[it].fold in LIGHT || query[it].concept in ASKING) 0.1 else if (bareVerb) 0.6 else 0.3
             }
             coverage /= 1.0 + unexplained
         }
@@ -321,6 +324,12 @@ class IntentEngine(
         private val LIGHT = setOf("صوب", "اتجاه", "علي", "الى", "عن", "في", "بي", "من", "مال", "مالت", "شوي", "شويه", "شوية", "كلش", "هواي", "بيها", "بيه", "اليوم", "to", "in", "on", "of", "the", "a")
 
         private val ASKING = setOf("SHOW", "TELL", "WHAT")
+
+        /** "Tell him ...": a message follows (folded spellings; گ folds to ك). */
+        private val SAYING = setOf(
+            "قول", "كول", "قل", "قله", "كله", "قوله", "كوله", "قلها", "قولها", "كولها", "تكول", "تقول", "يكول", "يقول",
+            "وقول", "وكول", "وقله", "وكله", "بلغه", "خبره", "tell", "say", "saying",
+        )
 
         /** Word families that are verbs, not things. */
         private val VERBS = setOf("ON", "OFF", "MAKE", "FIND", "SHOW", "TELL", "UP", "DOWN")

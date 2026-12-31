@@ -73,7 +73,7 @@ class TinyAsrTest {
         val pcm = ShortArray(floats.limit() + 16_000 * 3) { if (it < floats.limit()) (floats[it] * 32767).toInt().toShort() else 0 }
         assertFailsWith<IllegalStateException> { TinyAsrNative.load("/none", "/none") }
         val models = TinyAsrNative.load(File(dir, "ar.tzf").path, File(dir, "silero_vad.onnx").path)
-        val take = TinyAsrNative.begin(models, TinyAsrEngine.DIALECT, arrayOf("وضع الدوام"), false)
+        val take = TinyAsrNative.begin(models, "ar-IQ", arrayOf("وضع الدوام"), false)
         TinyAsrNative.free(models) // the take keeps its own hold
         val end = TinyAsrTakeEnd(longPauses = false)
         var over = -1
