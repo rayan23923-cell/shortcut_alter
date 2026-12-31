@@ -3,7 +3,6 @@ package com.shortcutalter.app.speak
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
-import android.speech.SpeechRecognizer
 import com.shortcutalter.app.R
 import com.shortcutalter.app.ShortcutAlterApp
 import com.shortcutalter.app.ai.AiRouter
@@ -28,7 +27,8 @@ import com.shortcutalter.app.nlu.IraqiIntentMatcher
 import com.shortcutalter.app.nlu.VoiceInterpreter
 import com.shortcutalter.app.speech.SpeechErrorKind
 import com.shortcutalter.app.speech.SpeechSessionListener
-import com.shortcutalter.app.speech.SystemSpeechSession
+import com.shortcutalter.app.speech.SpeechEngines
+import com.shortcutalter.app.speech.SpeechSession
 import com.shortcutalter.app.trigger.AiProvider
 import com.shortcutalter.app.trigger.QuickRunOutcome
 import com.shortcutalter.app.ui.automation.InstalledApps
@@ -59,7 +59,7 @@ class AndroidSpeakPhone(private val app: ShortcutAlterApp) : SpeakPhone {
 
     private val container get() = app.container
     private val context get() = screen ?: app
-    private var session: SystemSpeechSession? = null
+    private var session: SpeechSession? = null
     private var hearing: CompletableDeferred<Heard>? = null
     private val main = Handler(Looper.getMainLooper())
     private val matcher by lazy { runCatching { IraqiIntentMatcher.load(app) }.getOrNull() }
@@ -78,12 +78,12 @@ class AndroidSpeakPhone(private val app: ShortcutAlterApp) : SpeakPhone {
     }
 
     override suspend fun listen(onWords: (String) -> Unit, onLevel: (Float) -> Unit): Heard {
-        if (!SpeechRecognizer.isRecognitionAvailable(app)) return Heard(emptyList(), problem = text(R.string.voice_no_recognizer))
+        if (!SpeechEngines.canListen(app)) return Heard(emptyList(), problem = text(R.string.voice_no_recognizer))
         val done = CompletableDeferred<Heard>()
         hearing = done
         // The "ريان" listener must have let go of the mic before Google's recogniser starts.
         WakeWordService.pauseAndWait()
-        val s = SystemSpeechSession(context, biasing = shortcuts().map { it.name })
+        val s = SpeechEngines.create(context, biasing = shortcuts().map { it.name })
         session = s
         try {
             s.start(object : SpeechSessionListener {

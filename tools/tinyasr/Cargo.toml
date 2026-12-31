@@ -1,0 +1,24 @@
+[package]
+name = "wamid-tinyasr"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+name = "wamid_tinyasr"
+crate-type = ["cdylib"]
+
+[dependencies]
+# Telegram's TinyASR, Apache-2.0 since 2026-12. Stay on a commit from after the licence change:
+# version 0.1.0 on crates.io is still GPL-3.0.
+tinyasr = { git = "https://github.com/dkaraush/tinyasr", rev = "c2e03f26442ab2e4b9e14c3919a85eede2f86d84" }
+jni = "0.21"
+libc = "0.2"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+strip = true
+# Unwinding, not abort: a panic becomes a Java exception instead of closing the app.
+panic = "unwind"

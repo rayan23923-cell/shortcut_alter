@@ -1,0 +1,62 @@
+package com.shortcutalter.app.speech
+
+import android.app.ActivityManager
+import android.content.Context
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import java.io.File
+import java.util.concurrent.Executors
+
+/**
+ * The loaded TinyASR model. All native calls run on [thread], one after another. The model
+ * takes about 100 MB of memory, so it is let go after [IDLE_MS] without use; loading it again
+ * takes well under a second on most phones.
+ */
+internal object TinyAsrEngine {
+    /** The model's own code for Iraqi Arabic. */
+    const val DIALECT = "ar-IQ"
+
+    val thread = Executors.newSingleThreadExecutor { Thread(it, "tinyasr") }.asCoroutineDispatcher()
+    private val scope = CoroutineScope(SupervisorJob() + thread)
+    private var models = 0L
+    private var idle: Job? = null
+
+    /** On [thread]. Throws when the model can't be loaded. Pair with [end]. */
+    fun begin(context: Context, phrases: List<String>): Long {
+        idle?.cancel()
+        if (models == 0L) models = TinyAsrNative.load(TinyAsrModel.asrFile(context).path, TinyAsrModel.vadFile(context).path)
+        return TinyAsrNative.begin(models, DIALECT, phrases.take(MAX_PHRASES).toTypedArray(), isSlow(context))
+    }
+
+    /** On [thread]. */
+    fun end(take: Long) {
+        TinyAsrNative.end(take)
+        idle?.cancel()
+        idle = scope.launch {
+            delay(IDLE_MS)
+            free()
+        }
+    }
+
+    fun unload() {
+        scope.launch { free() }
+    }
+
+    private fun free() {
+        // A take keeps its own hold on the model, so this is safe while one is running.
+        if (models != 0L) TinyAsrNative.free(models)
+        models = 0L
+    }
+
+    /** Older cores without the dot-product instructions, or little memory. */
+    private fun isSlow(context: Context): Boolean =
+        context.getSystemService(ActivityManager::class.java)?.isLowRamDevice == true ||
+            runCatching { "asimddp" !in File("/proc/cpuinfo").readText() }.getOrDefault(true)
+
+    private const val MAX_PHRASES = 32
+    private const val IDLE_MS = 120_000L
+}

@@ -34,7 +34,7 @@ The app asks for a permission only when a shortcut you built needs it, after an 
 None of this data is uploaded by the app except as described in sections 3 and 4.
 
 ### 3. Voice recognition
-Voice commands use **Google's speech recognition service on your device** (the Android system recognizer). Your voice is processed by Google according to [Google's Privacy Policy](https://policies.google.com/privacy). The app receives only the recognized text and does not send audio anywhere. On phones that offer it, Google's on-device speech model (ML Kit) may be used instead; it runs entirely on the phone.
+Voice commands use **Google's speech recognition service on your device** (the Android system recognizer). Your voice is processed by Google according to [Google's Privacy Policy](https://policies.google.com/privacy). The app receives only the recognized text and does not send audio anywhere. On phones that offer it, Google's on-device speech model (ML Kit) may be used instead; it runs entirely on the phone. You can also download an offline Arabic speech model (TinyASR) in the voice settings: it is fetched once from Hugging Face or GitHub, which see only your IP address, and then recognizes your voice entirely on the phone.
 
 If you turn on the wake word (calling the assistant by name), the app records you saying the name a few times. Those short recordings, and what the app learns from them, stay in the app's private storage on your device and are never sent anywhere. Listening for the name runs entirely on your device, with a visible notification while it is on. Use "Forget my voice" in the wake word settings or uninstall the app to delete them.
 
@@ -90,7 +90,7 @@ Updates to this policy will be published at this same address.
 لا يرفع التطبيق أيًا من هذه البيانات إلا كما هو موضّح في البندين ٣ و ٤.
 
 ### ٣. التعرّف على الصوت
-تستخدم الأوامر الصوتية **خدمة التعرّف على الكلام من Google على جهازك** (أداة التعرّف الخاصة بنظام أندرويد). تعالج Google صوتك وفق [سياسة خصوصية Google](https://policies.google.com/privacy). يستلم التطبيق النص المتعرَّف عليه فقط، ولا يرسل الصوت إلى أي مكان. على الأجهزة التي تدعمه، قد يُستخدم نموذج الكلام من Google العامل على الجهاز نفسه (ML Kit) بدلاً من ذلك، ويعمل بالكامل على الهاتف.
+تستخدم الأوامر الصوتية **خدمة التعرّف على الكلام من Google على جهازك** (أداة التعرّف الخاصة بنظام أندرويد). تعالج Google صوتك وفق [سياسة خصوصية Google](https://policies.google.com/privacy). يستلم التطبيق النص المتعرَّف عليه فقط، ولا يرسل الصوت إلى أي مكان. على الأجهزة التي تدعمه، قد يُستخدم نموذج الكلام من Google العامل على الجهاز نفسه (ML Kit) بدلاً من ذلك، ويعمل بالكامل على الهاتف. ويمكنك أيضاً تنزيل نموذج كلام عربي يعمل بلا إنترنت (TinyASR) من إعدادات الصوت: يُنزَّل مرة واحدة من Hugging Face أو GitHub، ولا ترى هذه المواقع إلا عنوان IP الخاص بك، ثم يتعرّف على صوتك بالكامل داخل الهاتف.
 
 إذا فعّلت كلمة التنبيه (مناداة المساعد باسمه)، يسجّل التطبيق صوتك وأنت تقول الاسم بضع مرات. تبقى هذه التسجيلات القصيرة وما يتعلّمه التطبيق منها في التخزين الخاص بالتطبيق على جهازك، ولا تُرسَل إلى أي مكان. الاستماع للاسم يعمل كلّه على جهازك، مع إشعار ظاهر طوال تشغيله. لحذفها استخدم «امسح صوتي المتعلَّم» في إعدادات كلمة التنبيه، أو احذف التطبيق.
 

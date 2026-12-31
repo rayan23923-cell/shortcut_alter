@@ -11,7 +11,6 @@ import com.shortcutalter.app.ui.theme.BottomActions
 import com.shortcutalter.app.ui.theme.SmoothCornerShape
 import android.Manifest
 import android.content.pm.PackageManager
-import android.speech.SpeechRecognizer
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
@@ -54,7 +53,7 @@ import com.shortcutalter.app.ui.theme.glassBorderStroke
 import com.shortcutalter.app.speech.SpeechErrorKind
 import com.shortcutalter.app.speech.SpeechSession
 import com.shortcutalter.app.speech.SpeechSessionListener
-import com.shortcutalter.app.speech.SystemSpeechSession
+import com.shortcutalter.app.speech.SpeechEngines
 import com.shortcutalter.app.ui.RunPromptHost
 import com.shortcutalter.app.ui.RunResultDialog
 import com.shortcutalter.app.ui.ShortcutGlyphBadge
@@ -558,7 +557,7 @@ private fun VoicePhraseDialog(
 
 /** Languages the "Create with AI" mic can listen in — Google's recognizer is told which one
  * up front, since Iraqi Arabic heard with an English model (or the reverse) comes out as
- * nonsense. The BCP-47 tag is what [SystemSpeechSession] passes to `SpeechRecognizer`. */
+ * nonsense. The BCP-47 tag is what [com.shortcutalter.app.speech.SystemSpeechSession] passes to `SpeechRecognizer`. */
 private enum class AiVoiceLanguage(val tag: String, val labelRes: Int) {
     IRAQI("ar-IQ", R.string.lib_ai_voice_lang_iraqi),
     ENGLISH("en-US", R.string.lib_ai_voice_lang_english),
@@ -607,7 +606,7 @@ private fun AiPromptDialog(
     // Google STT only fills the text field — nothing reaches the AI until Generate is
     // tapped. Speech keeps being appended across pauses until listening is stopped.
     fun listenOnce() {
-        val newSession = SystemSpeechSession(context, voiceLanguage.tag, longPauses = true)
+        val newSession = SpeechEngines.create(context, voiceLanguage.tag, longPauses = true)
         session = newSession
         fun restartIfStillWanted() {
             releaseSession()
@@ -666,7 +665,7 @@ private fun AiPromptDialog(
 
     fun startListening() {
         voiceError = null
-        if (!SpeechRecognizer.isRecognitionAvailable(context)) {
+        if (!SpeechEngines.canListen(context)) {
             voiceError = R.string.lib_ai_voice_unavailable
             return
         }

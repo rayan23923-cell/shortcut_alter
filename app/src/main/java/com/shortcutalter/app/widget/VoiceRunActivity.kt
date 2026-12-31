@@ -24,7 +24,6 @@ import kotlin.math.cos
 import kotlin.math.sin
 import android.content.pm.PackageManager
 import android.os.Bundle
-import android.speech.SpeechRecognizer
 import android.widget.Toast
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
@@ -123,7 +122,7 @@ import com.shortcutalter.app.ui.theme.ScaledActivity
 /**
  * No system UI of its own to hand the screen over to: instead of firing an implicit
  * `ACTION_RECOGNIZE_SPEECH` intent (which hands the whole screen to the Google app's own
- * recognizer dialog, hiding whatever was there), this drives [SpeechRecognizer] directly so
+ * recognizer dialog, hiding whatever was there), this drives the recogniser directly so
  * it can paint its own listening indicator — a colorful ring hugging the screen edge (see
  * [ListeningBorder]) — and own the rest of the flow, Siri-style: show what it heard, then
  * what it resolved that to (a matched shortcut, or "no match"), speak the outcome out loud,
@@ -190,8 +189,8 @@ class VoiceRunActivity : ScaledActivity() {
         }
         getSystemService(android.app.NotificationManager::class.java)?.cancel(com.shortcutalter.app.wake.WakeWordService.HEARD_ID)
         com.shortcutalter.app.wake.WakeWordService.pause()
-        // Voice commands use Google's (the system's) speech recognizer only.
-        if (!SpeechRecognizer.isRecognitionAvailable(this)) {
+        // Google's (the system's) recogniser, or the downloaded offline model.
+        if (!com.shortcutalter.app.speech.SpeechEngines.canListen(this)) {
             Toast.makeText(this, getString(R.string.voice_no_recognizer), Toast.LENGTH_SHORT).show()
             finish()
             return
@@ -323,7 +322,7 @@ class VoiceRunActivity : ScaledActivity() {
         session = newSession
         // The user's idea: while Google listens, Wamid keeps the sound too (when this phone
         // allows two listeners), so a command Google understood can later run by voice alone.
-        if (heardPcm == null && com.shortcutalter.app.wake.PersonalCommands.mayRecordAlongside(this@VoiceRunActivity)) {
+        if (heardPcm == null && newSession !is com.shortcutalter.app.speech.TinyAsrSession && com.shortcutalter.app.wake.PersonalCommands.mayRecordAlongside(this@VoiceRunActivity)) {
             sideStop = false
             sideRecording = lifecycleScope.async { com.shortcutalter.app.wake.PersonalCommands.recordUntil { sideStop } }
             delay(SIDE_HEAD_START_MS)
@@ -682,6 +681,10 @@ class VoiceRunActivity : ScaledActivity() {
     }
 
     private suspend fun newSpeechSession(): SpeechSession {
+        // No connection (or offline preferred) and the offline Arabic model is downloaded: that one.
+        if (com.shortcutalter.app.speech.SpeechEngines.usesTinyAsr(this)) {
+            return com.shortcutalter.app.speech.TinyAsrSession(this, biasing = interpreter.vocabulary())
+        }
         // No connection: Google's on-device Arabic (ML Kit, Gemini Nano phones) if this
         // phone has it; otherwise the system recogniser (which uses its own offline pack
         // when one is installed).

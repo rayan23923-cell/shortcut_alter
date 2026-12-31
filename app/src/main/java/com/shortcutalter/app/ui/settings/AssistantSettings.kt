@@ -20,6 +20,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -33,6 +34,7 @@ import com.shortcutalter.app.ShortcutAlterApp
 import com.google.mlkit.genai.common.FeatureStatus
 import com.shortcutalter.app.speech.MlKitSpeech
 import com.shortcutalter.app.speech.OfflineSpeech
+import com.shortcutalter.app.speech.TinyAsrModel
 import kotlinx.coroutines.launch
 import com.shortcutalter.app.trigger.QuickRunStore
 import com.shortcutalter.app.trigger.VoiceBorderStore
@@ -232,6 +234,8 @@ private fun OfflineSpeechGroup() {
             },
         )
         RowDivider()
+        TinyAsrRow()
+        RowDivider()
         MlKitRow()
         RowDivider()
         SettingsRow(
@@ -240,6 +244,34 @@ private fun OfflineSpeechGroup() {
             trailing = { Switch(checked = preferOffline, onCheckedChange = { OfflineSpeech.setPreferOffline(context, it); preferOffline = it }) },
         )
     }
+}
+
+/** The offline Arabic model with an Iraqi dialect (Telegram's TinyASR): any arm64 phone, one download. */
+@Composable
+private fun TinyAsrRow() {
+    val context = LocalContext.current
+    val state by remember { TinyAsrModel.state(context) }.collectAsState()
+    val s = state
+    SettingsRow(
+        Icons.Default.Mic, Color(0xFF5F8FAF),
+        stringResource(R.string.tinyasr_title),
+        when (s) {
+            is TinyAsrModel.State.Downloading -> stringResource(R.string.tinyasr_downloading, s.percent)
+            TinyAsrModel.State.Ready -> stringResource(R.string.tinyasr_ready)
+            TinyAsrModel.State.Failed -> stringResource(R.string.tinyasr_failed)
+            TinyAsrModel.State.Unsupported -> stringResource(R.string.tinyasr_unsupported)
+            TinyAsrModel.State.Missing, null -> stringResource(R.string.tinyasr_missing, TinyAsrModel.DOWNLOAD_MB)
+        },
+        trailing = {
+            when (s) {
+                TinyAsrModel.State.Missing, TinyAsrModel.State.Failed ->
+                    TextButton(onClick = { TinyAsrModel.download(context) }) { Text(stringResource(R.string.offline_download_action)) }
+                TinyAsrModel.State.Ready ->
+                    TextButton(onClick = { TinyAsrModel.delete(context) }) { Text(stringResource(R.string.tinyasr_delete_action)) }
+                else -> Unit
+            }
+        },
+    )
 }
 
 /** Google's on-device Arabic model (ML Kit GenAI, Gemini Nano phones only). */

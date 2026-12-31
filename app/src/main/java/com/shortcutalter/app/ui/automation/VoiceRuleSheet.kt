@@ -48,7 +48,7 @@ import androidx.compose.ui.unit.dp
 import com.shortcutalter.app.R
 import com.shortcutalter.app.speech.SpeechErrorKind
 import com.shortcutalter.app.speech.SpeechSessionListener
-import com.shortcutalter.app.speech.SystemSpeechSession
+import com.shortcutalter.app.speech.SpeechEngines
 import com.shortcutalter.app.ui.theme.LocalGlass
 import com.shortcutalter.core.automation.RuleVoiceParser
 import kotlinx.coroutines.Dispatchers
@@ -77,7 +77,7 @@ fun VoiceRuleSheet(onResult: (RuleVoiceParser.Draft) -> Unit, onDismiss: () -> U
     }
     LaunchedEffect(Unit) { if (!granted) askMic.launch(Manifest.permission.RECORD_AUDIO) }
 
-    val session = remember { SystemSpeechSession(context, longPauses = true) }
+    val session = remember { SpeechEngines.create(context, longPauses = true) }
     DisposableEffect(Unit) { onDispose { session.release() } }
 
     LaunchedEffect(granted, attempt) {

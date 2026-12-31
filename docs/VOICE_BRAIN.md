@@ -214,12 +214,23 @@ The assistant answers to its name, Hey-Siri style, fully on the phone:
 
 ## Speech input
 
-The Google (system) recogniser only (`speech/SystemSpeechSession`). It provides 5
+`speech/SpeechEngines` picks the recogniser for every screen. Online it is Google's (the system's,
+`speech/SystemSpeechSession`). It provides 5
 alternatives with confidences, unstable partials drawn dimmer, and biasing toward shortcut
 names (Android 13+). `VoiceInterpreter.pickBest` takes the alternative that *means*
 something. The offline options are the system's offline pack (`speech/OfflineSpeech`) and
 ML Kit GenAI on supported phones (`speech/MlKitSpeechSession`). Whisper and Vosk were removed
 by the owner's decision.
+
+**TinyASR (offline, added 2026-12-31 at the owner's request).** Telegram's Arabic model, with a
+dialect of its own for Iraqi (`ar-IQ`), about 32 MB, downloaded once from Settings > Voice
+(`speech/TinyAsrModel`: pinned addresses, SHA-256 checked) and run by `speech/TinyAsrSession`. Used
+when there is no internet, when "prefer offline" is on, or when the phone has no recogniser. It
+gives one guess, not five; shortcut names go in as expected phrases. The native library is
+`tools/tinyasr` (Rust, arm64 only; the built `.so` is committed, `build.sh` rebuilds it).
+Measured on 130 sentences of an open Iraqi set (hnaalbhadly6/iraqi_arabic_speech_youssef, one clean
+voice, possibly synthetic): 8.8% of words wrong with `ar-IQ`, 9.3% with plain `ar`. Not measured on
+the owner's voice, where the earlier open models got one command in three wrong.
 
 ## Conversation, answers and the command log
 
