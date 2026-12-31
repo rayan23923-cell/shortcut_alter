@@ -27,7 +27,20 @@ internal object TinyAsrEngine {
      * On [thread]. [code]: the model's own language code (see [TinyAsrModel.codeFor]). Throws
      * when the model can't be loaded. Pair with [end].
      */
-    fun begin(context: Context, code: String, phrases: List<String>, lowCpu: Boolean = false): Long {
+    fun begin(context: Context, code: String, phrases: List<String>, lowCpu: Boolean = false): Long =
+        TinyAsrNative.begin(models(context, code), code, phrases.take(MAX_PHRASES).toTypedArray(), lowCpu || isSlow(context))
+
+    /** On [thread]: like [begin], for a finished recording. Pair with [memoEnd]. */
+    fun memoBegin(context: Context, code: String, phrases: List<String>): Long =
+        TinyAsrNative.memoBegin(models(context, code), code, phrases.take(MAX_PHRASES).toTypedArray())
+
+    /** On [thread]. */
+    fun memoEnd(memo: Long) {
+        TinyAsrNative.memoEnd(memo)
+        letGoLater()
+    }
+
+    private fun models(context: Context, code: String): Long {
         idle?.cancel()
         val file = TinyAsrModel.fileFor(context, code).path
         if (models != 0L && modelsFile != file) free()
@@ -35,12 +48,16 @@ internal object TinyAsrEngine {
             models = TinyAsrNative.load(file, TinyAsrModel.vadFile(context).path)
             modelsFile = file
         }
-        return TinyAsrNative.begin(models, code, phrases.take(MAX_PHRASES).toTypedArray(), lowCpu || isSlow(context))
+        return models
     }
 
     /** On [thread]. */
     fun end(take: Long) {
         TinyAsrNative.end(take)
+        letGoLater()
+    }
+
+    private fun letGoLater() {
         idle?.cancel()
         idle = scope.launch {
             delay(IDLE_MS)

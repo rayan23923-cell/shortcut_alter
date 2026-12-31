@@ -17,4 +17,14 @@ internal object TinyAsrNative {
     /** Decodes everything heard once more, with its full context. */
     external fun finish(take: Long): String
     external fun end(take: Long)
+
+    /** Starts turning a finished recording into words with times and alternatives. */
+    external fun memoBegin(models: Long, lang: String, phrases: Array<String>): Long
+
+    /** Adds [count] samples of 16 kHz mono; [last] when the recording is over. */
+    external fun memoPush(memo: Long, pcm: ShortArray, count: Int, last: Boolean)
+
+    /** The next sentence, for `MemoText.read`; null when it needs more sound or everything was given. */
+    external fun memoNext(memo: Long): String?
+    external fun memoEnd(memo: Long)
 }

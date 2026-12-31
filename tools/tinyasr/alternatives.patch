@@ -1,0 +1,251 @@
+diff --git a/src/file.rs b/src/file.rs
+index d761668..aa91863 100644
+--- a/src/file.rs
++++ b/src/file.rs
+@@ -46,6 +46,8 @@ pub struct Transcription<'m> {
+     pending: alloc::collections::VecDeque<Vec<Word>>, // multi-piece lookahead (~4 pieces) when tinypar is bound
+     ctx_graph: Option<crate::context::ContextGraph>, // context biasing
+     eof: bool,
++    alt_beam: usize, // 0: no alternatives
++    alts: Vec<Vec<(String, f32)>>,
+ }
+ 
+ impl<'m> Transcription<'m> {
+@@ -61,7 +63,7 @@ impl<'m> Transcription<'m> {
+             vad: VadState::new(), vad_in: false, vad_done: 0,
+             lang, beam: beam.max(1), open0: 0, ctx: 0, eou_tried_to: 0, ended: true, last_end: 0.0,
+             para: crate::tinypar::ParaState::new(), pending: alloc::collections::VecDeque::new(),
+-            ctx_graph: None, eof: false,
++            ctx_graph: None, eof: false, alt_beam: 0, alts: Vec::new(),
+         })
+     }
+ 
+@@ -86,6 +88,18 @@ impl<'m> Transcription<'m> {
+         self.ctx_graph = self.m.asr.build_context_phrases(self.lang, phrases, score);
+     }
+ 
++    /// Also look for what else each word may have been, `beam` hypotheses wide (0, the default: don't).
++    pub fn set_alternatives(&mut self, beam: usize) {
++        self.alt_beam = beam;
++    }
++
++    /// For each word of the piece [`Iterator::next`] just gave: the texts heard there with their probabilities,
++    /// likeliest first ("": no word). Empty where there is nothing to say (scripts cut into smaller units than words,
++    /// or with tinypar bound).
++    pub fn alternatives(&self) -> &[Vec<(String, f32)>] {
++        &self.alts
++    }
++
+     /// Append a chunk of 16 kHz mono f32 samples. Ignored after [`Self::finish`].
+     pub fn push(&mut self, pcm: &[f32]) {
+         if self.audio_eof || pcm.is_empty() {
+@@ -332,13 +346,26 @@ impl Transcription<'_> {
+             let last = !end && self.audio_eof && b >= n; // the audio ends inside the sentence
+             let a = self.open0.saturating_sub(self.ctx).max(self.base_frame);
+             let cg = self.ctx_graph.as_ref();
+-            let (tk, map) = match pre {
+-                Some((map, (enc, te))) => (self.m.asr.search(&enc, te, self.lang, self.beam, false, cg), map),
++            let (tk, map, encoded) = match pre {
++                Some((map, (enc, te))) => {
++                    let tk = self.m.asr.search(&enc, te, self.lang, self.beam, false, cg);
++                    (tk, map, Some((enc, te)))
++                }
+                 None => {
+                     let (x, map) = compress(self.audio_slice(a, b), self.vf_slice(a, b), a as i64);
+-                    (self.m.asr.full(&x, self.lang, self.beam, false, cg), map)
++                    let e = self.m.asr.encode_audio(&x, self.lang);
++                    let tk = e.as_ref().map_or(Vec::new(), |(enc, te)| self.m.asr.search(enc, *te, self.lang, self.beam, false, cg));
++                    (tk, map, e)
+                 }
+             };
++            // by the time of the word's first token on the original timeline
++            let mut alts: Vec<(f64, Vec<(String, f32)>)> = Vec::new();
++            if let (true, Some((enc, te)), false) = (self.alt_beam > 0, &encoded, map.is_empty()) {
++                let text: Vec<Token> = tk.iter().filter(|t| t.id != crate::text::EOU_TOKEN).copied().collect();
++                for (i, found) in self.m.asr.alternatives(enc, *te, self.lang, &text, self.alt_beam) {
++                    alts.push((map[(text[i].frame as usize).min(map.len() - 1)] as f64 * 0.04, found));
++                }
++            }
+             let tk: Vec<Token> = if map.is_empty() {
+                 Vec::new()
+             } else {
+@@ -389,7 +416,19 @@ impl Transcription<'_> {
+             if self.ended {
+                 ws[0].w = cap(&ws[0].w);
+             }
+-            let out = self.out(&balance_quotes(ws));
++            let ws = balance_quotes(ws);
++            // two words can begin on one frame: each takes the next set of its time
++            let mut left = alts.into_iter().peekable();
++            self.alts = ws.iter().map(|w| {
++                while left.peek().is_some_and(|(t, _)| *t < w.t - 0.001) {
++                    left.next();
++                }
++                left.next_if(|(t, _)| (*t - w.t).abs() < 0.001).map_or(Vec::new(), |(_, f)| f)
++            }).collect();
++            let out = self.out(&ws);
++            if out.len() != self.alts.len() {
++                self.alts = alloc::vec![Vec::new(); out.len()];
++            }
+             self.open0 = next;
+             self.ctx = ctx;
+             self.eou_tried_to = 0;
+diff --git a/src/model.rs b/src/model.rs
+index d9b2588..792b6a4 100644
+--- a/src/model.rs
++++ b/src/model.rs
+@@ -1303,6 +1303,9 @@ impl IhCache {
+ /// Most zero-duration tokens on one frame in TDT greedy before it is forced on (the server scorer's max_sym).
+ const TDT_MAX_SYM: usize = 5;
+ 
++/// How far (log-probability) below the best a choice for a word may be ([`Model::alternatives`]).
++const MARGIN: f32 = 7.0;
++
+ /// One beam-search hypothesis: decoder state, total log-probability, tokens, context graph state.
+ #[derive(Clone)]
+ pub struct Hyp {
+@@ -2218,6 +2221,21 @@ impl Model {
+         beam: usize,
+         ctx: Option<&crate::context::ContextGraph>,
+     ) -> Vec<Token> {
++        Model::best(&self.beam_tdt_from(dur, enc, t, lang, beam, ctx, self.start_beam(lang), f32::INFINITY))
++    }
++
++    /// `beam_tdt` that goes on from `start`: every finished hypothesis.
++    fn beam_tdt_from(
++        &self,
++        dur: &Linear,
++        enc: &[f32],
++        t: usize,
++        lang: usize,
++        beam: usize,
++        ctx: Option<&crate::context::ContextGraph>,
++        start: Vec<Hyp>,
++        margin: f32, // hypotheses this far below the best of their frame go (infinite: none)
++    ) -> Vec<Hyp> {
+         let ep = self.joiner.enc.apply(enc, t);
+         let mut ihc = IhCache::default();
+         let (out, ids) = &self.joiner.out[lang];
+@@ -2247,7 +2265,7 @@ impl Model {
+         let mut pend: Vec<u32> = Vec::with_capacity(beam);
+         let mut top: Vec<(f32, usize)> = Vec::with_capacity(beam + 1);
+         let mut cand: Vec<(f32, usize, usize)> = Vec::with_capacity(beam + 1);
+-        buckets[0] = self.start_beam(lang);
++        buckets[0] = start;
+         for i in 0..t {
+             let mut cur = core::mem::take(&mut buckets[i]);
+             for _round in 0..=TDT_MAX_SYM {
+@@ -2265,6 +2283,8 @@ impl Model {
+                     cur.swap(j, best);
+                 }
+                 cur.truncate(keep);
++                let floor = cur[0].logp - margin;
++                cur.retain(|h| h.logp >= floor);
+                 {  // decoder step for the survivors only, as one batch
+                     pend.clear();
+                     pend.extend(cur.iter().filter(|h| h.pending).map(|h| h.toks.last().unwrap().id));
+@@ -2305,6 +2325,9 @@ impl Model {
+                                 continue;
+                             }
+                             let score = hy.logp + biased + l;
++                            if score < floor {
++                                continue;
++                            }
+                             if cand.len() < beam || score.total_cmp(&cand.last().unwrap().0).is_gt() {
+                                 let pos = cand.iter().position(|c| score.total_cmp(&c.0).is_gt()).unwrap_or(cand.len());
+                                 cand.insert(pos, (score, k, d));
+@@ -2350,7 +2373,93 @@ impl Model {
+                 h.logp += cg.finalize(h.ctx);
+             }
+         }
+-        Model::best(&done)
++        done
++    }
++
++    /// What else each word of `toks` (the tokens `search` gave for `enc`) may have been. A word's sound is searched
++    /// again with everything before it fixed, so the hypotheses differ in that word only; each is then scored on
++    /// how well the word after it still fits. Per word: its first token's index and the texts with their
++    /// probabilities among those found, likeliest first ("" is no word there).
++    pub fn alternatives(&self, enc: &[f32], te: usize, lang: usize, toks: &[Token], beam: usize) -> Vec<(usize, Vec<(String, f32)>)> {
++        let starts = |id: u32| self.pieces.get(id as usize).is_some_and(|p| p.starts_with('▁'));
++        let firsts: Vec<usize> = (0..toks.len()).filter(|&i| i == 0 || starts(toks[i].id)).collect();
++        if te == 0 {
++            return Vec::new();
++        }
++        let d = enc.len() / te;
++        let mut dec = Decoding::new(self, lang);
++        let mut at = 0; // tokens already in `dec`
++        let mut out = Vec::with_capacity(firsts.len());
++        for (n, &i0) in firsts.iter().enumerate() {
++            while at < i0 {
++                self.advance(&mut dec, toks[at].id);
++                at += 1;
++            }
++            let i1 = firsts.get(n + 1).copied().unwrap_or(toks.len());
++            let first = toks[i0].frame as usize;
++            let a = if i0 == 0 { 0 } else { (toks[i0 - 1].frame as usize + 1).min(first) };
++            let b = toks.get(i1).map_or(te, |k| (k.frame as usize).max(toks[i1 - 1].frame as usize + 1)).min(te);
++            if a >= b {
++                out.push((i0, Vec::new()));
++                continue;
++            }
++            let start = vec![Hyp { dec: dec.clone(), logp: 0.0, toks: Vec::new(), pending: false, ctx: 0 }];
++            let part = &enc[a * d..b * d];
++            let mut hyps = match &self.dur {
++                Some(dur) => self.beam_tdt_from(dur, part, b - a, lang, beam, None, start, MARGIN),
++                None => {
++                    let mut h = start;
++                    self.beam_rnnt(part, b - a, lang, &mut h, 0, beam, None);
++                    h
++                }
++            };
++            // a text that goes on the word before is not a choice for this one
++            hyps.retain(|h| h.toks.first().is_none_or(|k| i0 == 0 || starts(k.id) || k.id == crate::text::EOU_TOKEN));
++            hyps.sort_by(|x, y| y.logp.total_cmp(&x.logp));
++            hyps.truncate(beam);
++            let i2 = firsts.get(n + 2).copied().unwrap_or(toks.len());
++            self.fit(&mut hyps, enc, d, &toks[i1..i2], lang);
++            let top = hyps.iter().map(|h| h.logp).fold(f32::MIN, f32::max);
++            let mut found: Vec<(String, f32)> = Vec::new();
++            for h in &hyps {
++                let text = crate::text::words(&self.pieces, &h.toks, 0.0).into_iter().map(|w| w.w).collect::<Vec<_>>().join(" ");
++                let p = exp(h.logp - top);
++                match found.iter_mut().find(|(t, _)| *t == text) {
++                    Some(f) => f.1 += p,
++                    None => found.push((text, p)),
++                }
++            }
++            let sum: f32 = found.iter().map(|f| f.1).sum();
++            found.iter_mut().for_each(|f| f.1 /= sum.max(f32::MIN_POSITIVE));
++            found.sort_by(|x, y| y.1.total_cmp(&x.1));
++            out.push((i0, found));
++        }
++        out
++    }
++
++    /// Adds to each hypothesis how well `next` (tokens at their frames) follows it.
++    fn fit(&self, hyps: &mut [Hyp], enc: &[f32], d: usize, next: &[Token], lang: usize) {
++        let (out, ids) = &self.joiner.out[lang];
++        for h in hyps.iter_mut().filter(|h| h.pending) {
++            let id = h.toks.last().map_or(0, |k| k.id);
++            self.advance(&mut h.dec, id);
++            h.pending = false;
++        }
++        if hyps.is_empty() {
++            return;
++        }
++        for k in next {
++            let (f, Some(at)) = (k.frame as usize, ids.iter().position(|&i| i == k.id)) else { return };
++            let ep = self.joiner.enc.apply(&enc[f * d..(f + 1) * d], 1);
++            let rows = self.joint_rows(&ep, 0, &hyps.iter().map(|h| &h.dec).collect::<Vec<_>>());
++            let lg = out.apply(&rows, hyps.len());
++            let vn = lg.len() / hyps.len();
++            for (h, l) in hyps.iter_mut().zip(lg.chunks_exact(vn)) {
++                let m = l.iter().cloned().fold(f32::MIN, f32::max);
++                h.logp += l[at] - crate::kernels::log_sum_exp(l, m);
++                self.advance(&mut h.dec, k.id);
++            }
++        }
+     }
+ 
+     fn start_beam(&self, lang: usize) -> Vec<Hyp> {

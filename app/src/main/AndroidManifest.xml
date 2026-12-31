@@ -1074,6 +1074,12 @@
             android:exported="false" />
 
         <activity
+            android:name=".memo.VoiceMemosActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
             android:name=".speech.SpeechLanguagesActivity"
             android:exported="false" />
 

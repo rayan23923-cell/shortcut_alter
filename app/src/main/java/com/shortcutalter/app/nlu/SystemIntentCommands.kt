@@ -11,6 +11,7 @@ import android.provider.CalendarContract
 import android.provider.ContactsContract
 import android.provider.MediaStore
 import android.provider.Settings
+import com.shortcutalter.app.memo.VoiceMemosActivity
 import com.shortcutalter.app.ShortcutAlterApp
 import com.shortcutalter.app.weather.WeatherActivity
 import com.shortcutalter.app.widget.HeadlessUserInteraction
@@ -67,7 +68,7 @@ object SystemIntentCommands {
                     .putExtra("android.intent.extra.USE_FRONT_CAMERA", true),
             )
             "RECORD_VIDEO" -> open(Intent(MediaStore.INTENT_ACTION_VIDEO_CAMERA))
-            "RECORD_VOICE_NOTE" -> open(Intent(MediaStore.Audio.Media.RECORD_SOUND_ACTION))
+            "RECORD_VOICE_NOTE" -> open(VoiceMemosActivity.record(context))
             "OPEN_GALLERY", "SAVE_TO_GALLERY" -> open(
                 Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_GALLERY),
                 Intent(Intent.ACTION_VIEW, MediaStore.Images.Media.EXTERNAL_CONTENT_URI),
