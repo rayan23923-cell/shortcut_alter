@@ -250,3 +250,27 @@ make a shortcut that turns on the flashlight	design:shortcut
 احذف اختصار روتين الصباح	design:delete
 احذف كل الصور من المعرض	nothing|ask|intent:OPEN_GALLERY	"كل" alone is no automation
 طفي الصوت كل يوم الساعة 11 بالليل	design:automation	must not mute now
+
+# TinyASR (ar-IQ) on the owner's own recording of 2026-12-26, word for word after TinyAsrText.command.
+# The owner made TinyASR the recogniser on 2026-12-31: these are the sentences the brain now gets.
+اتصل بأمي	smart:call|intent:DIAL_CONTACT|intent:CALL_CONTACT
+اتصل على أحمد	smart:call|intent:DIAL_CONTACT|intent:CALL_CONTACT
+دز رسالة لعلي قول له هاني جاي	intent:SEND_SMS|intent:COMPOSE_SMS
+حط لي منبه الساعة 6 الصبح	smart:alarm|intent:SET_ALARM
+صحين بعد نص ساعة	smart:alarm|intent:SET_ALARM|intent:SET_TIMER|intent:SET_REMINDER
+حط لمؤقت 5 دقايق	intent:SET_TIMER
+ذكرني أطف الطباخ بعد 10 دقايق	intent:SET_REMINDER
+خلي الإضاءة عالية	intent:SET_BRIGHTNESS|intent:BRIGHTNESS_UP
+نزل الإضاءة شوية	intent:BRIGHTNESS_DOWN
+شغل أغنية كاظم الساهر	intent:PLAY_MEDIA_SEARCH|search:YOUTUBE|search:SPOTIFY|search:ANGHAMI
+وقف الأغنية	intent:PAUSE_MEDIA
+شوكت آذان المغرب	intent:WAMID_PRAYER_TIMES|intent:WAMID_NEXT_PRAYER
+شقد الشحن	intent:GET_BATTERY_LEVEL
+شغل الواي فأي	intent:OPEN_WIFI_SETTINGS
+طفى البلوتوث	intent:OPEN_BLUETOOTH_SETTINGS|intent:REQUEST_BLUETOOTH_ENABLE
+ابحث باليوتيوب عن طبخ الدولمة	search:YOUTUBE
+ابحث باليوتيوب عن طبخ الدورما	search:YOUTUBE
+شو وقت المنبه الجاي	intent:WAMID_NEXT_ALARM
+شغل وضع الصامت	intent:SET_DND|intent:SET_RINGER_MODE
+دز رسالة لعلي كله اني جاي	intent:SEND_SMS|intent:COMPOSE_SMS	Google's text of the same sentence
+ارسل رسالة لامي قولها اتأخر شوية	intent:SEND_SMS|intent:COMPOSE_SMS

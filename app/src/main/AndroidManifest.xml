@@ -1074,7 +1074,7 @@
             android:exported="false" />
 
         <activity
-            android:name=".wake.PersonalCommandsActivity"
+            android:name=".speech.SpeechLanguagesActivity"
             android:exported="false" />
 
         <service

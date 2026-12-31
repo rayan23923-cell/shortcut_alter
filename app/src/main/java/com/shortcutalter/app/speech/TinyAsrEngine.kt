@@ -17,19 +17,25 @@ import java.util.concurrent.Executors
  * takes well under a second on most phones.
  */
 internal object TinyAsrEngine {
-    /** The model's own code for Iraqi Arabic. */
-    const val DIALECT = "ar-IQ"
-
     val thread = Executors.newSingleThreadExecutor { Thread(it, "tinyasr") }.asCoroutineDispatcher()
     private val scope = CoroutineScope(SupervisorJob() + thread)
     private var models = 0L
+    private var modelsFile: String? = null
     private var idle: Job? = null
 
-    /** On [thread]. Throws when the model can't be loaded. Pair with [end]. */
-    fun begin(context: Context, phrases: List<String>): Long {
+    /**
+     * On [thread]. [code]: the model's own language code (see [TinyAsrModel.codeFor]). Throws
+     * when the model can't be loaded. Pair with [end].
+     */
+    fun begin(context: Context, code: String, phrases: List<String>, lowCpu: Boolean = false): Long {
         idle?.cancel()
-        if (models == 0L) models = TinyAsrNative.load(TinyAsrModel.asrFile(context).path, TinyAsrModel.vadFile(context).path)
-        return TinyAsrNative.begin(models, DIALECT, phrases.take(MAX_PHRASES).toTypedArray(), isSlow(context))
+        val file = TinyAsrModel.fileFor(context, code).path
+        if (models != 0L && modelsFile != file) free()
+        if (models == 0L) {
+            models = TinyAsrNative.load(file, TinyAsrModel.vadFile(context).path)
+            modelsFile = file
+        }
+        return TinyAsrNative.begin(models, code, phrases.take(MAX_PHRASES).toTypedArray(), lowCpu || isSlow(context))
     }
 
     /** On [thread]. */
@@ -50,6 +56,7 @@ internal object TinyAsrEngine {
         // A take keeps its own hold on the model, so this is safe while one is running.
         if (models != 0L) TinyAsrNative.free(models)
         models = 0L
+        modelsFile = null
     }
 
     /** Older cores without the dot-product instructions, or little memory. */

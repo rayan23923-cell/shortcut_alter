@@ -16,8 +16,8 @@ import kotlin.math.log10
 import kotlin.math.sqrt
 
 /**
- * [SpeechSession] on Telegram's TinyASR: Arabic (Iraqi) recognised inside the phone, with no
- * internet and no Google service. The mic opens first and its sound waits in a queue while
+ * [SpeechSession] on Telegram's TinyASR: the user's language (Iraqi Arabic by default)
+ * recognised inside the phone, with no internet and no Google service. The mic opens first and its sound waits in a queue while
  * the model loads, so the first word isn't lost.
  *
  * [longPauses] is for dictation, as in [SystemSpeechSession]: sentence marks are kept and
@@ -27,6 +27,8 @@ class TinyAsrSession(
     private val context: Context,
     private val longPauses: Boolean = false,
     private val biasing: List<String> = emptyList(),
+    /** The model's language code; null: the user's chosen language. */
+    private val code: String? = null,
 ) : SpeechSession {
     private class Take {
         val sound = Channel<ShortArray>(Channel.UNLIMITED)
@@ -69,7 +71,7 @@ class TinyAsrSession(
 
     /** On the engine's thread, until the take is over; the whole text. */
     private suspend fun recognise(t: Take, listener: SpeechSessionListener): String {
-        val native = TinyAsrEngine.begin(context, biasing)
+        val native = TinyAsrEngine.begin(context, code ?: TinyAsrModel.codeFor(context, null) ?: error("no model"), biasing)
         try {
             val end = TinyAsrTakeEnd(longPauses)
             var shown = TinyAsrUpdate(false, "", "")
