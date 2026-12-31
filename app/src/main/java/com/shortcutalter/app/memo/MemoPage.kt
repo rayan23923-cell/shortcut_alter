@@ -177,8 +177,9 @@ internal fun MemoPage(
         }
         if (hearing != null) {
             Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.memo_hearing_percent, (hearing.done * 100).toInt()), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                LinearProgressIndicator(progress = { hearing.done }, modifier = Modifier.fillMaxWidth())
+                Text(hearingText(hearing), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (hearing.done > 0f) LinearProgressIndicator(progress = { hearing.done }, modifier = Modifier.fillMaxWidth())
+                else LinearProgressIndicator(Modifier.fillMaxWidth())
             }
         }
         AnimatedContent(chosen != null, transitionSpec = { fadeIn(tween(160)) togetherWith fadeOut(tween(100)) }, label = "bottom") { word ->
@@ -466,3 +467,8 @@ private fun Ltr(content: @Composable () -> Unit) = CompositionLocalProvider(Loca
 private const val AROUND_MS = 400
 private const val WORD_BARS = 56
 private const val MEMO_BARS = 60
+
+/** No share until the first words are there: a short memo comes in one go, and would look stuck at 0%. */
+@Composable
+internal fun hearingText(work: MemoEntry.Work.Hearing): String =
+    if (work.done > 0f) stringResource(R.string.memo_hearing_percent, (work.done * 100).toInt()) else stringResource(R.string.memo_hearing)

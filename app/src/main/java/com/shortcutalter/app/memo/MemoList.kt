@@ -95,7 +95,7 @@ private fun MemoCard(entry: MemoEntry, onClick: () -> Unit) {
     Column(Modifier.fillMaxWidth().glass(GlassDefaults.CardShape, onClick).padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         val work = entry.work
         val text = when {
-            work is MemoEntry.Work.Hearing -> stringResource(R.string.memo_hearing_percent, (work.done * 100).toInt())
+            work is MemoEntry.Work.Hearing -> hearingText(work)
             entry.memo == null -> stringResource(R.string.memo_tap_for_text)
             else -> entry.memo.text.ifBlank { stringResource(R.string.memo_no_words) }
         }
