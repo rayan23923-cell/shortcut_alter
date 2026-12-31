@@ -237,3 +237,17 @@ Whisper) got about one command in three wrong. The brain on TinyASR's text: the 
   verb ("شغل") pays more for each unexplained noun, so "شغل الواتساب" opens the app.
 - The ten everyday commands (call, message, alarm, timer, reminder, open app, flashlight,
   volume/brightness, music, weather/prayer) have their own corpus block. Keep it green.
+
+## Voice memos (`memo/`)
+
+A recording (`VoiceNoteRecordingService`: the floating button, "سجل مذكرة صوتية", or Home > Tools) becomes a memo:
+text where every word can be tapped, heard on its own and corrected.
+
+- `MemoStore` keeps `Music/voice_notes/<name>.m4a` with its text in `<name>.json`. TinyASR hears the recording
+  decoded to 16 kHz (`MemoSound`, in the cache); word clips play from those same samples (`MemoPlayer`).
+- Alternatives come from `tools/tinyasr/alternatives.patch`: each word's sound is searched again with all before it fixed, and
+  the choices are scored by how well the next word follows. Our addition to TinyASR, applied by `build.sh`.
+- `core/memo/MemoText` decides what is offered (`choices`), typed ahead (`complete`), underlined as unsure
+  (`isUnsure`) and played (`clip`). `MemoCorrections` remembers corrections: offered first next time, and given to
+  TinyASR as words to expect.
+- `TinyAsrTest` with `WAMID_TINYASR_DIR` runs the real engine on a real recording.

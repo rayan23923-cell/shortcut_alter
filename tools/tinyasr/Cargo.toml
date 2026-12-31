@@ -9,9 +9,10 @@ name = "wamid_tinyasr"
 crate-type = ["cdylib"]
 
 [dependencies]
-# Telegram's TinyASR, Apache-2.0 since 2026-12. Stay on a commit from after the licence change:
-# version 0.1.0 on crates.io is still GPL-3.0.
-tinyasr = { git = "https://github.com/dkaraush/tinyasr", rev = "c2e03f26442ab2e4b9e14c3919a85eede2f86d84" }
+# Telegram's TinyASR, Apache-2.0 since 2026-12. build.sh fetches it to vendor/ at the commit written there and applies
+# alternatives.patch (what else each word may have been, for voice memos). Stay on a commit from after the licence
+# change: version 0.1.0 on crates.io is still GPL-3.0.
+tinyasr = { path = "vendor/tinyasr" }
 jni = "0.21"
 libc = "0.2"
 

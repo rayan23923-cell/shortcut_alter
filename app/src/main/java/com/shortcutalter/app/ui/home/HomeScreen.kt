@@ -15,6 +15,8 @@ import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material.icons.filled.GraphicEq
+import androidx.compose.material.icons.filled.Mic
+import com.shortcutalter.app.memo.VoiceMemosActivity
 import com.shortcutalter.app.audio.SoundFxActivity
 import com.shortcutalter.app.player.PlayerActivity
 import com.shortcutalter.app.ui.qibla.QiblaActivity
@@ -198,18 +200,26 @@ private fun Tools() {
     val context = LocalContext.current
     fun open(activity: Class<*>) = context.startActivity(Intent(context, activity))
     GlassCard(Modifier.fillMaxWidth()) {
-        Row(Modifier.padding(8.dp)) {
-            Tile(stringResource(R.string.home_tool_scan), Modifier.weight(1f), { open(QrScannerActivity::class.java) }) {
-                IconTile(Icons.Default.QrCodeScanner, size = 50.dp)
+        Column(Modifier.padding(8.dp)) {
+            Row {
+                Tile(stringResource(R.string.home_tool_scan), Modifier.weight(1f), { open(QrScannerActivity::class.java) }) {
+                    IconTile(Icons.Default.QrCodeScanner, size = 50.dp)
+                }
+                Tile(stringResource(R.string.home_tool_qibla), Modifier.weight(1f), { open(QiblaActivity::class.java) }) {
+                    IconTile(Icons.Default.Explore, size = 50.dp)
+                }
+                Tile(stringResource(R.string.home_tool_player), Modifier.weight(1f), { open(PlayerActivity::class.java) }) {
+                    IconTile(Icons.Default.PlayCircle, size = 50.dp)
+                }
+                Tile(stringResource(R.string.home_tool_sound), Modifier.weight(1f), { open(SoundFxActivity::class.java) }) {
+                    IconTile(Icons.Default.GraphicEq, size = 50.dp)
+                }
             }
-            Tile(stringResource(R.string.home_tool_qibla), Modifier.weight(1f), { open(QiblaActivity::class.java) }) {
-                IconTile(Icons.Default.Explore, size = 50.dp)
-            }
-            Tile(stringResource(R.string.home_tool_player), Modifier.weight(1f), { open(PlayerActivity::class.java) }) {
-                IconTile(Icons.Default.PlayCircle, size = 50.dp)
-            }
-            Tile(stringResource(R.string.home_tool_sound), Modifier.weight(1f), { open(SoundFxActivity::class.java) }) {
-                IconTile(Icons.Default.GraphicEq, size = 50.dp)
+            Row {
+                Tile(stringResource(R.string.memo_title), Modifier.weight(1f), { open(VoiceMemosActivity::class.java) }) {
+                    IconTile(Icons.Default.Mic, size = 50.dp)
+                }
+                Spacer(Modifier.weight(3f))
             }
         }
     }

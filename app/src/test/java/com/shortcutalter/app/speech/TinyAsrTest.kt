@@ -1,5 +1,7 @@
 package com.shortcutalter.app.speech
 
+import com.shortcutalter.core.memo.MemoText
+import com.shortcutalter.core.memo.MemoWord
 import org.junit.Assume.assumeTrue
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -86,5 +88,31 @@ class TinyAsrTest {
         println("tinyasr: \"$text\", over ${(over - floats.limit()) / 16} ms after the recording's end")
         assertEquals(File(dir, "test.txt").readText().trim(), text)
         assertTrue(over > 0)
+    }
+
+    /** As above; memo.raw is a recording as 16 kHz mono 16 bit, memo.txt has "wrong word TAB right word" lines it should offer. */
+    @Test fun `a memo's words come with times and with what else they may be`() {
+        val dir = System.getenv("WAMID_TINYASR_DIR")?.let(::File)
+        assumeTrue(dir != null && File(dir, "memo.raw").isFile)
+        System.load(File(dir, "libwamid_tinyasr.so").absolutePath)
+        val sound = ByteBuffer.wrap(File(dir, "memo.raw").readBytes()).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer()
+        val pcm = ShortArray(sound.limit()) { sound[it] }
+        val models = TinyAsrNative.load(File(dir, "ar.tzf").path, File(dir, "silero_vad.onnx").path)
+        val memo = TinyAsrNative.memoBegin(models, "ar-IQ", emptyArray())
+        TinyAsrNative.free(models)
+        val words = mutableListOf<MemoWord>()
+        for (at in pcm.indices step 80_000) {
+            val piece = pcm.copyOfRange(at, minOf(at + 80_000, pcm.size))
+            TinyAsrNative.memoPush(memo, piece, piece.size, at + 80_000 >= pcm.size)
+            while (true) words += MemoText.read(TinyAsrNative.memoNext(memo) ?: break)
+        }
+        TinyAsrNative.memoEnd(memo)
+        println("memo: " + words.joinToString(" ") { it.text + if (MemoText.isUnsure(it)) "*" else "" })
+        words.forEachIndexed { i, w -> println("memo: ${w.start}\t${w.end}\t${w.text}\t${MemoText.choices(words, i)}") }
+        assertTrue(words.zipWithNext().all { (a, b) -> a.start < a.end && a.end <= b.start })
+        File(dir, "memo.txt").readLines().filter { it.isNotBlank() }.map { it.split('\t') }.forEach { (wrong, right) ->
+            val at = words.indices.filter { MemoText.bare(words[it].text) == wrong }
+            assertTrue(at.any { right in MemoText.choices(words, it) }, "$right isn't offered for $wrong")
+        }
     }
 }
